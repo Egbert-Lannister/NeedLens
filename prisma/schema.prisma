@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String?
+  avatarUrl    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  projects     Project[]
+}
+
+model Project {
+  id                  String                 @id @default(cuid())
+  userId              String
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title               String
+  ideaDescription     String
+  targetUsers         String?
+  problemStatement    String?
+  currentAlternatives String?
+  expectedSolution    String?
+  expectedPricing     String?
+  keyQuestions        String?
+  status              String                 @default("draft")
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  hypotheses          Hypothesis[]
+  surveys             Survey[]
+  aiOutputs           AiOutput[]
+  importedFiles       ImportedResponseFile[]
+}
+
+model Hypothesis {
+  id                String   @id @default(cuid())
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hypothesis        String
+  whyItMatters      String?
+  validationMethod  String?
+  riskLevel         String?
+  relatedQuestions  String   @default("[]")
+  orderIndex        Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Survey {
+  id              String           @id @default(cuid())
+  projectId       String
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  status          String           @default("draft")
+  publicId        String?          @unique
+  thankYouMessage String?
+  allowAnonymous  Boolean          @default(true)
+  publishedAt     DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  questions       SurveyQuestion[]
+  responses       SurveyResponse[]
+}
+
+model SurveyQuestion {
+  id             String   @id @default(cuid())
+  surveyId       String
+  survey         Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  type           String
+  title          String
+  description    String?
+  required       Boolean  @default(false)
+  options        String   @default("[]")
+  validationGoal String?
+  analysisHint   String?
+  orderIndex     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model SurveyResponse {
+  id            String   @id @default(cuid())
+  surveyId      String
+  survey        Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  respondentId  String?
+  answers       String
+  source        String?
+  referrer      String?
+  ipHash        String?
+  userAgent     String?
+  submittedAt   DateTime @default(now())
+}
+
+model ImportedResponseFile {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  surveyId  String?
+  fileName  String?
+  fileType  String?
+  rowCount  Int      @default(0)
+  preview   String?
+  status    String   @default("uploaded")
+  createdAt DateTime @default(now())
+}
+
+model AiOutput {
+  id            String   @id @default(cuid())
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type          String
+  content       String
+  modelName     String?
+  promptVersion String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

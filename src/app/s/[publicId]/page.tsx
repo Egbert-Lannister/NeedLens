@@ -1,0 +1,180 @@
+"use client";
+
+import { useParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+type PublicQuestion = {
+  id: string;
+  type: string;
+  title: string;
+  description?: string | null;
+  required: boolean;
+  options: string[];
+};
+
+type PublicSurvey = {
+  title: string;
+  description?: string | null;
+  status: string;
+  questions: PublicQuestion[];
+};
+
+export default function PublicSurveyPage() {
+  const { publicId } = useParams<{ publicId: string }>();
+  const router = useRouter();
+  const [survey, setSurvey] = useState<PublicSurvey | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const key = `n2c_submitted_${publicId}`;
+    if (typeof window !== "undefined" && localStorage.getItem(key)) {
+      setError("You have already submitted this survey.");
+    }
+    fetch(`/api/public/surveys/${publicId}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.survey) setSurvey(d.survey);
+        else setError(d.error || "Survey not found");
+      });
+  }, [publicId]);
+
+  function setAnswer(qid: string, value: string | string[]) {
+    setAnswers((a) => ({ ...a, [qid]: value }));
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    const respondentId =
+      typeof window !== "undefined"
+        ? localStorage.getItem("n2c_rid") ||
+          (() => {
+            const id = crypto.randomUUID();
+            localStorage.setItem("n2c_rid", id);
+            return id;
+          })()
+        : undefined;
+
+    const res = await fetch(`/api/public/surveys/${publicId}/responses`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        answers,
+        respondent_id: respondentId,
+        source: "h5",
+      }),
+    });
+    const data = await res.json();
+    setSubmitting(false);
+    if (res.ok) {
+      localStorage.setItem(`n2c_submitted_${publicId}`, "1");
+      router.push(`/s/${publicId}/thanks`);
+    } else {
+      setError(data.error || "Submit failed");
+    }
+  }
+
+  if (survey?.status === "closed") {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6 text-center">
+        <p>This survey has ended. Thank you for your interest.</p>
+      </div>
+    );
+  }
+
+  if (!survey) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6">
+        <p className="text-stone-500">{error || "Loading…"}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-stone-50 px-4 py-8">
+      <form onSubmit={onSubmit} className="mx-auto max-w-lg">
+        <h1 className="text-xl font-bold text-stone-900">{survey.title}</h1>
+        {survey.description && (
+          <p className="mt-2 text-sm text-stone-600">{survey.description}</p>
+        )}
+        {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
+        <div className="mt-6 space-y-6">
+          {survey.questions.map((q) => (
+            <div key={q.id} className="rounded-xl border bg-white p-4">
+              <label className="font-medium">
+                {q.title}
+                {q.required && <span className="text-red-500"> *</span>}
+              </label>
+              {q.description && (
+                <p className="mt-1 text-xs text-stone-500">{q.description}</p>
+              )}
+              {q.type === "text" && (
+                <textarea
+                  className="input mt-2 min-h-[80px]"
+                  required={q.required}
+                  onChange={(e) => setAnswer(q.id, e.target.value)}
+                />
+              )}
+              {q.type === "number" && (
+                <input
+                  type="number"
+                  className="input mt-2"
+                  required={q.required}
+                  onChange={(e) => setAnswer(q.id, e.target.value)}
+                />
+              )}
+              {q.type === "rating" && (
+                <select
+                  className="input mt-2"
+                  required={q.required}
+                  onChange={(e) => setAnswer(q.id, e.target.value)}
+                >
+                  <option value="">Select</option>
+                  {q.options.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {(q.type === "single_choice" || q.type === "multiple_choice") && (
+                <div className="mt-2 space-y-2">
+                  {q.options.map((o) => (
+                    <label key={o} className="flex items-center gap-2 text-sm">
+                      <input
+                        type={q.type === "multiple_choice" ? "checkbox" : "radio"}
+                        name={q.id}
+                        required={q.required && q.type === "single_choice"}
+                        onChange={(e) => {
+                          if (q.type === "multiple_choice") {
+                            const prev = (answers[q.id] as string[]) || [];
+                            const next = e.target.checked
+                              ? [...prev, o]
+                              : prev.filter((x) => x !== o);
+                            setAnswer(q.id, next);
+                          } else {
+                            setAnswer(q.id, o);
+                          }
+                        }}
+                      />
+                      {o}
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <button
+          type="submit"
+          className="btn btn-primary mt-8 w-full py-3"
+          disabled={submitting}
+        >
+          {submitting ? "Submitting…" : "Submit"}
+        </button>
+      </form>
+    </div>
+  );
+}
