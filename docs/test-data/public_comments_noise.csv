@@ -1,0 +1,21 @@
+content,author,rating,url,publishedAt,competitorName
+"Please add a dark mode before anything else.",amy,4,https://example.com/reviews/noise-01,2026-04-01,CompetitorAlpha
+"The logo should be more colorful and animated.",brad,3,https://example.com/reviews/noise-02,2026-04-02,CompetitorAlpha
+"I want confetti after every generated report.",chris,4,https://example.com/reviews/noise-03,2026-04-03,CompetitorBeta
+"Can you add 30 dashboard chart types even before analysis is useful?",drew,2,https://example.com/reviews/noise-04,2026-04-04,CompetitorBeta
+"The app should support custom avatars for every project.",erin,3,https://example.com/reviews/noise-05,2026-04-05,CompetitorGamma
+"I mostly care about changing button colors.",flynn,3,https://example.com/reviews/noise-06,2026-04-06,CompetitorAlpha
+"Please add a marketplace for templates someday.",greer,3,https://example.com/reviews/noise-07,2026-04-07,CompetitorBeta
+"It would be cool if reports had background music.",hayden,2,https://example.com/reviews/noise-08,2026-04-08,CompetitorGamma
+"I want social sharing badges for generated PRDs.",ivan,3,https://example.com/reviews/noise-09,2026-04-09,CompetitorAlpha
+"The export icon should have a nicer hover animation.",jordan,4,https://example.com/reviews/noise-10,2026-04-10,CompetitorBeta
+"Please let me pick from 100 font families.",kelly,2,https://example.com/reviews/noise-11,2026-04-11,CompetitorGamma
+"The sidebar should be draggable because that feels premium.",logan,3,https://example.com/reviews/noise-12,2026-04-12,CompetitorAlpha
+"I need more badge colors for project status.",micah,3,https://example.com/reviews/noise-13,2026-04-13,CompetitorBeta
+"Could you add a mascot to the onboarding screen?",noel,2,https://example.com/reviews/noise-14,2026-04-14,CompetitorGamma
+"The tool is fine but I mainly want a prettier landing page.",orion,3,https://example.com/reviews/noise-15,2026-04-15,CompetitorAlpha
+"Make the loading spinner more fun.",paige,4,https://example.com/reviews/noise-16,2026-04-16,CompetitorBeta
+"I want a calendar view even though this is not about scheduling.",reese,2,https://example.com/reviews/noise-17,2026-04-17,CompetitorGamma
+"Please add themes named startup, cyber, and coffee.",sky,3,https://example.com/reviews/noise-18,2026-04-18,CompetitorAlpha
+"The generated report should include decorative cover pages.",toby,2,https://example.com/reviews/noise-19,2026-04-19,CompetitorBeta
+"I would like keyboard shortcuts for changing accent colors.",uma,3,https://example.com/reviews/noise-20,2026-04-20,CompetitorGamma

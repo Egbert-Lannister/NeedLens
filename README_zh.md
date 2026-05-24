@@ -43,6 +43,12 @@
 npm install
 ```
 
+### AI 提供商（DeepSeek）
+
+在 `.env` 中设置 `AI_PROVIDER=deepseek` 与 `DEEPSEEK_API_KEY`。`AI_PROVIDER=auto` 时优先使用 DeepSeek，其次 OpenAI，否则使用 Mock 数据。
+
+**切勿将 API Key 提交到 Git**，仅保存在 `.env`（已加入 gitignore）。
+
 ### 2. 配置环境变量
 
 ```bash
@@ -54,7 +60,10 @@ cp .env.example .env
 | `DATABASE_URL` | 数据库连接，默认 `file:./dev.db` |
 | `NEXTAUTH_URL` | 应用地址，如 `http://localhost:3000` |
 | `NEXTAUTH_SECRET` | 随机密钥（建议 32 位以上） |
-| `OPENAI_API_KEY` | 可选，配置后启用真实 AI 生成 |
+| `AI_PROVIDER` | `auto`（默认）、`deepseek`、`openai` 或 `mock` |
+| `DEEPSEEK_API_KEY` | DeepSeek API Key（兼容 OpenAI 接口） |
+| `DEEPSEEK_MODEL` | 默认 `deepseek-chat` |
+| `OPENAI_API_KEY` | 可选，OpenAI 备用 |
 | `OPENAI_MODEL` | 默认 `gpt-4o-mini` |
 | `NEXT_PUBLIC_APP_URL` | H5 问卷公开链接前缀 |
 
@@ -71,6 +80,10 @@ npm run dev
 ```
 
 浏览器访问 [http://localhost:3000](http://localhost:3000)。
+
+### 界面语言
+
+右上角 **EN / 中文** 可一键切换界面语言，偏好会保存在浏览器 `localStorage`（键名 `n2c_locale`）。首次访问时，中文系统浏览器默认显示中文。
 
 ### 5. 推荐使用流程
 

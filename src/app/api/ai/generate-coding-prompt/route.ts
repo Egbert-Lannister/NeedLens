@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { generateCodingPrompt } from "@/lib/ai/client";
 import { parseJson } from "@/lib/utils";
+import { getLatestSignalContext } from "@/lib/signals/context";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -32,8 +33,12 @@ export async function POST(req: Request) {
 
   const prdData = parseJson<{ markdown?: string }>(prdOut.content, {});
   const prdMarkdown = prdData.markdown ?? prdOut.content;
+  const signalContext = await getLatestSignalContext(projectId);
 
-  const { prompt, modelName, promptVersion } = await generateCodingPrompt(prdMarkdown);
+  const { prompt, modelName, promptVersion } = await generateCodingPrompt(
+    prdMarkdown,
+    signalContext ?? undefined
+  );
 
   const header =
     tool === "claude"

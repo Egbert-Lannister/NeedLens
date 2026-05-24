@@ -2,6 +2,8 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LanguageSwitch } from "@/components/language-switch";
+import { useLocale } from "@/components/locale-provider";
 
 type PublicQuestion = {
   id: string;
@@ -22,6 +24,7 @@ type PublicSurvey = {
 export default function PublicSurveyPage() {
   const { publicId } = useParams<{ publicId: string }>();
   const router = useRouter();
+  const { t } = useLocale();
   const [survey, setSurvey] = useState<PublicSurvey | null>(null);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [error, setError] = useState("");
@@ -30,15 +33,15 @@ export default function PublicSurveyPage() {
   useEffect(() => {
     const key = `n2c_submitted_${publicId}`;
     if (typeof window !== "undefined" && localStorage.getItem(key)) {
-      setError("You have already submitted this survey.");
+      setError(t("publicSurvey.alreadySubmitted"));
     }
     fetch(`/api/public/surveys/${publicId}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.survey) setSurvey(d.survey);
-        else setError(d.error || "Survey not found");
+        else setError(d.error || t("publicSurvey.notFound"));
       });
-  }, [publicId]);
+  }, [publicId, t]);
 
   function setAnswer(qid: string, value: string | string[]) {
     setAnswers((a) => ({ ...a, [qid]: value }));
@@ -70,30 +73,46 @@ export default function PublicSurveyPage() {
     setSubmitting(false);
     if (res.ok) {
       localStorage.setItem(`n2c_submitted_${publicId}`, "1");
-      router.push(`/s/${publicId}/thanks`);
+      const msg = encodeURIComponent(
+        data.thank_you_message || t("publicSurvey.defaultThanks")
+      );
+      router.push(`/s/${publicId}/thanks?msg=${msg}`);
     } else {
-      setError(data.error || "Submit failed");
+      setError(data.error || t("publicSurvey.submitFailed"));
     }
   }
 
   if (survey?.status === "closed") {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6 text-center">
-        <p>This survey has ended. Thank you for your interest.</p>
+      <div className="flex min-h-screen flex-col">
+        <div className="flex justify-end p-4">
+          <LanguageSwitch />
+        </div>
+        <div className="flex flex-1 items-center justify-center p-6 text-center">
+          <p>{t("publicSurvey.closed")}</p>
+        </div>
       </div>
     );
   }
 
   if (!survey) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6">
-        <p className="text-stone-500">{error || "Loading…"}</p>
+      <div className="flex min-h-screen flex-col">
+        <div className="flex justify-end p-4">
+          <LanguageSwitch />
+        </div>
+        <div className="flex flex-1 items-center justify-center p-6">
+          <p className="text-stone-500">{error || t("common.loading")}</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-stone-50 px-4 py-8">
+      <div className="mx-auto mb-4 flex max-w-lg justify-end">
+        <LanguageSwitch />
+      </div>
       <form onSubmit={onSubmit} className="mx-auto max-w-lg">
         <h1 className="text-xl font-bold text-stone-900">{survey.title}</h1>
         {survey.description && (
@@ -131,7 +150,7 @@ export default function PublicSurveyPage() {
                   required={q.required}
                   onChange={(e) => setAnswer(q.id, e.target.value)}
                 >
-                  <option value="">Select</option>
+                  <option value="">{t("common.select")}</option>
                   {q.options.map((o) => (
                     <option key={o} value={o}>
                       {o}
@@ -172,7 +191,7 @@ export default function PublicSurveyPage() {
           className="btn btn-primary mt-8 w-full py-3"
           disabled={submitting}
         >
-          {submitting ? "Submitting…" : "Submit"}
+          {submitting ? t("publicSurvey.submitting") : t("publicSurvey.submit")}
         </button>
       </form>
     </div>

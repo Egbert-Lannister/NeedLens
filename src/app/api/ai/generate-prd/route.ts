@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { generatePrd } from "@/lib/ai/client";
 import { parseJson } from "@/lib/utils";
+import { getLatestSignalContext } from "@/lib/signals/context";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -36,8 +37,14 @@ export async function POST(req: Request) {
 
   const analysis = parseJson(analysisOut.content, {});
   const mvpFeatures = mvpOut ? parseJson(mvpOut.content, {}) : {};
+  const signalContext = await getLatestSignalContext(projectId);
 
-  const { prd, modelName, promptVersion } = await generatePrd(project, analysis, mvpFeatures);
+  const { prd, modelName, promptVersion } = await generatePrd(
+    project,
+    analysis,
+    mvpFeatures,
+    signalContext ?? undefined
+  );
 
   await prisma.aiOutput.create({
     data: {

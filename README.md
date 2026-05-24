@@ -43,6 +43,12 @@ Need2Code is **not** a generic form builder. The outcome is a **build / don’t-
 npm install
 ```
 
+### AI provider (DeepSeek)
+
+Set `AI_PROVIDER=deepseek` and `DEEPSEEK_API_KEY` in `.env`. With `AI_PROVIDER=auto`, DeepSeek is used when `DEEPSEEK_API_KEY` is set, otherwise OpenAI, otherwise mock data.
+
+**Never commit API keys.** Keep secrets only in `.env` (gitignored).
+
 ### 2. Environment
 
 Copy the example env file and adjust as needed:
@@ -56,7 +62,10 @@ cp .env.example .env
 | `DATABASE_URL` | Prisma URL, default `file:./dev.db` |
 | `NEXTAUTH_URL` | App URL, e.g. `http://localhost:3000` |
 | `NEXTAUTH_SECRET` | Random secret (32+ chars) |
-| `OPENAI_API_KEY` | Optional — enables live AI generation |
+| `AI_PROVIDER` | `auto` (default), `deepseek`, `openai`, or `mock` |
+| `DEEPSEEK_API_KEY` | DeepSeek API key (OpenAI-compatible) |
+| `DEEPSEEK_MODEL` | Default `deepseek-chat` |
+| `OPENAI_API_KEY` | Optional OpenAI fallback |
 | `OPENAI_MODEL` | Default `gpt-4o-mini` |
 | `NEXT_PUBLIC_APP_URL` | Used for H5 survey public links |
 
@@ -73,6 +82,10 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### UI language
+
+Use the **EN / 中文** toggle in the top navigation to switch the interface. Your choice is saved in `localStorage` (`n2c_locale`). Chinese browsers default to Chinese on first visit.
 
 ### 5. Typical flow
 

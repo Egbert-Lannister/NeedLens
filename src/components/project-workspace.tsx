@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { parseJson } from "@/lib/utils";
+import { parseJson, appUrl } from "@/lib/utils";
+import { surveyToMarkdown, surveyToPlainText } from "@/lib/survey-export";
+import { downloadTextFile } from "@/lib/client-download";
+import type { ShareCopyType } from "@/lib/share-templates";
+import { LanguageSwitch } from "@/components/language-switch";
+import { useLocale } from "@/components/locale-provider";
+import { getProjectStatusLabel } from "@/i18n";
+import { PublicSignalPanel } from "@/components/signals/PublicSignalPanel";
+import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
 
 type Hypothesis = {
   id?: string;
@@ -31,6 +39,7 @@ type Survey = {
   description?: string | null;
   status: string;
   publicId?: string | null;
+  thankYouMessage?: string | null;
   questions: Question[];
   _count?: { responses: number };
 };
@@ -41,42 +50,70 @@ type Project = {
   id: string;
   title: string;
   ideaDescription: string;
+  targetUsers?: string | null;
+  problemStatement?: string | null;
   status: string;
   hypotheses: Hypothesis[];
   surveys: Survey[];
   aiOutputs: AiOutput[];
 };
 
-const TABS = [
+const TAB_KEYS = [
   "overview",
   "hypotheses",
   "survey",
   "responses",
   "analysis",
+  "publicSignals",
+  "evidenceBoard",
   "prd",
   "prompt",
 ] as const;
 
+const QUESTION_TYPES = ["single_choice", "multiple_choice", "text", "rating", "number"];
+
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
+  const { t, locale, messages } = useLocale();
   const [project, setProject] = useState<Project | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("overview");
+  const [tab, setTab] = useState<(typeof TAB_KEYS)[number]>("overview");
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState("");
+  const [aiProvider, setAiProvider] = useState("");
   const [importPreview, setImportPreview] = useState<{
     import_id: string;
     preview: Record<string, string>[];
   } | null>(null);
   const [publicUrl, setPublicUrl] = useState("");
+  const [thankYouMessage, setThankYouMessage] = useState("");
+  const [shareCopy, setShareCopy] = useState<{ type: string; copy: string } | null>(null);
+  const [editingPrd, setEditingPrd] = useState("");
+  const [hasPublicSignalContext, setHasPublicSignalContext] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/projects/${projectId}`);
     const data = await res.json();
-    if (data.project) setProject(data.project);
+    if (data.project) {
+      setProject(data.project);
+      const sv = data.project.surveys?.[0];
+      if (sv?.thankYouMessage) setThankYouMessage(sv.thankYouMessage);
+      if (sv?.publicId) setPublicUrl(appUrl(`/s/${sv.publicId}`));
+    }
   }, [projectId]);
 
   useEffect(() => {
     load();
-  }, [load]);
+    fetch("/api/ai/status")
+      .then((r) => r.json())
+      .then((d) => setAiProvider(d.label ?? d.provider ?? "unknown"));
+    fetch(`/api/projects/${projectId}/evidence-board`)
+      .then((r) => r.json())
+      .then((d) =>
+        setHasPublicSignalContext(
+          Array.isArray(d.signals) && d.signals.some((s: { type?: string }) => s.type !== "survey")
+        )
+      )
+      .catch(() => setHasPublicSignalContext(false));
+  }, [load, projectId]);
 
   const survey = project?.surveys?.[0];
   const analysisOut = project?.aiOutputs?.find((o) => o.type === "analysis_report");
@@ -99,10 +136,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      setMessage(data.error || "Request failed");
+      setMessage(data.error || t("workspace.requestFailed"));
       return;
     }
-    setMessage(`${label} done`);
+    setMessage(`${label} ${t("common.done")}`);
     await load();
   }
 
@@ -112,7 +149,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       hypothesis: h.hypothesis,
       why_it_matters: h.whyItMatters,
       validation_method: h.validationMethod,
-      risk_level: h.riskLevel,
+      risk_level: h.riskLevel ?? "medium",
       related_questions: parseJson<string[]>(h.relatedQuestions ?? "[]", []),
       order_index: i,
     }));
@@ -121,7 +158,100 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ project_id: projectId, hypotheses: items }),
     });
-    setMessage("Hypotheses saved");
+    setMessage(t("workspace.hypothesesSaved"));
+  }
+
+  function addHypothesis() {
+    if (!project) return;
+    setProject({
+      ...project,
+      hypotheses: [
+        ...project.hypotheses,
+        {
+          hypothesis: t("workspace.newHypothesis"),
+          whyItMatters: "",
+          validationMethod: "",
+          riskLevel: "medium",
+          relatedQuestions: "[]",
+        },
+      ],
+    });
+  }
+
+  function removeHypothesis(index: number) {
+    if (!project) return;
+    setProject({
+      ...project,
+      hypotheses: project.hypotheses.filter((_, i) => i !== index),
+    });
+  }
+
+  async function saveSurvey() {
+    if (!survey || !project) return;
+    setLoading("save-survey");
+    const questions = survey.questions.map((q, i) => ({
+      type: q.type,
+      title: q.title,
+      description: q.description,
+      required: q.required,
+      options: parseJson<string[]>(q.options, []),
+      validation_goal: q.validationGoal,
+      order_index: i,
+    }));
+    const res = await fetch(`/api/surveys/${survey.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: survey.title,
+        description: survey.description,
+        thank_you_message: thankYouMessage,
+        questions,
+      }),
+    });
+    setLoading("");
+    if (res.ok) {
+      setMessage(t("workspace.surveySaved"));
+      await load();
+    }
+  }
+
+  function updateQuestion(index: number, patch: Partial<Question>) {
+    if (!survey || !project) return;
+    const questions = [...survey.questions];
+    questions[index] = { ...questions[index], ...patch };
+    const surveys = [{ ...survey, questions }];
+    setProject({ ...project, surveys });
+  }
+
+  function addQuestion() {
+    if (!survey || !project) return;
+    const surveys = [
+      {
+        ...survey,
+        questions: [
+          ...survey.questions,
+          {
+            type: "text",
+            title: t("workspace.newQuestion"),
+            required: false,
+            options: "[]",
+            validationGoal: "",
+          },
+        ],
+      },
+    ];
+    setProject({ ...project, surveys });
+  }
+
+  function removeQuestion(index: number) {
+    if (!survey || !project) return;
+    const surveys = [
+      {
+        ...survey,
+        questions: survey.questions.filter((_, i) => i !== index),
+      },
+    ];
+    setProject({ ...project, surveys });
   }
 
   async function publishSurvey() {
@@ -132,14 +262,29 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     setLoading("");
     if (res.ok) {
       setPublicUrl(data.public_url);
-      setMessage("Survey published");
+      setMessage(t("workspace.surveyPublished"));
       await load();
     }
   }
 
+  async function closeSurvey() {
+    if (!survey) return;
+    await fetch(`/api/surveys/${survey.id}/close`, { method: "POST" });
+    setMessage(t("workspace.surveyClosed"));
+    await load();
+  }
+
+  async function loadShareCopy(type: ShareCopyType) {
+    const res = await fetch(
+      `/api/projects/${projectId}/share-copy?type=${type}&lang=${locale}`
+    );
+    const data = await res.json();
+    if (res.ok) setShareCopy({ type: data.label, copy: data.copy });
+  }
+
   async function handleImport(file: File) {
     if (!survey) {
-      setMessage("Generate survey first");
+      setMessage(t("workspace.generateSurveyFirst"));
       return;
     }
     const fd = new FormData();
@@ -161,7 +306,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     });
     const data = await res.json();
     if (res.ok) {
-      setMessage(`Imported ${data.imported} rows`);
+      setMessage(t("workspace.importedRows", { count: data.imported }));
       setImportPreview(null);
       await load();
     }
@@ -169,14 +314,24 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
   function copyText(text: string) {
     navigator.clipboard.writeText(text);
-    setMessage("Copied to clipboard");
+    setMessage(t("workspace.copied"));
+  }
+
+  function exportSurveyMarkdown() {
+    if (!survey) return;
+    const qs = survey.questions as Parameters<typeof surveyToMarkdown>[2];
+    downloadTextFile(
+      `survey-${survey.id}.md`,
+      surveyToMarkdown(survey.title, survey.description ?? null, qs)
+    );
+    setMessage(t("workspace.downloadedMd"));
   }
 
   if (!project) {
-    return <p className="p-8 text-stone-500">Loading project…</p>;
+    return <p className="p-8 text-stone-500">{t("workspace.loading")}</p>;
   }
 
-  const analysis = analysisOut ? parseJson(analysisOut.content, {}) : null;
+  const analysis = analysisOut ? parseJson<Record<string, unknown>>(analysisOut.content, {}) : null;
   const mvp = mvpOut ? parseJson(mvpOut.content, {}) : null;
   const prdMarkdown = prdOut
     ? parseJson<{ markdown?: string }>(prdOut.content, {}).markdown ?? prdOut.content
@@ -185,23 +340,26 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     ? parseJson<{ markdown?: string }>(promptOut.content, {}).markdown ?? promptOut.content
     : "";
 
+  const displayPrd = editingPrd || prdMarkdown;
+
   return (
     <div>
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-6">
           <h1 className="text-2xl font-bold">{project.title}</h1>
           <p className="mt-1 text-sm text-stone-500">{project.ideaDescription}</p>
-          <nav className="mt-4 flex flex-wrap gap-1">
-            {TABS.map((t) => (
+          <nav className="mt-4 flex flex-wrap items-center gap-2">
+            {TAB_KEYS.map((key) => (
               <button
-                key={t}
+                key={key}
                 type="button"
-                className={`tab capitalize ${tab === t ? "tab-active" : ""}`}
-                onClick={() => setTab(t)}
+                className={`tab ${tab === key ? "tab-active" : ""}`}
+                onClick={() => setTab(key)}
               >
-                {t}
+                {t(`tabs.${key}`)}
               </button>
             ))}
+            <LanguageSwitch />
           </nav>
         </div>
       </div>
@@ -213,35 +371,52 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
         {tab === "overview" && (
           <div className="card space-y-4">
-            <p className="text-sm text-stone-600">
-              Workflow: generate hypotheses → survey → collect responses → analysis → PRD →
-              coding prompt.
+            <p className="text-sm text-stone-600">{t("workspace.workflow")}</p>
+            <p className="text-xs text-stone-500">
+              {t("workspace.aiProvider", { label: aiProvider || t("common.loading") })}
             </p>
             <ol className="list-decimal space-y-2 pl-5 text-sm">
-              <li>Status: <strong>{project.status}</strong></li>
-              <li>Hypotheses: {project.hypotheses.length}</li>
-              <li>Survey questions: {survey?.questions.length ?? 0}</li>
-              <li>Responses: {survey?._count?.responses ?? 0}</li>
+              <li>
+                {t("workspace.status")}:{" "}
+                <strong>{getProjectStatusLabel(messages, project.status)}</strong>
+              </li>
+              <li>
+                {t("workspace.hypothesesCount")}: {project.hypotheses.length}
+              </li>
+              <li>
+                {t("workspace.questionsCount")}: {survey?.questions.length ?? 0}
+              </li>
+              <li>
+                {t("workspace.responsesCount")}: {survey?._count?.responses ?? 0}
+              </li>
             </ol>
           </div>
         )}
 
         {tab === "hypotheses" && (
           <div className="space-y-4">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!!loading}
-              onClick={() =>
-                runAi("/api/ai/generate-hypotheses", { project_id: projectId }, "Hypotheses")
-              }
-            >
-              {loading === "Hypotheses" ? "Generating…" : "Generate hypotheses"}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!!loading}
+                onClick={() =>
+                  runAi("/api/ai/generate-hypotheses", { project_id: projectId }, "Hypotheses")
+                }
+              >
+                {loading === "Hypotheses"
+                  ? t("workspace.generatingHypotheses")
+                  : t("workspace.generateHypotheses")}
+              </button>
+              <button type="button" className="btn btn-secondary" onClick={addHypothesis}>
+                {t("workspace.addHypothesis")}
+              </button>
+            </div>
             {project.hypotheses.map((h, i) => (
               <div key={h.id ?? i} className="card space-y-2">
                 <textarea
                   className="input min-h-[60px]"
+                  placeholder={t("workspace.newHypothesis")}
                   value={h.hypothesis}
                   onChange={(e) => {
                     const next = [...project.hypotheses];
@@ -249,13 +424,42 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                     setProject({ ...project, hypotheses: next });
                   }}
                 />
-                <p className="text-xs text-stone-500">
-                  Risk: {h.riskLevel} · {h.whyItMatters}
-                </p>
+                <textarea
+                  className="input min-h-[40px] text-sm"
+                  placeholder={t("workspace.whyItMatters")}
+                  value={h.whyItMatters ?? ""}
+                  onChange={(e) => {
+                    const next = [...project.hypotheses];
+                    next[i] = { ...h, whyItMatters: e.target.value };
+                    setProject({ ...project, hypotheses: next });
+                  }}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <select
+                    className="input w-auto"
+                    value={h.riskLevel ?? "medium"}
+                    onChange={(e) => {
+                      const next = [...project.hypotheses];
+                      next[i] = { ...h, riskLevel: e.target.value };
+                      setProject({ ...project, hypotheses: next });
+                    }}
+                  >
+                    <option value="high">{t("workspace.riskHigh")}</option>
+                    <option value="medium">{t("workspace.riskMedium")}</option>
+                    <option value="low">{t("workspace.riskLow")}</option>
+                  </select>
+                  <button
+                    type="button"
+                    className="text-sm text-red-600"
+                    onClick={() => removeHypothesis(i)}
+                  >
+                    {t("common.delete")}
+                  </button>
+                </div>
               </div>
             ))}
             <button type="button" className="btn btn-secondary" onClick={saveHypotheses}>
-              Save edits
+              {t("workspace.saveHypotheses")}
             </button>
           </div>
         )}
@@ -271,43 +475,155 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   runAi("/api/ai/generate-survey", { project_id: projectId }, "Survey")
                 }
               >
-                {loading === "Survey" ? "Generating…" : "Generate survey"}
+                {loading === "Survey"
+                  ? t("workspace.generatingSurvey")
+                  : t("workspace.generateSurvey")}
               </button>
               {survey && (
                 <>
+                  <button type="button" className="btn btn-secondary" onClick={saveSurvey}>
+                    {t("workspace.saveSurvey")}
+                  </button>
                   <button type="button" className="btn btn-secondary" onClick={publishSurvey}>
-                    Publish H5 link
+                    {t("workspace.publishH5")}
+                  </button>
+                  {survey.status === "published" && (
+                    <button type="button" className="btn btn-secondary" onClick={closeSurvey}>
+                      {t("workspace.closeSurvey")}
+                    </button>
+                  )}
+                  <button type="button" className="btn btn-secondary" onClick={exportSurveyMarkdown}>
+                    {t("workspace.exportMarkdown")}
                   </button>
                   <button
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => {
-                      const md = survey.questions
-                        .map((q, i) => `${i + 1}. ${q.title}`)
-                        .join("\n");
-                      copyText(md);
+                      if (!survey) return;
+                      const qs = survey.questions as Parameters<typeof surveyToPlainText>[2];
+                      copyText(surveyToPlainText(survey.title, survey.description ?? null, qs));
                     }}
                   >
-                    Copy as text
+                    {t("workspace.copyAsText")}
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={addQuestion}>
+                    {t("workspace.addQuestion")}
                   </button>
                 </>
               )}
             </div>
+
+            {survey && (
+              <div className="card space-y-3">
+                <label className="text-sm font-medium">{t("workspace.thankYouLabel")}</label>
+                <input
+                  className="input"
+                  value={thankYouMessage}
+                  onChange={(e) => setThankYouMessage(e.target.value)}
+                  placeholder={t("workspace.thankYouPlaceholder")}
+                />
+              </div>
+            )}
+
             {publicUrl && (
               <p className="text-sm">
-                H5 link:{" "}
+                {t("workspace.h5Link")}:{" "}
                 <a href={publicUrl} className="text-teal-700 underline" target="_blank" rel="noreferrer">
                   {publicUrl}
                 </a>
               </p>
             )}
+
+            <div className="card">
+              <h3 className="font-semibold">{t("workspace.shareTemplates")}</h3>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {(
+                  [
+                    ["moments", "workspace.shareMoments"],
+                    ["dm", "workspace.shareDm"],
+                    ["interview", "workspace.shareInterview"],
+                  ] as const
+                ).map(([shareType, labelKey]) => (
+                  <button
+                    key={shareType}
+                    type="button"
+                    className="btn btn-secondary text-xs"
+                    onClick={() => loadShareCopy(shareType)}
+                  >
+                    {t(labelKey)}
+                  </button>
+                ))}
+              </div>
+              {shareCopy && (
+                <div className="mt-3">
+                  <p className="text-xs text-stone-500">{shareCopy.type}</p>
+                  <pre className="mt-2 whitespace-pre-wrap rounded bg-stone-50 p-3 text-xs">
+                    {shareCopy.copy}
+                  </pre>
+                  <button
+                    type="button"
+                    className="btn btn-primary mt-2"
+                    onClick={() => copyText(shareCopy.copy)}
+                  >
+                    {t("workspace.copyShare")}
+                  </button>
+                </div>
+              )}
+            </div>
+
             {survey?.questions.map((q, i) => (
-              <div key={q.id ?? i} className="card">
-                <p className="text-xs text-teal-700">{q.type} · {q.validationGoal}</p>
-                <p className="font-medium">{q.title}</p>
-                <p className="text-sm text-stone-500">
-                  {parseJson<string[]>(q.options, []).join(" · ")}
-                </p>
+              <div key={q.id ?? i} className="card space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <select
+                    className="input w-auto text-xs"
+                    value={q.type}
+                    onChange={(e) => updateQuestion(i, { type: e.target.value })}
+                  >
+                    {QUESTION_TYPES.map((qt) => (
+                      <option key={qt} value={qt}>
+                        {qt}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="flex items-center gap-1 text-xs">
+                    <input
+                      type="checkbox"
+                      checked={q.required}
+                      onChange={(e) => updateQuestion(i, { required: e.target.checked })}
+                    />
+                    {t("common.required")}
+                  </label>
+                  <button
+                    type="button"
+                    className="text-xs text-red-600"
+                    onClick={() => removeQuestion(i)}
+                  >
+                    {t("common.delete")}
+                  </button>
+                </div>
+                <input
+                  className="input"
+                  value={q.title}
+                  onChange={(e) => updateQuestion(i, { title: e.target.value })}
+                />
+                <input
+                  className="input text-sm"
+                  placeholder={t("workspace.optionsPlaceholder")}
+                  value={parseJson<string[]>(q.options, []).join(", ")}
+                  onChange={(e) =>
+                    updateQuestion(i, {
+                      options: JSON.stringify(
+                        e.target.value.split(",").map((s) => s.trim()).filter(Boolean)
+                      ),
+                    })
+                  }
+                />
+                <input
+                  className="input text-xs"
+                  placeholder={t("workspace.validationGoal")}
+                  value={q.validationGoal ?? ""}
+                  onChange={(e) => updateQuestion(i, { validationGoal: e.target.value })}
+                />
               </div>
             ))}
           </div>
@@ -315,10 +631,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
         {tab === "responses" && (
           <div className="card space-y-4">
-            <p className="text-sm text-stone-600">
-              Upload CSV or Excel from Tencent Survey, Google Forms, etc. Or publish H5 to collect
-              responses automatically.
-            </p>
+            <p className="text-sm text-stone-600">{t("workspace.responsesIntro")}</p>
             <input
               type="file"
               accept=".csv,.xlsx,.xls"
@@ -326,16 +639,26 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             />
             {importPreview && (
               <div>
-                <p className="text-sm">Preview ({importPreview.preview.length} rows shown)</p>
+                <p className="text-sm">
+                  {t("workspace.previewRows", { count: importPreview.preview.length })}
+                </p>
                 <pre className="mt-2 max-h-40 overflow-auto rounded bg-stone-50 p-2 text-xs">
                   {JSON.stringify(importPreview.preview.slice(0, 3), null, 2)}
                 </pre>
                 <button type="button" className="btn btn-primary mt-2" onClick={confirmImport}>
-                  Confirm import
+                  {t("workspace.confirmImport")}
                 </button>
               </div>
             )}
-            <p>Total responses: {survey?._count?.responses ?? 0}</p>
+            <p>{t("workspace.totalResponses", { count: survey?._count?.responses ?? 0 })}</p>
+            {survey && (survey._count?.responses ?? 0) > 0 && (
+              <a
+                href={`/api/surveys/${survey.id}/responses/export`}
+                className="btn btn-secondary inline-flex"
+              >
+                {t("workspace.exportResponsesCsv")}
+              </a>
+            )}
           </div>
         )}
 
@@ -352,35 +675,47 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 }, "Analysis")
               }
             >
-              {loading === "Analysis" ? "Analyzing…" : "Generate analysis report"}
+              {loading === "Analysis"
+                ? t("workspace.analyzing")
+                : t("workspace.generateAnalysis")}
             </button>
             {analysis && (
               <div className="card prose-output">
                 <p>
-                  <strong>Conclusion:</strong> {(analysis as { conclusion?: string }).conclusion}
+                  <strong>{t("workspace.conclusion")}:</strong> {String(analysis.conclusion ?? "")}
                 </p>
                 <ReactMarkdown>
-                  {(analysis as { full_markdown?: string }).full_markdown ??
-                    (analysis as { executive_summary?: string }).executive_summary ??
-                    ""}
+                  {String(analysis.full_markdown ?? analysis.executive_summary ?? "")}
                 </ReactMarkdown>
                 {mvp && (
                   <div className="mt-6">
-                    <h3 className="font-semibold">MVP priorities</h3>
+                    <h3 className="font-semibold">{t("workspace.mvpPriorities")}</h3>
                     <pre className="mt-2 overflow-auto rounded bg-stone-50 p-3 text-xs">
                       {JSON.stringify(mvp, null, 2)}
                     </pre>
                   </div>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-secondary mt-4"
-                  onClick={() =>
-                    copyText((analysis as { full_markdown?: string }).full_markdown ?? "")
-                  }
-                >
-                  Copy report
-                </button>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => copyText(String(analysis.full_markdown ?? ""))}
+                  >
+                    {t("workspace.copyReport")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      downloadTextFile(
+                        `analysis-${projectId}.md`,
+                        String(analysis.full_markdown ?? JSON.stringify(analysis, null, 2))
+                      )
+                    }
+                  >
+                    {t("workspace.downloadReportMd")}
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -388,6 +723,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
         {tab === "prd" && (
           <div className="space-y-4">
+            {hasPublicSignalContext && (
+              <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                Will combine survey feedback and public pain signals when generating the PRD.
+              </p>
+            )}
             <button
               type="button"
               className="btn btn-primary"
@@ -396,26 +736,47 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 runAi("/api/ai/generate-prd", { project_id: projectId }, "PRD")
               }
             >
-              {loading === "PRD" ? "Generating…" : "Generate PRD"}
+              {loading === "PRD" ? t("workspace.generatingPrd") : t("workspace.generatePrd")}
             </button>
-            {prdMarkdown && (
-              <div className="card prose-output">
-                <ReactMarkdown>{prdMarkdown}</ReactMarkdown>
-                <button
-                  type="button"
-                  className="btn btn-secondary mt-4"
-                  onClick={() => copyText(prdMarkdown)}
-                >
-                  Copy PRD
-                </button>
+            {displayPrd && (
+              <div className="card space-y-3">
+                <textarea
+                  className="input min-h-[300px] font-mono text-xs"
+                  value={displayPrd}
+                  onChange={(e) => setEditingPrd(e.target.value)}
+                />
+                <div className="flex gap-2">
+                  <button type="button" className="btn btn-secondary" onClick={() => copyText(displayPrd)}>
+                    {t("workspace.copyPrd")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => downloadTextFile(`prd-${projectId}.md`, displayPrd)}
+                  >
+                    {t("workspace.downloadPrdMd")}
+                  </button>
+                </div>
+                <div className="prose-output border-t pt-4">
+                  <ReactMarkdown>{displayPrd}</ReactMarkdown>
+                </div>
               </div>
             )}
           </div>
         )}
 
+        {tab === "publicSignals" && <PublicSignalPanel projectId={projectId} />}
+
+        {tab === "evidenceBoard" && <EvidenceBoardPanel projectId={projectId} />}
+
         {tab === "prompt" && (
           <div className="space-y-4">
-            <div className="flex gap-2">
+            {hasPublicSignalContext && (
+              <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
+                Will combine survey feedback and public pain signals when generating the coding prompt.
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 className="btn btn-primary"
@@ -427,7 +788,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   }, "Prompt")
                 }
               >
-                Generate Cursor prompt
+                {t("workspace.generateCursor")}
               </button>
               <button
                 type="button"
@@ -440,7 +801,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   }, "Prompt")
                 }
               >
-                Generate Claude Code prompt
+                {t("workspace.generateClaude")}
               </button>
             </div>
             {promptMarkdown && (
@@ -448,13 +809,18 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 <pre className="max-h-[500px] overflow-auto whitespace-pre-wrap text-xs">
                   {promptMarkdown}
                 </pre>
-                <button
-                  type="button"
-                  className="btn btn-primary mt-4"
-                  onClick={() => copyText(promptMarkdown)}
-                >
-                  Copy prompt
-                </button>
+                <div className="mt-4 flex gap-2">
+                  <button type="button" className="btn btn-primary" onClick={() => copyText(promptMarkdown)}>
+                    {t("workspace.copyPrompt")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => downloadTextFile(`coding-prompt-${projectId}.md`, promptMarkdown)}
+                  >
+                    {t("workspace.downloadPromptMd")}
+                  </button>
+                </div>
               </div>
             )}
           </div>

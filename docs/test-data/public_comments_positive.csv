@@ -1,0 +1,21 @@
+content,author,rating,url,publishedAt,competitorName
+"I keep stitching spreadsheets and screenshots together because the current tools do not tell me what MVP to build next.",alice,5,https://example.com/reviews/positive-01,2026-04-01,CompetitorAlpha
+"The best part would be turning messy feedback into a clear product decision instead of another dashboard.",ben,5,https://example.com/reviews/positive-02,2026-04-02,CompetitorAlpha
+"I would switch if a tool connected survey answers to PRD and coding tasks directly.",cara,5,https://example.com/reviews/positive-03,2026-04-03,CompetitorAlpha
+"Our team has feedback in forms and chats but no simple way to decide what not to build.",dan,4,https://example.com/reviews/positive-04,2026-04-04,CompetitorBeta
+"Existing survey products stop at charts. I need recommendations for MVP scope.",ella,5,https://example.com/reviews/positive-05,2026-04-05,CompetitorBeta
+"The pain is not collecting responses. The pain is interpreting whether the idea is worth building.",finn,5,https://example.com/reviews/positive-06,2026-04-06,CompetitorAlpha
+"I spend hours converting research notes into a product spec. Automating that would save real time.",gina,4,https://example.com/reviews/positive-07,2026-04-07,CompetitorGamma
+"A public pain analysis would help me validate ideas before asking friends for biased feedback.",hank,4,https://example.com/reviews/positive-08,2026-04-08,CompetitorGamma
+"I want one place for survey feedback, competitor reviews, and final development prompts.",iris,5,https://example.com/reviews/positive-09,2026-04-09,CompetitorAlpha
+"The current workflow from comments to PRD is manual and inconsistent.",jack,4,https://example.com/reviews/positive-10,2026-04-10,CompetitorBeta
+"If it can flag weak evidence and noisy feature requests, I would trust the output more.",kate,5,https://example.com/reviews/positive-11,2026-04-11,CompetitorAlpha
+"I need help deciding which complaints are real pain and which are just nice-to-have requests.",liam,5,https://example.com/reviews/positive-12,2026-04-12,CompetitorGamma
+"The ability to create a Cursor prompt from validated evidence is the missing piece.",maya,5,https://example.com/reviews/positive-13,2026-04-13,CompetitorAlpha
+"I would pay for a tool that turns research into a ranked MVP plan.",noah,4,https://example.com/reviews/positive-14,2026-04-14,CompetitorBeta
+"A clear do-not-build list would save us from adding every requested feature.",olivia,5,https://example.com/reviews/positive-15,2026-04-15,CompetitorAlpha
+"Competitor tools are fine for forms but weak for product judgment.",peter,4,https://example.com/reviews/positive-16,2026-04-16,CompetitorBeta
+"I want evidence from comments and surveys combined, not separate reports.",quinn,5,https://example.com/reviews/positive-17,2026-04-17,CompetitorGamma
+"The biggest value is knowing whether the first version should be built at all.",riley,5,https://example.com/reviews/positive-18,2026-04-18,CompetitorAlpha
+"Please focus on actionable conclusions, not generic sentiment charts.",sara,4,https://example.com/reviews/positive-19,2026-04-19,CompetitorBeta
+"Turning user pain into implementation prompts would make this part of my weekly workflow.",tom,5,https://example.com/reviews/positive-20,2026-04-20,CompetitorAlpha

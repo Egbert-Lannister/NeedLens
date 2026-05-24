@@ -1,18 +1,46 @@
+"use client";
+
 import Link from "next/link";
+import { Suspense } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { LanguageSwitch } from "@/components/language-switch";
+import { useLocale } from "@/components/locale-provider";
 
-type Props = { params: Promise<{ publicId: string }> };
+function ThanksContent() {
+  const { publicId } = useParams<{ publicId: string }>();
+  const searchParams = useSearchParams();
+  const { t } = useLocale();
+  const raw = searchParams.get("msg");
+  let message = t("thanks.defaultMessage");
+  if (raw) {
+    try {
+      message = decodeURIComponent(raw);
+    } catch {
+      message = raw;
+    }
+  }
 
-export default async function ThanksPage({ params }: Props) {
-  const { publicId } = await params;
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-2xl font-bold text-teal-800">Thank you!</h1>
-      <p className="mt-3 max-w-sm text-stone-600">
-        Your feedback helps validate whether this idea is worth building.
-      </p>
-      <Link href={`/s/${publicId}`} className="mt-6 text-sm text-stone-500 hover:underline">
-        Back
-      </Link>
+    <div className="flex min-h-screen flex-col">
+      <div className="flex justify-end p-4">
+        <LanguageSwitch />
+      </div>
+      <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+        <h1 className="text-2xl font-bold text-teal-800">{t("thanks.title")}</h1>
+        <p className="mt-3 max-w-sm text-stone-600">{message}</p>
+        <Link href={`/s/${publicId}`} className="mt-6 text-sm text-stone-500 hover:underline">
+          {t("common.back")}
+        </Link>
+      </div>
     </div>
+  );
+}
+
+export default function ThanksPage() {
+  const { t } = useLocale();
+  return (
+    <Suspense fallback={<p className="p-8 text-center text-stone-500">{t("common.loading")}</p>}>
+      <ThanksContent />
+    </Suspense>
   );
 }

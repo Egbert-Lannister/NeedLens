@@ -1,0 +1,21 @@
+content,author,rating,url,publishedAt,competitorName
+"I like the concept, but I would not replace my current survey tool unless the analysis is very accurate.",alex,3,https://example.com/reviews/conflict-01,2026-04-01,CompetitorAlpha
+"The PRD output sounds useful, but most of my projects do not have enough feedback to analyze.",blair,3,https://example.com/reviews/conflict-02,2026-04-02,CompetitorAlpha
+"Survey respondents said they want this, but public comments show people already use spreadsheets and are fine with them.",casey,2,https://example.com/reviews/conflict-03,2026-04-03,CompetitorBeta
+"I would try it for one project, but I am not sure it becomes a recurring workflow.",devon,3,https://example.com/reviews/conflict-04,2026-04-04,CompetitorBeta
+"The idea is strong for founders, but product managers already have internal templates.",emery,3,https://example.com/reviews/conflict-05,2026-04-05,CompetitorGamma
+"I need evidence synthesis, but I do not want another AI report that overstates weak data.",fran,2,https://example.com/reviews/conflict-06,2026-04-06,CompetitorAlpha
+"The survey feedback looked positive, but competitor reviews complain mostly about pricing, not missing features.",gray,2,https://example.com/reviews/conflict-07,2026-04-07,CompetitorBeta
+"I would use this if it integrates with my tools. Without integrations, the pain is lower.",harper,3,https://example.com/reviews/conflict-08,2026-04-08,CompetitorGamma
+"Public comments ask for dashboards, but our interviews suggest the real issue is deciding MVP scope.",indy,3,https://example.com/reviews/conflict-09,2026-04-09,CompetitorAlpha
+"People say they want AI validation, but they may not trust it for final product decisions.",jules,2,https://example.com/reviews/conflict-10,2026-04-10,CompetitorBeta
+"The market pain exists, yet users may only need a checklist instead of a full app.",kai,3,https://example.com/reviews/conflict-11,2026-04-11,CompetitorGamma
+"I like the coding prompt output, but I still need to rewrite most generated specs.",lee,3,https://example.com/reviews/conflict-12,2026-04-12,CompetitorAlpha
+"Some comments praise automated PRDs, while others say generated PRDs are too generic.",morgan,2,https://example.com/reviews/conflict-13,2026-04-13,CompetitorBeta
+"A narrow MVP is useful, but the public comments request many unrelated workflow features.",niko,3,https://example.com/reviews/conflict-14,2026-04-14,CompetitorGamma
+"I would not pay monthly for this unless it proves it can reduce failed builds.",owen,2,https://example.com/reviews/conflict-15,2026-04-15,CompetitorAlpha
+"Survey results may show demand, but public reviews suggest churn risk after the first report.",parker,2,https://example.com/reviews/conflict-16,2026-04-16,CompetitorBeta
+"The concept is more compelling for solo builders than for teams with existing research processes.",remy,3,https://example.com/reviews/conflict-17,2026-04-17,CompetitorGamma
+"I want competitor review analysis, but I do not want to manually prepare CSV files every time.",sage,3,https://example.com/reviews/conflict-18,2026-04-18,CompetitorAlpha
+"The public complaints are real, but they may point to service consulting rather than SaaS.",taylor,2,https://example.com/reviews/conflict-19,2026-04-19,CompetitorBeta
+"Good for early validation, uncertain for daily use after the first MVP is shipped.",val,3,https://example.com/reviews/conflict-20,2026-04-20,CompetitorGamma

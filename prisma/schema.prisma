@@ -37,20 +37,25 @@ model Project {
   surveys             Survey[]
   aiOutputs           AiOutput[]
   importedFiles       ImportedResponseFile[]
+  evidenceSources     EvidenceSource[]
+  publicComments      PublicComment[]
+  competitors         Competitor[]
+  validationInsights  ValidationInsight[]
+  signalImportDrafts  SignalImportDraft[]
 }
 
 model Hypothesis {
-  id                String   @id @default(cuid())
-  projectId         String
-  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  hypothesis        String
-  whyItMatters      String?
-  validationMethod  String?
-  riskLevel         String?
-  relatedQuestions  String   @default("[]")
-  orderIndex        Int      @default(0)
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  id               String   @id @default(cuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  hypothesis       String
+  whyItMatters     String?
+  validationMethod String?
+  riskLevel        String?
+  relatedQuestions String   @default("[]")
+  orderIndex       Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }
 
 model Survey {
@@ -88,16 +93,16 @@ model SurveyQuestion {
 }
 
 model SurveyResponse {
-  id            String   @id @default(cuid())
-  surveyId      String
-  survey        Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
-  respondentId  String?
-  answers       String
-  source        String?
-  referrer      String?
-  ipHash        String?
-  userAgent     String?
-  submittedAt   DateTime @default(now())
+  id           String   @id @default(cuid())
+  surveyId     String
+  survey       Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  respondentId String?
+  answers      String
+  source       String?
+  referrer     String?
+  ipHash       String?
+  userAgent    String?
+  submittedAt  DateTime @default(now())
 }
 
 model ImportedResponseFile {
@@ -123,4 +128,82 @@ model AiOutput {
   promptVersion String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model EvidenceSource {
+  id                 String              @id @default(cuid())
+  projectId          String
+  project            Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type               String
+  name               String
+  description        String?
+  status             String              @default("active")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  publicComments     PublicComment[]
+  validationInsights ValidationInsight[]
+}
+
+model Competitor {
+  id             String          @id @default(cuid())
+  projectId      String
+  project        Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name           String
+  url            String?
+  description    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  publicComments PublicComment[]
+}
+
+model PublicComment {
+  id           String          @id @default(cuid())
+  projectId    String
+  project      Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceId     String?
+  source       EvidenceSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  competitorId String?
+  competitor   Competitor?     @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+  sourceType   String
+  sourceName   String
+  content      String
+  author       String?
+  rating       Float?
+  url          String?
+  publishedAt  DateTime?
+  metadata     String?
+  createdAt    DateTime        @default(now())
+}
+
+model ValidationInsight {
+  id            String          @id @default(cuid())
+  projectId     String
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceId      String?
+  source        EvidenceSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  type          String
+  content       String
+  rawOutput     String?
+  summary       String?
+  confidence    String?
+  modelName     String?
+  promptVersion String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model SignalImportDraft {
+  id             String   @id @default(cuid())
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceType     String
+  sourceName     String
+  fileName       String?
+  headers        String
+  previewRows    String
+  rows           String
+  guessedMapping String
+  status         String   @default("preview")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }

@@ -1,34 +1,38 @@
-import OpenAI from "openai";
 import {
   HYPOTHESES_SYSTEM,
   SURVEY_SYSTEM,
   ANALYSIS_SYSTEM,
   PRD_SYSTEM,
   CODING_PROMPT_SYSTEM,
+  PUBLIC_COMMENT_ANALYSIS_SYSTEM,
   hypothesesUserPrompt,
   surveyUserPrompt,
   analysisUserPrompt,
   mvpFeaturesUserPrompt,
   prdUserPrompt,
   codingPromptUserPrompt,
+  publicCommentAnalysisUserPrompt,
+  evidenceBoardSummaryPrompt,
   PROMPT_VERSION,
 } from "./prompts";
-
-const openai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
-
-const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+import { getAiClient } from "./provider";
+import {
+  EMPTY_PUBLIC_COMMENT_ANALYSIS,
+  normalizePublicCommentAnalysis,
+  safeParseAiJson,
+} from "@/lib/signals/analysis";
+import type { PublicCommentAnalysis } from "@/lib/signals/types";
 
 async function chatJson<T>(
   system: string,
   user: string,
   fallback: T
 ): Promise<{ data: T; modelName: string }> {
-  if (!openai) {
+  const { client, model, label } = getAiClient();
+  if (!client) {
     return { data: fallback, modelName: "mock" };
   }
-  const res = await openai.chat.completions.create({
+  const res = await client.chat.completions.create({
     model,
     messages: [
       { role: "system", content: system + "\nRespond with valid JSON only." },
@@ -39,7 +43,38 @@ async function chatJson<T>(
   });
   const text = res.choices[0]?.message?.content ?? "{}";
   const parsed = JSON.parse(text) as T;
-  return { data: parsed, modelName: model };
+  return { data: parsed, modelName: label };
+}
+
+async function chatJsonSafe<T>(
+  system: string,
+  user: string,
+  fallback: T
+): Promise<{ data: T; modelName: string; rawOutput: string }> {
+  const { client, model, label } = getAiClient();
+  if (!client) {
+    return { data: fallback, modelName: "mock", rawOutput: JSON.stringify(fallback) };
+  }
+  try {
+    const res = await client.chat.completions.create({
+      model,
+      messages: [
+        { role: "system", content: system + "\nRespond with valid JSON only." },
+        { role: "user", content: user },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.4,
+    });
+    const rawOutput = res.choices[0]?.message?.content ?? "{}";
+    return {
+      data: safeParseAiJson<T>(rawOutput, fallback),
+      modelName: label,
+      rawOutput,
+    };
+  } catch (error) {
+    const rawOutput = error instanceof Error ? error.message : "AI request failed";
+    return { data: fallback, modelName: `${label}:fallback`, rawOutput };
+  }
 }
 
 async function chatMarkdown(
@@ -47,10 +82,11 @@ async function chatMarkdown(
   user: string,
   fallback: string
 ): Promise<{ data: string; modelName: string }> {
-  if (!openai) {
+  const { client, model, label } = getAiClient();
+  if (!client) {
     return { data: fallback, modelName: "mock" };
   }
-  const res = await openai.chat.completions.create({
+  const res = await client.chat.completions.create({
     model,
     messages: [
       { role: "system", content: system },
@@ -60,7 +96,7 @@ async function chatMarkdown(
   });
   return {
     data: res.choices[0]?.message?.content ?? fallback,
-    modelName: model,
+    modelName: label,
   };
 }
 
@@ -219,7 +255,8 @@ export async function generateMvpFeatures(analysis: unknown) {
 export async function generatePrd(
   project: { title: string; ideaDescription: string },
   analysis: unknown,
-  mvpFeatures: unknown
+  mvpFeatures: unknown,
+  signalContext?: unknown
 ) {
   const fallback = `# PRD: ${project.title}
 
@@ -245,13 +282,13 @@ Collaboration, enterprise features, complex analytics.
 `;
   const result = await chatMarkdown(
     PRD_SYSTEM,
-    prdUserPrompt(project, analysis, mvpFeatures),
+    prdUserPrompt(project, analysis, mvpFeatures, signalContext),
     fallback
   );
   return { prd: result.data, modelName: result.modelName, promptVersion: PROMPT_VERSION };
 }
 
-export async function generateCodingPrompt(prd: string) {
+export async function generateCodingPrompt(prd: string, signalContext?: unknown) {
   const fallback = `# Cursor / Claude Code — Development Prompt
 
 ## Project Goal
@@ -273,8 +310,84 @@ ${prd}
 `;
   const result = await chatMarkdown(
     CODING_PROMPT_SYSTEM,
-    codingPromptUserPrompt(prd),
+    codingPromptUserPrompt(prd, "Next.js, TypeScript, Tailwind CSS, Prisma, SQLite", signalContext),
     fallback
   );
   return { prompt: result.data, modelName: result.modelName, promptVersion: PROMPT_VERSION };
+}
+
+export async function analyzePublicComments(
+  project: Parameters<typeof publicCommentAnalysisUserPrompt>[0],
+  source: Parameters<typeof publicCommentAnalysisUserPrompt>[1],
+  comments: Parameters<typeof publicCommentAnalysisUserPrompt>[2]
+) {
+  const fallback: PublicCommentAnalysis = {
+    ...EMPTY_PUBLIC_COMMENT_ANALYSIS,
+    summary:
+      comments.length > 0
+        ? `Imported ${comments.length} comments. Configure an AI provider to extract pain patterns.`
+        : EMPTY_PUBLIC_COMMENT_ANALYSIS.summary,
+    confidence: comments.length >= 20 ? "medium" : "low",
+  };
+  const result = await chatJsonSafe<PublicCommentAnalysis>(
+    PUBLIC_COMMENT_ANALYSIS_SYSTEM,
+    publicCommentAnalysisUserPrompt(project, source, comments),
+    fallback
+  );
+  return {
+    analysis: normalizePublicCommentAnalysis(result.data),
+    rawOutput: result.rawOutput,
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+  };
+}
+
+export type EvidenceBoardSummary = {
+  demand_strength: "low" | "medium" | "medium_high" | "high";
+  main_evidence: string[];
+  risks: string[];
+  conflicts: string[];
+  recommended_next_steps: string[];
+  mvp_implications: string[];
+  summary: string;
+};
+
+export async function summarizeEvidenceBoard(input: Parameters<typeof evidenceBoardSummaryPrompt>[0]) {
+  const fallback: EvidenceBoardSummary = {
+    demand_strength: "medium",
+    main_evidence: [],
+    risks: ["Evidence is still directional; collect more target-user signals."],
+    conflicts: [],
+    recommended_next_steps: ["Collect more evidence from the target segment."],
+    mvp_implications: ["Keep MVP scope narrow until stronger evidence appears."],
+    summary:
+      "Evidence is not sufficient for a definitive conclusion. Treat this as a directional validation summary.",
+  };
+  const result = await chatJsonSafe<EvidenceBoardSummary>(
+    PUBLIC_COMMENT_ANALYSIS_SYSTEM,
+    evidenceBoardSummaryPrompt(input),
+    fallback
+  );
+  return {
+    summary: {
+      ...fallback,
+      ...result.data,
+      main_evidence: Array.isArray(result.data.main_evidence)
+        ? result.data.main_evidence.map(String)
+        : [],
+      risks: Array.isArray(result.data.risks) ? result.data.risks.map(String) : fallback.risks,
+      conflicts: Array.isArray(result.data.conflicts)
+        ? result.data.conflicts.map(String)
+        : [],
+      recommended_next_steps: Array.isArray(result.data.recommended_next_steps)
+        ? result.data.recommended_next_steps.map(String)
+        : fallback.recommended_next_steps,
+      mvp_implications: Array.isArray(result.data.mvp_implications)
+        ? result.data.mvp_implications.map(String)
+        : fallback.mvp_implications,
+    },
+    rawOutput: result.rawOutput,
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+  };
 }

@@ -1,4 +1,4 @@
-export const PROMPT_VERSION = "mvp-v0.1";
+export const PROMPT_VERSION = "mvp-v0.2-lite";
 
 export const HYPOTHESES_SYSTEM = `You are a product consultant specializing in early-stage validation, user research, and MVP design.
 Your job is not to encourage blind development, but to identify the riskiest assumptions in a product idea.
@@ -17,6 +17,12 @@ export const PRD_SYSTEM = `You are a senior product manager. Generate a PRD suit
 
 export const CODING_PROMPT_SYSTEM = `You are a technical PM skilled with Cursor, Claude Code, and AI coding agents.
 Convert the PRD into an executable development prompt for AI coding tools. Output Markdown.`;
+
+export const PUBLIC_COMMENT_ANALYSIS_SYSTEM = `You are a strict product validation analyst.
+Analyze public comments, competitor reviews, and community discussions as demand evidence.
+Do not scrape or assume external facts. Use only the provided comments.
+Separate real pain signals from noise, feature wishlists, and vague opinions.
+Output structured JSON only.`;
 
 export function hypothesesUserPrompt(project: {
   title: string;
@@ -88,7 +94,8 @@ Analysis: ${JSON.stringify(analysis)}`;
 export function prdUserPrompt(
   project: { title: string; ideaDescription: string },
   analysis: unknown,
-  mvpFeatures: unknown
+  mvpFeatures: unknown,
+  signalContext?: unknown
 ) {
   return `Generate a PRD in Markdown for:
 
@@ -96,17 +103,104 @@ Product: ${project.title}
 Idea: ${project.ideaDescription}
 Analysis: ${JSON.stringify(analysis)}
 MVP priorities: ${JSON.stringify(mvpFeatures)}
+Additional demand signals: ${signalContext ? JSON.stringify(signalContext) : "None"}
 
-Include: background, target users, core problem, MVP goals, user stories, scope, pages, flows, data model suggestions, non-functional requirements, out of scope, acceptance criteria, future iterations.`;
+Requirements:
+- Decide MVP scope using both survey feedback and public pain signals when available.
+- Do not put low_priority_noise into the MVP scope.
+- If survey feedback and public comments conflict, call out the risk explicitly.
+- Explain why key MVP features are included and why deferred features are excluded.
+
+Include: background, target users, core problem, evidence summary, MVP goals, user stories, scope, pages, flows, data model suggestions, non-functional requirements, out of scope, acceptance criteria, future iterations.`;
 }
 
-export function codingPromptUserPrompt(prd: string, techStack = "Next.js, TypeScript, Tailwind CSS, Prisma, SQLite") {
+export function codingPromptUserPrompt(
+  prd: string,
+  techStack = "Next.js, TypeScript, Tailwind CSS, Prisma, SQLite",
+  signalContext?: unknown
+) {
   return `Convert this PRD into a Cursor/Claude Code development prompt (Markdown).
 
 PRD:
 ${prd}
 
+Demand validation context:
+${signalContext ? JSON.stringify(signalContext) : "None"}
+
 Preferred stack: ${techStack}
 
-Include: project goal, tech stack, page list, tables, APIs, core flows, UI style, build order, do-not-build list, acceptance criteria, phased prompts.`;
+Requirements:
+- Make it clear why the selected MVP features should be built.
+- Include a do-not-build section based on low-priority noise and weak evidence.
+- If survey and public comments conflict, preserve that as a product risk.
+- Keep the implementation prompt phased and executable.
+
+Include: project goal, evidence-informed MVP rationale, tech stack, page list, tables, APIs, core flows, UI style, build order, do-not-build list, acceptance criteria, phased prompts.`;
 }
+
+export function publicCommentAnalysisUserPrompt(
+  project: {
+    title: string;
+    ideaDescription: string;
+    targetUsers?: string | null;
+    currentAlternatives?: string | null;
+  },
+  source: { type: string; name: string },
+  comments: {
+    content: string;
+    author?: string | null;
+    rating?: number | null;
+    sourceName?: string | null;
+  }[]
+) {
+  return `Analyze these public/competitor/community comments as demand validation evidence.
+
+Product: ${project.title}
+Idea: ${project.ideaDescription}
+Target users: ${project.targetUsers ?? "Not specified"}
+Known alternatives: ${project.currentAlternatives ?? "Not specified"}
+Source type: ${source.type}
+Source name: ${source.name}
+Comment count: ${comments.length}
+Comments: ${JSON.stringify(comments.slice(0, 200))}
+
+Return JSON with exactly these top-level fields:
+{
+  "pain_points": [{ "theme": string, "evidence_count": number, "quotes": string[], "severity": "low|medium|high" }],
+  "feature_requests": [{ "feature": string, "evidence_count": number, "quotes": string[] }],
+  "switching_signals": [{ "signal": string, "evidence_count": number, "quotes": string[] }],
+  "pricing_objections": [{ "objection": string, "evidence_count": number, "quotes": string[] }],
+  "mvp_opportunities": [{ "opportunity": string, "rationale": string }],
+  "low_priority_noise": [{ "theme": string, "reason": string }],
+  "summary": string,
+  "confidence": "low|medium|medium_high|high",
+  "next_steps": string[]
+}`;
+}
+
+export function evidenceBoardSummaryPrompt(input: {
+  project: { title: string; ideaDescription: string; targetUsers?: string | null };
+  surveySignal: unknown;
+  publicCommentSignal: unknown;
+}) {
+  return `Summarize the demand evidence board for this product.
+
+Project: ${input.project.title}
+Idea: ${input.project.ideaDescription}
+Target users: ${input.project.targetUsers ?? "Not specified"}
+Survey signal: ${JSON.stringify(input.surveySignal)}
+Public comment signal: ${JSON.stringify(input.publicCommentSignal)}
+
+Return JSON:
+{
+  "demand_strength": "low|medium|medium_high|high",
+  "main_evidence": string[],
+  "risks": string[],
+  "conflicts": string[],
+  "recommended_next_steps": string[],
+  "mvp_implications": string[],
+  "summary": string
+}`;
+}
+
+export const multiSignalSummaryUserPrompt = evidenceBoardSummaryPrompt;
