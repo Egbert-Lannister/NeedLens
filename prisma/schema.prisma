@@ -47,6 +47,7 @@ model Project {
   searchDemandSignals SearchDemandSignal[]
   extractedContents   ExtractedContent[]
   alternativeSignals  AlternativeSignal[]
+  validationRuns      ValidationRun[]
 }
 
 model Hypothesis {
@@ -280,4 +281,59 @@ model AlternativeSignal {
   painLevel    String?
   evidence     String?
   createdAt    DateTime @default(now())
+}
+
+model ValidationRun {
+  id                String          @id @default(cuid())
+  projectId         String
+  project           Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status            String          @default("pending")
+  currentStage      String          @default("planning")
+  objective         String
+  githubRepoUrl     String?
+  config            String          @default("{}")
+  result            String?
+  error             String?
+  approvalStatus    String          @default("not_requested")
+  startedAt         DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  steps             AgentStep[]
+  decisions         AgentDecision[]
+}
+
+model AgentStep {
+  id          String        @id @default(cuid())
+  runId       String
+  run         ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  sequence    Int
+  stage       String
+  tool        String
+  status      String        @default("pending")
+  input       String        @default("{}")
+  output      String?
+  error       String?
+  retryCount  Int           @default(0)
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([runId, sequence])
+  @@index([runId, status])
+}
+
+model AgentDecision {
+  id               String        @id @default(cuid())
+  runId            String
+  run              ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  decision         String
+  rationale        String
+  confidence       String?
+  evidenceIds      String        @default("[]")
+  requiresApproval Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+
+  @@index([runId, createdAt])
 }

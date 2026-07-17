@@ -8,7 +8,11 @@ Need2Code is an AI-powered **multi-signal demand validation workspace** for indi
 
 ## Current Version
 
-**Need2Code v0.3-beta stable**
+**Need2Code v0.4-agent-alpha**
+
+The v0.3-beta multi-signal workflow remains stable. v0.4-agent-alpha adds a bounded,
+resumable Validation Agent that automates discovery, extraction, evidence synthesis,
+and—after an explicit approval checkpoint—PRD and coding-prompt generation.
 
 Questionnaire validation, manual public-signal import, automated market discovery, URL extraction, GitHub issues, alternative-signal detection, evidence board, and multi-signal PRD / coding prompts are implemented and suitable for **real-case testing and small-scale demos**.
 
@@ -28,12 +32,15 @@ Questionnaire validation, manual public-signal import, automated market discover
 | **Evidence board** | Multi-signal cards, AI overall judgment, quality hints per signal type |
 | **Multi-signal PRD** | PRD generation informed by survey + public pains + discovery signals |
 | **Multi-signal Cursor / Claude Code prompt** | Coding prompt generation from combined evidence |
+| **Validation Agent (alpha)** | Bounded orchestration, persistent steps, retry/resume, automatic source selection, Evidence Board approval checkpoint |
 
 Need2Code is **not** a generic form builder. The outcome is a **build / don’t-build decision** and an **executable dev brief**, not just charts or exports.
 
 ## Current Validation Status
 
-Need2Code is at **v0.3-beta stable**. **v0.3-beta validation is complete** (Case 01 + Case 05).
+The validated product baseline is **v0.3-beta stable**. **v0.3-beta validation is complete**
+(Case 01 + Case 05); the Validation Agent is an **alpha orchestration layer** on top of
+that baseline and is not yet production validated.
 
 | Case | Status | Conclusion |
 |------|--------|------------|
@@ -42,7 +49,8 @@ Need2Code is at **v0.3-beta stable**. **v0.3-beta validation is complete** (Case
 
 **Strongest wedge:** GitHub Issues → AI triage → Evidence Board → Roadmap / PRD → `patch_existing` Cursor Prompt
 
-**Next step:** **Limited maintainer alpha** (target 3–5 participants) — **not** more feature expansion.
+**Next step:** **Limited maintainer alpha** (target 3–5 participants), including
+comparison of the manual workflow against the new bounded Validation Agent.
 
 Alpha materials: [Maintainer Alpha Plan](docs/Need2Code_Maintainer_Alpha_Plan.md) · [Session Template](docs/alpha/Maintainer_Alpha_Session_Template.md) · [Outreach](docs/alpha/Maintainer_Alpha_Outreach.md)
 
@@ -214,6 +222,7 @@ docs/                     # Version guides, QA, case templates
 | [cases/Case_01_Need2Code_Meta_Validation.md](docs/cases/Case_01_Need2Code_Meta_Validation.md) | Case 01 meta validation + H4 comparison (complete) |
 | [cases/Case_05_Developer_Maintainer_Tool.md](docs/cases/Case_05_Developer_Maintainer_Tool.md) | Case 05 developer / maintainer tool validation (complete) |
 | [Need2Code_Version_Upgrade_Full_Roadmap.md](docs/Need2Code_Version_Upgrade_Full_Roadmap.md) | Full version roadmap |
+| [Need2Code_Validation_Agent_Spec.md](docs/Need2Code_Validation_Agent_Spec.md) | Validation Agent architecture, state machine, budgets, and approval rules |
 | [Need2Code_Product_Development_Doc.md](docs/Need2Code_Product_Development_Doc.md) | PRD, data model, API |
 | [Need2Code_Product_Guide.md](docs/Need2Code_Product_Guide.md) | Product guide (Chinese) |
 

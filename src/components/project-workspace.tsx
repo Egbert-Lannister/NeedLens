@@ -12,6 +12,7 @@ import { getProjectStatusLabel } from "@/i18n";
 import { PublicSignalPanel } from "@/components/signals/PublicSignalPanel";
 import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
 import { MarketSignalDiscoveryPanel } from "@/components/discovery/MarketSignalDiscoveryPanel";
+import { ValidationAgentPanel } from "@/components/agent/ValidationAgentPanel";
 
 type Hypothesis = {
   id?: string;
@@ -66,6 +67,7 @@ const TAB_KEYS = [
   "survey",
   "responses",
   "analysis",
+  "agent",
   "discovery",
   "publicSignals",
   "evidenceBoard",
@@ -830,6 +832,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
               problemStatement: project.problemStatement,
               currentAlternatives: project.currentAlternatives,
             }}
+          />
+        )}
+
+        {tab === "agent" && (
+          <ValidationAgentPanel
+            projectId={projectId}
+            projectTitle={project.title}
           />
         )}
 
