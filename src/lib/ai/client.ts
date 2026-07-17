@@ -5,6 +5,11 @@ import {
   PRD_SYSTEM,
   CODING_PROMPT_SYSTEM,
   PUBLIC_COMMENT_ANALYSIS_SYSTEM,
+  DISCOVERY_KEYWORD_GENERATION_SYSTEM,
+  DISCOVERY_SOURCE_RANKING_SYSTEM,
+  DISCOVERY_SEARCH_DEMAND_SYSTEM,
+  ALTERNATIVE_SIGNAL_EXTRACTION_SYSTEM,
+  MAINTAINER_HYPOTHESES_SYSTEM,
   hypothesesUserPrompt,
   surveyUserPrompt,
   analysisUserPrompt,
@@ -13,15 +18,41 @@ import {
   codingPromptUserPrompt,
   publicCommentAnalysisUserPrompt,
   evidenceBoardSummaryPrompt,
+  discoveryKeywordGenerationUserPrompt,
+  discoverySourceRankingUserPrompt,
+  discoverySearchDemandUserPrompt,
+  alternativeSignalExtractionUserPrompt,
   PROMPT_VERSION,
 } from "./prompts";
-import { getAiClient } from "./provider";
+import {
+  NEED2CODE_EXISTING_FILE_TREE,
+  buildPatchExistingCodingPromptFallback,
+  normalizePatchExistingPrompt,
+} from "./codebase-context";
+import {
+  getGenericHypothesesFallback,
+  getGenericEvidenceBoardNextStepsFallback,
+  getMaintainerEvidenceBoardNextStepsFallback,
+  getMaintainerHypothesesFallback,
+  isMaintainerScenario,
+} from "@/lib/signals/scenario-detection";
 import {
   EMPTY_PUBLIC_COMMENT_ANALYSIS,
   normalizePublicCommentAnalysis,
   safeParseAiJson,
 } from "@/lib/signals/analysis";
 import type { PublicCommentAnalysis } from "@/lib/signals/types";
+import {
+  EMPTY_KEYWORD_GROUPS,
+  EMPTY_SEARCH_DEMAND_ANALYSIS,
+  EMPTY_ALTERNATIVE_SIGNAL_ANALYSIS,
+  normalizeKeywordGroups,
+  type DiscoveryKeywordGroups,
+  type RankedSource,
+  type SearchDemandAnalysis,
+  type AlternativeSignalAnalysis,
+} from "@/lib/discovery/discovery-types";
+import { getAiClient } from "./provider";
 
 async function chatJson<T>(
   system: string,
@@ -109,47 +140,12 @@ export type HypothesisItem = {
 };
 
 export async function generateHypotheses(project: Parameters<typeof hypothesesUserPrompt>[0]) {
+  const maintainer = isMaintainerScenario(project);
   const fallback: { hypotheses: HypothesisItem[] } = {
-    hypotheses: [
-      {
-        hypothesis: "Target users experience this problem frequently (not just curiosity).",
-        why_it_matters: "Low frequency means weak retention and payment intent.",
-        validation_method: "Ask how often they faced the problem in the last 30 days.",
-        risk_level: "high",
-        related_questions: ["How many times in the past month did you encounter this?"],
-      },
-      {
-        hypothesis: "Current alternatives are insufficient for the target segment.",
-        why_it_matters: "Strong incumbents reduce willingness to switch.",
-        validation_method: "Ask what they use today and satisfaction level.",
-        risk_level: "high",
-        related_questions: ["What do you use today to solve this?"],
-      },
-      {
-        hypothesis: "Users would pay for a meaningfully better solution.",
-        why_it_matters: "Without payment intent, the product may not sustain.",
-        validation_method: "Ask past spending and price sensitivity.",
-        risk_level: "high",
-        related_questions: ["Have you paid for a similar solution before?"],
-      },
-      {
-        hypothesis: "The MVP can deliver value with a narrow feature set.",
-        why_it_matters: "Scope creep kills early validation.",
-        validation_method: "Ask which single outcome matters most.",
-        risk_level: "medium",
-        related_questions: ["If we could only fix one thing, what would it be?"],
-      },
-      {
-        hypothesis: "Respondents match the intended target user profile.",
-        why_it_matters: "Wrong audience invalidates conclusions.",
-        validation_method: "Screen with role/background questions.",
-        risk_level: "medium",
-        related_questions: ["Which best describes your current situation?"],
-      },
-    ],
+    hypotheses: maintainer ? getMaintainerHypothesesFallback() : getGenericHypothesesFallback(),
   };
   const result = await chatJson<{ hypotheses?: HypothesisItem[] } & { items?: HypothesisItem[] }>(
-    HYPOTHESES_SYSTEM,
+    maintainer ? MAINTAINER_HYPOTHESES_SYSTEM : HYPOTHESES_SYSTEM,
     hypothesesUserPrompt(project),
     fallback
   );
@@ -256,7 +252,8 @@ export async function generatePrd(
   project: { title: string; ideaDescription: string },
   analysis: unknown,
   mvpFeatures: unknown,
-  signalContext?: unknown
+  signalContext?: unknown,
+  options?: { hasSurveyAnalysis?: boolean }
 ) {
   const fallback = `# PRD: ${project.title}
 
@@ -282,14 +279,24 @@ Collaboration, enterprise features, complex analytics.
 `;
   const result = await chatMarkdown(
     PRD_SYSTEM,
-    prdUserPrompt(project, analysis, mvpFeatures, signalContext),
+    prdUserPrompt(project, analysis, mvpFeatures, signalContext, options),
     fallback
   );
   return { prd: result.data, modelName: result.modelName, promptVersion: PROMPT_VERSION };
 }
 
-export async function generateCodingPrompt(prd: string, signalContext?: unknown) {
-  const fallback = `# Cursor / Claude Code — Development Prompt
+export async function generateCodingPrompt(
+  prd: string,
+  signalContext?: unknown,
+  options?: { developmentMode?: "greenfield" | "patch_existing" }
+) {
+  const developmentMode = options?.developmentMode ?? "patch_existing";
+  const fallback =
+    developmentMode === "patch_existing"
+      ? buildPatchExistingCodingPromptFallback(prd)
+      : `# Cursor / Claude Code — Development Prompt
+
+development_mode: greenfield
 
 ## Project Goal
 Build MVP per PRD below.
@@ -310,10 +317,22 @@ ${prd}
 `;
   const result = await chatMarkdown(
     CODING_PROMPT_SYSTEM,
-    codingPromptUserPrompt(prd, "Next.js, TypeScript, Tailwind CSS, Prisma, SQLite", signalContext),
+    codingPromptUserPrompt(
+      prd,
+      "Next.js 15 App Router, TypeScript, Tailwind CSS 4, Prisma, SQLite, NextAuth",
+      signalContext,
+      {
+        developmentMode,
+        existingFileTree: NEED2CODE_EXISTING_FILE_TREE,
+      }
+    ),
     fallback
   );
-  return { prompt: result.data, modelName: result.modelName, promptVersion: PROMPT_VERSION };
+  const prompt =
+    developmentMode === "patch_existing"
+      ? normalizePatchExistingPrompt(result.data)
+      : result.data;
+  return { prompt, modelName: result.modelName, promptVersion: PROMPT_VERSION };
 }
 
 export async function analyzePublicComments(
@@ -353,15 +372,25 @@ export type EvidenceBoardSummary = {
 };
 
 export async function summarizeEvidenceBoard(input: Parameters<typeof evidenceBoardSummaryPrompt>[0]) {
+  const maintainer = isMaintainerScenario(input.project);
+  const nextStepsFallback = maintainer
+    ? getMaintainerEvidenceBoardNextStepsFallback()
+    : getGenericEvidenceBoardNextStepsFallback();
   const fallback: EvidenceBoardSummary = {
     demand_strength: "medium",
     main_evidence: [],
     risks: ["Evidence is still directional; collect more target-user signals."],
     conflicts: [],
-    recommended_next_steps: ["Collect more evidence from the target segment."],
-    mvp_implications: ["Keep MVP scope narrow until stronger evidence appears."],
-    summary:
-      "Evidence is not sufficient for a definitive conclusion. Treat this as a directional validation summary.",
+    recommended_next_steps: nextStepsFallback,
+    mvp_implications: maintainer
+      ? [
+          "Directional signal only — validate with maintainers before expanding GitHub/triage scope.",
+          "Prefer incremental improvements to existing import, evidence board, and PRD/Prompt flows.",
+        ]
+      : ["Keep MVP scope narrow until stronger evidence appears."],
+    summary: maintainer
+      ? "Evidence is directional for a GitHub/maintainer validation workflow. Treat this as a validation summary — not a build-go decision."
+      : "Evidence is not sufficient for a definitive conclusion. Treat this as a directional validation summary.",
   };
   const result = await chatJsonSafe<EvidenceBoardSummary>(
     PUBLIC_COMMENT_ANALYSIS_SYSTEM,
@@ -389,5 +418,140 @@ export async function summarizeEvidenceBoard(input: Parameters<typeof evidenceBo
     rawOutput: result.rawOutput,
     modelName: result.modelName,
     promptVersion: PROMPT_VERSION,
+  };
+}
+
+export async function generateDiscoveryKeywords(
+  project: Parameters<typeof discoveryKeywordGenerationUserPrompt>[0]
+) {
+  const fallback = {
+    ...EMPTY_KEYWORD_GROUPS,
+    problem_keywords: ["how to solve this problem", "常见痛点"],
+    tool_keywords: [`${project.title} tool`, "AI tool for this problem"],
+    alternative_keywords: ["alternative solution", "现有替代方案"],
+    competitor_keywords: ["competitor product", "similar product"],
+    community_keywords: ["reddit recommendation", "社区讨论"],
+    english_keywords: ["best tool for", "how to fix"],
+  };
+  const result = await chatJsonSafe<DiscoveryKeywordGroups>(
+    DISCOVERY_KEYWORD_GENERATION_SYSTEM,
+    discoveryKeywordGenerationUserPrompt(project),
+    fallback
+  );
+  return {
+    keywords: normalizeKeywordGroups(result.data),
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+  };
+}
+
+export async function rankDiscoveredSources(
+  project: Parameters<typeof discoverySourceRankingUserPrompt>[0],
+  sources: Parameters<typeof discoverySourceRankingUserPrompt>[1]
+) {
+  const fallback = {
+    ranked_sources: sources.slice(0, 20).map((source, index) => ({
+      url: source.url,
+      relevance_score: Math.max(0.2, 0.85 - index * 0.03),
+      source_type: "search_result" as const,
+      reason: "Fallback ranking based on search order.",
+    })),
+  };
+  const result = await chatJsonSafe<{ ranked_sources?: RankedSource[] }>(
+    DISCOVERY_SOURCE_RANKING_SYSTEM,
+    discoverySourceRankingUserPrompt(project, sources),
+    fallback
+  );
+  const rankedSources = Array.isArray(result.data.ranked_sources)
+    ? result.data.ranked_sources
+    : fallback.ranked_sources;
+  return {
+    rankedSources,
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+    rawOutput: result.rawOutput,
+  };
+}
+
+export async function analyzeSearchDemand(
+  input: Parameters<typeof discoverySearchDemandUserPrompt>[0]
+) {
+  const fallback: SearchDemandAnalysis = {
+    ...EMPTY_SEARCH_DEMAND_ANALYSIS,
+    summary:
+      "Search demand analysis fallback. Configure AI provider for richer keyword intent analysis.",
+    search_demand_signals: [
+      {
+        keyword: "related problem search",
+        intent: "problem",
+        strength: "low",
+        source: "fallback",
+        evidence: "Preliminary clue only; not proof of demand.",
+      },
+    ],
+  };
+  const result = await chatJsonSafe<SearchDemandAnalysis>(
+    DISCOVERY_SEARCH_DEMAND_SYSTEM,
+    discoverySearchDemandUserPrompt(input),
+    fallback
+  );
+  return {
+    analysis: {
+      ...fallback,
+      ...result.data,
+      search_demand_signals: Array.isArray(result.data.search_demand_signals)
+        ? result.data.search_demand_signals
+        : fallback.search_demand_signals,
+      content_opportunities: Array.isArray(result.data.content_opportunities)
+        ? result.data.content_opportunities.map(String)
+        : [],
+      seo_opportunities: Array.isArray(result.data.seo_opportunities)
+        ? result.data.seo_opportunities.map(String)
+        : [],
+      summary: String(result.data.summary ?? fallback.summary),
+    },
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+    rawOutput: result.rawOutput,
+  };
+}
+
+export async function extractAlternativeSignals(
+  input: Parameters<typeof alternativeSignalExtractionUserPrompt>[0]
+) {
+  const fallback: AlternativeSignalAnalysis = {
+    ...EMPTY_ALTERNATIVE_SIGNAL_ANALYSIS,
+    summary: "Alternative signal extraction fallback. Configure AI provider for richer analysis.",
+    alternative_signals: [
+      {
+        description: "Users may be solving this with manual workarounds or generic tools.",
+        tool_or_method: "Manual process / generic tool",
+        pain_level: "medium",
+        evidence: "Fallback signal from limited evidence.",
+        source: "fallback",
+      },
+    ],
+  };
+  const result = await chatJsonSafe<AlternativeSignalAnalysis>(
+    ALTERNATIVE_SIGNAL_EXTRACTION_SYSTEM,
+    alternativeSignalExtractionUserPrompt(input),
+    fallback
+  );
+  return {
+    analysis: {
+      ...fallback,
+      ...result.data,
+      alternative_signals: Array.isArray(result.data.alternative_signals)
+        ? result.data.alternative_signals
+        : fallback.alternative_signals,
+      risks: Array.isArray(result.data.risks) ? result.data.risks.map(String) : [],
+      next_steps: Array.isArray(result.data.next_steps)
+        ? result.data.next_steps.map(String)
+        : [],
+      summary: String(result.data.summary ?? fallback.summary),
+    },
+    modelName: result.modelName,
+    promptVersion: PROMPT_VERSION,
+    rawOutput: result.rawOutput,
   };
 }

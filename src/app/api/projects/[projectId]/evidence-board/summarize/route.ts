@@ -9,6 +9,12 @@ import {
   EMPTY_PUBLIC_COMMENT_ANALYSIS,
   normalizePublicCommentAnalysis,
 } from "@/lib/signals/analysis";
+import { EMPTY_SEARCH_DEMAND_ANALYSIS } from "@/lib/discovery/discovery-types";
+import { getLatestAlternativeAnalysis } from "@/lib/discovery/alternative-extractor";
+import {
+  buildGithubIssuesSignalForSummarize,
+  buildGithubReposAggregation,
+} from "@/lib/signals/github-aggregation";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -39,6 +45,15 @@ export async function POST(_req: Request, { params }: Params) {
     orderBy: { createdAt: "desc" },
     include: { source: { include: { _count: { select: { publicComments: true } } } } },
   });
+  const searchDemandInsight = await prisma.validationInsight.findFirst({
+    where: { projectId, type: "search_demand_analysis" },
+    orderBy: { createdAt: "desc" },
+  });
+  const searchDemandCount = await prisma.searchDemandSignal.count({ where: { projectId } });
+  const extractedCount = await prisma.extractedContent.count({ where: { projectId } });
+  const alternativeCount = await prisma.alternativeSignal.count({ where: { projectId } });
+  const githubAggregation = await buildGithubReposAggregation(projectId);
+  const alternativeAnalysis = await getLatestAlternativeAnalysis(projectId);
 
   const surveySignal = {
     response_count: latestSurvey?._count.responses ?? 0,
@@ -57,11 +72,43 @@ export async function POST(_req: Request, { params }: Params) {
         ),
       }
     : null;
+  const searchDemandSignal =
+    searchDemandInsight || searchDemandCount > 0
+      ? {
+          signal_count: searchDemandCount,
+          analysis: searchDemandInsight
+            ? parseJson(searchDemandInsight.content, EMPTY_SEARCH_DEMAND_ANALYSIS)
+            : null,
+          disclaimer:
+            "Search demand signals are preliminary market clues and should not outweigh survey or direct user feedback.",
+        }
+      : null;
+  const extractedContentSignal =
+    extractedCount > 0
+      ? {
+          page_count: extractedCount,
+          disclaimer: "Marketing pages are not user pain proof.",
+        }
+      : null;
+  const githubIssuesSignal = githubAggregation
+    ? buildGithubIssuesSignalForSummarize(githubAggregation)
+    : null;
+  const alternativeSignal =
+    alternativeCount > 0 || alternativeAnalysis
+      ? {
+          signal_count: alternativeCount,
+          analysis: alternativeAnalysis,
+        }
+      : null;
 
   const result = await summarizeEvidenceBoard({
     project,
     surveySignal,
     publicCommentSignal,
+    searchDemandSignal,
+    extractedContentSignal,
+    githubIssuesSignal,
+    alternativeSignal,
   });
 
   const insight = await prisma.validationInsight.create({

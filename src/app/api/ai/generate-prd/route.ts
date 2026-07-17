@@ -3,8 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { generatePrd } from "@/lib/ai/client";
-import { parseJson } from "@/lib/utils";
-import { getLatestSignalContext } from "@/lib/signals/context";
+import { getPrdGenerationInputs } from "@/lib/signals/prd-inputs";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -22,28 +21,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
   }
 
-  const analysisOut = await prisma.aiOutput.findFirst({
-    where: { projectId, type: "analysis_report" },
-    orderBy: { createdAt: "desc" },
-  });
-  const mvpOut = await prisma.aiOutput.findFirst({
-    where: { projectId, type: "mvp_features" },
-    orderBy: { createdAt: "desc" },
-  });
-
-  if (!analysisOut) {
-    return NextResponse.json({ error: "Generate analysis first" }, { status: 400 });
+  const inputs = await getPrdGenerationInputs(projectId, project);
+  if (!inputs) {
+    return NextResponse.json(
+      {
+        error:
+          "Generate survey analysis first, or collect public/discovery signals on the evidence board before generating PRD.",
+      },
+      { status: 400 }
+    );
   }
 
-  const analysis = parseJson(analysisOut.content, {});
-  const mvpFeatures = mvpOut ? parseJson(mvpOut.content, {}) : {};
-  const signalContext = await getLatestSignalContext(projectId);
+  const { analysis, mvpFeatures, signalContext, hasSurveyAnalysis } = inputs;
 
   const { prd, modelName, promptVersion } = await generatePrd(
     project,
     analysis,
     mvpFeatures,
-    signalContext ?? undefined
+    signalContext ?? undefined,
+    { hasSurveyAnalysis }
   );
 
   await prisma.aiOutput.create({
@@ -61,5 +57,5 @@ export async function POST(req: Request) {
     data: { status: "prd_generated" },
   });
 
-  return NextResponse.json({ prd });
+  return NextResponse.json({ prd, has_survey_analysis: hasSurveyAnalysis });
 }

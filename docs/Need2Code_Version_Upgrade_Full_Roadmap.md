@@ -2,15 +2,21 @@
 
 > 文件类型：Version Upgrade / 产品升级规划  
 > 产品名称：Need2Code / 问需 Code  
-> 当前版本：MVP v0.1-alpha  
+> 当前版本：**v0.3-beta stable**（已完成 v0.1-alpha → v0.2-lite → v0.2-beta → v0.3-lite → v0.3-beta + P0 fixes + Prompt polish）  
+> **当前阶段：Ready for limited maintainer alpha — P0 polish complete；目标 3–5 位 maintainer 试用**  
+> **下一优先级：Maintainer alpha trials（非功能开发）→ 通过 Decision Gate 后再评估生产化**  
+> v0.4 用户访谈分析：**暂缓**  
+> v0.3-full 多 Provider：**暂不建议**  
 > 目标版本：Full Version / v1.0+  
-> 文档目的：基于当前已完成代码进度，将 Need2Code 从「问卷驱动的需求验证工具」升级为「多信号 AI 需求验证工作台」。
+> 文档目的：基于当前已完成代码进度，将 Need2Code 从「问卷驱动的需求验证工具」升级为「多信号 AI 需求验证工作台」，并以真实案例验证 v0.3-beta 产品价值。
 
 ---
 
 ## 1. 当前版本状态概览
 
-根据当前代码进度，Need2Code 已经完成了 MVP v0.1-alpha 的核心价值闭环：
+根据当前代码进度，Need2Code 已完成以下版本能力：
+
+### v0.1-alpha：问卷验证主链路（已完成）
 
 ```text
 产品想法
@@ -30,9 +36,128 @@ PRD
 Cursor / Claude Code Prompt
 ```
 
+### v0.2-lite：公开评论 / 竞品评论 + 基础证据板（已完成）
+
+```text
+用户粘贴公开评论 / 竞品评论
+  ↓
+用户上传 CSV / Excel 评论数据
+  ↓
+AI 公开痛点分析
+  ↓
+基础需求证据板
+```
+
+### v0.2-beta：多信号综合判断 + PRD / Prompt 链路（已完成）
+
+```text
+导入列映射预览
+  ↓
+证据板 AI 综合判断
+  ↓
+公开痛点信号接入 PRD / Cursor Prompt 生成
+```
+
+### v0.3-lite：市场信号自动发现 + 搜索需求（已完成）
+
+```text
+AI 生成关键词 + Tavily 搜索
+  ↓
+候选来源列表 + 用户勾选确认
+  ↓
+搜索需求自动分析 → 写入证据板
+```
+
+### v0.3-beta：URL 抽取 + GitHub + 替代方案（已完成）
+
+```text
+Firecrawl URL 正文抽取 → 自动公开痛点分析
+  ↓
+GitHub Issues / Comments 导入 → 自动公开痛点分析
+  ↓
+替代方案自动识别 → 写入证据板
+```
+
+### v0.3-beta polish：体验与数据质量（已完成）
+
+```text
+抽取 / 导入后自动公开痛点分析
+  ↓
+URL / ExtractedContent / PublicComment / GitHub 轻量去重
+  ↓
+证据板信号质量提示（i18n）
+  ↓
+QA Checklist + 用户指南 + 案例测试模板
+```
+
 当前版本可定义为：
 
-> **MVP v0.1-alpha：核心链路已跑通，可本地演示和小范围内测，但尚未达到生产化上线与商业化运营标准。**
+> **v0.3-beta stable：问卷 + 手动多信号 + 自动市场发现 + URL/GitHub/替代方案 + 证据板 + 多信号 PRD/Prompt 已跑通；Case 01 + Case 05 验证已完成（部分成立 / 部分通过）。**
+
+### Case 01 结论（2026-05-25）
+
+Need2Code 的核心差异化 **已经部分成立**。多信号链路确实能让 PRD / Cursor Prompt 比 Direct AI 更可靠，尤其在：
+
+- 证据引用
+- 风险披露
+- 相关性控制（adjacent signal 隔离）
+- patch_existing Cursor Prompt 可执行性
+- 幻觉控制
+
+**H4 七维均分：** Need2Code 4.0 / 5 · Direct AI 1.7 / 5 · **判定：部分成立**
+
+完整记录：[cases/Case_01_Need2Code_Meta_Validation.md](./cases/Case_01_Need2Code_Meta_Validation.md)
+
+**Case 01 限制：** Tavily / Firecrawl 当时未完整补测；全流程耗时高于 Direct AI；仅 1 条内部问卷。
+
+### Case 05 结论（2026-05-25 + multi-repo 复测 2026-05-20）
+
+**判定：部分通过** — GitHub-first path validated across two dev-tool repos with supplemental external corroboration; real maintainer validation remains open.
+
+| 字段 | 结果 |
+|------|------|
+| Repos | lazygit 70 + Bruno 77 = **147 GitHub records across 2 repos** |
+| Multi-repo aggregation | 已修复 — per-repo attribution + cross-repo patterns |
+| Tavily / Firecrawl | 辅助 corroboration；SEO / 403 噪音仍 open |
+| PRD / Prompt | 已收窄为 incremental scope；`patch_existing` |
+| H4 | Need2Code 4.0 vs Direct AI 1.9 |
+
+完整记录：[cases/Case_05_Developer_Maintainer_Tool.md](./cases/Case_05_Developer_Maintainer_Tool.md)
+
+验证总结：[Need2Code_v0.3_beta_Validation_Summary.md](./Need2Code_v0.3_beta_Validation_Summary.md)
+
+**最强 wedge：** GitHub Issues → AI triage → Evidence Board → Roadmap / PRD → patch_existing Cursor Prompt
+
+> Case 01 + Case 05 show that Need2Code’s core value is partially validated. The strongest near-term wedge is GitHub-first validation for developer / maintainer workflows.
+
+### 当前阶段方向（limited maintainer alpha）
+
+> **Ready for limited maintainer alpha.** Alpha P0 polish 已完成；下一阶段 **不是功能开发**，而是邀请 **3–5 位真实 maintainer** 完成试用并记录反馈。
+
+**当前优先级：**
+
+1. **Limited maintainer alpha（3–5 trials）** — 见 [Need2Code_Maintainer_Alpha_Plan.md](./Need2Code_Maintainer_Alpha_Plan.md) · [Outreach](./alpha/Maintainer_Alpha_Outreach.md) · [Session Template](./alpha/Maintainer_Alpha_Session_Template.md)
+2. **Productionization assessment** — 仅当 Validation Summary Decision Gate 全部满足后
+3. 若 alpha 反馈 negative → 继续 polish evidence board / PRD / Prompt；收窄 repo 类型
+
+**暂缓：**
+
+- v0.3-full 多 Provider 抽象（Exa / Brave / SerpApi / DataForSEO）
+- v0.4 访谈模块
+- 落地页测试
+- 付费系统
+- 微信小程序
+- 生产部署
+- PostgreSQL migration（alpha 前非必须）
+
+**原因：** 核心产品价值已部分验证，但 **真实 maintainer 付费意愿与多用户使用** 仍未验证。功能扩展不能替代 alpha 验证。
+
+### 暂缓项
+
+| 版本 | 状态 | 说明 |
+|------|------|------|
+| v0.3-full | **不建议马上做** | 多 Provider 抽象、Exa/Brave/SerpApi 等 — 案例测试未证明价值前不优先 |
+| v0.4 用户访谈分析 | **暂缓** | 待 v0.3-beta 真实案例测试完成后再启动 |
 
 ---
 
@@ -79,6 +204,53 @@ Cursor / Claude Code Prompt
 | 回收数据 CSV 导出 | 已完成 |
 | 分析报告 / PRD / Prompt 下载 Markdown | 已完成 |
 
+### 2.4 v0.2-lite / v0.2-beta 已完成能力
+
+| 模块 | 当前状态 |
+|---|---|
+| 公开评论 / 竞品评论粘贴导入 | 已完成 |
+| 评论 CSV / Excel 导入 | 已完成 |
+| AI 公开痛点分析 | 已完成 |
+| 竞品评论 / 痛点聚类 | 已完成 |
+| 基础需求证据板 | 已完成 |
+| 导入列映射预览 | 已完成（v0.2-beta） |
+| 证据板 AI 综合判断 | 已完成（v0.2-beta） |
+| 公开痛点信号接入 PRD / Coding Prompt | 已完成（v0.2-beta） |
+
+### 2.5 v0.3-lite 已完成能力
+
+| 模块 | 当前状态 |
+|---|---|
+| AI 生成搜索关键词 | 已完成 |
+| Tavily 市场信号搜索 | 已完成 |
+| 候选来源列表 + 用户勾选 | 已完成 |
+| 搜索需求自动分析 | 已完成 |
+| 搜索批次管理与清空 | 已完成 |
+| 搜索需求信号写入证据板 | 已完成 |
+
+### 2.6 v0.3-beta 已完成能力
+
+| 模块 | 当前状态 |
+|---|---|
+| Firecrawl URL 正文抽取 | 已完成 |
+| 抽取后自动公开痛点分析 | 已完成（polish） |
+| GitHub Issues / Comments 导入 | 已完成 |
+| GitHub 导入后自动公开痛点分析 | 已完成 |
+| 替代方案自动识别 | 已完成 |
+| ExtractedContent / AlternativeSignal 模型 | 已完成 |
+| extracted_content / github_issues / alternative_signals 接入证据板 | 已完成 |
+| 新信号接入 PRD / Cursor Prompt | 已完成 |
+
+### 2.7 v0.3-beta polish 已完成能力
+
+| 模块 | 当前状态 |
+|---|---|
+| URL / ExtractedContent / PublicComment 轻量去重 | 已完成 |
+| GitHub 导入轻量去重 | 已完成 |
+| 证据板信号质量提示（中英文 i18n） | 已完成 |
+| v0.3-beta QA Checklist | 已完成 |
+| v0.3-beta 用户指南 / 案例模板 / Demo 案例 | 已完成 |
+
 ---
 
 ## 3. 当前版本主要不足
@@ -106,6 +278,21 @@ Cursor / Claude Code Prompt
 | 微信内 H5 体验 | 需真机测试 | 补齐微信分享、标题、缩略图、输入体验测试 |
 | 失败重试机制 | 较弱 | AI 生成、导入、分析均应支持重试 |
 
+### 3.4 多信号采集体验不足（v0.2 暴露的问题）
+
+v0.2 已支持手动导入公开评论与竞品评论，但仍存在明显体验问题：
+
+| 问题 | 影响 |
+|---|---|
+| 用户需自己搜索评论和竞品 | 操作成本高，难以进入验证流程 |
+| 普通用户拿不到结构化 CSV / Excel | 导入门槛高 |
+| 用户通常无权限从第三方平台导出评论 | 数据源受限 |
+| 用户不知道应搜索哪些关键词 | 搜索需求信号难以系统性发现 |
+| 搜索需求信号依赖手动输入 | 无法自动化发现和分析 |
+| 采集过程太麻烦 | 用户可能无法顺利进入多信号验证 |
+
+**结论：** 下一阶段必须从「用户手动导入信号」升级为「用户输入产品想法 → 系统自动发现市场信号 → 用户确认 → AI 分析」。
+
 ### 3.3 商业化不足
 
 | 模块 | 当前状态 |
@@ -129,9 +316,13 @@ Cursor / Claude Code Prompt
 
 > **结合问卷、访谈、公开评论、竞品、搜索需求、落地页转化、付费意愿和用户行为数据，判断一个产品想法是否值得做，并自动生成 MVP、PRD 和开发 Prompt。**
 
-最终定位：
+最终定位（v0.3 起更新）：
 
-> **Need2Code 是给 Vibe Coding 玩家、独立开发者和早期产品团队使用的 AI 需求验证工作台。它通过多种市场信号判断一个想法是否值得开发，并把验证结果转化为可执行的产品需求和 AI Coding Prompt。**
+> **Need2Code 是给 Vibe Coding 玩家和早期产品团队使用的 AI 多信号需求验证工作台。用户只需要输入一个产品想法，系统会自动发现相关竞品、公开讨论、搜索需求和市场信号，并结合问卷、公开评论、替代方案和用户行为，判断这个想法是否值得做，最终生成 MVP、PRD 和 Cursor / Claude Code Prompt。**
+
+过渡阶段定位（v0.2-beta 现状）：
+
+> **Need2Code 是给 Vibe Coding 玩家、独立开发者和早期产品团队使用的 AI 需求验证工作台。它通过问卷、手动导入的公开评论 / 竞品评论与证据板，判断一个想法是否值得开发，并把验证结果转化为可执行的产品需求和 AI Coding Prompt。**
 
 ---
 
@@ -364,23 +555,13 @@ AI 统一分析所有证据
 
 ### 6.5 搜索需求信号
 
+> **v0.3 起，搜索需求信号必须自动化发现和分析，不再依赖用户手动输入关键词。** 详见 [§14 Need2Code v0.3：市场信号自动发现](#14-need2code-v03市场信号自动发现) 与 [§15 搜索需求信号自动化](#15-搜索需求信号自动化)。
+
 #### 目的
 
 判断是否有人正在主动搜索相关问题，从而验证主动需求。
 
-#### 数据来源
-
-- 百度指数
-- 微信指数
-- 小红书搜索建议
-- 抖音搜索建议
-- Google Trends
-- 站长工具 / SEO 工具
-- 用户手动输入关键词数据
-
-#### MVP 实现方式
-
-第一版不直接接复杂 API，先支持：
+#### v0.2-beta 实现方式（已完成，手动）
 
 ```text
 用户手动输入关键词
@@ -389,15 +570,42 @@ AI 统一分析所有证据
 AI 根据关键词进行需求意图分析
 ```
 
+#### v0.3 目标实现方式（待做，自动）
+
+```text
+用户输入产品想法
+  ↓
+AI 自动生成关键词并扩展
+  ↓
+调用搜索 API 发现搜索需求信号
+  ↓
+AI 判断搜索意图与需求强度
+  ↓
+写入 SearchDemandSignal / 证据板
+  ↓
+影响 PRD / Cursor Prompt
+```
+
+#### 数据来源
+
+**v0.3-lite（P0）：**
+
+- Tavily / Exa 搜索结果与搜索意图线索
+- AI 自动生成的中英文关键词
+
+**v0.5（P2，增强）：**
+
+- SerpApi（Google SERP、Related Questions、搜索建议）
+- DataForSEO（搜索量、关键词难度、SEO 趋势）
+- 百度指数 / Google Trends 等
+
 #### 输出
 
-- 核心搜索词
-- 长尾搜索词
-- 用户问题意图
-- 内容获客方向
-- SEO 页面建议
-- 小红书 / 抖音标题建议
-- 需求强度判断
+- 核心搜索词与长尾词
+- 搜索意图分类（problem / tool / comparison / alternative / buying 等）
+- 搜索需求强度（low → high）
+- 内容获客与 SEO 机会
+- MVP 机会判断
 
 ---
 
@@ -692,6 +900,31 @@ Need2Code 应在产品中教育用户：
 
 ## 9. 新增核心页面规划
 
+### 9.0 市场信号发现页（v0.3-lite 优先）
+
+新增页面：
+
+```text
+/discovery
+```
+
+功能：
+
+```text
+输入产品想法
+AI 自动生成关键词
+Tavily 搜索竞品、公开讨论、需求线索
+搜索需求信号自动发现
+搜索意图分类与需求强度
+候选来源列表
+用户勾选确认
+初步信号分析并写入证据板
+```
+
+详见 [§14 Need2Code v0.3：市场信号自动发现](#14-need2code-v03市场信号自动发现) 与 [§21 v0.3 UI 规划](#21-v03-ui-规划)。
+
+---
+
 ### 9.1 需求证据板
 
 新增页面：
@@ -788,14 +1021,22 @@ AI 生成访谈提纲
 /search-demand
 ```
 
+**v0.2-beta（已完成）：** 用户手动添加关键词、粘贴搜索建议、导入关键词表格。
+
+**v0.3-lite 起（待做）：** 由「市场信号发现」流程自动生成，不再依赖用户手动输入关键词。
+
 功能：
 
 ```text
-添加关键词
-导入搜索建议
-分析用户意图
-生成内容获客建议
+自动生成关键词（问题型 / 工具型 / 替代方案 / 比较型 / 购买型 / 中英文）
+搜索需求信号列表
+搜索意图分类
+搜索需求强度
+内容机会与 SEO 机会
+写入 SearchDemandSignal / 证据板
 ```
+
+详见 [§15 搜索需求信号自动化](#15-搜索需求信号自动化)。
 
 ---
 
@@ -940,6 +1181,8 @@ model Interview {
 ```
 
 ### 10.5 SearchDemand
+
+> **v0.3 起推荐使用 [§18 SearchDemandSignal](#18-v03-数据模型建议) 作为搜索需求信号主模型。** 下表为早期规划，可与 SearchDemandSignal 合并或迁移。
 
 ```ts
 model SearchDemand {
@@ -1226,276 +1469,702 @@ POST /api/projects/:id/final-report
 
 ## 13. 版本路线图
 
-### v0.1-alpha：当前版本
+> **当前已完成：v0.1-alpha → v0.2-lite → v0.2-beta → v0.3-lite → v0.3-beta → v0.3-beta polish**  
+> **当前阶段：v0.3-beta stable 真实案例测试**  
+> **不建议马上做：v0.3-full 多 Provider 抽象**  
+> **暂缓：v0.4 用户访谈分析（案例测试之后）**
 
-目标：跑通问卷验证闭环。
+```text
+v0.1-alpha：
+问卷验证闭环。
 
-状态：已完成。
+v0.2-lite：
+公开评论 / 竞品评论导入 + AI 痛点分析 + 基础证据板。
 
-包含：
+v0.2-beta：
+导入列映射预览 + 证据板 AI 综合判断 + 多信号接入 PRD / Coding Prompt。
+
+v0.3-lite：
+市场信号自动发现：AI 生成关键词 + Tavily 搜索 + 搜索需求自动发现 + 候选来源列表 + 用户确认 + 初步信号分析。
+【状态：已完成】
+
+v0.3-beta：
+URL 内容抽取 + Firecrawl + GitHub Issues 信号读取 + 替代方案自动识别。
+【状态：已完成】
+
+v0.3-beta polish：
+自动公开痛点分析 + 去重 + 证据板质量提示 + QA / 文档。
+【状态：已完成】
+
+v0.3-full：
+多 Provider Discovery 抽象，支持 Tavily / Exa / Brave / SerpApi / Firecrawl / GitHub 等可配置 Provider。
+【状态：不建议马上做 — 先完成真实案例测试】
+
+v0.4：
+用户访谈分析 + 替代方案深度分析。
+【状态：暂缓 — 案例测试之后】
+
+v0.5：
+搜索需求增强 + SEO / 关键词数据 + DataForSEO / SerpApi。
+
+v0.6：
+落地页验证 + 留资统计 + CTA 点击。
+
+v0.7：
+付费意愿 / 预售测试。
+
+v1.0：
+多信号需求验证完整版。
+
+v2.0：
+团队协作、付费套餐、模板市场、导出集成、API、白标服务。
+```
+
+### v0.1-alpha：问卷验证闭环
+
+**状态：** 已完成。
+
+包含：产品想法 → 验证假设 → 问卷 → H5 / 导入 → 分析 → PRD → Cursor Prompt。
+
+---
+
+### v0.2-lite：公开痛点 + 基础证据板
+
+**状态：** 已完成。
+
+包含：公开评论 / 竞品评论粘贴与导入、AI 公开痛点分析、基础需求证据板。
+
+---
+
+### v0.2-beta：多信号综合判断
+
+**状态：** 已完成。
+
+包含：导入列映射预览、证据板 AI 综合判断、公开痛点信号接入 PRD / Coding Prompt。
+
+---
+
+### v0.3-lite：市场信号自动发现
+
+**状态：** ✅ 已完成。
+
+包含：AI 关键词、Tavily 搜索、候选来源、搜索需求分析、证据板接入。
+
+---
+
+### v0.3-beta：URL 抽取 + GitHub 信号 + 替代方案
+
+**状态：** ✅ 已完成。
+
+包含：Firecrawl URL 正文抽取、GitHub Issues/Comments 导入、替代方案识别、证据板与 PRD/Prompt 接入。
+
+---
+
+### v0.3-beta polish：体验与数据质量
+
+**状态：** ✅ 已完成。
+
+包含：抽取/导入后自动公开痛点分析、URL/GitHub 去重、证据板质量提示、QA Checklist、用户指南、案例测试模板。
+
+---
+
+### v0.3-full：多 Provider Discovery 抽象
+
+**状态：** ⏸ 不建议马上做。
+
+理由：v0.3-beta stable 尚未经过充分真实案例验证；多 Provider 抽象投入大、收益不确定。应先跑完 5 个 demo 案例，再决定是否值得接 Exa / Brave / SerpApi 等。
+
+---
+
+### v0.4–v2.0
+
+| 版本 | 重点 | 状态 |
+|---|---|---|
+| **当前阶段** | **v0.3-beta 真实案例测试 + 文档整理** | **进行中** |
+| v0.4 | 用户访谈分析 + 替代方案深度分析 | **暂缓**（案例测试之后） |
+| v0.5 | 搜索需求增强 + SEO / 关键词数据 + DataForSEO / SerpApi |
+| v0.6 | 落地页验证 + 留资统计 + CTA 点击 |
+| v0.7 | 付费意愿 / 预售测试 |
+| v1.0 | 多信号需求验证完整版 |
+| v2.0 | 团队协作、付费套餐、模板市场、导出集成、API、白标服务 |
+
+---
+
+## 14. Need2Code v0.3：市场信号自动发现
+
+### 14.1 背景问题
+
+当前 v0.2-beta 已经支持：
+
+- 用户手动粘贴公开评论 / 竞品评论
+- 用户上传 CSV / Excel 评论数据
+- AI 公开痛点分析
+- 需求证据板
+- 多信号接入 PRD / Coding Prompt
+
+但这种方式仍然存在明显体验问题：
+
+1. 用户需要自己到处搜索评论和竞品，操作成本高。
+2. 普通用户通常拿不到结构化 CSV / Excel 评论数据。
+3. 用户往往没有权限从第三方平台导出评论。
+4. 用户通常不知道应该搜索哪些关键词。
+5. 用户无法系统性发现搜索需求信号。
+6. 如果采集过程太麻烦，用户可能无法顺利进入多信号验证流程。
+
+因此，Need2Code 后续必须从「用户手动导入信号」升级为：
+
+> 用户输入产品想法，系统自动发现竞品名、竞品 URL、公开讨论、搜索需求和公开痛点线索，用户确认后进入 AI 分析。
+
+---
+
+### 14.2 v0.3 核心定位
+
+v0.3 的核心功能应命名为：
+
+> **市场信号自动发现（Market Signal Discovery）**
+
+它的目标不是做全网爬虫，而是做一个合规、可控、可确认的自动发现流程：
+
+```text
+用户输入产品想法
+↓
+AI 自动生成搜索关键词
+↓
+系统调用搜索 API 找竞品、公开讨论、相关网页
+↓
+系统自动发现搜索需求信号
+↓
+返回候选来源列表
+↓
+用户勾选确认
+↓
+系统抽取可访问内容
+↓
+AI 分析公开痛点、竞品缺口、替代方案、搜索需求
+↓
+写入需求证据板
+↓
+影响 PRD / Cursor Prompt
+```
+
+---
+
+### 14.3 产品原则
+
+#### 14.3.1 做自动发现，不做黑盒爬虫
+
+正确方式：
+
+```text
+输入产品想法 / 关键词 / URL
+↓
+系统发现候选来源
+↓
+用户确认
+↓
+进入 AI 分析
+```
+
+错误方式：
+
+```text
+输入关键词
+↓
+系统偷偷全网抓大量评论
+↓
+直接入库分析
+```
+
+Need2Code 应强调：
+
+> 用户确认后再分析，不自动大规模抓取不受控数据。
+
+#### 14.3.2 不绕登录、不绕验证码、不抓非公开数据
+
+禁止做：
+
+- 自动登录平台
+- 绕过验证码
+- 绕过反爬机制
+- 批量抓取小红书 / 知乎 / 抖音 / 美团等受限评论
+- 抓取手机号、微信号、身份证、住址等敏感信息
+- 抓取非公开或需要权限的数据
+
+#### 14.3.3 搜索需求信号必须自动化
+
+Need2Code 不应该要求用户自己研究关键词。
+
+系统应该自动：
+
+```text
+根据产品想法生成关键词
+↓
+自动扩展问题型关键词
+↓
+自动扩展工具型关键词
+↓
+自动扩展替代方案关键词
+↓
+自动扩展竞品关键词
+↓
+自动扩展中英文关键词
+↓
+自动发现搜索需求信号
+↓
+AI 判断搜索意图和需求强度
+```
+
+搜索需求信号应该成为：
+
+> Need2Code 多信号验证体系中的核心信号之一。
+
+#### 14.3.4 先做搜索 + URL 抽取 + GitHub
+
+v0.3 不要一开始接所有平台 API。
+
+推荐优先级：
+
+```text
+P0：Tavily / Exa 搜索
+P0：Firecrawl URL 内容抽取
+P0：GitHub REST API
+P1：Brave Search / Exa 作为备用搜索 Provider
+P2：SerpApi / DataForSEO 做搜索需求和 SEO 数据
+P3：App Store Connect / Google Play Developer，只用于用户授权的自有 App 评论
+P3：Apify 作为可选第三方采集 Provider
+```
+
+---
+
+## 15. 搜索需求信号自动化
+
+### 15.1 搜索需求信号是什么
+
+搜索需求信号用于回答：
+
+- 有没有人在主动搜索这个问题？
+- 用户是怎么描述这个问题的？
+- 用户是否已经在寻找解决方案？
+
+搜索需求信号包括：
+
+- 搜索关键词
+- 搜索建议词
+- 问题型搜索
+- 工具型搜索
+- 替代方案搜索
+- 比较型搜索
+- 购买型搜索
+- SEO 长尾词
+- 社区搜索词
+- 中英文搜索词
+
+---
+
+### 15.2 搜索需求信号自动化流程
+
+Need2Code 应支持：
+
+```text
+用户输入产品想法
+↓
+AI 自动生成关键词
+↓
+系统自动扩展相关搜索词
+↓
+调用搜索 API
+↓
+获取搜索结果、搜索建议、相关问题
+↓
+AI 判断搜索意图
+↓
+AI 判断需求强度
+↓
+生成 SearchDemandSignal
+↓
+写入证据板
+```
+
+---
+
+### 15.3 搜索需求信号分类
+
+系统应自动识别：
+
+| 类型 | 示例 |
+|---|---|
+| problem | 简历投了没回应怎么办 |
+| tool | AI 简历优化工具 |
+| comparison | Notion vs 飞书 |
+| alternative | Excel 替代方案 |
+| buying | 简历修改服务多少钱 |
+| learning | 如何写 ATS 简历 |
+| workflow | ChatGPT 自动整理问卷 |
+| migration | 从 Airtable 迁移到 Notion |
+
+---
+
+### 15.4 搜索需求强度判断
+
+系统应自动判断：
+
+| 强度 | 特征 |
+|---|---|
+| low | 泛关键词、学习型内容 |
+| medium | 明确问题描述 |
+| medium_high | 工具寻找、替代方案 |
+| high | 购买意图、价格、迁移、效率问题 |
+
+---
+
+### 15.5 搜索需求信号来源
+
+推荐来源：
+
+```text
+Tavily
+Exa
+Brave Search
+SerpApi
+DataForSEO
+Google SERP
+Google Related Questions
+搜索建议词
+```
+
+注意：
+
+- v0.3-lite 不要求真实搜索量
+- 第一阶段重点是「发现搜索意图」
+- 搜索量和 SEO 数据放到 v0.5
+
+---
+
+## 16. API 接入建议
+
+### 16.1 P0：Tavily
+
+**用途：** 市场信号搜索。
+
+典型流程：
 
 ```text
 产品想法
-验证假设
-问卷生成
-H5 回收
-CSV / Excel 导入
-AI 分析
-PRD
-Cursor / Claude Prompt
+↓
+AI 生成关键词
+↓
+Tavily 搜索相关竞品、公开网页、社区讨论、需求线索
+↓
+自动发现搜索需求信号
+↓
+返回标题、摘要、链接、相关内容
+↓
+用户勾选
+↓
+进入 AI 分析
+```
+
+适合能力：竞品发现、公开讨论发现、社区帖子发现、搜索需求线索发现、市场信号候选来源发现、搜索意图发现。
+
+建议环境变量：
+
+```env
+TAVILY_API_KEY=
+```
+
+建议新增模块：
+
+```text
+src/lib/discovery/
+├── keyword-generator.ts
+├── search-demand-generator.ts
+├── tavily-provider.ts
+├── source-ranker.ts
+├── discovery-types.ts
 ```
 
 ---
 
-### v0.1-beta：生产化补齐
+### 16.2 P0：Firecrawl
 
-目标：让当前 MVP 可以小范围线上内测。
+**用途：** URL 内容抽取。
 
-必须完成：
+典型流程：
 
 ```text
-PostgreSQL / Supabase 迁移
-正式部署
-.env 环境隔离
-错误日志
-数据库备份
-微信内 H5 真机测试
-项目删除 UI
-问卷重新开启
-AI 失败重试
-基础埋点
+用户确认某个 URL
+↓
+Firecrawl 抽取页面正文
+↓
+转成 Markdown / JSON
+↓
+Need2Code 分析痛点、替代方案、竞品缺口
 ```
 
-验收标准：
+适合处理：竞品官网、帮助中心、博客、Product Hunt、GitHub 以外的公开网页、论坛帖子、公开讨论页面。
 
-```text
-真实用户可以线上注册
-可以创建项目
-可以发布 H5 问卷
-可以在微信内填写
-可以生成报告
-可以下载 PRD / Prompt
-系统出现错误时可定位
+建议环境变量：
+
+```env
+FIRECRAWL_API_KEY=
 ```
 
----
-
-### v0.2：公开痛点 + 竞品评论分析
-
-目标：增加问卷之外的第二类需求证据。
-
-新增：
+建议新增模块：
 
 ```text
-公开痛点页面
-竞品分析页面
-评论粘贴 / CSV 导入
-AI 痛点聚类
-竞品缺口分析
-公开痛点报告
-```
-
-验收标准：
-
-```text
-用户可以导入至少 50 条评论
-系统可以提取高频痛点
-系统可以生成竞品缺口建议
-系统可以把公开痛点纳入综合报告
+src/lib/discovery/
+├── firecrawl-provider.ts
+├── url-extractor.ts
 ```
 
 ---
 
-### v0.3：访谈 + 替代方案分析
+### 16.3 P0：GitHub REST API
 
-目标：加入深度需求信号。
+**用途：** 开发者工具、开源项目、AI 编程工具的需求信号发现。
 
-新增：
+典型流程：
 
 ```text
-AI 访谈提纲
-访谈记录导入
-访谈分析
-用户原话提取
-用户故事生成
-替代方案识别
-替代方案强度评分
+用户输入产品想法
+↓
+AI 自动生成开发者工具相关关键词
+↓
+系统自动搜索相关 GitHub repo
+↓
+AI 判断哪些 repo 与产品方向相关
+↓
+返回候选 repo 列表
+↓
+用户确认候选 repo
+↓
+系统读取 Issues / Issue Comments
+↓
+AI 提取 bug、feature request、替代方案、迁移阻力、使用场景
+↓
+写入公开痛点 / 竞品评论 / 替代方案信号
 ```
 
-验收标准：
+建议环境变量：
 
-```text
-用户可以输入访谈记录
-系统可以提取痛点、场景、原话和用户故事
-系统可以判断用户当前替代方案是否说明需求真实
+```env
+GITHUB_TOKEN=
+```
+
+第一版可以支持匿名低频请求，或用户手动配置 Personal Access Token；后续再考虑 OAuth。
+
+---
+
+### 16.4 P1：Exa
+
+更适合 AI 语义搜索、相似产品发现和研究型搜索。可作为 Tavily 的备用或增强 Provider。
+
+建议抽象：
+
+```env
+DISCOVERY_SEARCH_PROVIDER=tavily
+# 可选：tavily | exa | brave | serpapi
 ```
 
 ---
 
-### v0.4：落地页验证 + 留资统计
+### 16.5 P1：Brave Search API
 
-目标：从“用户说想要”升级到“用户是否行动”。
+适合通用网页搜索，可作为备用搜索 Provider（成本敏感、独立索引、只需标题/摘要/URL、自动发现搜索需求）。
 
-新增：
+---
+
+### 16.6 P2：SerpApi
+
+适合 Google SERP、Related Questions、搜索建议词、SEO 信号增强。**不建议 v0.3 第一版优先接。**
+
+---
+
+### 16.7 P2：DataForSEO
+
+适合搜索量、关键词难度、SEO 趋势。**建议放到 v0.5 或之后，不作为 v0.3 主链路。**
+
+---
+
+## 17. 推荐 API 组合
+
+如果只选 3 个 API，优先选择：
+
+| 优先级 | API | 用途 |
+|---|---|---|
+| P0 | Tavily | 搜索竞品、公开讨论、搜索需求线索 |
+| P0 | Firecrawl | 抽取 URL 正文为 Markdown / JSON |
+| P0 | GitHub REST API | 读取开发者产品 Issues / Feedback |
+
+一句话：
 
 ```text
-AI 生成落地页
-公开落地页链接
-CTA 点击统计
-留资表单
-预约试用记录
-转化率分析
+Tavily 负责「找得到」
+Firecrawl 负责「读得懂」
+GitHub API 负责「拿到高质量开发者反馈」
 ```
 
-验收标准：
+其他 API（Exa、Brave、SerpApi、DataForSEO、Apify、App Store Connect、Google Play Developer）全部作为后续 Provider，**不进入第一批主链路**。
 
-```text
-用户可以为一个产品想法生成落地页
-访客可以提交联系方式
-系统可以统计访问、点击和留资
-系统可以根据转化率判断市场兴趣
+---
+
+## 18. v0.3 数据模型建议
+
+### SearchDemandSignal
+
+```ts
+model SearchDemandSignal {
+  id          String   @id @default(cuid())
+  projectId   String
+  keyword     String
+  intent      String?  // learning, buying, tool, comparison, problem, alternative
+  strength    String?  // low, medium, medium_high, high
+  source      String?
+  evidence    Json?
+  createdAt   DateTime @default(now())
+}
+```
+
+建议扩展字段：
+
+```ts
+searchVolume      Int?
+competitionLevel  String?
+trendDirection    String?
+language          String?
+country           String?
 ```
 
 ---
 
-### v0.5：搜索需求 + 社区讨论信号
+## 19. v0.3 API 建议
 
-目标：判断市场是否存在主动需求和自然讨论。
+新增 API：
 
-新增：
-
-```text
-关键词输入
-搜索建议导入
-社区讨论粘贴
-AI 识别求推荐信号
-AI 生成内容获客关键词
-SEO / 小红书 / 抖音标题建议
+```http
+POST /api/projects/[projectId]/discovery/generate-keywords
+POST /api/projects/[projectId]/discovery/search
+POST /api/projects/[projectId]/discovery/search-demand
+POST /api/projects/[projectId]/discovery/analyze-search-demand
 ```
 
-验收标准：
+### 自动发现搜索需求
 
-```text
-系统可以分析关键词意图
-系统可以从社区讨论中提取求推荐信号
-系统可以输出内容获客建议
+```http
+POST /api/projects/[projectId]/discovery/search-demand
 ```
 
----
+输入：
 
-### v0.6：付费意愿 / 预售测试
-
-目标：验证最强需求信号：用户是否愿意付钱。
-
-新增：
-
-```text
-定价方案生成
-支付点击记录
-人工收款记录
-预售 / 定金记录
-价格敏感度分析
-商业模式建议
+```json
+{
+  "product_idea": "AI 简历优化工具",
+  "provider": "tavily"
+}
 ```
 
-验收标准：
+输出：
 
-```text
-用户可以设置价格测试
-系统可以记录支付意向或人工收款
-系统可以判断适合一次性付费、订阅或服务型交付
+```json
+{
+  "keywords": [
+    {
+      "keyword": "简历投了没回应怎么办",
+      "intent": "problem",
+      "strength": "medium_high"
+    },
+    {
+      "keyword": "AI resume builder",
+      "intent": "tool",
+      "strength": "medium"
+    }
+  ]
+}
 ```
 
 ---
 
-### v0.7：需求证据板 + 综合评分
+## 20. v0.3 AI Prompt 建议
 
-目标：将所有信号统一汇总成一个需求判断系统。
-
-新增：
+新增 Prompt：
 
 ```text
-需求证据板
-信号强弱分级
-综合需求评分
-证据可信度
-主要风险
-下一步验证建议
+DISCOVERY_SEARCH_DEMAND_SYSTEM
+discoverySearchDemandUserPrompt
 ```
 
-验收标准：
+目标：根据产品想法自动生成问题型、工具型、替代方案型、比较型、购买型、中英文关键词与 SEO 长尾词，并判断搜索意图、需求强度、MVP 机会、内容获客机会。
 
-```text
-系统可以整合至少 5 类信号
-系统可以输出需求强度等级
-系统可以解释评分依据
-系统可以指出下一步最该验证什么
-```
+输出 JSON：
 
----
-
-### v1.0：多信号需求验证完整版
-
-目标：形成完整的「市场信号 → 需求判断 → MVP → PRD → Prompt」闭环。
-
-包含：
-
-```text
-问卷反馈
-公开评论
-竞品评论
-社区讨论
-搜索需求
-替代方案
-访谈记录
-落地页转化
-付费意愿
-产品内行为数据
-综合需求评分
-最终验证报告
-PRD
-Cursor / Claude Code Prompt
-商业模式建议
-下一步验证计划
-```
-
-验收标准：
-
-```text
-用户可以从一个产品想法出发
-至少收集 3 类以上需求信号
-系统生成综合需求判断
-系统明确建议做 / 暂缓 / 换切入点
-系统生成可执行 MVP
-系统生成 PRD
-系统生成可直接用于 Cursor / Claude Code 的开发 Prompt
+```json
+{
+  "search_demand_signals": [],
+  "content_opportunities": [],
+  "seo_opportunities": [],
+  "summary": ""
+}
 ```
 
 ---
 
-### v2.0：商业化与团队协作版
+## 21. v0.3 UI 规划
 
-目标：从个人工具升级为可收费的团队工作台。
-
-新增：
+在「市场信号发现」页面新增 **搜索需求信号** 模块：
 
 ```text
-团队协作
-项目成员权限
-付费套餐
-额度系统
-微信支付 / 支付宝
-模板市场
-案例库
-Notion / 飞书 / GitHub Issues 导出
-API
-多语言
-白标服务
+1. 自动生成关键词
+2. 搜索需求信号
+3. 搜索意图分类
+4. 搜索需求强度
+5. 内容机会
+6. SEO 机会
 ```
 
 ---
 
-## 14. 当前代码基础上的开发优先级
+## 22. v0.3 不要做的内容
+
+明确保留以下限制：
+
+- 不做全网爬虫
+- 不绕登录
+- 不绕验证码
+- 不抓非公开数据
+- 不抓敏感个人信息
+- 不承诺需求验证结果一定正确
+- 不输出「项目一定能成功」这种绝对判断
+- 不把搜索摘要当成强需求信号
+- 不把自动发现结果直接入库为最终结论，**必须经过用户确认**
+- 不在 v0.3 阶段接所有平台 API
+
+---
+
+## 23. 当前实现优先级结论
+
+**当前下一步最推荐做的是：**
+
+> **v0.3-lite：市场信号自动发现 + 搜索需求自动发现**
+
+**第一批 API 只接：**
+
+```text
+Tavily
+```
+
+**随后再接：**
+
+```text
+Firecrawl
+GitHub REST API
+```
+
+Exa、Brave、SerpApi、DataForSEO、Apify、App Store Connect、Google Play Developer 等全部作为后续 Provider，不进入第一批主链路。
+
+---
+## 24. 当前代码基础上的开发优先级
+
+> **v0.2-lite / v0.2-beta 已完成。** 当前 P1 应转向 **v0.3-lite 市场信号自动发现**，而非继续强化手动导入路径。
 
 ### P0：先补生产化
 
@@ -1516,26 +2185,33 @@ API
 
 ---
 
-### P1：先加最有差异化的多信号能力
+### P1：先做 v0.3-lite 市场信号自动发现（当前最推荐）
 
 优先加：
 
 ```text
-1. 公开评论 / 竞品评论导入
-2. AI 公开痛点分析
-3. 访谈记录分析
-4. 替代方案识别
-5. 需求证据板基础版
+1. AI 自动生成搜索关键词
+2. Tavily 搜索竞品、公开讨论、需求线索
+3. 搜索需求信号自动发现与分析
+4. 候选来源列表 + 用户勾选确认
+5. 初步信号分析并写入证据板
+```
+
+随后接 v0.3-beta：
+
+```text
+6. Firecrawl URL 正文抽取
+7. GitHub Issues / Comments 信号读取
+8. 替代方案自动识别
 ```
 
 原因：
 
 ```text
-技术难度适中
-不依赖复杂 API
-不需要全网爬虫
-能显著增强定位
-最适合当前 MVP 继续扩展
+解决 v0.2 手动找数据、手动输入关键词的核心痛点
+合规可控：用户确认后再分析，不做黑盒爬虫
+技术难度适中，第一批仅接 Tavily
+能显著增强差异化定位
 ```
 
 ---
@@ -1553,23 +2229,22 @@ API
 
 ---
 
-### P3：最后做自动化数据源
+### P3：后续 Provider 与增强数据源（v0.3-full / v0.5+）
 
 ```text
-1. App Store 评论 API
-2. Google Play 评论 API
-3. 小红书 / 知乎等数据接入
-4. SEO 工具 API
-5. 微信指数 / 百度指数数据
+v0.3-full：Exa / Brave / SerpApi 等多 Provider Discovery 抽象
+v0.5：DataForSEO / SerpApi 搜索量与 SEO 数据增强
+P3：App Store Connect / Google Play Developer（仅用户授权自有 App）
+P3：Apify 等可选第三方采集 Provider
 ```
 
 注意：
 
-> 不建议早期做全自动爬虫。优先做用户导入、粘贴、上传和合规 API。
+> 不做全网爬虫、不绕登录、不绕验证码、不抓非公开数据。v0.3 第一批主链路仅 Tavily → Firecrawl → GitHub REST API。详见 [§22 v0.3 不要做的内容](#22-v03-不要做的内容)。
 
 ---
 
-## 15. MVP 升级后的产品结构
+## 25. MVP 升级后的产品结构
 
 最终产品工作台建议如下：
 
@@ -1577,23 +2252,24 @@ API
 项目工作台
 ├── 01 项目概览
 ├── 02 验证假设
-├── 03 调研问卷
-├── 04 问卷回收
-├── 05 公开痛点
-├── 06 竞品分析
-├── 07 用户访谈
+├── 03 市场信号发现（v0.3-lite 新增，优先）
+├── 04 调研问卷
+├── 05 问卷回收
+├── 06 公开痛点
+├── 07 竞品分析
 ├── 08 搜索需求
 ├── 09 替代方案
-├── 10 落地页测试
-├── 11 付费意愿
-├── 12 需求证据板
-├── 13 综合验证报告
-└── 14 PRD / Prompt
+├── 10 用户访谈
+├── 11 落地页测试
+├── 12 付费意愿
+├── 13 需求证据板
+├── 14 综合验证报告
+└── 15 PRD / Prompt
 ```
 
 ---
 
-## 16. 最终版报告结构
+## 26. 最终版报告结构
 
 最终综合报告应包含：
 
@@ -1647,7 +2323,7 @@ API
 
 ---
 
-## 17. 完整版用户故事
+## 27. 完整版用户故事
 
 ### 用户故事 1：独立开发者验证 SaaS 想法
 
@@ -1689,9 +2365,17 @@ API
 
 ---
 
-## 18. 商业化建议
+### 用户故事 6：独立开发者自动发现市场信号
 
-### 18.1 免费版
+作为独立开发者，  
+我希望只输入一个产品想法，系统就能自动发现竞品、公开讨论和搜索需求信号，  
+以便我不必自己到处找评论、上传 CSV 或研究关键词，也能快速进入多信号验证流程。
+
+---
+
+## 28. 商业化建议
+
+### 28.1 免费版
 
 ```text
 1 个项目
@@ -1700,7 +2384,7 @@ API
 基础分析报告
 ```
 
-### 18.2 Starter
+### 28.2 Starter
 
 ```text
 价格：19.9–39 元 / 次
@@ -1709,7 +2393,7 @@ API
 Markdown 导出
 ```
 
-### 18.3 Pro
+### 28.3 Pro
 
 ```text
 价格：99–199 元 / 次
@@ -1721,7 +2405,7 @@ PRD
 Cursor / Claude Prompt
 ```
 
-### 18.4 Studio
+### 28.4 Studio
 
 ```text
 价格：299–999 元 / 月
@@ -1733,7 +2417,7 @@ Cursor / Claude Prompt
 团队协作
 ```
 
-### 18.5 服务型交付
+### 28.5 服务型交付
 
 ```text
 价格：999–4999 元 / 项目
@@ -1749,9 +2433,9 @@ Cursor / Claude Prompt
 
 ---
 
-## 19. 风险与注意事项
+## 29. 风险与注意事项
 
-### 19.1 不要变成“万能市场调研平台”
+### 29.1 不要变成“万能市场调研平台”
 
 Need2Code 的核心用户仍然是：
 
@@ -1767,27 +2451,37 @@ Vibe Coding 玩家
 
 ---
 
-### 19.2 不要过早做自动爬虫
+### 29.2 做自动发现，不做黑盒爬虫
 
-早期应优先支持：
+v0.3 应优先支持：
 
 ```text
-粘贴文本
-上传 CSV / Excel
-用户手动导入
-合规 API
+用户输入产品想法 / 关键词 / URL
+系统自动发现候选来源
+用户勾选确认后再分析
+合规搜索 API（Tavily / Exa / Brave 等）
+URL 正文抽取（Firecrawl）
+GitHub REST API（公开 Issues / Comments）
+v0.2 已支持的手动粘贴 / CSV 导入（保留作为补充）
 ```
 
-不要宣传为：
+禁止做：
 
 ```text
 全网自动抓取竞品数据
-自动爬取小红书 / 知乎 / 应用市场
+自动爬取小红书 / 知乎 / 抖音 / 美团等受限评论
+绕过登录、验证码或反爬机制
+抓取非公开或需要权限的数据
+抓取手机号、微信号、身份证、住址等敏感信息
 ```
+
+产品原则：
+
+> **用户确认后再分析，不自动大规模抓取不受控数据；不把搜索摘要当成强需求信号；不把自动发现结果直接入库为最终结论。**
 
 ---
 
-### 19.3 需求评分不能伪装成绝对结论
+### 29.3 需求评分不能伪装成绝对结论
 
 系统应该输出：
 
@@ -1808,7 +2502,7 @@ Vibe Coding 玩家
 
 ---
 
-### 19.4 付费意愿必须用强信号验证
+### 29.4 付费意愿必须用强信号验证
 
 问卷中的“愿意付费”不能直接等同于真实付费。
 
@@ -1820,24 +2514,25 @@ Need2Code 应提醒用户：
 
 ---
 
-## 20. 最终定位文案
+## 30. 最终定位文案
 
-### 20.1 一句话定位
+### 30.1 一句话定位
 
-> **Need2Code 是给 Vibe Coding 玩家的 AI 需求验证工作台，帮你结合问卷、访谈、公开评论、竞品和转化数据判断一个想法是否值得做，并自动生成 MVP、PRD 和开发 Prompt。**
+> **Need2Code 是给 Vibe Coding 玩家和早期产品团队使用的 AI 多信号需求验证工作台。用户只需要输入一个产品想法，系统会自动发现相关竞品、公开讨论、搜索需求和市场信号，并结合问卷、公开评论、替代方案和用户行为，判断这个想法是否值得做，最终生成 MVP、PRD 和 Cursor / Claude Code Prompt。**
 
-### 20.2 首页主标题
+### 30.2 首页主标题
 
 > **先验证需求，再开始 Vibe Coding。**
 
-### 20.3 首页副标题
+### 30.3 首页副标题
 
-> 输入一个产品想法，Need2Code 会帮你生成调研问卷、分析公开痛点和竞品反馈，并把验证结果转成 MVP 功能优先级、PRD 与 Cursor / Claude Code 开发提示词。
+> 输入一个产品想法，Need2Code 会自动发现竞品、公开讨论和搜索需求信号，结合问卷与多信号证据板，帮你判断该不该做，并生成 MVP、PRD 与 Cursor / Claude Code 开发提示词。
 
-### 20.4 核心卖点
+### 30.4 核心卖点
 
 ```text
-不是问卷工具，而是需求验证工作台
+不是问卷工具，而是多信号需求验证工作台
+不是手动找数据，而是自动发现市场信号
 不是只看图表，而是判断该不该做
 不是只生成报告，而是直接转成开发需求
 不是凭感觉写代码，而是基于多信号证据 Vibe Coding
@@ -1845,62 +2540,66 @@ Need2Code 应提醒用户：
 
 ---
 
-## 21. 下一步最推荐开发顺序
+## 31. 下一步最推荐顺序（ready for limited maintainer alpha）
 
-基于当前 v0.1-alpha 进度，最推荐的实际开发顺序是：
+基于 **P0 polish 完成 + alpha 材料就绪**，当前最推荐的实际顺序是：
 
 ```text
-第 1 步：补生产化基础
-- PostgreSQL / Supabase
-- 部署
-- 日志
-- 备份
-- 微信 H5 真机测试
+第 1 步（当前最优先）：Limited maintainer alpha — 3–5 trials
+- 见 docs/Need2Code_Maintainer_Alpha_Plan.md
+- 招募：docs/alpha/Maintainer_Alpha_Outreach.md
+- 记录：docs/alpha/Maintainer_Alpha_Session_Template.md
+- 路径：GitHub import → evidence board → PRD → Prompt → 真实反馈
 
-第 2 步：补体验短板
-- 项目删除 UI
-- 问卷 reopen
-- 导入列映射
-- 题目排序
-- AI 重试
+第 2 步：Productionization assessment（仅当 Decision Gate 满足）
+- 见 docs/Need2Code_v0.3_beta_Validation_Summary.md §7
+- 满足后 → 评估 PostgreSQL / Supabase、部署、内测、轻付费
 
-第 3 步：做 v0.2 公开痛点 / 竞品评论分析
-- 新建 Public Signal 模块
-- 支持粘贴评论
-- 支持 CSV 导入
-- AI 痛点聚类
-- 生成公开痛点报告
+第 3 步（alpha 期间并行，非阻塞）：P1 polish
+- Tavily SEO 过滤、Firecrawl 提示、single-repo bias UI 等
 
-第 4 步：做 v0.3 访谈 / 替代方案分析
-- 访谈提纲
-- 访谈记录分析
-- 用户故事生成
-- 替代方案强度判断
-
-第 5 步：做需求证据板
-- 汇总问卷、评论、访谈、替代方案
-- 输出需求强度
-- 输出主要证据和风险
-
-第 6 步：做落地页和付费测试
-- AI 落地页
-- 留资
-- CTA 点击
-- 支付点击
-- 人工收款记录
+第 4 步（暂缓）：v0.3-full / v0.4 / 落地页 / 付费 / 微信小程序 / 生产部署
 ```
+
+**暂缓（alpha 前不做）：**
+
+- v0.3-full 多 Provider 抽象
+- v0.4 访谈模块
+- 落地页测试
+- 付费系统
+- 微信小程序
+- 生产部署
+- PostgreSQL migration
 
 ---
 
-## 22. 结论
+## 32. 结论
 
-Need2Code 当前的 v0.1-alpha 已经完成了最关键的第一步：
+Need2Code 当前已完成 **v0.1-alpha → v0.2-lite → v0.2-beta → v0.3-lite → v0.3-beta → v0.3-beta polish**：
 
-> **从产品想法到问卷，再到分析、PRD 和开发 Prompt 的核心闭环已经跑通。**
+> **问卷验证闭环 + 手动多信号导入 + 自动市场发现（Tavily）+ URL 抽取（Firecrawl）+ GitHub 信号 + 替代方案识别 + 证据板综合判断 + 多信号 PRD / Prompt 链路已经跑通。**
 
-下一阶段不应只是继续增加问卷功能，而应升级为：
+**当前版本：v0.3-beta stable — ready for limited maintainer alpha（目标 3–5 人）。**
 
-> **多信号需求验证系统。**
+Case 01 + Case 05 显示，Need2Code 在证据引用、风险披露、相关性控制和基于现有代码库的 Cursor Prompt 可执行性方面明显优于直接问 AI。H4 部分成立；最强 wedge 为 **GitHub-first maintainer 工作流**。
+
+下一阶段 **不应做 v0.3-full / v0.4 / 落地页 / 付费 / 生产部署**，而应优先：
+
+> **Limited maintainer alpha（3–5 trials）→ 通过 Decision Gate 后再评估生产化。**
+
+相关文档：
+
+- [Need2Code_Maintainer_Alpha_Plan.md](./Need2Code_Maintainer_Alpha_Plan.md)
+- [alpha/Maintainer_Alpha_Session_Template.md](./alpha/Maintainer_Alpha_Session_Template.md)
+- [alpha/Maintainer_Alpha_Outreach.md](./alpha/Maintainer_Alpha_Outreach.md)
+- [Need2Code_v0.3_beta_Validation_Summary.md](./Need2Code_v0.3_beta_Validation_Summary.md)
+- [Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md](./Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md)
+- [Need2Code_v0.3_beta_User_Guide.md](./Need2Code_v0.3_beta_User_Guide.md)
+- [Need2Code_v0.3_beta_Demo_Cases.md](./Need2Code_v0.3_beta_Demo_Cases.md)
+- [Need2Code_v0.3_beta_Case_Test_Template.md](./Need2Code_v0.3_beta_Case_Test_Template.md)
+- [Need2Code_v0.3_beta_QA_Checklist.md](./Need2Code_v0.3_beta_QA_Checklist.md)
+- [cases/Case_01_Need2Code_Meta_Validation.md](./cases/Case_01_Need2Code_Meta_Validation.md)
+- [cases/Case_05_Developer_Maintainer_Tool.md](./cases/Case_05_Developer_Maintainer_Tool.md)
 
 最终完整版的 Need2Code 应该帮助用户回答三个最关键的问题：
 

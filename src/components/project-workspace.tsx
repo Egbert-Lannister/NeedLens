@@ -11,6 +11,7 @@ import { useLocale } from "@/components/locale-provider";
 import { getProjectStatusLabel } from "@/i18n";
 import { PublicSignalPanel } from "@/components/signals/PublicSignalPanel";
 import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
+import { MarketSignalDiscoveryPanel } from "@/components/discovery/MarketSignalDiscoveryPanel";
 
 type Hypothesis = {
   id?: string;
@@ -52,6 +53,7 @@ type Project = {
   ideaDescription: string;
   targetUsers?: string | null;
   problemStatement?: string | null;
+  currentAlternatives?: string | null;
   status: string;
   hypotheses: Hypothesis[];
   surveys: Survey[];
@@ -64,6 +66,7 @@ const TAB_KEYS = [
   "survey",
   "responses",
   "analysis",
+  "discovery",
   "publicSignals",
   "evidenceBoard",
   "prd",
@@ -87,10 +90,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [thankYouMessage, setThankYouMessage] = useState("");
   const [shareCopy, setShareCopy] = useState<{ type: string; copy: string } | null>(null);
   const [editingPrd, setEditingPrd] = useState("");
-  const [hasPublicSignalContext, setHasPublicSignalContext] = useState(false);
+  const [localPromptMarkdown, setLocalPromptMarkdown] = useState("");
+  const [hasMultiSignalContext, setHasMultiSignalContext] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/projects/${projectId}`);
+    const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
     const data = await res.json();
     if (data.project) {
       setProject(data.project);
@@ -107,12 +111,15 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       .then((d) => setAiProvider(d.label ?? d.provider ?? "unknown"));
     fetch(`/api/projects/${projectId}/evidence-board`)
       .then((r) => r.json())
-      .then((d) =>
-        setHasPublicSignalContext(
-          Array.isArray(d.signals) && d.signals.some((s: { type?: string }) => s.type !== "survey")
-        )
-      )
-      .catch(() => setHasPublicSignalContext(false));
+      .then((d) => {
+        const signals = Array.isArray(d.signals) ? d.signals : [];
+        setHasMultiSignalContext(
+          signals.some((s: { type?: string }) => s.type !== "survey")
+        );
+      })
+      .catch(() => {
+        setHasMultiSignalContext(false);
+      });
   }, [load, projectId]);
 
   const survey = project?.surveys?.[0];
@@ -120,6 +127,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const mvpOut = project?.aiOutputs?.find((o) => o.type === "mvp_features");
   const prdOut = project?.aiOutputs?.find((o) => o.type === "prd");
   const promptOut = project?.aiOutputs?.find((o) => o.type === "coding_prompt");
+
+  useEffect(() => {
+    if (!promptOut) return;
+    const markdown =
+      parseJson<{ markdown?: string }>(promptOut.content, {}).markdown ?? promptOut.content;
+    setLocalPromptMarkdown(markdown);
+  }, [promptOut]);
 
   async function runAi(
     endpoint: string,
@@ -134,11 +148,50 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       body: JSON.stringify(body),
     });
     const data = await res.json();
-    setLoading("");
     if (!res.ok) {
+      setLoading("");
       setMessage(data.error || t("workspace.requestFailed"));
       return;
     }
+
+    if (label === "PRD" && typeof data.prd === "string") {
+      setEditingPrd(data.prd);
+      setProject((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: "prd_generated",
+              aiOutputs: [
+                { type: "prd", content: JSON.stringify({ markdown: data.prd }) },
+                ...prev.aiOutputs.filter((output) => output.type !== "prd"),
+              ],
+            }
+          : prev
+      );
+    }
+
+    if (label === "Prompt" && typeof data.prompt === "string") {
+      setLocalPromptMarkdown(data.prompt);
+      setProject((prev) =>
+        prev
+          ? {
+              ...prev,
+              aiOutputs: [
+                {
+                  type: "coding_prompt",
+                  content: JSON.stringify({
+                    markdown: data.prompt,
+                    tool: data.tool ?? body.tool ?? "cursor",
+                  }),
+                },
+                ...prev.aiOutputs.filter((output) => output.type !== "coding_prompt"),
+              ],
+            }
+          : prev
+      );
+    }
+
+    setLoading("");
     setMessage(`${label} ${t("common.done")}`);
     await load();
   }
@@ -336,9 +389,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const prdMarkdown = prdOut
     ? parseJson<{ markdown?: string }>(prdOut.content, {}).markdown ?? prdOut.content
     : "";
-  const promptMarkdown = promptOut
-    ? parseJson<{ markdown?: string }>(promptOut.content, {}).markdown ?? promptOut.content
-    : "";
+  const promptMarkdown =
+    localPromptMarkdown ||
+    (promptOut
+      ? parseJson<{ markdown?: string }>(promptOut.content, {}).markdown ?? promptOut.content
+      : "");
 
   const displayPrd = editingPrd || prdMarkdown;
 
@@ -723,9 +778,9 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
         {tab === "prd" && (
           <div className="space-y-4">
-            {hasPublicSignalContext && (
+            {hasMultiSignalContext && (
               <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
-                Will combine survey feedback and public pain signals when generating the PRD.
+                {t("workspace.multiSignalPrdHint")}
               </p>
             )}
             <button
@@ -765,15 +820,28 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           </div>
         )}
 
+        {tab === "discovery" && project && (
+          <MarketSignalDiscoveryPanel
+            projectId={projectId}
+            project={{
+              title: project.title,
+              ideaDescription: project.ideaDescription,
+              targetUsers: project.targetUsers,
+              problemStatement: project.problemStatement,
+              currentAlternatives: project.currentAlternatives,
+            }}
+          />
+        )}
+
         {tab === "publicSignals" && <PublicSignalPanel projectId={projectId} />}
 
         {tab === "evidenceBoard" && <EvidenceBoardPanel projectId={projectId} />}
 
         {tab === "prompt" && (
           <div className="space-y-4">
-            {hasPublicSignalContext && (
+            {hasMultiSignalContext && (
               <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
-                Will combine survey feedback and public pain signals when generating the coding prompt.
+                {t("workspace.multiSignalPromptHint")}
               </p>
             )}
             <div className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { generateCodingPrompt } from "@/lib/ai/client";
 import { parseJson } from "@/lib/utils";
 import { getLatestSignalContext } from "@/lib/signals/context";
+import { enrichSignalContextWithRelevance } from "@/lib/signals/relevance";
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -15,6 +16,8 @@ export async function POST(req: Request) {
   const body = await req.json();
   const projectId = body.project_id ?? body.projectId;
   const tool = body.tool ?? "cursor";
+  const developmentMode =
+    body.development_mode ?? body.developmentMode ?? "patch_existing";
 
   const project = await prisma.project.findFirst({
     where: { id: projectId, userId: session.user.id },
@@ -33,11 +36,18 @@ export async function POST(req: Request) {
 
   const prdData = parseJson<{ markdown?: string }>(prdOut.content, {});
   const prdMarkdown = prdData.markdown ?? prdOut.content;
-  const signalContext = await getLatestSignalContext(projectId);
+  const rawContext = await getLatestSignalContext(projectId);
+  const signalContext = rawContext
+    ? enrichSignalContextWithRelevance(project, rawContext as Record<string, unknown>)
+    : null;
 
   const { prompt, modelName, promptVersion } = await generateCodingPrompt(
     prdMarkdown,
-    signalContext ?? undefined
+    signalContext ?? undefined,
+    {
+      developmentMode:
+        developmentMode === "greenfield" ? "greenfield" : "patch_existing",
+    }
   );
 
   const header =
@@ -51,11 +61,11 @@ export async function POST(req: Request) {
     data: {
       projectId,
       type: "coding_prompt",
-      content: JSON.stringify({ tool, markdown: full }),
+      content: JSON.stringify({ tool, markdown: full, development_mode: developmentMode }),
       modelName,
       promptVersion,
     },
   });
 
-  return NextResponse.json({ prompt: full, tool });
+  return NextResponse.json({ prompt: full, tool, development_mode: developmentMode });
 }

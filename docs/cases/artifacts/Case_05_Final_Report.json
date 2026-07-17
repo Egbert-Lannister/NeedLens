@@ -1,0 +1,228 @@
+{
+  "aggregation": {
+    "attribution": "147 GitHub records across 2 repo(s) — jesseduffield/lazygit: 70 records (21 issue bodies + 49 comments); usebruno/bruno: 77 records (24 issue bodies + 53 comments)",
+    "cross_repo": [
+      {
+        "pattern": "Feature request clustering / enhancement backlog",
+        "category": "feature_request_pattern",
+        "repos": [
+          "jesseduffield/lazygit",
+          "usebruno/bruno"
+        ],
+        "evidence": [
+          "The comments reveal strong demand for AI tool integration, particularly around leaving feedback on commits/diffs and auto-refreshing views for agent-made commits. Windows stability (antivirus false positives, SSH passphrase) is a significant pain point causing uninstalls. Users also want built-in PR browser opening, comprehensive commit search, and better feedback mechanisms. The maintainer himself is requesting features (commit search, feedback system), indicating alignment with product vision. No pricing objections were found as the product is free.",
+          "Native JWT Bearer auth type",
+          "Import/export single requests via UI",
+          "setNextRequest by ID or path instead of name"
+        ],
+        "prd_usage": "Supports feature vs bug vs noise classification."
+      },
+      {
+        "pattern": "Workflow friction / performance pain",
+        "category": "workflow_friction",
+        "repos": [
+          "jesseduffield/lazygit",
+          "usebruno/bruno"
+        ],
+        "evidence": [
+          "High CPU/memory usage and freezes",
+          "UI performance issues with large collections or base64 bodies",
+          "The Bruno community reports several high-severity bugs (multipart boundary, CLI dependency crashes, cookie handling, DNS override, performance with large collections, Flatpak crash, env var saving) and a strong demand for features like JWT auth, setNextRequest by ID, alphabetical sorting, and single-request export. Users are frustrated with Git noise from seq changes and compare Bruno unfavorably to Postman for missing features. There is one direct competitor promotion (Voiden). No pricing objections were found. The data strongly validates the need for an AI-powered issue triage and roadmap tool to help maintainers prioritize and address these pain points."
+        ],
+        "prd_usage": "Illustrates maintainer pain but not a Need2Code feature by itself."
+      },
+      {
+        "pattern": "Switching / competitor comparison signal",
+        "category": "switching_signal",
+        "repos": [
+          "jesseduffield/lazygit",
+          "usebruno/bruno"
+        ],
+        "evidence": [
+          "Users are switching to GitHub UI or other tools for PR review and feedback because lazygit lacks annotation capabilities",
+          "Competitor promotion (Voiden) in Bruno issue thread",
+          "Users comparing Bruno to Postman for missing features",
+          "Minor UI toast issues (workspace switch on cancel)"
+        ],
+        "prd_usage": "Background switching context only — not payment proof."
+      }
+    ],
+    "per_repo": [
+      {
+        "repo_name": "jesseduffield/lazygit",
+        "record_count": 70
+      },
+      {
+        "repo_name": "usebruno/bruno",
+        "record_count": 77
+      }
+    ]
+  },
+  "bruno_relevance": "direct_support",
+  "lazygit_relevance": "direct_support",
+  "tavily": {
+    "source_count": 12,
+    "selected_count": 9,
+    "sources": [
+      {
+        "title": "How Developers can cope with Information Overload",
+        "url": "https://www.xpagedeveloper.com/2024/how-developers-can-cope-with-information-overload",
+        "source_type": "search_result",
+        "relevance_score": 0.9976769,
+        "selected": true
+      },
+      {
+        "title": "Open source maintainers are feeling the squeeze : r/selfhosted",
+        "url": "https://www.reddit.com/r/selfhosted/comments/1iual6g/open_source_maintainers_are_feeling_the_squeeze",
+        "source_type": "discussion",
+        "relevance_score": 0.9,
+        "selected": true
+      },
+      {
+        "title": "The Open Source Maintainer Burnout Crisis Nobody's Fixing - Medium",
+        "url": "https://medium.com/@sohail_saifii/the-open-source-maintainer-burnout-crisis-nobodys-fixing-5cf4b459a72b",
+        "source_type": "article",
+        "relevance_score": 0.85,
+        "selected": true
+      },
+      {
+        "title": "Osio Labs: What Is Open Source Triage? | Osio Labs",
+        "url": "https://osiolabs.com/blog/what-is-open-source-triage",
+        "source_type": "article",
+        "relevance_score": 0.8,
+        "selected": true
+      },
+      {
+        "title": "Understanding and Enhancing Issue Prioritization in GitHub",
+        "url": "https://www.researchgate.net/publication/375514888_Understanding_and_Enhancing_Issue_Prioritization_in_GitHub",
+        "source_type": "search_result",
+        "relevance_score": 0.75,
+        "selected": true
+      },
+      {
+        "title": "Navigate Software Feature Request Overload - LinkedIn",
+        "url": "https://www.linkedin.com/advice/3/youre-drowning-software-feature-requests-how-do-you-opn6f",
+        "source_type": "search_result",
+        "relevance_score": 0.7,
+        "selected": true
+      },
+      {
+        "title": "GitHub Issue AI Agent: Prioritize Issues with Slack Summaries",
+        "url": "https://www.youtube.com/watch?v=LeXf0fFOAxw",
+        "source_type": "search_result",
+        "relevance_score": 0.65,
+        "selected": true
+      },
+      {
+        "title": "How to Build a Product Roadmap in GitHub",
+        "url": "https://www.ideaplan.io/guides/how-to-build-a-roadmap-in-github",
+        "source_type": "search_result",
+        "relevance_score": 0.6,
+        "selected": true
+      }
+    ],
+    "search_demand_summary": "Search demand signals indicate moderate to high interest in the problem of issue triage and prioritization for open source maintainers. Keywords like 'open source maintainer issue triage pain' and 'manual GitHub issue prioritization' show clear pain points. However, search results are mostly informational (articles, guides, discussions) rather than transactional, suggesting users are in learning/problem-aware stage, not actively seeking a tool. Content and SEO opportunities exist to capture this audience by educating on AI-powered solutions. Payment intent is not yet strong, but the problem is real and growing."
+  },
+  "firecrawl": {
+    "extract_result": {
+      "extracted": 1,
+      "skipped": 2,
+      "failed": [
+        {
+          "source_id": "cmplcq8lw0005hvn4aj1t91bu",
+          "reason": "Firecrawl scrape failed (403): {\"success\":false,\"error\":\"We apologize for the inconvenience but we do not support this site. If you are part of an enterprise and want to have a further conversation about this, please fill out our intake form here: https://fk4bvu0n5qp.typ"
+        }
+      ],
+      "evidence_source_id": "cmplcmr5e000qhvj4wbqommol",
+      "should_analyze": true
+    },
+    "extracted_pages": [
+      {
+        "title": "How Developers can cope with Information Overload | XPageDeveloper.com",
+        "url": "https://www.xpagedeveloper.com/2024/how-developers-can-cope-with-information-overload",
+        "excerpt": "## How Developers can cope with Information Overload\n\nPosted by [Fredrik Norling](https://www.xpagedeveloper.com/author/fnoadmin \"View all posts by Fredrik Norling\")\non 19 August,2024 [Leave a comment](https://www.xpagedeveloper.com/2024/how-developers-can-cope-with-information-overload#respond \"Leave a comment ?\") (0)[Go to comments](https://www.xpagedeveloper.com/2024/how-developers-can-cope-wit",
+        "length": 20642
+      },
+      {
+        "title": "Issues · github/roadmap · GitHub",
+        "url": "https://github.com/github/roadmap/issues",
+        "excerpt": "[Skip to content](https://github.com/github/roadmap/issues#start-of-content)\n\nYou signed in with another tab or window. [Reload](https://github.com/github/roadmap/issues) to refresh your session.You signed out in another tab or window. [Reload](https://github.com/github/roadmap/issues) to refresh your session.You switched accounts on another tab or window. [Reload](https://github.com/github/roadma",
+        "length": 24000
+      },
+      {
+        "title": "How to Build a Product Roadmap in GitHub",
+        "url": "https://www.ideaplan.io/guides/how-to-build-a-roadmap-in-github",
+        "excerpt": "[Skip to main content](https://www.ideaplan.io/guides/how-to-build-a-roadmap-in-github#main-content)\n\nGuides10 min read\n\n# How to Build a Product Roadmap in GitHub\n\nLast updated: March 13, 2026\n\nStep-by-step guide to building and managing a product roadmap using GitHub Projects. Workflows, views, and tips for developer-first product teams.\n\nPublished 2026-03-13\n\nShare: [Share on X (Twitter)](https",
+        "length": 9917
+      },
+      {
+        "title": "GitHub Issue AI Agent: Prioritize Issues with Slack Summaries - YouTube",
+        "url": "https://www.youtube.com/watch?v=LeXf0fFOAxw",
+        "excerpt": "Error 403 (Forbidden)!!1\n\n**403.** That’s an error.\n\nWe're sorry, but you do not have access to this page. That’s all we know.\n\nBack\n\n\n[![](https://www.youtube.com/watch?v=LeXf0fFOAxw)](https://www.youtube.com/ \"YouTube Home\")\n\nSkip navigation\n\nSearch\n\n\nSearch with your voice\n\n[Sign in](https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube",
+        "length": 24000
+      },
+      {
+        "title": "Understanding and Enhancing Issue Prioritization in GitHub | Request PDF",
+        "url": "https://www.researchgate.net/publication/375514888_Understanding_and_Enhancing_Issue_Prioritization_in_GitHub",
+        "excerpt": "Conference Paper\n\n# Understanding and Enhancing Issue Prioritization in GitHub\n\n- September 2023\n\nDOI: [10.1109/ASE56229.2023.00044](https://doi.org/10.1109/ASE56229.2023.00044)\n\n- Conference: 2023 38th IEEE/ACM International Conference on Automated Software Engineering (ASE)\n\nAuthors:\n\n[![Yingying He](https://c5.rgstatic.net/m/448675030402/images/icons/icons/author-avatar.svg)](https://www.resear",
+        "length": 24000
+      }
+    ]
+  },
+  "evidence_board": {
+    "demand_strength": "high",
+    "main_evidence": [
+      "147 GitHub records across 2 repos (lazygit: 70, bruno: 77) show high-severity bugs and feature gaps",
+      "Cross-repo patterns: feature request clustering, workflow friction/performance pain, switching/competitor comparison",
+      "High-severity bugs: multipart boundary, CLI crashes, cookie handling, DNS override, performance, Flatpak crash, env var saving",
+      "Strong feature demand: JWT auth, setNextRequest by ID, alphabetical sorting, single-request export",
+      "Users compare Bruno unfavorably to Postman; one direct competitor promotion (Voiden)",
+      "Lazygit users need AI commit feedback/annotation system; maintainer himself requests features",
+      "Search demand signals: moderate-high interest in issue triage pain for maintainers",
+      "Alternative signals: users rely on manual workarounds (labels, scripts, copy-paste) indicating real pain"
+    ],
+    "risks": [
+      "Users may be satisfied with existing manual workflows and resist a new tool",
+      "Tool must accurately classify bugs vs. features to be trusted; misclassifications erode trust",
+      "Performance with large repositories (1000+ issues) could be a barrier",
+      "Integration with existing tools (GitHub Projects, Linear, etc.) is expected; lack may reduce adoption",
+      "Search demand is mostly informational (learning stage), not transactional; payment intent not yet strong"
+    ],
+    "conflicts": [
+      "No pricing objections found in any signal",
+      "No survey responses available (0 responses) – reliance on GitHub comments and search signals",
+      "Search demand signals are preliminary and should not outweigh direct user comments"
+    ],
+    "recommended_next_steps": [
+      "Build MVP that ingests GitHub issues and classifies by severity, type (bug/feature), and theme",
+      "Implement duplicate detection to cluster related issues (e.g., multipart, setNextRequest)",
+      "Generate prioritized roadmap based on evidence count and severity",
+      "Include feature to produce PRDs from well-described feature requests",
+      "Target Bruno and lazygit maintainers as early adopters for validation",
+      "Validate demand by surveying maintainers of popular open-source projects about current triage pain points"
+    ],
+    "mvp_implications": [
+      "MVP should focus on AI-powered issue triage and roadmap generation, addressing high-severity bugs and feature gaps",
+      "Automated detection of duplicate or related issues to reduce maintainer overhead",
+      "PRD generation from community feedback to synthesize feature requests into structured documents",
+      "Must handle cross-repo common patterns (feature clustering, workflow friction) and exclude repo-specific noise",
+      "Integration with GitHub API is essential; consider GitLab/Gitea support later"
+    ],
+    "summary": "Strong demand evidence from 147 GitHub records across two repos (lazygit, bruno) reveals high-severity bugs, feature gaps, and workflow friction that maintainers currently address with manual workarounds. Users express frustration with missing features and compare tools unfavorably to competitors. Search demand signals confirm moderate-high interest in issue triage pain. No pricing objections found. The data strongly validates an AI-powered issue triage and roadmap tool. MVP should prioritize automated classification, duplicate detection, and roadmap generation, targeting maintainers of popular open-source projects."
+  },
+  "prd_checks": {
+    "has_two_repos": true,
+    "has_147_total": true,
+    "bad_attribution": false,
+    "has_cross_repo": true,
+    "has_maintainer_tab_must": false
+  },
+  "prompt_checks": {
+    "patch_existing": true,
+    "no_rebuild": true,
+    "no_puppeteer": true,
+    "narrow_scope": true
+  },
+  "prdVersion": "mvp-v0.3-beta-case05-multi-repo",
+  "promptVersion": "mvp-v0.3-beta-case05-multi-repo"
+}

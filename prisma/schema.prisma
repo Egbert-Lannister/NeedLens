@@ -42,6 +42,11 @@ model Project {
   competitors         Competitor[]
   validationInsights  ValidationInsight[]
   signalImportDrafts  SignalImportDraft[]
+  discoveryQueries    DiscoveryQuery[]
+  discoveredSources   DiscoveredSource[]
+  searchDemandSignals SearchDemandSignal[]
+  extractedContents   ExtractedContent[]
+  alternativeSignals  AlternativeSignal[]
 }
 
 model Hypothesis {
@@ -206,4 +211,73 @@ model SignalImportDraft {
   status         String   @default("preview")
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+}
+
+model DiscoveryQuery {
+  id        String             @id @default(cuid())
+  projectId String
+  project   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  query     String
+  provider  String             @default("tavily")
+  status    String             @default("pending")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  sources   DiscoveredSource[]
+}
+
+model DiscoveredSource {
+  id              String          @id @default(cuid())
+  projectId       String
+  project         Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  queryId         String?
+  query           DiscoveryQuery? @relation(fields: [queryId], references: [id], onDelete: SetNull)
+  title           String
+  url             String
+  snippet         String?
+  platform        String?
+  sourceType      String          @default("unknown")
+  relevanceScore  Float?
+  selected        Boolean         @default(false)
+  extracted       Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  extractedContents ExtractedContent[]
+}
+
+model SearchDemandSignal {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  keyword   String
+  intent    String?
+  strength  String?
+  source    String?
+  evidence  String?
+  createdAt DateTime @default(now())
+}
+
+model ExtractedContent {
+  id                 String           @id @default(cuid())
+  projectId          String
+  project            Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  discoveredSourceId String
+  discoveredSource   DiscoveredSource @relation(fields: [discoveredSourceId], references: [id], onDelete: Cascade)
+  title              String?
+  url                String
+  content            String
+  format             String           @default("markdown")
+  provider           String           @default("firecrawl")
+  createdAt          DateTime         @default(now())
+}
+
+model AlternativeSignal {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sourceId     String?
+  description  String
+  toolOrMethod String?
+  painLevel    String?
+  evidence     String?
+  createdAt    DateTime @default(now())
 }

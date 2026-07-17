@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
 
 type EvidenceSignal = {
   type: string;
@@ -9,7 +10,10 @@ type EvidenceSignal = {
   strength: "low" | "medium" | "medium_high" | "high";
   summary: string;
   confidence?: string;
+  repo_count?: number;
   main_evidence?: string[];
+  disclaimer?: string;
+  risks?: string[];
 };
 
 type AiSummary = {
@@ -37,7 +41,57 @@ const strengthClass: Record<EvidenceSignal["strength"], string> = {
   high: "bg-teal-50 text-teal-800",
 };
 
-function ListBlock({ title, items, empty }: { title: string; items?: string[]; empty: string }) {
+function signalTypeLabel(type: string, t: (key: string) => string) {
+  if (type === "search_demand") return t("evidenceBoard.searchDemand");
+  if (type === "survey") return t("evidenceBoard.surveyFeedback");
+  if (type === "extracted_content") return t("evidenceBoard.extractedContent");
+  if (type === "github_issues") return t("evidenceBoard.githubIssues");
+  if (type === "alternative_signals") return t("evidenceBoard.alternativeSignals");
+  return type;
+}
+
+function signalQualityHint(
+  signal: EvidenceSignal,
+  t: (key: string) => string
+) {
+  const { type } = signal;
+  if (type === "search_demand") return t("evidenceBoard.qualityHint.searchDemand");
+  if (type === "extracted_content") return t("evidenceBoard.qualityHint.extractedContent");
+  if (type === "github_issues" && signal.repo_count === 1) {
+    return t("evidenceBoard.qualityHint.githubSingleRepo");
+  }
+  if (type === "github_issues") return t("evidenceBoard.qualityHint.githubIssues");
+  if (type === "alternative_signals") return t("evidenceBoard.qualityHint.alternativeSignals");
+  return null;
+}
+
+function signalRoleLabel(signal: EvidenceSignal, t: (key: string) => string) {
+  if (signal.type === "search_demand") return t("evidenceBoard.signalRole.searchDemand");
+  if (signal.type === "extracted_content") {
+    return t("evidenceBoard.signalRole.extractedContent");
+  }
+  if (signal.type === "github_issues" && (signal.repo_count ?? 0) > 1) {
+    return t("evidenceBoard.signalRole.githubMultiRepo");
+  }
+  if (signal.type === "github_issues") {
+    return t("evidenceBoard.signalRole.githubSingleRepo");
+  }
+  if (signal.type === "alternative_signals") {
+    return t("evidenceBoard.signalRole.alternativeSignals");
+  }
+  if (signal.type === "survey") return t("evidenceBoard.signalRole.survey");
+  return null;
+}
+
+function ListBlock({
+  title,
+  items,
+  empty,
+}: {
+  title: string;
+  items?: string[];
+  empty: string;
+}) {
   const safeItems = items ?? [];
   return (
     <section className="card">
@@ -56,6 +110,7 @@ function ListBlock({ title, items, empty }: { title: string; items?: string[]; e
 }
 
 export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const [board, setBoard] = useState<EvidenceBoard | null>(null);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,7 +119,7 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
     const res = await fetch(`/api/projects/${projectId}/evidence-board`);
     const data = await res.json();
     if (!res.ok) {
-      setMessage(data.error ?? "Evidence board failed to load");
+      setMessage(data.error ?? t("evidenceBoard.loadFailed"));
       return;
     }
     setBoard(data);
@@ -79,11 +134,11 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading(false);
     if (!res.ok) {
-      setMessage(data.error ?? "Summary failed");
+      setMessage(data.error ?? t("evidenceBoard.summaryFailed"));
       return;
     }
     setBoard((prev) => (prev ? { ...prev, ai_summary: data.summary } : prev));
-    setMessage("AI evidence summary generated.");
+    setMessage(t("evidenceBoard.summaryGenerated"));
   }
 
   useEffect(() => {
@@ -92,7 +147,7 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
   }, [projectId]);
 
   if (!board) {
-    return <p className="text-sm text-stone-500">{message || "Loading evidence board..."}</p>;
+    return <p className="text-sm text-stone-500">{message || t("evidenceBoard.loading")}</p>;
   }
 
   const hasOnlyEmptySurveySignal =
@@ -108,16 +163,14 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
 
       <div className="flex justify-end">
         <button type="button" className="btn btn-primary" disabled={loading} onClick={summarize}>
-          {loading ? "Generating..." : "Generate overall judgment"}
+          {loading ? t("evidenceBoard.generatingSummary") : t("evidenceBoard.generateSummary")}
         </button>
       </div>
 
       {hasOnlyEmptySurveySignal && !board.ai_summary && (
         <div className="card">
-          <h3 className="font-semibold">No evidence collected yet</h3>
-          <p className="mt-2 text-sm text-stone-600">
-            Collect survey responses or import public comments before relying on the evidence board.
-          </p>
+          <h3 className="font-semibold">{t("evidenceBoard.noEvidenceTitle")}</h3>
+          <p className="mt-2 text-sm text-stone-600">{t("evidenceBoard.noEvidenceDesc")}</p>
         </div>
       )}
 
@@ -125,40 +178,95 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
         <div className="card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-wide text-stone-500">AI summary</p>
-              <h3 className="font-semibold">Overall demand judgment</h3>
+              <p className="text-xs uppercase tracking-wide text-stone-500">
+                {t("evidenceBoard.aiSummary")}
+              </p>
+              <h3 className="font-semibold">{t("evidenceBoard.overallJudgment")}</h3>
             </div>
             <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
-              {board.ai_summary.demand_strength ?? "medium"}
+              {t("evidenceBoard.demandStrength")}: {board.ai_summary.demand_strength ?? "medium"}
             </span>
           </div>
           <p className="text-sm text-stone-700">{board.ai_summary.summary}</p>
           <div className="grid gap-4 lg:grid-cols-3">
-            <ListBlock title="Main evidence" items={board.ai_summary.main_evidence} empty="No main evidence" />
-            <ListBlock title="Risks" items={board.ai_summary.risks} empty="No risks" />
-            <ListBlock title="Conflicts" items={board.ai_summary.conflicts} empty="No conflicts" />
-            <ListBlock title="MVP implications" items={board.ai_summary.mvp_implications} empty="No MVP implications" />
-            <ListBlock title="Next steps" items={board.ai_summary.recommended_next_steps} empty="No next steps" />
+            <ListBlock
+              title={t("evidenceBoard.mainEvidence")}
+              items={board.ai_summary.main_evidence}
+              empty={t("evidenceBoard.noMainEvidence")}
+            />
+            <ListBlock
+              title={t("evidenceBoard.risks")}
+              items={board.ai_summary.risks}
+              empty={t("evidenceBoard.noRisks")}
+            />
+            <ListBlock
+              title={t("evidenceBoard.conflicts")}
+              items={board.ai_summary.conflicts}
+              empty={t("evidenceBoard.noConflicts")}
+            />
+            <ListBlock
+              title={t("evidenceBoard.mvpImplications")}
+              items={board.ai_summary.mvp_implications}
+              empty={t("evidenceBoard.noMvpImplications")}
+            />
+            <ListBlock
+              title={t("evidenceBoard.nextSteps")}
+              items={board.ai_summary.recommended_next_steps}
+              empty={t("evidenceBoard.noNextSteps")}
+            />
           </div>
         </div>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        {board.signals.map((signal) => (
+        {board.signals.map((signal) => {
+          const qualityHint = signalQualityHint(signal, t);
+          const roleLabel = signalRoleLabel(signal, t);
+          return (
           <article key={`${signal.type}-${signal.label}`} className="card space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs uppercase tracking-wide text-stone-500">{signal.type}</p>
-                <h3 className="font-semibold">{signal.label}</h3>
+                <p className="text-xs uppercase tracking-wide text-stone-500">
+                  {signalTypeLabel(signal.type, t)}
+                </p>
+                <h3 className="font-semibold">
+                  {signal.type === "search_demand"
+                    ? t("evidenceBoard.searchDemand")
+                    : signal.type === "extracted_content"
+                      ? t("evidenceBoard.extractedContent")
+                      : signal.type === "github_issues"
+                        ? t("evidenceBoard.githubIssues")
+                        : signal.type === "alternative_signals"
+                          ? t("evidenceBoard.alternativeSignals")
+                          : signal.label}
+                </h3>
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${strengthClass[signal.strength]}`}>
-                {signal.strength}
+              <span
+                className={`rounded-full px-2.5 py-1 text-xs font-medium ${strengthClass[signal.strength]}`}
+              >
+                {t("evidenceBoard.signalStrength")}: {signal.strength}
               </span>
             </div>
             <p className="text-sm text-stone-700">{signal.summary}</p>
+            {roleLabel && (
+              <p className="text-xs font-medium text-stone-600">
+                {t("evidenceBoard.signalRoleLabel")}: {roleLabel}
+              </p>
+            )}
+            {qualityHint && (
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                {qualityHint}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2 text-xs text-stone-500">
-              <span>evidence_count: {signal.evidence_count}</span>
-              {signal.confidence && <span>confidence: {signal.confidence}</span>}
+              <span>
+                {t("evidenceBoard.evidenceCount")}: {signal.evidence_count}
+              </span>
+              {signal.confidence && (
+                <span>
+                  {t("evidenceBoard.confidence")}: {signal.confidence}
+                </span>
+              )}
             </div>
             {signal.main_evidence && signal.main_evidence.length > 0 && (
               <ul className="list-disc space-y-1 pl-5 text-xs text-stone-600">
@@ -168,13 +276,26 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
               </ul>
             )}
           </article>
-        ))}
+          );
+        })}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <ListBlock title="Current main evidence" items={board.main_evidence} empty="No evidence yet" />
-        <ListBlock title="Current risks" items={board.risks} empty="No obvious risks yet" />
-        <ListBlock title="Current next steps" items={board.next_steps} empty="No next steps yet" />
+        <ListBlock
+          title={t("evidenceBoard.currentMainEvidence")}
+          items={board.main_evidence}
+          empty={t("evidenceBoard.noEvidenceYet")}
+        />
+        <ListBlock
+          title={t("evidenceBoard.currentRisks")}
+          items={board.risks}
+          empty={t("evidenceBoard.noObviousRisks")}
+        />
+        <ListBlock
+          title={t("evidenceBoard.currentNextSteps")}
+          items={board.next_steps}
+          empty={t("evidenceBoard.noNextStepsYet")}
+        />
       </div>
     </div>
   );

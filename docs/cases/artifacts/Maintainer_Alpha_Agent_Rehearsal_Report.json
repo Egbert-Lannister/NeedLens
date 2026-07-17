@@ -1,0 +1,352 @@
+{
+  "purpose": "Agent rehearsal — does not replace human maintainer alpha",
+  "repos": [
+    {
+      "slug": "astral-sh/uv",
+      "url": "https://github.com/astral-sh/uv",
+      "type": "developer_tool",
+      "selection_reason": "Python package manager; active devtool with feature requests, performance, and workflow friction. Substitute for jdx/mise (0 importable issues via API).",
+      "project_id": "cmpmf4rd70001hvbotvmm5rr7",
+      "import": {
+        "issues_imported": 24,
+        "records_imported": 107,
+        "issue_bodies": 24,
+        "comments": 83,
+        "skipped": 0,
+        "analysis_status": "success"
+      },
+      "hypotheses_sample": [
+        "GitHub Issues contain extractable real user pain that can be distinguished from bot noise or one-off bugs via comment patterns, reaction counts, and cross-referencing.",
+        "Maintainers currently rely on a combination of labels, GitHub Projects, Linear/Jira, Notion, spreadsheets, or manual triage to manage issues, and each has significant friction.",
+        "Issues can be reliably classified into bug, feature request, support request, roadmap signal, or noise using issue title, body, labels, and comments, with AI achieving >80% accuracy."
+      ],
+      "pain_points": [
+        {
+          "theme": "Cache corruption leads to silent failures",
+          "evidence_count": 2,
+          "quotes": [
+            "I had a power outage during `uv tool install --python 3.14 kimi-cli`. After reboot, every retry failed with... The wheel is invalid: Metadata field Name not found",
+            "the issue that generated the invalid cache is not a bug per se, but attempting to use an invalid cache is a bug. there could be some basic validation when trying to use the cache and automatic cleaning if the cache is broken."
+          ],
+          "severity": "high"
+        },
+        {
+          "theme": "uv run ignores active venv and recreates it with wrong Python version",
+          "evidence_count": 1,
+          "quotes": [
+            "When a virtual environment is created with `uv venv --python 3.12` and activated, `uv run` ignores the active venv and recreates it using the system Python (3.13)..."
+          ],
+          "severity": "high"
+        },
+        {
+          "theme": "uv cache prune can delete files outside cache directory via symlinks",
+          "evidence_count": 1,
+          "quotes": [
+            "`uv cache prune` resolves cache entries with `canonicalize()` before deleting them. If a symlink is present under a cache bucket, prune deletes the symlink target instead of the symlink itself, which means it can remove directories outside `UV_CACHE_DIR`."
+          ],
+          "severity": "high"
+        },
+        {
+          "theme": "uv self update can leave uv unusable if interrupted",
+          "evidence_count": 1,
+          "quotes": [
+            "The current update process renames `uv.exe` to `uv.exe.previous.exe` before completing. If interrupted (e.g., by network failures or manual termination), this can leave uv unusable due to an incomplete update."
+          ],
+          "severity": "medium"
+        },
+        {
+          "theme": "uv fails to find packages in --find-links with uppercase HTML tags",
+          "evidence_count": 1,
+          "quotes": [
+            "uv fails to find packages on target page with functionality find-links if html syntax is in upper case (`<A HREF=...>...</A>`) but finds them successfully if .html syntax is in lower case"
+          ],
+          "severity": "medium"
+        }
+      ],
+      "feature_requests": [
+        "Global environment variable to redirect venv location to a different filesystem (e.g., scratch)",
+        "Option to disable caching of specific packages or binary wheels",
+        "Respect PY_PYTHON environment variable for default Python version (Windows)",
+        "Built-in task runner (like Rye's rye run)",
+        "uv bundle / build --release to create standalone executables (like PyInstaller)"
+      ],
+      "workarounds": [
+        "Manual environment variable setting",
+        "Symlink workaround",
+        "Proposed config file mapping",
+        "Bash prompt function",
+        "uv python pin"
+      ],
+      "evidence_board": {
+        "demand_strength": "medium_high",
+        "summary": "The demand evidence from 107 GitHub records (astral-sh/uv) reveals high-severity pain points around cache corruption, venv recreation, and symlink vulnerabilities, along with strong demand for a built-in task runner and standalone bundling. Users employ manual workarounds (symlinks, env vars, third-party tools) indicating real pain. However, single-repo bias and lack of survey/payment data limit confidence. Recommended next steps focus on validation interviews and cross-repo analysis before committing to a full roadmap tool.",
+        "recommended_next_steps": [
+          "Interview 3–5 real maintainers to validate top pain points (cache, venv recreation) and gauge interest in roadmap tool",
+          "Import one more repo (e.g., pip, poetry) to reduce single-repo bias and identify cross-repo patterns",
+          "Manually review top issue themes with a maintainer to confirm triage/roadmap output matches expectations",
+          "Test whether PRD / patch_existing Prompt can drive one real small fix (e.g., cache validation) to validate tool utility",
+          "Avoid broad product surface before maintainer feedback; focus on reliability fixes first"
+        ]
+      },
+      "prd_quality": {
+        "patch_existing": true,
+        "no_rebuild": true,
+        "has_survey_disclosure": true
+      },
+      "agent_critique": {
+        "fit": "strong",
+        "agent_note": "Simulated skeptical maintainer — NOT real user feedback."
+      }
+    },
+    {
+      "slug": "continuedev/continue",
+      "url": "https://github.com/continuedev/continue",
+      "type": "ai_dev_workflow",
+      "selection_reason": "AI coding agent / IDE extension; heavy feature requests, model/provider config pain, workflow friction — tests AI-adjacent devtool signals.",
+      "project_id": "cmpmdz3q20007hvnc3e254rrs",
+      "import": {
+        "issues_imported": 34,
+        "records_imported": 73,
+        "issue_bodies": 34,
+        "comments": 39,
+        "skipped": 0,
+        "analysis_status": "success",
+        "error": null
+      },
+      "hypotheses_sample": [
+        "GitHub Issues contain extractable real user pain that can be reliably distinguished from bot noise and one-off bugs using issue body, comments, and reaction signals.",
+        "Maintainers currently use a combination of labels, GitHub Projects, Linear/Jira, Notion, spreadsheets, or manual triage to manage issue-to-roadmap flow, and they find this process time-consuming and inconsistent.",
+        "Issues can be automatically classified into bug, feature request, support request, roadmap signal, or noise with sufficient accuracy (e.g., >80% F1) using LLM-based classification on issue title, body, and comments."
+      ],
+      "pain_points": [
+        {
+          "theme": "Error handling and model compatibility issues",
+          "severity": "high",
+          "count": 18
+        },
+        {
+          "theme": "Undo history pollution and data loss in IntelliJ",
+          "severity": "high",
+          "count": 1
+        },
+        {
+          "theme": "Agent can't work with Multi-Maven-project setup in IntelliJ",
+          "severity": "high",
+          "count": 1
+        },
+        {
+          "theme": "TUI rendering issues, message duplication, log spam, crashes",
+          "severity": "high",
+          "count": 1
+        },
+        {
+          "theme": "Autocomplete issues with specific models",
+          "severity": "medium",
+          "count": 3
+        }
+      ],
+      "feature_requests": [
+        "Runtime governance proxy for MCP servers",
+        "Add Kyma API as a built-in provider",
+        "Document .continue/configs/ directory support",
+        "Document dynamic model fetching feature",
+        "Add mercury-2 model documentation to Inception provider page"
+      ],
+      "workarounds": [],
+      "evidence_board": {
+        "demand_strength": "medium_high",
+        "summary": "The demand evidence from 73 GitHub records (continuedev/continue) shows significant pain points around error handling, model compatibility, IDE-specific bugs, and autocomplete failures. Feature requests focus on integrations and documentation. No switching signals or pricing objections were found. The data supports building a tool to extract and categorize issues, generate PRDs, and visualize roadmap signals, but validation with additional repos and maintainer interviews is needed before committing to a full product.",
+        "recommended_next_steps": [
+          "Interview 3–5 real maintainers (e.g., from continuedev/continue or similar projects) to validate pain points and willingness to use an automated extraction tool",
+          "Import one more repo (e.g., another dev-tool project) to reduce single-repo bias and identify cross-repo patterns",
+          "Manually review top issue themes (error handling, IDE bugs) with a maintainer to confirm prioritization",
+          "Test whether a generated PRD or Cursor Prompt can drive one real small fix (e.g., a documentation update) and get maintainer feedback",
+          "Avoid broad product surface before maintainer feedback; focus on validating the core extraction and categorization feature"
+        ],
+        "main_evidence": [
+          "73 GitHub records across 1 repo (continuedev/continue) with 34 issue bodies and 39 comments",
+          "18 reports of error handling and model compatibility issues (high severity)",
+          "High-severity pain points: IntelliJ undo pollution, multi-module project issues, TUI rendering problems",
+          "Medium-severity pain points: autocomplete issues with specific models, 400 errors with Gemini, CLI file discovery limitations"
+        ]
+      },
+      "prd": {
+        "version": "mvp-v0.3-beta-alpha-p0",
+        "must_have": [],
+        "exclusions": [],
+        "quality": {
+          "patch_existing": true,
+          "no_rebuild": true,
+          "file_tree": true,
+          "five_sections": true,
+          "invented_paths": false,
+          "greenfield": true,
+          "overbuild_maintainer_tab": true,
+          "repo_specific_pollution": false,
+          "has_survey_disclosure": true
+        }
+      },
+      "prompt": {
+        "version": "mvp-v0.3-beta-alpha-p0",
+        "quality": {
+          "patch_existing": true,
+          "no_rebuild": true,
+          "file_tree": true,
+          "five_sections": true,
+          "invented_paths": false,
+          "greenfield": true,
+          "overbuild_maintainer_tab": true,
+          "repo_specific_pollution": false,
+          "has_survey_disclosure": true
+        },
+        "excerpt": "development_mode: patch_existing\nThis is an existing codebase. Do NOT rebuild the app.\n\n## Existing file tree (authoritative — do not invent paths)\n\nsrc/app/\n  page.tsx                          # landing\n  layout.tsx\n  login/page.tsx\n  signup/page.tsx\n  dashboard/page.tsx\n  projects/new/page.tsx\n  projects/[projectId]/page.tsx\n  s/[publicId]/page.tsx             # H5 survey\n  s/[publicId]/thanks/page.tsx\n  api/auth/[...nextauth]/route.ts\n  api/auth/signup/route.ts\n  api/projects/route.ts\n  api/p"
+      },
+      "agent_critique": {
+        "fit": "strong",
+        "backlog_useful": "partially",
+        "bug_noise_risk": "medium",
+        "feature_friction_detected": true,
+        "maintainer_disagreements": [
+          "PRD scope may still feel larger than incremental patch."
+        ],
+        "too_generic": [
+          "Broad maintainer product framing"
+        ],
+        "might_continue_trial": [
+          "Clear feature clusters",
+          "Workaround signals"
+        ],
+        "agent_note": "Simulated skeptical maintainer — NOT real user feedback."
+      }
+    },
+    {
+      "slug": "matplotlib/matplotlib",
+      "url": "https://github.com/matplotlib/matplotlib",
+      "type": "noise_boundary",
+      "selection_reason": "Scientific plotting library — bug-heavy, support-like issues, fewer product roadmap signals; boundary test for weak fit / noise.",
+      "project_id": "cmpme23do002qhvnczxwekxka",
+      "import": {
+        "issues_imported": 15,
+        "records_imported": 57,
+        "issue_bodies": 15,
+        "comments": 42,
+        "skipped": 0,
+        "analysis_status": "success",
+        "error": null
+      },
+      "hypotheses_sample": [
+        "GitHub Issues contain extractable real user pain that can be distinguished from bot noise and one-off bugs.",
+        "Maintainers currently rely on labels, GitHub Projects, Linear/Jira, Notion, spreadsheets, or manual triage to manage issue feedback.",
+        "Issues can be reliably classified into bug, feature request, support request, roadmap signal, or noise using issue text and comments."
+      ],
+      "pain_points": [
+        {
+          "theme": "Re-adding artists after removal fails to render correctly",
+          "severity": "medium",
+          "count": 3
+        },
+        {
+          "theme": "Ghost windows on macOS with MacOSX backend",
+          "severity": "high",
+          "count": 5
+        },
+        {
+          "theme": "Keyboard shortcut to exit zoom/pan mode does not stop active drag",
+          "severity": "medium",
+          "count": 2
+        },
+        {
+          "theme": "3D wireframe plot error in v3.11.0rc2",
+          "severity": "high",
+          "count": 2
+        },
+        {
+          "theme": "Corruption of 3D surface plot at log scale with negative/zero values",
+          "severity": "high",
+          "count": 3
+        }
+      ],
+      "feature_requests": [
+        "Hyperlinks in legend entries",
+        "Option for legend to only include visible artists",
+        "Support Latex-like math rendering with Typst instead of pdflatex",
+        "Hardcoded zoom in view_init should be configurable"
+      ],
+      "workarounds": [],
+      "evidence_board": {
+        "demand_strength": "medium_high",
+        "summary": "The matplotlib issue tracker reveals several high-severity bugs (ghost windows on macOS, 3D plot corruption with log scale, wireframe regression in 3.11.0rc2) and medium-severity issues (remove/re-add artist rendering, zoom/pan keyboard shortcut, PDF savefig crash). Feature requests include hyperlinks in legends, legend visibility filtering, Typst math rendering, and configurable zoom. There is minimal switching signals or pricing objections. The data strongly supports the need for a tool that extracts and categorizes pain points from issues to help maintainers prioritize and generate PRDs/fixes, but single-repo bias and lack of survey validation warrant cautious next steps.",
+        "recommended_next_steps": [
+          "Interview 3–5 real maintainers to validate pain level and willingness to adopt a new tool.",
+          "Import one more repo (e.g., seaborn or plotly) to reduce single-repo bias.",
+          "Manually review top issue themes with a maintainer to confirm triage/roadmap output matches expectations.",
+          "Test whether PRD / patch_existing Prompt can drive one real small fix (e.g., one-liner in _get_dash_pattern).",
+          "Avoid broad product surface before maintainer feedback."
+        ],
+        "main_evidence": [
+          "57 GitHub records across 1 repo(s) — matplotlib/matplotlib: 57 records (15 issue bodies + 42 comments)",
+          "matplotlib/matplotlib: Re-adding artists after removal fails to render correctly",
+          "matplotlib/matplotlib: Ghost windows on macOS with MacOSX backend"
+        ]
+      },
+      "prd": {
+        "version": "mvp-v0.3-beta-alpha-p0",
+        "must_have": [
+          "matplotlib/matplotlib Issues (entire repo)",
+          "Specific bug patterns: remove/re-add artist, ghost windows, zoom/pan shortcut, 3D wireframe regression, 3D log scale cor",
+          "Feature requests: hyperlinks in legends, legend visibility filtering, Typst math rendering, configurable zoom",
+          "MVP opportunities from evidence board: automated triage, PRD generation, cursor prompt generation"
+        ],
+        "exclusions": [
+          "**Low priority noise**: doc build failures, dependency test failures, tick object tutorial improvements",
+          "**Repo-specific UI fixes**: single-bug reports, platform-specific crashes",
+          "**Adjacent tool issues**: any issues from other AI coding tools (Plandex, lazygit, Bruno)"
+        ],
+        "quality": {
+          "patch_existing": true,
+          "no_rebuild": true,
+          "file_tree": true,
+          "five_sections": true,
+          "invented_paths": false,
+          "greenfield": false,
+          "overbuild_maintainer_tab": true,
+          "repo_specific_pollution": false,
+          "has_survey_disclosure": true
+        }
+      },
+      "prompt": {
+        "version": "mvp-v0.3-beta-alpha-p0",
+        "quality": {
+          "patch_existing": true,
+          "no_rebuild": true,
+          "file_tree": true,
+          "five_sections": true,
+          "invented_paths": false,
+          "greenfield": false,
+          "overbuild_maintainer_tab": true,
+          "repo_specific_pollution": false,
+          "has_survey_disclosure": true
+        },
+        "excerpt": "development_mode: patch_existing\nThis is an existing codebase. Do NOT rebuild the app.\n\n## Existing file tree (authoritative — do not invent paths)\n\nsrc/app/\n  page.tsx                          # landing\n  layout.tsx\n  login/page.tsx\n  signup/page.tsx\n  dashboard/page.tsx\n  projects/new/page.tsx\n  projects/[projectId]/page.tsx\n  s/[publicId]/page.tsx             # H5 survey\n  s/[publicId]/thanks/page.tsx\n  api/auth/[...nextauth]/route.ts\n  api/auth/signup/route.ts\n  api/projects/route.ts\n  api/p"
+      },
+      "agent_critique": {
+        "fit": "weak",
+        "backlog_useful": "partially",
+        "bug_noise_risk": "high",
+        "feature_friction_detected": true,
+        "maintainer_disagreements": [
+          "Many issues are bug reports / repro requests — not roadmap features for a triage product.",
+          "PRD scope may still feel larger than incremental patch."
+        ],
+        "too_generic": [
+          "Broad maintainer product framing"
+        ],
+        "might_continue_trial": [],
+        "agent_note": "Simulated skeptical maintainer — NOT real user feedback."
+      }
+    }
+  ],
+  "cross_repo": {},
+  "recommendation": {},
+  "mise_note": "jdx/mise returned 0 non-PR issues via GitHub API during rehearsal; developer_tool slot re-run with astral-sh/uv."
+}

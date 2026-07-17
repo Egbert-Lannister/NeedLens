@@ -19,6 +19,8 @@ export default function NewProjectPage() {
   const router = useRouter();
   const { t } = useLocale();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [form, setForm] = useState({
     title: "",
     idea_description: "",
@@ -35,15 +37,32 @@ export default function NewProjectPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
-    const res = await fetch("/api/projects", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    const data = await res.json();
-    setLoading(false);
-    if (res.ok) router.push(`/projects/${data.id}`);
+    setError("");
+    setSuccess("");
+
+    try {
+      const res = await fetch("/api/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.id) {
+        setError(data.error ?? t("projectNew.createFailed"));
+        setLoading(false);
+        return;
+      }
+
+      setSuccess(t("projectNew.createSuccess"));
+      router.push(`/projects/${data.id}`);
+    } catch {
+      setError(t("projectNew.createFailed"));
+      setLoading(false);
+    }
   }
 
   const requiredFields = new Set(["title", "idea_description"]);
@@ -53,6 +72,12 @@ export default function NewProjectPage() {
       <SiteHeader signedIn />
       <main className="mx-auto max-w-2xl px-4 py-10">
         <h1 className="text-2xl font-bold">{t("projectNew.title")}</h1>
+        {error && (
+          <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>
+        )}
+        {success && (
+          <p className="mt-4 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">{success}</p>
+        )}
         <form onSubmit={onSubmit} className="card mt-6 space-y-4">
           {FIELD_KEYS.map((key) => (
             <div key={key}>
@@ -64,6 +89,7 @@ export default function NewProjectPage() {
                 value={form[key]}
                 onChange={(e) => set(key, e.target.value)}
                 required={requiredFields.has(key)}
+                disabled={loading}
               />
             </div>
           ))}
