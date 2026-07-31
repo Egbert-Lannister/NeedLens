@@ -18,8 +18,39 @@ const en = {
   header: {
     dashboard: "Dashboard",
     newProject: "New project",
+    settings: "Settings",
     login: "Log in",
     signup: "Get started",
+  },
+  settings: {
+    title: "API keys",
+    subtitle:
+      "Bring your own keys for LLM, Tavily, and Firecrawl. The free public trial does not share host keys.",
+    storageWarning:
+      "Keys are stored on this Need2Code server for your account only. Clear them anytime. Do not use production keys you cannot rotate.",
+    llmSection: "LLM (required for AI features)",
+    provider: "Provider",
+    llmKey: "API key",
+    baseUrl: "Base URL (optional)",
+    model: "Model (optional)",
+    tavilySection: "Tavily (market search)",
+    firecrawlSection: "Firecrawl (URL extract)",
+    githubSection: "GitHub token (optional)",
+    githubHint:
+      "Improves Issues import rate limits. Create a classic PAT with public_repo read access.",
+    pasteKey: "Paste a new key to save",
+    configuredAs: "Saved:",
+    clearLlm: "Clear LLM key",
+    clearTavily: "Clear Tavily key",
+    clearFirecrawl: "Clear Firecrawl key",
+    clearGithub: "Clear GitHub token",
+    saving: "Saving…",
+    saved: "Saved.",
+    cleared: "Cleared.",
+    loadFailed: "Failed to load settings",
+    saveFailed: "Failed to save settings",
+    effectiveStatus:
+      "Ready now — LLM {{llm}} · Tavily {{tavily}} · Firecrawl {{firecrawl}} · GitHub {{github}}",
   },
   home: {
     tagline: "Validate demand before you Vibe Code",
@@ -39,7 +70,7 @@ const en = {
       "No — the goal is product decisions: whether to build, what MVP to ship, and prompts for AI coding tools.",
     faq2Q: "Do I need an API key?",
     faq2A:
-      "Optional. Configure DeepSeek or OpenAI in .env. Without a key, mock outputs let you explore the full workflow.",
+      "Yes for real AI/search. After signup, open Settings and add your own DeepSeek/OpenAI, Tavily, and Firecrawl keys. Without keys, mock outputs still let you click through the UI.",
   },
   auth: {
     loginTitle: "Log in",
@@ -111,9 +142,9 @@ const en = {
       "Run a bounded, resumable evidence workflow. The Agent pauses before PRD generation for your approval.",
     defaultObjective: "Validate demand for {{title}}",
     objective: "Validation objective",
-    githubRepo: "GitHub repository (optional)",
+    githubRepo: "GitHub repositories (optional — leave empty to auto-search)",
     githubRepoHint:
-      "An explicit repository is prioritized. The Agent can also discover GitHub repositories from search results.",
+      "One URL per line if you already know target repos. Otherwise the Agent searches GitHub from your demand keywords and fills up to the max (prefer 2 comparable repos).",
     maxSources: "Maximum URLs to extract",
     maxGithubRepos: "Maximum GitHub repositories",
     start: "Start automated validation",
@@ -249,7 +280,7 @@ const en = {
     selectSourcesFirst: "Select at least one candidate source first.",
     keywordsRequired: "Add at least one keyword before searching.",
     tavilyNotConfigured:
-      "TAVILY_API_KEY is not configured. Add it to .env to enable market signal search.",
+      "Tavily is not configured. Add your Tavily key in Settings.",
     requestFailed: "Request failed",
     analysisFailed: "Search demand analysis failed. Please try again.",
     noSourcesToAnalyze: "Add and select candidate sources before running analysis.",
@@ -269,9 +300,9 @@ const en = {
     noContentOpportunities: "No content opportunities identified.",
     noSeoOpportunities: "No SEO opportunities identified.",
     firecrawlNotConfigured:
-      "FIRECRAWL_API_KEY is not configured. Add it to .env to enable URL extraction.",
+      "Firecrawl is not configured. Add your Firecrawl key in Settings.",
     githubTokenHint:
-      "GITHUB_TOKEN is not configured. GitHub import may work with anonymous requests but can hit rate limits quickly.",
+      "No GitHub token yet. Anonymous requests may hit rate limits — add one in Settings.",
     extractSelectedUrls: "Extract selected URLs",
     extractingUrls: "Extracting…",
     extracted: "Extracted",
@@ -286,18 +317,23 @@ const en = {
     githubTitle: "GitHub issues",
     githubHint: "Import public GitHub issues and comments as pain signals.",
     githubSingleRepoHint:
-      "One repository only provides repository-specific evidence. Import a comparable second repo before treating a pattern as broadly supported.",
-    githubRepoUrl: "GitHub repo URL",
+      "Prefer 2 comparable repos in one import. A single repository is repository-specific evidence only.",
+    githubRepoUrl: "GitHub repo URLs (one per line)",
     importGithubIssues: "Import GitHub Issues",
     importingGithub: "Importing…",
     githubImported:
       "Imported {{issues}} issues and {{comments}} new comments · {{skipped}} skipped",
+    githubImportedMulti:
+      "Imported {{repos}} repos · {{issues}} issues · {{comments}} new comments · {{skipped}} skipped",
+    githubPartialFailure: "{{count}} repo(s) failed to import",
     githubAnalysisSuccess: "Public pain analysis completed automatically.",
     githubAnalysisFailedManualHint:
       "Import succeeded but automatic analysis failed. Run analysis manually in Public pains.",
-    githubUrlRequired: "Enter a GitHub repo URL first",
-    invalidGithubUrl: "Invalid GitHub repo URL. Example: https://github.com/org/repo",
-    githubRateLimit: "GitHub API rate limit exceeded. Configure GITHUB_TOKEN and try again.",
+    githubUrlRequired: "Enter at least one GitHub repo URL first",
+    invalidGithubUrl:
+      "Invalid GitHub repo URL. Example: https://github.com/org/repo (one per line)",
+    githubRateLimit:
+      "GitHub API rate limit exceeded. Add a GitHub token in Settings and try again.",
     githubAllDuplicates:
       "All {{skipped}} issues/comments were already imported — duplicates skipped. Existing analysis remains available.",
     alternativesTitle: "Alternative signals",

@@ -1,0 +1,94 @@
+{
+  "project_id": "cmrx8afa60001hv8sz0kkjijd",
+  "run_id": "cmrx8afai0003hv8syf4hp2wn",
+  "result": {
+    "evidence_insight_id": "cmrx8dsdm0072hv8sv50cr52a",
+    "summary": {
+      "demand_strength": "medium_high",
+      "main_evidence": [
+        "Public comments highlight manual triage and deduplication as time-consuming, with demand for LLM-based issue analysis.",
+        "Search demand signals show medium-high intent for tools that generate PRDs, roadmaps, and Cursor Prompts from GitHub Issues.",
+        "GitHub issues from continuedev/continue reveal high-severity pain points (agent failures, connection errors, security vulnerabilities) and feature requests (YOLO mode, MCP governance proxy).",
+        "Alternative signals indicate users rely on manual methods (labels, spreadsheets, ChatGPT) and niche tools (issue-analyzer), but lack an end-to-end pipeline for PRD generation."
+      ],
+      "risks": [
+        "Existing tool (issue-analyzer) already provides LLM-ready issue exports, reducing novelty of data extraction.",
+        "Users may be satisfied with manual ChatGPT prompting for ad-hoc analysis.",
+        "continuedev/continue is no longer actively maintained (acquired by Cursor), potentially reducing trust in tools built on that ecosystem.",
+        "Single-repo evidence (continuedev/continue) may not generalize to other open-source projects.",
+        "Search demand signals are preliminary and may not translate to willingness to pay."
+      ],
+      "conflicts": [
+        "Public comments emphasize deduplication and triage, while search demand focuses more on PRD/roadmap generation.",
+        "GitHub issues from continuedev/continue show strong demand for YOLO mode and MCP governance, which are specific to that tool, not general maintainer needs."
+      ],
+      "recommended_next_steps": [
+        "Interview 3–5 maintainers of high-traffic repos (e.g., Django, Swift) to validate pain points and desired outputs.",
+        "Import one more repo (e.g., a popular framework) to reduce single-repo bias and identify cross-repo patterns.",
+        "Manually review top issue themes from continuedev/continue with a maintainer to confirm relevance.",
+        "Test whether a prototype that outputs a structured PRD from a repo's issues matches maintainer expectations.",
+        "Treat search/URL signals as supporting corroboration only; do not base product decisions solely on them."
+      ],
+      "mvp_implications": [
+        "Focus on automated extraction of pain points, feature requests, and workarounds from GitHub Issues.",
+        "Generate structured outputs (PRD, Cursor Prompt) that maintainers can directly use.",
+        "Include deduplication and triage assistance as core features.",
+        "Avoid building a full issue management system; instead, integrate with existing workflows (e.g., export to markdown)."
+      ],
+      "summary": "There is medium-high demand for a tool that extracts structured insights from GitHub Issues, as evidenced by public comments, search signals, and GitHub issue analysis. However, risks include existing alternatives (issue-analyzer, ChatGPT) and single-repo bias. Validation with multiple maintainers and repos is needed before committing to a full MVP."
+    },
+    "counts": {
+      "survey_responses": 0,
+      "public_comments": 2,
+      "search_signals": 50,
+      "extracted_pages": 2,
+      "github_repos": 1,
+      "github_records": 124,
+      "alternatives": 7
+    },
+    "recommendation": {
+      "decision": "WAIT",
+      "confidence": "medium",
+      "rationale": "Evidence is directional. Review conflicts and approve only a narrow validation-oriented PRD."
+    }
+  },
+  "alternatives": [
+    {
+      "description": "Users manually create PRDs and roadmap documents from issues using copy-paste and manual synthesis.",
+      "toolOrMethod": "Manual document creation",
+      "painLevel": "high"
+    },
+    {
+      "description": "Some users build custom scripts or use GitHub Actions to automate issue labeling and triage.",
+      "toolOrMethod": "Custom scripts / GitHub Actions",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Users rely on GitHub's built-in issue templates and labels to structure feedback, but still manually triage.",
+      "toolOrMethod": "GitHub issue templates + labels",
+      "painLevel": "low"
+    },
+    {
+      "description": "Maintainers use Linear, Notion, or spreadsheets to manually triage and track feature requests and roadmap items.",
+      "toolOrMethod": "Linear / Notion / spreadsheets",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Users manually copy-paste issue content into ChatGPT or other LLMs for summarization and extraction.",
+      "toolOrMethod": "ChatGPT / manual LLM prompting",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Users download all GitHub issues from a repo for later LLM analysis using a dedicated tool.",
+      "toolOrMethod": "issue-analyzer (moio/issue-analyzer)",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Users manually search GitHub issues using labels and filters to find duplicates and track feature requests.",
+      "toolOrMethod": "GitHub label filtering",
+      "painLevel": "medium"
+    }
+  ],
+  "prd_excerpt": "# Product Requirements Document: VA Controlled Run — Issue-to-PRD Pipeline\n\n## Important Disclosure: No Survey Analysis\n\n**This PRD is based on public signals, GitHub issue analysis, search demand clues, and alternative signal analysis only. No direct questionnaire or interview feedback was collected.**\n\n**Confidence Level: Medium-Low** — Conclusions are directional and require validation with 3–5 maintainers of high-traffic open-source repositories before committing to full development.\n\n**Recommended Next Step:** Conduct 3–5 maintainer interviews before proceeding with major build decisions.\n\n---\n\n## 1. Background\n\n### Product Context\nVA Controlled Run is an incremental feature within the existing Need2Code platform. Need2Code already provides:\n- GitHub issue import (single and multi-repo)\n- Evidence board for organizing signals\n- Discovery tab for pattern exploration\n- PRD generation from structured evidence\n- Cursor Prompt generation\n\nThis PRD proposes a **narrow, incremental enhancement** to the existing evidence-to-PRD pipeline, specifically targeting the \"Issues-to-Roadmap\" workflow that maintainers currently handle manually.\n\n### Research Foundation\n- **124 GitHub records** across 1 repo (continuedev/continue: 38 issue bodies + 86 comments)\n- **6 direct_support alternative signals** confirming manual triage pain\n- **Search demand signals** showing medium-high intent for issue-to-PRD/roadmap tools\n- **No survey or interview data**\n\n---\n\n## 2. Target Users\n\n### Primary: Open-Source Maintainers\n- Managing repos with 50+ open issues\n- Spending 2–5 hours/week on manual triage and deduplication\n- Currently using: GitHub labels, spreadsheets, ChatGPT copy-paste, Linear/Notion\n\n### Secondary: Product Managers in Open-Source Orgs\n- Need structured roadmap signals from community feedback\n- Currently synthesizing PRDs manually from issue dumps\n\n### Anti-Persona: Individual Contributors\n- Not the target — tool is designed for maintainer-level workflow optimization\n\n---\n\n## 3. Core Problem\n\n### Problem Statement\nOpen-source maintainers spend significant time manually:\n1. **Triage:** Reading and categorizing 50+ new issues per week\n2. **Deduplication:** Identifying duplicate bug reports and feature requests\n3. **Signal Extraction:** Synthesizing pain points, workarounds, and roadmap signals from unstructured issue text\n4. **PRD Generation:** Manually creating structured product documents from issue analysis\n\n### Evidence Summary\n\n**Direct Support Signals (usable for MVP):**\n| Signal | Source | Pain Level |\n|--------|--------|------------|\n| Manual GitHub label filtering for duplicates | Best practices guide | Medium |\n| Copy-paste into ChatGPT for summarization | Search demand | Medium |\n| Linear/Notion/spreadsheets for triage | Alternative analysis | Medium |\n| Manual PRD creation from issues | Search demand | High |\n| Custom scripts/GitHub Actions for automation | Search demand | Medium |\n\n**Adjacent Signals (reference only, not MVP core):**\n- continuedev/continue issues (agent failures, connection errors, MCP security) — illustrate maintainer context but are repo-specific\n\n**Key Insight:** No existing tool provides an end-to-end pipeline from issue import → structured evidence → PRD/Prompt output. The gap is in the **analysis and synthesis** layer, not data extraction.\n\n---\n\n## 4. MVP Goals\n\n### Primary Goal\nReduce maintainer time spent on issue triage and PRD generation by 50% through automated extraction and structured output.\n\n### Secondary Goals\n1. Enable cross-repo pattern detection for maintainers managing multiple projects\n2. Provide source-attributed evidence for all generated outputs\n3. Integrate seamlessly with existing Need2Code workflow (no new OAuth, no standalone deployment)\n\n### Success Metrics\n- **Time saved:** Maintainer reports <30 min/week on triage (from 2–5 hours)\n- **Output quality:** PRD generated from issues matches or exceeds manual version (maintainer rating ≥4/5)\n- **Adoption:** 3 maintainers using the ",
+  "prompt_excerpt": "# Cursor — Development Prompt\n\ndevelopment_mode: patch_existing\nThis is an existing codebase. Do NOT rebuild the app.\n\n## Existing file tree (authoritative — do not invent paths)\n\nsrc/app/\n  page.tsx                          # landing\n  layout.tsx\n  login/page.tsx\n  signup/page.tsx\n  dashboard/page.tsx\n  projects/new/page.tsx\n  projects/[projectId]/page.tsx\n  s/[publicId]/page.tsx             # H5 survey\n  s/[publicId]/thanks/page.tsx\n  api/auth/[...nextauth]/route.ts\n  api/auth/signup/route.ts\n  api/projects/route.ts\n  api/projects/[projectId]/route.ts\n  api/projects/[projectId]/evidence-board/route.ts\n  api/projects/[projectId]/evidence-board/summarize/route.ts\n  api/projects/[projectId]/discovery/route.ts\n  api/projects/[projectId]/discovery/extract/route.ts\n  api/projects/[projectId]/discovery/github/route.ts\n  api/projects/[projectId]/discovery/extract-alternatives/route.ts\n  api/projects/[projectId]/discovery/search/route.ts\n  api/projects/[projectId]/discovery/analyze-search-demand/route.ts\n  api/projects/[projectId]/discovery/generate-keywords/route.ts\n  api/projects/[projectId]/discovery/sources/route.ts\n  api/projects/[projectId]/discovery/sources/[sourceId]/route.ts\n  api/projects/[projectId]/discovery/queries/[queryId]/route.ts\n  api/projects/[projectId]/public-signals/route.ts\n  api/projects/[projectId]/public-signals/analyze/route.ts\n  api/ai/generate-prd/route.ts\n  api/ai/generate-coding-prompt/route.ts\n  api/ai/analyze-responses/route.ts\n  api/ai/generate-hypotheses/route.ts\n  api/ai/generate-survey/route.ts\nsrc/components/\n  project-workspace.tsx             # main workspace tabs\n  discovery/MarketSignalDiscoveryPanel.tsx\n  signals/EvidenceBoardPanel.tsx\n  signals/PublicSignalPanel.tsx\n  site-header.tsx\n  locale-provider.tsx\nsrc/lib/\n  ai/prompts.ts\n  ai/client.ts\n  ai/codebase-context.ts\n  discovery/url-extractor.ts\n  discovery/github-provider.ts\n  discovery/alternative-extractor.ts\n  signals/context.ts\n  signals/relevance.ts\n  signals/prd-inputs.ts\n  signals/public-analysis.ts\n  db.ts\n  auth-options.ts\nprisma/schema.prisma\n\n## Goal of this iteration\n\nImplement the **Issue-to-PRD pipeline** as a narrow, incremental enhancement to the existing Need2Code evidence board and PRD generation flow. This adds automated extraction of pain points, feature requests, and workarounds from imported GitHub issues, with source attribution and cross-repo pattern summaries — all within the existing evidence board UI.\n\n**Why these MVP features should be bui"
+}

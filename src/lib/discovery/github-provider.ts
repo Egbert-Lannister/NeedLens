@@ -1,3 +1,8 @@
+import {
+  resolveCredentials,
+  resolveGithubToken,
+} from "@/lib/user-credentials";
+
 export class GitHubUrlError extends Error {
   constructor(message: string) {
     super(message);
@@ -6,14 +11,17 @@ export class GitHubUrlError extends Error {
 }
 
 export class GitHubRateLimitError extends Error {
-  constructor(message = "GitHub API rate limit exceeded. Configure GITHUB_TOKEN for higher limits.") {
+  constructor(
+    message = "GitHub API rate limit exceeded. Add a GitHub token in Settings for higher limits."
+  ) {
     super(message);
     this.name = "GitHubRateLimitError";
   }
 }
 
-export function isGitHubTokenConfigured() {
-  return Boolean(process.env.GITHUB_TOKEN?.trim());
+export async function isGitHubTokenConfigured() {
+  const creds = await resolveCredentials();
+  return Boolean(resolveGithubToken(creds));
 }
 
 export function parseGitHubRepoUrl(input: string): { owner: string; repo: string } {
@@ -28,6 +36,8 @@ export function parseGitHubRepoUrl(input: string): { owner: string; repo: string
       pathname = parsed.pathname;
     } else if (trimmed.includes("github.com")) {
       pathname = new URL(`https://${trimmed.replace(/^https?:\/\//, "")}`).pathname;
+    } else if (/^[^/\s]+\/[^/\s]+$/.test(trimmed)) {
+      pathname = `/${trimmed}`;
     }
   } catch (error) {
     if (error instanceof GitHubUrlError) throw error;
@@ -64,13 +74,37 @@ type GitHubComment = {
   created_at?: string;
 };
 
-function githubHeaders(): HeadersInit {
+type GitHubSearchRepoItem = {
+  full_name?: string;
+  html_url?: string;
+  description?: string | null;
+  stargazers_count?: number;
+  open_issues_count?: number;
+  language?: string | null;
+  updated_at?: string | null;
+  fork?: boolean;
+  score?: number;
+};
+
+export type GithubRepoSearchHit = {
+  url: string;
+  full_name: string;
+  description: string | null;
+  stars: number;
+  open_issues: number;
+  language: string | null;
+  updated_at: string | null;
+  search_score: number;
+};
+
+async function githubHeaders(): Promise<HeadersInit> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "Need2Code-Discovery",
     "X-GitHub-Api-Version": "2022-11-28",
   };
-  const token = process.env.GITHUB_TOKEN?.trim();
+  const creds = await resolveCredentials();
+  const token = resolveGithubToken(creds);
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
@@ -78,14 +112,14 @@ function githubHeaders(): HeadersInit {
 }
 
 async function githubFetch(url: string) {
-  const res = await fetch(url, { headers: githubHeaders() });
+  const res = await fetch(url, { headers: await githubHeaders() });
   if (res.status === 403) {
     const remaining = res.headers.get("x-ratelimit-remaining");
     if (remaining === "0") {
       const reset = res.headers.get("x-ratelimit-reset");
       throw new GitHubRateLimitError(
         reset
-          ? `GitHub API rate limit exceeded. Retry after ${new Date(Number(reset) * 1000).toISOString()}. Configure GITHUB_TOKEN for higher limits.`
+          ? `GitHub API rate limit exceeded. Retry after ${new Date(Number(reset) * 1000).toISOString()}. Add a GitHub token in Settings for higher limits.`
           : undefined
       );
     }
@@ -95,6 +129,87 @@ async function githubFetch(url: string) {
     throw new Error(`GitHub API failed (${res.status}): ${text.slice(0, 240)}`);
   }
   return res;
+}
+
+/**
+ * Build a few bounded GitHub repository search queries from demand keywords.
+ */
+export function buildGithubRepoSearchQueries(input: {
+  keywords: string[];
+  title?: string | null;
+  ideaDescription?: string | null;
+}): string[] {
+  const cleaned = [
+    ...input.keywords,
+    ...(input.title ? [input.title] : []),
+  ]
+    .map((item) =>
+      String(item)
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s/+#-]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter((item) => item.length >= 3 && item.length <= 80);
+
+  const unique: string[] = [];
+  for (const item of cleaned) {
+    if (!unique.some((existing) => existing === item)) unique.push(item);
+    if (unique.length >= 6) break;
+  }
+
+  const baseFilters = "fork:false stars:>20";
+  const queries: string[] = [];
+
+  for (const phrase of unique.slice(0, 4)) {
+    // Keep queries short for GitHub search relevance
+    const terms = phrase.split(" ").slice(0, 5).join(" ");
+    queries.push(`${terms} ${baseFilters}`);
+  }
+
+  if (queries.length === 0 && input.ideaDescription) {
+    const fallback = input.ideaDescription
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, " ")
+      .split(/\s+/)
+      .filter((w) => w.length > 3)
+      .slice(0, 5)
+      .join(" ");
+    if (fallback) queries.push(`${fallback} ${baseFilters}`);
+  }
+
+  return [...new Set(queries)].slice(0, 4);
+}
+
+export async function searchGithubRepositories(input: {
+  query: string;
+  perPage?: number;
+}): Promise<GithubRepoSearchHit[]> {
+  const perPage = Math.min(Math.max(Number(input.perPage ?? 8), 1), 15);
+  const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(
+    input.query
+  )}&sort=stars&order=desc&per_page=${perPage}`;
+  const res = await githubFetch(url);
+  const data = (await res.json()) as { items?: GitHubSearchRepoItem[] };
+  const hits: GithubRepoSearchHit[] = [];
+
+  for (const item of data.items ?? []) {
+    if (item.fork) continue;
+    const fullName = String(item.full_name ?? "").trim();
+    const htmlUrl = String(item.html_url ?? "").trim();
+    if (!fullName || !htmlUrl) continue;
+    hits.push({
+      url: htmlUrl.replace(/\.git$/i, ""),
+      full_name: fullName,
+      description: item.description ?? null,
+      stars: Number(item.stargazers_count ?? 0),
+      open_issues: Number(item.open_issues_count ?? 0),
+      language: item.language ?? null,
+      updated_at: item.updated_at ?? null,
+      search_score: Number(item.score ?? 0),
+    });
+  }
+  return hits;
 }
 
 export type GitHubImportedComment = {

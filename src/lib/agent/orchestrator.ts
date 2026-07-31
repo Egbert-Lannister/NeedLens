@@ -30,7 +30,13 @@ import {
   decideEvidenceOutcome,
   discoverGithubRepoUrls,
   selectAgentSources,
+  selectGithubReposForDemand,
 } from "./policy";
+import {
+  buildGithubRepoSearchQueries,
+  searchGithubRepositories,
+  GitHubRateLimitError,
+} from "@/lib/discovery/github-provider";
 import {
   DEFAULT_VALIDATION_AGENT_CONFIG,
   normalizeValidationAgentConfig,
@@ -62,7 +68,7 @@ const TOOL_BY_STAGE: Record<ValidationAgentStage, string> = {
   search_market: "search_market",
   select_sources: "select_sources",
   extract_urls: "extract_urls",
-  import_github: "discover_and_import_github",
+  import_github: "search_discover_and_import_github",
   analyze_search: "analyze_search_demand",
   extract_alternatives: "extract_alternatives",
   summarize_evidence: "summarize_evidence",
@@ -208,8 +214,8 @@ async function executeStage(input: {
   }
 
   if (stage === "search_market") {
-    if (!isTavilyConfigured()) {
-      return { skipped: true, reason: "TAVILY_API_KEY is not configured" };
+    if (!(await isTavilyConfigured())) {
+      return { skipped: true, reason: "Tavily API key is not configured (Settings)" };
     }
     const planning = stepOutput<{ keywords?: DiscoveryKeywordGroups }>(
       run.steps,
@@ -330,8 +336,8 @@ async function executeStage(input: {
     if (ids.length === 0) {
       return { skipped: true, reason: "No sources passed automatic selection" };
     }
-    if (!isFirecrawlConfigured()) {
-      return { skipped: true, reason: "FIRECRAWL_API_KEY is not configured" };
+    if (!(await isFirecrawlConfigured())) {
+      return { skipped: true, reason: "Firecrawl API key is not configured (Settings)" };
     }
     const result = await extractDiscoveredSources(run.projectId, ids);
     let analysis = null;
@@ -354,16 +360,77 @@ async function executeStage(input: {
       "select_sources",
       {}
     );
-    const repoUrls = discoverGithubRepoUrls(
-      selection.selected_urls ?? [],
-      run.githubRepoUrl
-    ).slice(0, config.maxGithubRepos);
+    const planning = stepOutput<{ keywords?: DiscoveryKeywordGroups }>(
+      run.steps,
+      "generate_keywords",
+      {}
+    );
+    const keywords = flattenKeywordGroups(
+      normalizeKeywordGroups(planning.keywords ?? {})
+    );
+    const fromWeb = discoverGithubRepoUrls(selection.selected_urls ?? []);
+    const explicit = discoverGithubRepoUrls([], run.githubRepoUrl);
+
+    const searchQueries = buildGithubRepoSearchQueries({
+      keywords,
+      title: project.title,
+      ideaDescription: project.ideaDescription,
+    });
+
+    const searchedHits = [];
+    const searchErrors: string[] = [];
+    for (const query of searchQueries.slice(0, 3)) {
+      try {
+        const hits = await searchGithubRepositories({ query, perPage: 8 });
+        searchedHits.push(
+          ...hits.map((hit) => ({
+            ...hit,
+            query,
+          }))
+        );
+      } catch (error) {
+        if (error instanceof GitHubRateLimitError) {
+          searchErrors.push(error.message);
+          break;
+        }
+        searchErrors.push(
+          error instanceof Error ? error.message : "GitHub search failed"
+        );
+      }
+    }
+
+    // Dedupe search hits by URL (keep highest stars)
+    const searchedByUrl = new Map<
+      string,
+      (typeof searchedHits)[number]
+    >();
+    for (const hit of searchedHits) {
+      const key = hit.url.toLowerCase();
+      const existing = searchedByUrl.get(key);
+      if (!existing || hit.stars > existing.stars) {
+        searchedByUrl.set(key, hit);
+      }
+    }
+
+    const selected = selectGithubReposForDemand({
+      explicit,
+      fromWeb,
+      searched: [...searchedByUrl.values()],
+      maxRepos: config.maxGithubRepos,
+    });
+    const repoUrls = selected.map((item) => item.url);
+
     if (repoUrls.length === 0) {
       return {
         skipped: true,
-        reason: "No explicit or discovered GitHub repository",
+        reason:
+          "No explicit, searched, or web-discovered GitHub repository matched the budget",
+        search_queries: searchQueries,
+        search_errors: searchErrors,
+        searched_count: searchedByUrl.size,
       };
     }
+
     const imports = [];
     for (const repoUrl of repoUrls) {
       try {
@@ -387,7 +454,19 @@ async function executeStage(input: {
         });
       }
     }
-    return { repo_urls: repoUrls, imports };
+    return {
+      repo_urls: repoUrls,
+      selected_repos: selected,
+      search_queries: searchQueries,
+      search_errors: searchErrors,
+      searched_count: searchedByUrl.size,
+      sources: {
+        explicit_count: explicit.length,
+        web_count: fromWeb.length,
+        github_search_count: searchedByUrl.size,
+      },
+      imports,
+    };
   }
 
   if (stage === "analyze_search") {

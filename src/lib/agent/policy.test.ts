@@ -3,8 +3,10 @@ import {
   decideEvidenceOutcome,
   discoverGithubRepoUrls,
   selectAgentSources,
+  selectGithubReposForDemand,
 } from "./policy";
 import { normalizeValidationAgentConfig } from "./types";
+import { buildGithubRepoSearchQueries } from "@/lib/discovery/github-provider";
 
 describe("Validation Agent policy", () => {
   it("clamps run budgets to safe hard limits", () => {
@@ -70,6 +72,76 @@ describe("Validation Agent policy", () => {
     ).toEqual([
       "https://github.com/vercel/next.js",
       "https://github.com/openai/codex",
+    ]);
+  });
+
+  it("accepts multiple explicit repository seeds", () => {
+    expect(
+      discoverGithubRepoUrls(
+        ["https://github.com/openai/codex/issues/1"],
+        [
+          "https://github.com/astral-sh/uv",
+          "https://github.com/continuedev/continue",
+        ]
+      )
+    ).toEqual([
+      "https://github.com/astral-sh/uv",
+      "https://github.com/continuedev/continue",
+      "https://github.com/openai/codex",
+    ]);
+  });
+
+  it("splits newline-separated explicit repository seeds", () => {
+    expect(
+      discoverGithubRepoUrls(
+        [],
+        "https://github.com/astral-sh/uv\nhttps://github.com/continuedev/continue"
+      )
+    ).toEqual([
+      "https://github.com/astral-sh/uv",
+      "https://github.com/continuedev/continue",
+    ]);
+  });
+
+  it("builds bounded GitHub search queries from demand keywords", () => {
+    const queries = buildGithubRepoSearchQueries({
+      keywords: ["issue triage", "roadmap from github issues"],
+      title: "Maintainer tool",
+    });
+    expect(queries.length).toBeGreaterThan(0);
+    expect(queries.every((q) => q.includes("fork:false"))).toBe(true);
+    expect(queries.every((q) => q.includes("stars:>20"))).toBe(true);
+  });
+
+  it("selects explicit repos first, then GitHub search hits, then web roots", () => {
+    const selected = selectGithubReposForDemand({
+      explicit: ["https://github.com/astral-sh/uv"],
+      fromWeb: ["https://github.com/example/from-web"],
+      searched: [
+        {
+          url: "https://github.com/continuedev/continue",
+          full_name: "continuedev/continue",
+          stars: 20000,
+          open_issues: 100,
+          search_score: 50,
+        },
+        {
+          url: "https://github.com/tiny/noise",
+          stars: 5,
+          open_issues: 0,
+          search_score: 1,
+        },
+      ],
+      maxRepos: 2,
+    });
+
+    expect(selected.map((item) => item.url)).toEqual([
+      "https://github.com/astral-sh/uv",
+      "https://github.com/continuedev/continue",
+    ]);
+    expect(selected.map((item) => item.source)).toEqual([
+      "explicit",
+      "github_search",
     ]);
   });
 

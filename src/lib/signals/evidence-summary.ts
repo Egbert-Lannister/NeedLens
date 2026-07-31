@@ -18,7 +18,7 @@ type ProjectForEvidenceSummary = {
   targetUsers?: string | null;
   problemStatement?: string | null;
   currentAlternatives?: string | null;
-  aiOutputs: { type: string; content: string }[];
+  aiOutputs?: { type: string; content: string }[];
 };
 
 export async function summarizeProjectEvidence(
@@ -34,6 +34,7 @@ export async function summarizeProjectEvidence(
     alternativeCount,
     githubAggregation,
     alternativeAnalysis,
+    aiOutputs,
   ] = await Promise.all([
     prisma.survey.findFirst({
       where: { projectId },
@@ -60,9 +61,16 @@ export async function summarizeProjectEvidence(
     prisma.alternativeSignal.count({ where: { projectId } }),
     buildGithubReposAggregation(projectId),
     getLatestAlternativeAnalysis(projectId),
+    project.aiOutputs
+      ? Promise.resolve(project.aiOutputs)
+      : prisma.aiOutput.findMany({
+          where: { projectId },
+          orderBy: { createdAt: "desc" },
+          select: { type: true, content: true },
+        }),
   ]);
 
-  const surveyAnalysisOut = project.aiOutputs.find(
+  const surveyAnalysisOut = aiOutputs.find(
     (output) => output.type === "analysis_report"
   );
   const surveySignal = {

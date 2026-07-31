@@ -18,8 +18,38 @@ const zh = {
   header: {
     dashboard: "项目列表",
     newProject: "新建项目",
+    settings: "设置",
     login: "登录",
     signup: "免费开始",
+  },
+  settings: {
+    title: "API Key 设置",
+    subtitle:
+      "请自行填写 LLM / Tavily / Firecrawl Key。公网免费试用不会共用主机方的 Key。",
+    storageWarning:
+      "Key 会保存在本 Need2Code 服务器上的你的账号下，可随时清空。请勿填入无法轮换的生产密钥。",
+    llmSection: "LLM（AI 功能必需）",
+    provider: "提供商",
+    llmKey: "API Key",
+    baseUrl: "Base URL（可选）",
+    model: "模型（可选）",
+    tavilySection: "Tavily（市场搜索）",
+    firecrawlSection: "Firecrawl（URL 抽取）",
+    githubSection: "GitHub Token（可选）",
+    githubHint: "提高 Issues 导入限额。可用带 public repo 读权限的 classic PAT。",
+    pasteKey: "粘贴新 Key 以保存",
+    configuredAs: "已保存：",
+    clearLlm: "清除 LLM Key",
+    clearTavily: "清除 Tavily Key",
+    clearFirecrawl: "清除 Firecrawl Key",
+    clearGithub: "清除 GitHub Token",
+    saving: "保存中…",
+    saved: "已保存。",
+    cleared: "已清除。",
+    loadFailed: "加载设置失败",
+    saveFailed: "保存设置失败",
+    effectiveStatus:
+      "当前可用 — LLM {{llm}} · Tavily {{tavily}} · Firecrawl {{firecrawl}} · GitHub {{github}}",
   },
   home: {
     tagline: "先验证需求，再开始 Vibe Coding",
@@ -37,7 +67,8 @@ const zh = {
     faq1Q: "这是问卷工具吗？",
     faq1A: "不是。目标是产品决策：是否值得做、MVP 该做什么、以及给 AI 编程工具的 Prompt。",
     faq2Q: "需要配置 API Key 吗？",
-    faq2A: "可选。在 .env 中配置 DeepSeek 或 OpenAI；未配置时使用 Mock 数据，可本地体验完整流程。",
+    faq2A:
+      "真实 AI/搜索需要。注册后打开「设置」，填写你自己的 DeepSeek/OpenAI、Tavily、Firecrawl Key。未配置时可用 Mock 点点界面流程。",
   },
   auth: {
     loginTitle: "登录",
@@ -109,9 +140,9 @@ const zh = {
       "运行有预算限制、可恢复的自动证据工作流。生成 PRD 前，Agent 会停下来等待你的审批。",
     defaultObjective: "验证 {{title}} 的真实需求",
     objective: "验证目标",
-    githubRepo: "GitHub 仓库（可选）",
+    githubRepo: "GitHub 仓库（可选 — 留空则按需求自动搜仓）",
     githubRepoHint:
-      "显式填写的仓库优先级最高；Agent 也会尝试从搜索结果自动发现 GitHub 仓库。",
+      "若已有目标仓，每行填一个 URL。否则 Agent 会根据需求关键词用 GitHub Search 自动找仓，并补齐到上限（建议 2 个可比仓）。",
     maxSources: "最多抽取 URL 数",
     maxGithubRepos: "最多导入 GitHub 仓库数",
     start: "开始自动验证",
@@ -244,7 +275,7 @@ const zh = {
     noAnalysis: "还没有搜索需求分析。",
     selectSourcesFirst: "请先勾选至少一个候选来源。",
     keywordsRequired: "请至少添加一个关键词后再搜索。",
-    tavilyNotConfigured: "未配置 TAVILY_API_KEY，请在 .env 中添加后再使用市场信号搜索。",
+    tavilyNotConfigured: "未配置 Tavily Key，请到「设置」中填写后再使用市场信号搜索。",
     requestFailed: "请求失败",
     analysisFailed: "搜索需求分析失败，请重试。",
     noSourcesToAnalyze: "请先添加并勾选候选来源，再进行分析。",
@@ -262,9 +293,9 @@ const zh = {
     noSignalsInAnalysis: "已保存分析中没有搜索需求信号。",
     noContentOpportunities: "暂无内容机会。",
     noSeoOpportunities: "暂无 SEO 机会。",
-    firecrawlNotConfigured: "未配置 FIRECRAWL_API_KEY，请在 .env 中添加后再抽取 URL 正文。",
+    firecrawlNotConfigured: "未配置 Firecrawl Key，请到「设置」中填写后再抽取 URL 正文。",
     githubTokenHint:
-      "未配置 GITHUB_TOKEN。可尝试匿名请求，但很容易触发 GitHub 频率限制。",
+      "未配置 GitHub Token。可尝试匿名请求，但很容易触发频率限制；建议在「设置」中填写。",
     extractSelectedUrls: "抽取已选 URL",
     extractingUrls: "抽取中…",
     extracted: "已抽取",
@@ -279,18 +310,23 @@ const zh = {
     githubTitle: "GitHub Issues",
     githubHint: "导入公开 GitHub Issues 和评论作为公开痛点信号。",
     githubSingleRepoHint:
-      "单个仓库只能提供仓库特定证据。至少再导入一个可比仓库后，才能把重复模式视为更广泛支持。",
-    githubRepoUrl: "GitHub 仓库 URL",
+      "建议一次填入 2 个可比仓库。单个仓库只能作为仓库特定证据。",
+    githubRepoUrl: "GitHub 仓库 URL（每行一个）",
     importGithubIssues: "导入 GitHub Issues",
     importingGithub: "导入中…",
     githubImported:
       "已导入 {{issues}} 个 Issue 和 {{comments}} 条新评论 · 跳过 {{skipped}} 条",
+    githubImportedMulti:
+      "已导入 {{repos}} 个仓库 · {{issues}} 个 Issue · {{comments}} 条新评论 · 跳过 {{skipped}} 条",
+    githubPartialFailure: "{{count}} 个仓库导入失败",
     githubAnalysisSuccess: "已自动完成公开痛点分析。",
     githubAnalysisFailedManualHint:
       "导入成功，但自动分析失败。可到「公开痛点」Tab 手动分析。",
-    githubUrlRequired: "请先输入 GitHub 仓库 URL",
-    invalidGithubUrl: "GitHub 仓库 URL 格式错误，例如：https://github.com/org/repo",
-    githubRateLimit: "GitHub API 频率限制已触发，请配置 GITHUB_TOKEN 后重试。",
+    githubUrlRequired: "请先输入至少一个 GitHub 仓库 URL",
+    invalidGithubUrl:
+      "GitHub 仓库 URL 格式错误，例如：https://github.com/org/repo（每行一个）",
+    githubRateLimit:
+      "GitHub API 频率限制已触发，请在「设置」中填写 GitHub Token 后重试。",
     githubAllDuplicates:
       "全部 {{skipped}} 条 issue/comment 此前已导入，已跳过重复项。现有分析仍然可用。",
     alternativesTitle: "替代方案信号",

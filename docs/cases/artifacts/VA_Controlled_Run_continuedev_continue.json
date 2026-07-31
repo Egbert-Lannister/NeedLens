@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "started_at": "2026-07-23T08:07:20.267Z",
+    "finished_at": "2026-07-23T08:10:58.291Z",
+    "elapsed_ms": 218024,
+    "should_approve": true,
+    "github_repo": "https://github.com/continuedev/continue"
+  },
+  "project_id": "cmrx8afa60001hv8sz0kkjijd",
+  "run_id": "cmrx8afai0003hv8syf4hp2wn",
+  "final_status": "completed",
+  "current_stage": "complete",
+  "approval_status": "approved",
+  "error": null,
+  "stage_logs": [
+    {
+      "sequence": 1,
+      "stage": "planning",
+      "tool": "generate_keywords",
+      "status": "completed",
+      "elapsed_ms": 5515,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 2,
+      "stage": "search_market",
+      "tool": "search_market",
+      "status": "completed",
+      "elapsed_ms": 60305,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 3,
+      "stage": "select_sources",
+      "tool": "select_sources",
+      "status": "completed",
+      "elapsed_ms": 92,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 4,
+      "stage": "extract_urls",
+      "tool": "extract_urls",
+      "status": "completed",
+      "elapsed_ms": 11897,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 5,
+      "stage": "import_github",
+      "tool": "discover_and_import_github",
+      "status": "completed",
+      "elapsed_ms": 39016,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 6,
+      "stage": "analyze_search",
+      "tool": "analyze_search_demand",
+      "status": "completed",
+      "elapsed_ms": 20295,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 7,
+      "stage": "extract_alternatives",
+      "tool": "extract_alternatives",
+      "status": "completed",
+      "elapsed_ms": 12527,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 8,
+      "stage": "summarize_evidence",
+      "tool": "summarize_evidence",
+      "status": "completed",
+      "elapsed_ms": 7340,
+      "error": null,
+      "notes": "demand=medium_high"
+    },
+    {
+      "sequence": 9,
+      "stage": "generate_prd",
+      "tool": "generate_prd",
+      "status": "completed",
+      "elapsed_ms": 39638,
+      "error": null,
+      "notes": ""
+    },
+    {
+      "sequence": 10,
+      "stage": "generate_prompt",
+      "tool": "generate_coding_prompt",
+      "status": "completed",
+      "elapsed_ms": 21289,
+      "error": null,
+      "notes": ""
+    }
+  ],
+  "evidence_recommendation": {
+    "decision": "WAIT",
+    "confidence": "medium",
+    "rationale": "Evidence is directional. Review conflicts and approve only a narrow validation-oriented PRD."
+  },
+  "evidence_summary": {
+    "demand_strength": "medium_high",
+    "main_evidence": [
+      "Public comments highlight manual triage and deduplication as time-consuming, with demand for LLM-based issue analysis.",
+      "Search demand signals show medium-high intent for tools that generate PRDs, roadmaps, and Cursor Prompts from GitHub Issues.",
+      "GitHub issues from continuedev/continue reveal high-severity pain points (agent failures, connection errors, security vulnerabilities) and feature requests (YOLO mode, MCP governance proxy).",
+      "Alternative signals indicate users rely on manual methods (labels, spreadsheets, ChatGPT) and niche tools (issue-analyzer), but lack an end-to-end pipeline for PRD generation."
+    ],
+    "risks": [
+      "Existing tool (issue-analyzer) already provides LLM-ready issue exports, reducing novelty of data extraction.",
+      "Users may be satisfied with manual ChatGPT prompting for ad-hoc analysis.",
+      "continuedev/continue is no longer actively maintained (acquired by Cursor), potentially reducing trust in tools built on that ecosystem.",
+      "Single-repo evidence (continuedev/continue) may not generalize to other open-source projects.",
+      "Search demand signals are preliminary and may not translate to willingness to pay."
+    ],
+    "conflicts": [
+      "Public comments emphasize deduplication and triage, while search demand focuses more on PRD/roadmap generation.",
+      "GitHub issues from continuedev/continue show strong demand for YOLO mode and MCP governance, which are specific to that tool, not general maintainer needs."
+    ],
+    "recommended_next_steps": [
+      "Interview 3–5 maintainers of high-traffic repos (e.g., Django, Swift) to validate pain points and desired outputs.",
+      "Import one more repo (e.g., a popular framework) to reduce single-repo bias and identify cross-repo patterns.",
+      "Manually review top issue themes from continuedev/continue with a maintainer to confirm relevance.",
+      "Test whether a prototype that outputs a structured PRD from a repo's issues matches maintainer expectations.",
+      "Treat search/URL signals as supporting corroboration only; do not base product decisions solely on them."
+    ],
+    "mvp_implications": [
+      "Focus on automated extraction of pain points, feature requests, and workarounds from GitHub Issues.",
+      "Generate structured outputs (PRD, Cursor Prompt) that maintainers can directly use.",
+      "Include deduplication and triage assistance as core features.",
+      "Avoid building a full issue management system; instead, integrate with existing workflows (e.g., export to markdown)."
+    ],
+    "summary": "There is medium-high demand for a tool that extracts structured insights from GitHub Issues, as evidenced by public comments, search signals, and GitHub issue analysis. However, risks include existing alternatives (issue-analyzer, ChatGPT) and single-repo bias. Validation with multiple maintainers and repos is needed before committing to a full MVP."
+  },
+  "evidence_counts": {
+    "survey_responses": 0,
+    "public_comments": 2,
+    "search_signals": 50,
+    "extracted_pages": 2,
+    "github_repos": 1,
+    "github_records": 124,
+    "alternatives": 7
+  },
+  "selected_sources": [
+    {
+      "title": "moio/issue-analyzer",
+      "url": "https://github.com/moio/issue-analyzer",
+      "sourceType": "competitor",
+      "relevanceScore": 0.9,
+      "selected": true,
+      "platform": "github.com"
+    },
+    {
+      "title": "Last updated on August 28, 2024",
+      "url": "https://rewind.com/blog/best-practices-for-using-github-issues",
+      "sourceType": "article",
+      "relevanceScore": 0.7,
+      "selected": true,
+      "platform": "rewind.com"
+    }
+  ],
+  "github_sources": [
+    {
+      "id": "cmrx8cjq1001nhv8s3f6kfizc",
+      "name": "continuedev/continue Issues",
+      "type": "github_issue",
+      "description": "GitHub issues imported from https://github.com/continuedev/continue"
+    }
+  ],
+  "public_comment_count": 126,
+  "extracted_page_count": 2,
+  "alternative_count": 7,
+  "approval": {
+    "approved": true,
+    "rationale": "Controlled validation approve (agent decision=WAIT).",
+    "post_status": "completed"
+  },
+  "serialized_run": {
+    "id": "cmrx8afai0003hv8syf4hp2wn",
+    "status": "completed",
+    "current_stage": "complete",
+    "steps": [
+      {
+        "sequence": 1,
+        "stage": "planning",
+        "tool": "generate_keywords",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 2,
+        "stage": "search_market",
+        "tool": "search_market",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 3,
+        "stage": "select_sources",
+        "tool": "select_sources",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 4,
+        "stage": "extract_urls",
+        "tool": "extract_urls",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 5,
+        "stage": "import_github",
+        "tool": "discover_and_import_github",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 6,
+        "stage": "analyze_search",
+        "tool": "analyze_search_demand",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 7,
+        "stage": "extract_alternatives",
+        "tool": "extract_alternatives",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 8,
+        "stage": "summarize_evidence",
+        "tool": "summarize_evidence",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 9,
+        "stage": "generate_prd",
+        "tool": "generate_prd",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      },
+      {
+        "sequence": 10,
+        "stage": "generate_prompt",
+        "tool": "generate_coding_prompt",
+        "status": "completed",
+        "error": null,
+        "retry_count": 0
+      }
+    ],
+    "decisions": [
+      {
+        "id": "cmrx8dsek0074hv8s7b8rcxgu",
+        "decision": "WAIT",
+        "rationale": "Evidence is directional. Review conflicts and approve only a narrow validation-oriented PRD.",
+        "confidence": "medium",
+        "evidence_ids": [
+          "cmrx8dsdm0072hv8sv50cr52a"
+        ],
+        "requires_approval": true,
+        "created_at": "2026-07-23T08:09:57.260Z"
+      },
+      {
+        "id": "cmrx8dsfv0076hv8simh1zzlb",
+        "decision": "APPROVED",
+        "rationale": "Controlled validation approve (agent decision=WAIT).",
+        "confidence": "user_confirmed",
+        "evidence_ids": [],
+        "requires_approval": false,
+        "created_at": "2026-07-23T08:09:57.307Z"
+      }
+    ]
+  }
+}

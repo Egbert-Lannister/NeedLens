@@ -56,7 +56,7 @@ export function selectAgentSources(
 
 export function discoverGithubRepoUrls(
   urls: string[],
-  explicitRepoUrl?: string | null
+  explicitRepoUrls?: string | string[] | null
 ) {
   const repos = new Set<string>();
   const add = (raw: string) => {
@@ -70,9 +70,108 @@ export function discoverGithubRepoUrls(
       // Invalid candidates are ignored and remain auditable in search output.
     }
   };
-  if (explicitRepoUrl) add(explicitRepoUrl);
+  const explicit = Array.isArray(explicitRepoUrls)
+    ? explicitRepoUrls
+    : String(explicitRepoUrls ?? "")
+        .split(/[\n,]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+  explicit.forEach(add);
   urls.forEach(add);
   return [...repos];
+}
+
+export type RankedGithubRepoCandidate = {
+  url: string;
+  source: "explicit" | "web" | "github_search";
+  stars?: number;
+  open_issues?: number;
+  full_name?: string;
+  description?: string | null;
+  rank_score: number;
+};
+
+/**
+ * Merge explicit seeds, web-discovered roots, and GitHub Search hits.
+ * Priority: explicit > active searched repos > web-discovered links.
+ */
+export function selectGithubReposForDemand(input: {
+  explicit: string[];
+  fromWeb: string[];
+  searched: Array<{
+    url: string;
+    full_name?: string;
+    description?: string | null;
+    stars: number;
+    open_issues: number;
+    search_score?: number;
+  }>;
+  maxRepos: number;
+}): RankedGithubRepoCandidate[] {
+  const maxRepos = Math.max(0, Math.min(input.maxRepos, 3));
+  if (maxRepos === 0) return [];
+
+  const seen = new Set<string>();
+  const picked: RankedGithubRepoCandidate[] = [];
+
+  const normalize = (raw: string) => {
+    try {
+      const url = new URL(raw.trim());
+      if (url.hostname.toLowerCase() !== "github.com") return null;
+      const [owner, repo] = url.pathname.split("/").filter(Boolean);
+      if (!owner || !repo) return null;
+      return `https://github.com/${owner}/${repo.replace(/\.git$/i, "")}`;
+    } catch {
+      return null;
+    }
+  };
+
+  const push = (candidate: RankedGithubRepoCandidate) => {
+    const url = normalize(candidate.url);
+    if (!url || seen.has(url.toLowerCase())) return;
+    seen.add(url.toLowerCase());
+    picked.push({ ...candidate, url });
+  };
+
+  for (const url of input.explicit) {
+    if (picked.length >= maxRepos) break;
+    push({ url, source: "explicit", rank_score: 1000 });
+  }
+
+  const searchedRanked = [...input.searched]
+    .filter((hit) => hit.open_issues >= 3 || hit.stars >= 50)
+    .sort((a, b) => {
+      const scoreA =
+        Math.log10(a.stars + 1) * 2 +
+        Math.log10(a.open_issues + 1) * 3 +
+        (a.search_score ?? 0) / 100;
+      const scoreB =
+        Math.log10(b.stars + 1) * 2 +
+        Math.log10(b.open_issues + 1) * 3 +
+        (b.search_score ?? 0) / 100;
+      return scoreB - scoreA;
+    });
+
+  for (const hit of searchedRanked) {
+    if (picked.length >= maxRepos) break;
+    push({
+      url: hit.url,
+      source: "github_search",
+      stars: hit.stars,
+      open_issues: hit.open_issues,
+      full_name: hit.full_name,
+      description: hit.description ?? null,
+      rank_score:
+        Math.log10(hit.stars + 1) * 2 + Math.log10(hit.open_issues + 1) * 3,
+    });
+  }
+
+  for (const url of input.fromWeb) {
+    if (picked.length >= maxRepos) break;
+    push({ url, source: "web", rank_score: 10 });
+  }
+
+  return picked.slice(0, maxRepos);
 }
 
 export function decideEvidenceOutcome(

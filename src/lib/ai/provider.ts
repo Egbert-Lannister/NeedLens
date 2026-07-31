@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { resolveCredentials } from "@/lib/user-credentials";
 
 export type AiProviderName = "openai" | "deepseek" | "mock";
 
@@ -9,47 +10,72 @@ export type AiClientConfig = {
   label: string;
 };
 
-function resolveProvider(): AiProviderName {
-  const explicit = (process.env.AI_PROVIDER || "").toLowerCase();
-  if (explicit === "openai" || explicit === "deepseek" || explicit === "mock") {
-    return explicit as AiProviderName;
-  }
-  if (process.env.DEEPSEEK_API_KEY) return "deepseek";
-  if (process.env.OPENAI_API_KEY) return "openai";
-  return "mock";
-}
+export async function getAiClient(): Promise<AiClientConfig> {
+  const { user, env } = await resolveCredentials();
+  const choice = user?.llmProvider ?? env.aiProvider;
 
-export function getAiClient(): AiClientConfig {
-  const provider = resolveProvider();
-
-  if (provider === "deepseek") {
-    const apiKey = process.env.DEEPSEEK_API_KEY;
-    if (!apiKey) {
-      return { client: null, provider: "mock", model: "mock", label: "mock" };
-    }
+  const tryDeepseek = (): AiClientConfig | null => {
+    const apiKey = user?.llmApiKey ?? env.deepseekApiKey;
+    if (!apiKey) return null;
+    const model = user?.llmModel ?? env.deepseekModel ?? "deepseek-chat";
     return {
       client: new OpenAI({
         apiKey,
-        baseURL: process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com",
+        baseURL: user?.llmBaseUrl ?? env.deepseekBaseUrl ?? "https://api.deepseek.com",
       }),
       provider: "deepseek",
-      model: process.env.DEEPSEEK_MODEL || "deepseek-chat",
-      label: `deepseek/${process.env.DEEPSEEK_MODEL || "deepseek-chat"}`,
+      model,
+      label: `deepseek/${model}`,
     };
-  }
+  };
 
-  if (provider === "openai") {
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      return { client: null, provider: "mock", model: "mock", label: "mock" };
-    }
+  const tryOpenai = (): AiClientConfig | null => {
+    const key =
+      choice === "openai"
+        ? user?.llmApiKey ?? env.openaiApiKey
+        : env.openaiApiKey;
+    if (!key) return null;
+    const model = user?.llmModel ?? env.openaiModel ?? "gpt-4o-mini";
     return {
-      client: new OpenAI({ apiKey }),
+      client: new OpenAI({ apiKey: key }),
       provider: "openai",
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-      label: `openai/${process.env.OPENAI_MODEL || "gpt-4o-mini"}`,
+      model,
+      label: `openai/${model}`,
     };
+  };
+
+  if (choice === "deepseek") {
+    return (
+      tryDeepseek() ?? {
+        client: null,
+        provider: "mock",
+        model: "mock",
+        label: "mock",
+      }
+    );
+  }
+  if (choice === "openai") {
+    return (
+      tryOpenai() ?? {
+        client: null,
+        provider: "mock",
+        model: "mock",
+        label: "mock",
+      }
+    );
   }
 
-  return { client: null, provider: "mock", model: "mock", label: "mock" };
+  // auto: user-pasted key → DeepSeek-compatible; else env DeepSeek; else env OpenAI
+  if (user?.llmApiKey) {
+    return tryDeepseek()!;
+  }
+  return (
+    tryDeepseek() ??
+    tryOpenai() ?? {
+      client: null,
+      provider: "mock",
+      model: "mock",
+      label: "mock",
+    }
+  );
 }

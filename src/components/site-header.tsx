@@ -20,6 +20,9 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
               <Link href="/dashboard" className="text-stone-600 hover:text-teal-700">
                 {t("header.dashboard")}
               </Link>
+              <Link href="/settings" className="text-stone-600 hover:text-teal-700">
+                {t("header.settings")}
+              </Link>
               <Link href="/projects/new" className="btn btn-primary">
                 {t("header.newProject")}
               </Link>

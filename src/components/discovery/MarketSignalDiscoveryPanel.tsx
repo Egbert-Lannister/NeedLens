@@ -381,7 +381,14 @@ export function MarketSignalDiscoveryPanel({
     const res = await fetch(`/api/projects/${projectId}/discovery/github`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ repo_url: githubRepoUrl.trim(), limit: 50, include_comments: true }),
+      body: JSON.stringify({
+        repo_urls: githubRepoUrl
+          .split(/[\n,]+/)
+          .map((item) => item.trim())
+          .filter(Boolean),
+        limit: 50,
+        include_comments: true,
+      }),
     });
     const data = await res.json();
     setLoading("");
@@ -401,15 +408,35 @@ export function MarketSignalDiscoveryPanel({
       skipped: data.skipped ?? 0,
       sourceId: data.source_id,
     });
+    const repoCount = Number(data.imported_repo_count ?? data.repo_count ?? 1);
+    const failedImports = Array.isArray(data.imports)
+      ? data.imports.filter(
+          (item: { status?: string }) => item.status === "failed"
+        ).length
+      : 0;
     const parts = [
-      (data.comments_imported ?? 0) === 0 && (data.skipped ?? 0) > 0
-        ? t("discovery.githubAllDuplicates", { skipped: String(data.skipped ?? 0) })
-        : t("discovery.githubImported", {
+      repoCount > 1
+        ? t("discovery.githubImportedMulti", {
+            repos: String(repoCount),
             issues: String(data.issues_imported ?? 0),
             comments: String(data.comments_imported ?? 0),
             skipped: String(data.skipped ?? 0),
-          }),
+          })
+        : (data.comments_imported ?? 0) === 0 && (data.skipped ?? 0) > 0
+          ? t("discovery.githubAllDuplicates", {
+              skipped: String(data.skipped ?? 0),
+            })
+          : t("discovery.githubImported", {
+              issues: String(data.issues_imported ?? 0),
+              comments: String(data.comments_imported ?? 0),
+              skipped: String(data.skipped ?? 0),
+            }),
     ];
+    if (failedImports > 0) {
+      parts.push(
+        t("discovery.githubPartialFailure", { count: String(failedImports) })
+      );
+    }
     if (data.analysis?.status === "success") {
       parts.push(t("discovery.githubAnalysisSuccess"));
     } else if (data.analysis?.status === "failed") {
@@ -735,11 +762,11 @@ export function MarketSignalDiscoveryPanel({
         </div>
         <label className="block space-y-1 text-sm">
           <span className="font-medium text-stone-700">{t("discovery.githubRepoUrl")}</span>
-          <input
-            className="input"
+          <textarea
+            className="input min-h-[88px]"
             value={githubRepoUrl}
             onChange={(e) => setGithubRepoUrl(e.target.value)}
-            placeholder="https://github.com/org/repo"
+            placeholder={"https://github.com/org/repo-a\nhttps://github.com/org/repo-b"}
           />
         </label>
         <button

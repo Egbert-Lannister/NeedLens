@@ -1,14 +1,21 @@
 import type { DiscoveredSourceRecord } from "./discovery-types";
+import {
+  resolveCredentials,
+  resolveTavilyApiKey,
+} from "@/lib/user-credentials";
 
 export class TavilyConfigError extends Error {
-  constructor(message = "TAVILY_API_KEY is not configured") {
+  constructor(
+    message = "Tavily API key is not configured. Add it in Settings."
+  ) {
     super(message);
     this.name = "TavilyConfigError";
   }
 }
 
-export function isTavilyConfigured() {
-  return Boolean(process.env.TAVILY_API_KEY?.trim());
+export async function isTavilyConfigured() {
+  const creds = await resolveCredentials();
+  return Boolean(resolveTavilyApiKey(creds));
 }
 
 type TavilyResult = {
@@ -32,11 +39,18 @@ function platformFromUrl(url: string): string {
   }
 }
 
-function heuristicSourceType(url: string, title: string): DiscoveredSourceRecord["source_type"] {
+function heuristicSourceType(
+  url: string,
+  title: string
+): DiscoveredSourceRecord["source_type"] {
   const text = `${url} ${title}`.toLowerCase();
   if (/github\.com\/[^/]+\/[^/]+\/issues/.test(url)) return "issue";
-  if (/producthunt\.com|apps?\.apple\.com|play\.google\.com/.test(url)) return "competitor";
-  if (/reddit\.com|v2ex|stackoverflow|discourse|forum|community/.test(text)) return "discussion";
+  if (/producthunt\.com|apps?\.apple\.com|play\.google\.com/.test(url)) {
+    return "competitor";
+  }
+  if (/reddit\.com|v2ex|stackoverflow|discourse|forum|community/.test(text)) {
+    return "discussion";
+  }
   if (/review|reviews|rating/.test(text)) return "review_page";
   if (/pricing|landing|signup|get-started/.test(text)) return "landing_page";
   if (/blog|medium\.com|substack|news/.test(text)) return "article";
@@ -47,12 +61,15 @@ export async function searchTavily(
   keywords: string[],
   limit = 20
 ): Promise<DiscoveredSourceRecord[]> {
-  const apiKey = process.env.TAVILY_API_KEY?.trim();
+  const creds = await resolveCredentials();
+  const apiKey = resolveTavilyApiKey(creds);
   if (!apiKey) {
     throw new TavilyConfigError();
   }
 
-  const uniqueKeywords = [...new Set(keywords.map((k) => k.trim()).filter(Boolean))];
+  const uniqueKeywords = [
+    ...new Set(keywords.map((k) => k.trim()).filter(Boolean)),
+  ];
   if (uniqueKeywords.length === 0) {
     return [];
   }
@@ -76,7 +93,9 @@ export async function searchTavily(
 
     if (!res.ok) {
       const text = await res.text();
-      throw new Error(`Tavily search failed (${res.status}): ${text.slice(0, 200)}`);
+      throw new Error(
+        `Tavily search failed (${res.status}): ${text.slice(0, 200)}`
+      );
     }
 
     const data = (await res.json()) as TavilyResponse;
@@ -96,7 +115,10 @@ export async function searchTavily(
         relevance_score: typeof item.score === "number" ? item.score : null,
       };
       const existing = merged.get(item.url);
-      if (!existing || (record.relevance_score ?? 0) > (existing.relevance_score ?? 0)) {
+      if (
+        !existing ||
+        (record.relevance_score ?? 0) > (existing.relevance_score ?? 0)
+      ) {
         merged.set(item.url, record);
       }
     }

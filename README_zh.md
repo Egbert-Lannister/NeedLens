@@ -4,31 +4,88 @@
 
 **先验证需求，再开始 Vibe Coding。**
 
-问需 Code 是面向 Vibe Coding 玩家、独立开发者和产品副业人群的 AI 需求验证工作台。把一个产品想法快速转化为：验证假设、调研问卷、用户反馈分析、MVP 功能优先级、PRD，以及可直接用于 Cursor / Claude Code 的开发提示词。
+问需 Code 是面向独立开发者、Vibe Coding 玩家和产品副业人群的 **多信号需求验证工作台**。把产品想法转化为：验证假设、调研问卷、市场/GitHub 信号、证据板、MVP 优先级、PRD，以及可粘贴进 Cursor / Claude Code 的 `patch_existing` 开发 Prompt。
 
-本仓库实现产品文档 **MVP v0.1**（参见 `Need2Code_Product_Development_Doc.md` 与 `Need2Code_Product_Guide.md`）。
+## 当前版本
 
-## 核心价值链路
+**Need2Code v0.4-agent-alpha**
+
+在稳定的 v0.3-beta 多信号工作流之上，增加了有预算、可恢复的 **Validation Agent**：自动发现来源、抽取正文、**多仓 GitHub（含按需求搜仓）**、综合证据板，并在人工审批后生成 PRD / Coding Prompt。
+
+适合 **本地使用**、**公网免费试用部署** 和小范围演示。尚未做到「无人值守把产品写完并上线」（编码仍停在 Prompt）。
+
+### 已支持能力
+
+| 类别 | 能力 |
+|------|------|
+| **问卷验证** | AI 假设、问卷生成、编辑发布 |
+| **H5 问卷** | 公开链接 `/s/{publicId}`、移动端填写、自动入库 |
+| **公开/竞品评论** | 粘贴导入、CSV/Excel 映射预览 |
+| **公开痛点分析** | 聚类痛点；URL 抽取 / GitHub 导入后可自动分析 |
+| **市场信号发现** | AI 关键词 + Tavily 搜索 + 候选来源 |
+| **搜索需求分析** | 从已选来源生成搜索意图 / 需求强度 |
+| **URL 正文抽取** | Firecrawl → 公开评论 → 痛点分析 |
+| **GitHub Issues** | **一次导入 1–3 个仓**；Agent 也可按需求关键词 **自动搜仓** |
+| **替代方案信号** | 从页面 / GitHub / 评论中抽取 workaround |
+| **证据板** | 多信号卡片、综合判断、单仓/多仓偏差提示 |
+| **多信号 PRD / Prompt** | 基于证据生成 PRD 与 `patch_existing` Prompt |
+| **Validation Agent（alpha）** | 状态机编排、步骤持久化、重试/续跑、自动选源、GitHub 搜仓、证据审批闸门 |
+| **自带 Key（BYOK）** | 登录后在 **设置** `/settings` 填写 LLM / Tavily / Firecrawl / GitHub |
+
+问需 Code **不是**通用问卷工具，终点是 **是否值得做** 和 **第一版该做什么**。
+
+## 当前产品方向
+
+优先 **公网免费试用**（不做付费内测优先）：
+
+1. 按 [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md) 部署  
+2. 用户注册 → **设置里填自己的 API Key** → 跑 Discovery / Agent  
+3. GitHub 建议 **2 个可比仓**（手填多行，或 Agent 自动搜索补齐）
+
+公网试用主机 **不要** 在环境变量里填 LLM / Tavily / Firecrawl，费用由试用者自备 Key。
+
+## 验证现状
+
+产品基线为 **v0.3-beta stable**（Case 01 + Case 05 已完成）。Validation Agent 仍是其上的 **alpha 编排层**。
+
+| Case | 状态 | 结论 |
+|------|------|------|
+| **Case 01 元验证** | 完成 | H4 部分成立 — Need2Code **4.0** vs Direct AI **1.7** |
+| **Case 05 Maintainer 工具** | 完成 | 部分通过 — lazygit + Bruno **147** 条 GitHub 记录；多仓聚合已修 |
+
+**最强楔子：** GitHub Issues → AI triage → 证据板 → Roadmap/PRD → `patch_existing` Cursor Prompt  
+
+完整总结：[Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md)
+
+## 核心链路
 
 ```text
-想法 → 验证假设 → 问卷 → 回收数据 → 分析报告 → MVP 范围 → PRD → 开发 Prompt
+想法 → 假设 → 问卷 → 回收
+  ↓
+市场发现（搜索 / URL / 多仓 GitHub / 替代方案）
+  ↓
+证据板 →（可选 Validation Agent）→ 审批 → PRD → Coding Prompt
 ```
 
-| 阶段 | 能力 |
-|------|------|
-| Web MVP | 注册登录、项目管理、AI 生成假设与问卷、编辑保存、CSV/Excel 导入、分析报告、PRD、Coding Prompt |
-| H5 问卷 | 发布公开链接 `/s/{publicId}`、手机端填写、自动入库、基础防重复提交 |
+**Validation Agent（alpha）** 由前端逐步调用 `advance`（每次推进一步）：
 
-问需 Code **不是**通用问卷工具，终点是 **是否值得做** 和 **第一版该做什么**，而不是统计图表或 Excel 导出。
+```text
+关键词 → Tavily 搜索 → 选源/抽页 → GitHub 搜仓+导入
+→ 搜索需求/替代方案 → 证据板 → 人工审批 → PRD → Prompt
+```
+
+关闭页面会停在已完成步骤，重新进入可继续。尚无后台 Worker。
 
 ## 技术栈
 
 - **框架：** Next.js 15（App Router）
 - **UI：** Tailwind CSS 4
-- **数据库：** SQLite + Prisma（生产可换 PostgreSQL / Supabase）
+- **数据库：** SQLite + Prisma（规模上来再迁 PostgreSQL）
 - **认证：** NextAuth.js（邮箱密码）
-- **AI：** OpenAI API（未配置时使用结构化 Mock 数据，便于本地体验全流程）
+- **AI：** DeepSeek / OpenAI — **优先用户 Settings**；`.env` 仅作本地回退
+- **发现：** Tavily、Firecrawl、GitHub REST + Search API
 - **导入：** PapaParse（CSV）、SheetJS（Excel）
+- **部署：** Docker + 持久化 SQLite 卷 — 见 [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 
 ## 快速开始
 
@@ -43,12 +100,6 @@
 npm install
 ```
 
-### AI 提供商（DeepSeek）
-
-在 `.env` 中设置 `AI_PROVIDER=deepseek` 与 `DEEPSEEK_API_KEY`。`AI_PROVIDER=auto` 时优先使用 DeepSeek，其次 OpenAI，否则使用 Mock 数据。
-
-**切勿将 API Key 提交到 Git**，仅保存在 `.env`（已加入 gitignore）。
-
 ### 2. 配置环境变量
 
 ```bash
@@ -57,15 +108,17 @@ cp .env.example .env
 
 | 变量 | 说明 |
 |------|------|
-| `DATABASE_URL` | 数据库连接，默认 `file:./dev.db` |
-| `NEXTAUTH_URL` | 应用地址，如 `http://localhost:3000` |
-| `NEXTAUTH_SECRET` | 随机密钥（建议 32 位以上） |
-| `AI_PROVIDER` | `auto`（默认）、`deepseek`、`openai` 或 `mock` |
-| `DEEPSEEK_API_KEY` | DeepSeek API Key（兼容 OpenAI 接口） |
-| `DEEPSEEK_MODEL` | 默认 `deepseek-chat` |
-| `OPENAI_API_KEY` | 可选，OpenAI 备用 |
-| `OPENAI_MODEL` | 默认 `gpt-4o-mini` |
-| `NEXT_PUBLIC_APP_URL` | H5 问卷公开链接前缀 |
+| `DATABASE_URL` | 默认 `file:./dev.db` |
+| `NEXTAUTH_URL` | 如 `http://localhost:3000` |
+| `NEXTAUTH_SECRET` | 随机密钥（建议 ≥32 位） |
+| `NEXT_PUBLIC_APP_URL` | H5 问卷链接前缀 |
+| `AI_PROVIDER` | `auto` / `deepseek` / `openai` / `mock`（可选服务器回退） |
+| `DEEPSEEK_*` / `OPENAI_*` | 可选服务器回退 |
+| `TAVILY_API_KEY` / `FIRECRAWL_API_KEY` / `GITHUB_TOKEN` | 可选服务器回退；**日常请用 `/settings`** |
+
+注册后打开 **设置**，填写自己的 LLM / Tavily / Firecrawl / GitHub Key。
+
+**切勿把 Key 提交到 Git。**
 
 ### 3. 初始化数据库
 
@@ -73,84 +126,58 @@ cp .env.example .env
 npx prisma db push
 ```
 
-### 4. 启动开发服务
+### 4. 启动
 
 ```bash
 npm run dev
 ```
 
-浏览器访问 [http://localhost:3000](http://localhost:3000)。
+访问 [http://localhost:3000](http://localhost:3000)。
 
 ### 界面语言
 
-右上角 **EN / 中文** 可一键切换界面语言，偏好会保存在浏览器 `localStorage`（键名 `n2c_locale`）。首次访问时，中文系统浏览器默认显示中文。
+右上角 **EN / 中文**（`localStorage`：`n2c_locale`）。
 
-### 5. 推荐使用流程
+### 5. 推荐流程
 
-1. 在 `/signup` **注册账号**
-2. 在 `/projects/new` **创建验证项目**（填写产品想法、目标用户等）
-3. 进入项目工作台，按 Tab 顺序操作：
-   - **Hypotheses（验证假设）**：生成并编辑 5–8 条假设
-   - **Survey（问卷）**：生成 10–15 题问卷 → **发布 H5** 或复制/导出
-   - **Responses（回收数据）**：上传问卷星/腾讯问卷等导出的 CSV/XLSX，或使用 H5 自动回收
-   - **Analysis（分析报告）**：生成调研结论与 MVP 功能优先级
-   - **PRD**：生成 Markdown 格式产品需求文档
-   - **Prompt**：生成 Cursor / Claude Code 开发提示词并复制
+1. `/signup` 注册 → `/settings` 填写 API Key  
+2. 创建项目（想法、用户、问题）  
+3. 二选一：
+   - **手动：** Discovery 一次粘贴 **2 个** GitHub 仓 → 证据板 → PRD → Prompt  
+   - **Agent：** Validation Agent（GitHub 可留空自动搜仓，或手填 2 个 URL）→ 审批证据 → PRD / Prompt  
+4. 把 `patch_existing` Prompt 复制到 Cursor / Claude Code  
 
 ## 目录结构
 
 ```text
 src/
 ├── app/
-│   ├── api/          # 后端 API
-│   ├── dashboard/    # 项目列表
-│   ├── projects/     # 新建项目 + 项目工作台
-│   ├── s/[publicId]/ # H5 公开问卷 + 感谢页
-│   ├── login|signup/
-│   └── page.tsx      # 落地页
+│   ├── api/              # REST API
+│   ├── settings/         # BYOK 设置页
+│   └── projects/         # 项目工作台
 ├── components/
-└── lib/
-    ├── ai/           # Prompt 与 OpenAI 封装
-    └── ...
+│   ├── agent/            # Validation Agent
+│   ├── discovery/        # 市场信号发现
+│   └── signals/          # 公开痛点 / 证据板
+├── lib/
+│   ├── agent/            # Agent 编排与策略
+│   ├── ai/
+│   ├── discovery/        # Tavily / Firecrawl / GitHub
+│   └── user-credentials.ts
 prisma/schema.prisma
+docker/                   # 公网试用容器入口
+docs/                     # 规格、案例、部署说明
 ```
 
-## API 一览
+## 公网试用 / 生产注意
 
-| 方法 | 路径 | 说明 |
-|------|------|------|
-| POST | `/api/auth/signup` | 注册 |
-| GET/POST | `/api/projects` | 项目列表 / 创建 |
-| POST | `/api/ai/generate-hypotheses` | 生成验证假设 |
-| POST | `/api/ai/generate-survey` | 生成问卷 |
-| POST | `/api/ai/analyze-responses` | 分析报告 + MVP 优先级 |
-| POST | `/api/ai/generate-prd` | 生成 PRD |
-| POST | `/api/ai/generate-coding-prompt` | 生成开发 Prompt |
-| POST | `/api/surveys/:id/publish` | 发布 H5 问卷 |
-| GET | `/api/public/surveys/:publicId` | 公开问卷（无需登录） |
-| POST | `/api/imports/responses` | 上传 CSV/Excel |
+- 免费试用可用 Docker + 卷挂载 SQLite；扩容再迁 PostgreSQL。  
+- 配置强 `NEXTAUTH_SECRET` 与 HTTPS `NEXTAUTH_URL`。  
+- AI / 发现结果仅供决策参考。  
+- **未做**付费与额度；用户自备 Key。  
+- Agent **尚未**自动执行 Prompt 或开 PR。  
 
-完整设计见 `Need2Code_Product_Development_Doc.md` 第 9 章。
-
-## H5 问卷
-
-在 **Survey** 标签页点击「Publish H5 link」后，分享链接：
-
-```text
-{NEXT_PUBLIC_APP_URL}/s/{publicId}
-```
-
-- 适配手机与微信内置浏览器
-- 支持单选、多选、文本、评分、数字题
-- 同一浏览器 `localStorage` 防重复 + IP/UA 短时限流
-- 关闭问卷后受访者看到结束提示
-
-## 生产部署建议
-
-- 将 SQLite 换为 **PostgreSQL**（如 Supabase），修改 `prisma/schema.prisma` 的 `provider` 与 `DATABASE_URL`。
-- 配置 HTTPS 与安全的 `NEXTAUTH_SECRET`。
-- AI 结论仅供参考，样本量过小时勿过度解读。
-- 文档中的付费套餐与额度系统 **尚未** 在本 MVP 中实现。
+部署步骤：[docs/DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 
 ## 常用命令
 
@@ -158,14 +185,21 @@ prisma/schema.prisma
 |------|------|
 | `npm run dev` | 开发模式 |
 | `npm run build` | 生产构建 |
+| `npm test` | 回归测试 |
 | `npm start` | 生产运行 |
 | `npm run db:push` | 同步数据库结构 |
-| `npm run db:studio` | 打开 Prisma Studio |
+| `npm run db:studio` | Prisma Studio |
 
 ## 相关文档
 
-- `Need2Code_Product_Development_Doc.md` — 产品开发文档（PRD、库表、API、Prompt、里程碑）
-- `Need2Code_Product_Guide.md` — 产品说明 / 用户指南
+| 文档 | 用途 |
+|------|------|
+| [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md) | 公网免费试用部署 |
+| [Need2Code_Validation_Agent_Spec.md](docs/Need2Code_Validation_Agent_Spec.md) | Validation Agent 规格 |
+| [Need2Code_v0.3_beta_User_Guide.md](docs/Need2Code_v0.3_beta_User_Guide.md) | v0.3-beta 用户指南 |
+| [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md) | Case 01 + 05 总结 |
+| [Need2Code_Product_Development_Doc.md](docs/Need2Code_Product_Development_Doc.md) | 产品开发文档 |
+| [Need2Code_Product_Guide.md](docs/Need2Code_Product_Guide.md) | 产品说明 |
 
 ## 许可证
 

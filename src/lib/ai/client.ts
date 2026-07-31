@@ -59,7 +59,7 @@ async function chatJson<T>(
   user: string,
   fallback: T
 ): Promise<{ data: T; modelName: string }> {
-  const { client, model, label } = getAiClient();
+  const { client, model, label } = await getAiClient();
   if (!client) {
     return { data: fallback, modelName: "mock" };
   }
@@ -82,7 +82,7 @@ async function chatJsonSafe<T>(
   user: string,
   fallback: T
 ): Promise<{ data: T; modelName: string; rawOutput: string }> {
-  const { client, model, label } = getAiClient();
+  const { client, model, label } = await getAiClient();
   if (!client) {
     return { data: fallback, modelName: "mock", rawOutput: JSON.stringify(fallback) };
   }
@@ -113,7 +113,7 @@ async function chatMarkdown(
   user: string,
   fallback: string
 ): Promise<{ data: string; modelName: string }> {
-  const { client, model, label } = getAiClient();
+  const { client, model, label } = await getAiClient();
   if (!client) {
     return { data: fallback, modelName: "mock" };
   }

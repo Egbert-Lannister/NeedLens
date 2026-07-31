@@ -53,7 +53,7 @@ The Agent is not a free-form chat loop. It is a deterministic state machine whos
 | `search_market` | `search_market` | Tavily query and ranked candidate sources |
 | `select_sources` | `select_sources` | Bounded high-confidence sources selected |
 | `extract_urls` | `extract_urls` | Firecrawl content and pain analysis |
-| `import_github` | `discover_and_import_github` | Explicit/discovered repositories imported and deduplicated |
+| `import_github` | `search_discover_and_import_github` | Explicit seeds + GitHub Search (from demand keywords) + web-discovered roots → bounded import |
 | `analyze_search` | `analyze_search_demand` | Structured search-demand signals |
 | `extract_alternatives` | `extract_alternatives` | Workaround and alternative signals |
 | `summarize_evidence` | `summarize_evidence` | Evidence Board judgment and decision |

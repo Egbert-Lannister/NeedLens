@@ -95,8 +95,8 @@ export async function GET(_req: Request, { params }: Params) {
     extracted_count: extractedCount,
     alternative_count: alternativeCount,
     providers: {
-      firecrawl_configured: isFirecrawlConfigured(),
-      github_token_configured: isGitHubTokenConfigured(),
+      firecrawl_configured: await isFirecrawlConfigured(),
+      github_token_configured: await isGitHubTokenConfigured(),
     },
   });
 }

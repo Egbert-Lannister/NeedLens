@@ -7,7 +7,8 @@ import {
   createValidationRun,
   serializeValidationRun,
 } from "@/lib/agent/orchestrator";
-import { parseGitHubRepoUrl } from "@/lib/discovery/github-provider";
+import { GitHubUrlError } from "@/lib/discovery/github-provider";
+import { parseGithubRepoUrlList } from "@/lib/discovery/github-url-list";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -60,28 +61,35 @@ export async function POST(req: Request, { params }: Params) {
   }
 
   const body = await req.json().catch(() => ({}));
-  const githubRepoUrl = String(
-    body.github_repo_url ?? body.githubRepoUrl ?? ""
-  ).trim();
-  if (githubRepoUrl) {
-    try {
-      parseGitHubRepoUrl(githubRepoUrl);
-    } catch {
+  const multi =
+    body.github_repo_urls ??
+    body.githubRepoUrls ??
+    body.github_repo_url ??
+    body.githubRepoUrl ??
+    "";
+
+  let repoUrls: string[] = [];
+  try {
+    repoUrls = parseGithubRepoUrlList(multi);
+  } catch (error) {
+    if (error instanceof GitHubUrlError) {
       return NextResponse.json(
         {
           error:
-            "Invalid GitHub repo URL. Example: https://github.com/org/repo",
+            "Invalid GitHub repo URL. Example: https://github.com/org/repo (one per line)",
         },
         { status: 400 }
       );
     }
+    throw error;
   }
+
   const run = await createValidationRun({
     projectId,
     objective:
       String(body.objective ?? "").trim() ||
       `Validate demand for ${project.title}`,
-    githubRepoUrl: githubRepoUrl || null,
+    githubRepoUrl: repoUrls.length > 0 ? repoUrls.join("\n") : null,
     config: {
       searchResultLimit:
         body.config?.search_result_limit ?? body.config?.searchResultLimit,

@@ -1,12 +1,20 @@
+import {
+  resolveCredentials,
+  resolveFirecrawlApiKey,
+} from "@/lib/user-credentials";
+
 export class FirecrawlConfigError extends Error {
-  constructor(message = "FIRECRAWL_API_KEY is not configured") {
+  constructor(
+    message = "Firecrawl API key is not configured. Add it in Settings."
+  ) {
     super(message);
     this.name = "FirecrawlConfigError";
   }
 }
 
-export function isFirecrawlConfigured() {
-  return Boolean(process.env.FIRECRAWL_API_KEY?.trim());
+export async function isFirecrawlConfigured() {
+  const creds = await resolveCredentials();
+  return Boolean(resolveFirecrawlApiKey(creds));
 }
 
 type FirecrawlScrapeResponse = {
@@ -30,8 +38,11 @@ export type FirecrawlExtractResult = {
   format: "markdown" | "text";
 };
 
-export async function scrapeUrlWithFirecrawl(url: string): Promise<FirecrawlExtractResult> {
-  const apiKey = process.env.FIRECRAWL_API_KEY?.trim();
+export async function scrapeUrlWithFirecrawl(
+  url: string
+): Promise<FirecrawlExtractResult> {
+  const creds = await resolveCredentials();
+  const apiKey = resolveFirecrawlApiKey(creds);
   if (!apiKey) {
     throw new FirecrawlConfigError();
   }
@@ -51,7 +62,9 @@ export async function scrapeUrlWithFirecrawl(url: string): Promise<FirecrawlExtr
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Firecrawl scrape failed (${res.status}): ${text.slice(0, 240)}`);
+    throw new Error(
+      `Firecrawl scrape failed (${res.status}): ${text.slice(0, 240)}`
+    );
   }
 
   const data = (await res.json()) as FirecrawlScrapeResponse;
@@ -66,7 +79,9 @@ export async function scrapeUrlWithFirecrawl(url: string): Promise<FirecrawlExtr
 
   return {
     title: String(data.data?.metadata?.title ?? url),
-    url: String(data.data?.metadata?.sourceURL ?? data.data?.metadata?.url ?? url),
+    url: String(
+      data.data?.metadata?.sourceURL ?? data.data?.metadata?.url ?? url
+    ),
     content: content.slice(0, 24000),
     format: "markdown",
   };

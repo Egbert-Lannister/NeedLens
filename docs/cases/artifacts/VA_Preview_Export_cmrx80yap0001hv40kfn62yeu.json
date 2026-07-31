@@ -1,0 +1,115 @@
+{
+  "project_id": "cmrx80yap0001hv40kfn62yeu",
+  "run_id": "cmrx80yb60003hv40rfchtekd",
+  "result": {
+    "evidence_insight_id": "cmrx870pm0003hvlsden27ag0",
+    "summary": {
+      "demand_strength": "medium_high",
+      "main_evidence": [
+        "39 GitHub records across 1 repo (astral-sh/uv) show high-severity Windows cache/antivirus pain points and dependency group bugs",
+        "Public comment signal: manual issue triage is time-consuming and error-prone (3 evidence quotes, high severity)",
+        "Search demand signals: medium-strength keywords for 'GitHub Issues to PRD tool', 'issue triage automation', 'pain points extraction'",
+        "Alternative signals: users rely on manual triage, spreadsheets, Linear/Notion, ChatGPT, and pip as workarounds, indicating real pain"
+      ],
+      "risks": [
+        "Single-repo GitHub evidence (astral-sh/uv) may not generalize to other open-source projects",
+        "Search demand signals are preliminary and do not confirm willingness to pay",
+        "Antivirus/corporate environment issues may cause false positives in automated extraction if tool writes to cache",
+        "Users may prefer existing tools (Linear, Notion, ChatGPT) over a new dedicated tool",
+        "LLM-based extraction may lack accuracy without structured evidence, leading to low trust"
+      ],
+      "conflicts": [
+        "Public comment signal emphasizes issue triage automation, while GitHub issues focus on uv-specific bugs (cache, antivirus) — not directly about triage",
+        "Feature requests in GitHub issues (debug symbols, lazy autocompletions) are uv-specific and not generalizable to the proposed tool's core value",
+        "Search demand includes both problem and tool keywords, but learning/community keywords are low strength, suggesting informational intent rather than purchase intent"
+      ],
+      "recommended_next_steps": [
+        "Interview 3–5 real open-source maintainers (not just uv users) to validate pain of issue triage and willingness to use a structured extraction tool",
+        "Import one more repo (e.g., a popular Python or JavaScript project) to reduce single-repo bias and identify cross-repo patterns",
+        "Manually review top issue themes from astral-sh/uv with a maintainer to confirm that the extracted pain points match their priorities",
+        "Test whether a PRD or Cursor prompt generated from a small set of issues meets maintainer expectations for accuracy and usefulness",
+        "Treat search/URL signals as supporting corroboration only; do not base product decisions on them alone"
+      ],
+      "mvp_implications": [
+        "Focus on automated issue categorization and prioritization as the core MVP feature, based on strong public comment evidence",
+        "Include configurable cache retry timeout and atomic self-update as high-impact fixes for uv-specific pain points, but keep them as optional modules",
+        "Avoid building PRD/Cursor prompt generation until maintainer feedback confirms the output format is valuable",
+        "Design for integration with existing tools (Linear, Notion, GitHub Projects) to reduce switching cost"
+      ],
+      "summary": "Strong demand evidence exists for a tool that automates GitHub issue triage, categorization, and prioritization, supported by public comments, search signals, and alternative workarounds. However, the evidence is dominated by a single repo (astral-sh/uv) and its specific bugs, which may not represent the broader maintainer audience. Search signals show moderate interest but no payment proof. Recommended next steps focus on validation through maintainer interviews and multi-repo analysis before building a full product."
+    },
+    "counts": {
+      "survey_responses": 0,
+      "public_comments": 4,
+      "search_signals": 46,
+      "extracted_pages": 4,
+      "github_repos": 1,
+      "github_records": 39,
+      "alternatives": 11
+    },
+    "recommendation": {
+      "decision": "WAIT",
+      "confidence": "medium",
+      "rationale": "Evidence is directional. Review conflicts and approve only a narrow validation-oriented PRD."
+    }
+  },
+  "alternatives": [
+    {
+      "description": "Using uv sync --extra instead of dependency groups to avoid conflict resolution bugs",
+      "toolOrMethod": "uv sync --extra",
+      "painLevel": "high"
+    },
+    {
+      "description": "Using uvx as a workaround for shell autocompletion slowness (lazy loading via shell scripts)",
+      "toolOrMethod": "uvx with lazy loading shell function",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Using uv pip install instead of uv sync to bypass certain resolution issues",
+      "toolOrMethod": "uv pip install",
+      "painLevel": "low"
+    },
+    {
+      "description": "Using pip instead of uv for specific packages that fail due to antivirus or index issues",
+      "toolOrMethod": "pip",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Disabling antivirus or excluding uv cache directories to avoid PE resource errors",
+      "toolOrMethod": "Antivirus exclusion / disable",
+      "painLevel": "high"
+    },
+    {
+      "description": "Using uv's built-in workaround for antivirus-related file access delays (retry logic)",
+      "toolOrMethod": "uv retry logic (hardcoded 10-second retry)",
+      "painLevel": "high"
+    },
+    {
+      "description": "Using dedicated issue-tracking tools like Jira, YouTrack, or Trac for larger projects",
+      "toolOrMethod": "Jira / YouTrack / Trac",
+      "painLevel": "low"
+    },
+    {
+      "description": "Asking ChatGPT or other LLMs to analyze issues without structured evidence extraction",
+      "toolOrMethod": "ChatGPT / LLM",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Using Linear or Notion for issue triage and roadmap management",
+      "toolOrMethod": "Linear / Notion",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Using spreadsheets to track and prioritize feature requests and bugs",
+      "toolOrMethod": "Spreadsheets (e.g., Excel, Google Sheets)",
+      "painLevel": "medium"
+    },
+    {
+      "description": "Manual GitHub search and triage using labels, milestones, and issue templates",
+      "toolOrMethod": "Manual GitHub Issues workflow",
+      "painLevel": "high"
+    }
+  ],
+  "prd_excerpt": "# Product Requirements Document: VA Controlled Run — Issue-to-Roadmap Evidence Aggregator\n\n**Product:** VA Controlled Run (incremental feature for Need2Code)\n**Target Tool Ecosystem:** astral-sh/uv (initial validation repo)\n**Status:** Pre-MVP — No Survey Analysis Available\n**Version:** 0.1 (Incremental)\n\n---\n\n## ⚠️ Important Disclosure: No Direct Survey Feedback\n\nThis PRD is based **solely** on public signals: GitHub issue records, search demand clues, extracted content, and alternative workaround analysis. **No direct questionnaire or interview feedback was collected.**\n\n**Confidence Level:** Medium-Low. All conclusions require validation through maintainer interviews before major build decisions.\n\n---\n\n## 1. Background & Context\n\n### 1.1 What Exists Today\n\nNeed2Code already provides:\n- GitHub issue import (single repo)\n- Evidence board with basic categorization\n- Discovery tab for signal collection\n- PRD generation from structured evidence\n- Cursor prompt generation\n\n### 1.2 What This PRD Adds\n\nAn **incremental feature** that transforms the existing GitHub import + evidence board into a **multi-repo evidence aggregator** that:\n1. Imports issues from multiple repos simultaneously\n2. Extracts pain points, feature requests, workarounds, and roadmap signals\n3. Generates cross-repo pattern summaries\n4. Outputs structured PRD drafts and Cursor prompts with source attribution\n\n### 1.3 Evidence Summary\n\n| Source | Count | Relevance |\n|--------|-------|-----------|\n| **GitHub records** | 39 records across 1 repo (astral-sh/uv) | Adjacent signal |\n| **Issue bodies** | 14 | Adjacent signal |\n| **Comments** | 25 | Adjacent signal |\n| **Search demand signals** | 47 keywords (medium strength) | Supplementary |\n| **Alternative workarounds** | 6 direct_support signals | Entry point |\n| **Extracted content pages** | 4 | Marketing copy (excluded) |\n\n**Attribution:** 39 GitHub records across 1 repo — astral-sh/uv: 39 records (14 issue bodies + 25 comments)\n\n---\n\n## 2. Target Users\n\n### Primary: Open-Source Maintainers\n- Managing 1-5 repos with 50-500+ open issues\n- Currently using manual triage, spreadsheets, Linear/Notion, or ChatGPT\n- Pain: \"Manual issue triage is time-consuming and error-prone\" (3 evidence quotes, high severity)\n\n### Secondary: Developer Tool PMs\n- Evaluating community pain points for roadmap decisions\n- Need structured evidence to justify feature priorities\n\n---\n\n## 3. Core Problem\n\n**Maintainers spend 5-15 hours/week manually triaging GitHub issues, extracting pain points, and prioritizing feature requests — without structured evidence to support roadmap decisions.**\n\n### Evidence from Direct Support Signals\n\n| Workaround | Pain Level | Evidence |\n|------------|------------|----------|\n| Manual GitHub search + labels | High | \"Triaging involves categorizing issues... time-consuming\" |\n| Spreadsheets for prioritization | Medium | Search demand: \"spreadsheet triage\" |\n| Linear/Notion for roadmap | Medium | Users integrate external tools |\n| ChatGPT for analysis | Medium | \"ChatGPT issue analysis\" — lacks structured output |\n| Jira/YouTrack migration | Low | Only for very large projects |\n\n---\n\n## 4. MVP Goals\n\n### Must-Have (Incremental to Existing Need2Code)\n\n1. **Multi-Repo GitHub Evidence Aggregation**\n   - Import issues from 2-5 repos simultaneously\n   - Preserve per-repo attribution in all outputs\n   - Detect and label cross-repo common patterns\n\n2. **Structured Pain Point Extraction**\n   - Classify each issue as: pain point, feature request, workaround, roadmap signal\n   - Assign severity (high/medium/low) based on evidence count + user sentiment\n   - Generate source-attributed summaries\n\n3. **Cross-Repo Pattern Summary**\n   - Identify themes appearing in 2+ repos\n   - Surface common workarounds and switching signals\n   - Flag repo-specific noise vs. generalizable patterns\n\n4. **Evidence-Backed PRD Draft**\n   - Generate PRD with explicit source attribution per claim\n   - Include confidence labels (direct_support / ad",
+  "prompt_excerpt": "# Cursor — Development Prompt\n\ndevelopment_mode: patch_existing\nThis is an existing codebase. Do NOT rebuild the app.\n\n## Existing file tree (authoritative — do not invent paths)\n\nsrc/app/\n  page.tsx                          # landing\n  layout.tsx\n  login/page.tsx\n  signup/page.tsx\n  dashboard/page.tsx\n  projects/new/page.tsx\n  projects/[projectId]/page.tsx\n  s/[publicId]/page.tsx             # H5 survey\n  s/[publicId]/thanks/page.tsx\n  api/auth/[...nextauth]/route.ts\n  api/auth/signup/route.ts\n  api/projects/route.ts\n  api/projects/[projectId]/route.ts\n  api/projects/[projectId]/evidence-board/route.ts\n  api/projects/[projectId]/evidence-board/summarize/route.ts\n  api/projects/[projectId]/discovery/route.ts\n  api/projects/[projectId]/discovery/extract/route.ts\n  api/projects/[projectId]/discovery/github/route.ts\n  api/projects/[projectId]/discovery/extract-alternatives/route.ts\n  api/projects/[projectId]/discovery/search/route.ts\n  api/projects/[projectId]/discovery/analyze-search-demand/route.ts\n  api/projects/[projectId]/discovery/generate-keywords/route.ts\n  api/projects/[projectId]/discovery/sources/route.ts\n  api/projects/[projectId]/discovery/sources/[sourceId]/route.ts\n  api/projects/[projectId]/discovery/queries/[queryId]/route.ts\n  api/projects/[projectId]/public-signals/route.ts\n  api/projects/[projectId]/public-signals/analyze/route.ts\n  api/ai/generate-prd/route.ts\n  api/ai/generate-coding-prompt/route.ts\n  api/ai/analyze-responses/route.ts\n  api/ai/generate-hypotheses/route.ts\n  api/ai/generate-survey/route.ts\nsrc/components/\n  project-workspace.tsx             # main workspace tabs\n  discovery/MarketSignalDiscoveryPanel.tsx\n  signals/EvidenceBoardPanel.tsx\n  signals/PublicSignalPanel.tsx\n  site-header.tsx\n  locale-provider.tsx\nsrc/lib/\n  ai/prompts.ts\n  ai/client.ts\n  ai/codebase-context.ts\n  discovery/url-extractor.ts\n  discovery/github-provider.ts\n  discovery/alternative-extractor.ts\n  signals/context.ts\n  signals/relevance.ts\n  signals/prd-inputs.ts\n  signals/public-analysis.ts\n  db.ts\n  auth-options.ts\nprisma/schema.prisma\n\n## Goal of this iteration\n\n**Incremental v0.4 — Multi-Repo Evidence Aggregation for Maintainers**\n\nTransform the existing single-repo GitHub import + evidence board into a **multi-repo evidence aggregator** that imports issues from 2-5 repos simultaneously, classifies them (pain point / feature request / workaround / roadmap signal), detects cross-repo patterns, and generates attributed PRD drafts and Cursor prompts w"
+}

@@ -1,0 +1,105 @@
+# 公网免费试用部署指南
+
+> 目标：把 Need2Code 部署成 **可注册、可试用** 的公网实例。  
+> 策略：先用 **Docker + 持久化 SQLite 卷**（不迁 PostgreSQL），尽快上线；流量上来再考虑 Postgres。
+
+---
+
+## 推荐平台
+
+**Railway**（优先）或 **Render**。不要用纯 Vercel Serverless + 本地 SQLite（无持久盘会丢库）。
+
+你需要自备：
+
+| 项 | 说明 |
+|----|------|
+| 平台账号 | Railway / Render |
+| AI Key | `DEEPSEEK_API_KEY` 或 `OPENAI_API_KEY`（试用成本由你承担） |
+| 可选 | `TAVILY_API_KEY`、`FIRECRAWL_API_KEY`、`GITHUB_TOKEN`（无则市场搜索/URL 抽取能力会弱） |
+
+---
+
+## 一键思路（Railway + Dockerfile）
+
+1. 把本仓库推到 GitHub（若尚未推送）。
+2. [Railway](https://railway.app) → New Project → Deploy from GitHub → 选 Need2Code。
+3. 设置 **Root** 用仓库根目录；Railway 会检测到 `Dockerfile`。
+4. 添加 **Volume**，挂载路径：`/data`（SQLite 落在 `/data/prod.db`）。
+5. 配置环境变量（见下表）。
+6. 生成公网 Domain；把 `NEXTAUTH_URL` / `NEXT_PUBLIC_APP_URL` 改成该 HTTPS 地址。
+7. Deploy → 用 `/signup` 注册第一个账号自测。
+
+本地验证镜像（可选）：
+
+```bash
+docker build -t need2code .
+docker run --rm -p 3000:3000 -v need2code-data:/data ^
+  -e NEXTAUTH_URL=http://localhost:3000 ^
+  -e NEXT_PUBLIC_APP_URL=http://localhost:3000 ^
+  -e NEXTAUTH_SECRET=change-me-to-a-random-secret-at-least-32-chars ^
+  need2code
+```
+
+（公网试用主机不要注入 LLM/Tavily/Firecrawl Key；用户在 `/settings` 自填。）
+
+---
+
+## 必填环境变量
+
+| 变量 | 示例 | 说明 |
+|------|------|------|
+| `NEXTAUTH_URL` | `https://your-app.up.railway.app` | 必须与公网 URL 一致 |
+| `NEXT_PUBLIC_APP_URL` | 同上 | 问卷/分享链接 |
+| `NEXTAUTH_SECRET` | 随机 ≥32 字符 | `openssl rand -base64 32` |
+| `DATABASE_URL` | `file:/data/prod.db` | 入口脚本默认也会设这个 |
+
+### 不要在公网试用主机上填这些（让用户自己在 /settings 填）
+
+| 变量 | 说明 |
+|------|------|
+| `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | 用户自备 LLM Key |
+| `TAVILY_API_KEY` | 用户自备 |
+| `FIRECRAWL_API_KEY` | 用户自备 |
+| `GITHUB_TOKEN` | 可选，用户也可在设置里填 |
+
+本地自用仍可把上述 Key 放进 `.env` 作为回退；**有登录会话时优先用用户 Settings 里的 Key**。
+
+---
+
+## 免费试用运营注意（重要）
+
+1. **API 费用由试用者自己出** — 注册后打开 `/settings` 填写 LLM / Tavily / Firecrawl（及可选 GitHub Token）。  
+2. **先开注册门槛** — 当前需注册；小范围发链接即可。  
+3. **Key 存在服务器账号下** — 设置页有提示；后续可加加密/邀请码。  
+4. **Agent 仍是前端逐步 `advance`** — 关页面会停；公网试用可接受，不必先上 Worker。
+
+---
+
+## 上线后最小验收
+
+- [ ] `/signup` 能注册
+- [ ] `/settings` 能保存自己的 LLM / Tavily / Firecrawl Key
+- [ ] 能创建项目
+- [ ] 能导入一个公开 GitHub repo
+- [ ] Evidence Board 能出摘要
+- [ ]（可选）Validation Agent 能跑到审批点
+
+---
+
+## 发给试用者的短文案
+
+> Need2Code 公网免费试用：用公开 GitHub Issues 整理痛点 / 证据板，并可生成 PRD 与 Cursor Prompt。  
+> 打开：[你的 URL] → 注册 → **设置里填入你自己的 LLM / Tavily / Firecrawl Key** → 新建项目 → 粘贴公开 repo。  
+> 仅用公开数据；输出可能不准，欢迎直接跟我说哪里离谱。
+
+---
+
+## 何时再迁 PostgreSQL
+
+出现这些情况再迁（Neon / Supabase / Railway Postgres）：
+
+- 多实例水平扩展
+- 需要备份/迁移更稳
+- SQLite 卷成为瓶颈
+
+当前免费试用阶段 **不必先迁库**。

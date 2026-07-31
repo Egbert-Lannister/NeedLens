@@ -49,10 +49,11 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  if (!isTavilyConfigured()) {
+  if (!(await isTavilyConfigured())) {
     return NextResponse.json(
       {
-        error: "TAVILY_API_KEY is not configured",
+        error:
+          "Tavily API key is not configured. Add it in Settings (/settings).",
         code: "TAVILY_NOT_CONFIGURED",
       },
       { status: 503 }

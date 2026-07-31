@@ -161,11 +161,11 @@ export function ValidationAgentPanel({
             </label>
             <label className="space-y-1 text-sm lg:col-span-2">
               <span className="font-medium">{t("agent.githubRepo")}</span>
-              <input
-                className="input"
+              <textarea
+                className="input min-h-[88px]"
                 value={githubRepoUrl}
                 onChange={(event) => setGithubRepoUrl(event.target.value)}
-                placeholder="https://github.com/org/repo"
+                placeholder={"https://github.com/org/repo-a\nhttps://github.com/org/repo-b"}
               />
               <span className="text-xs text-stone-500">
                 {t("agent.githubRepoHint")}

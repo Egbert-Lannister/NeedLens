@@ -23,9 +23,13 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  if (!isFirecrawlConfigured()) {
+  if (!(await isFirecrawlConfigured())) {
     return NextResponse.json(
-      { error: "FIRECRAWL_API_KEY is not configured", code: "FIRECRAWL_NOT_CONFIGURED" },
+      {
+        error:
+          "Firecrawl API key is not configured. Add it in Settings (/settings).",
+        code: "FIRECRAWL_NOT_CONFIGURED",
+      },
       { status: 503 }
     );
   }

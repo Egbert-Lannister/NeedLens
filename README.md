@@ -11,10 +11,12 @@ Need2Code is an AI-powered **multi-signal demand validation workspace** for indi
 **Need2Code v0.4-agent-alpha**
 
 The v0.3-beta multi-signal workflow remains stable. v0.4-agent-alpha adds a bounded,
-resumable Validation Agent that automates discovery, extraction, evidence synthesis,
-and—after an explicit approval checkpoint—PRD and coding-prompt generation.
+resumable **Validation Agent** that automates discovery, extraction, multi-repo GitHub
+import (including demand-based repo search), evidence synthesis, and—after an explicit
+approval checkpoint—PRD and coding-prompt generation.
 
-Questionnaire validation, manual public-signal import, automated market discovery, URL extraction, GitHub issues, alternative-signal detection, evidence board, and multi-signal PRD / coding prompts are implemented and suitable for **real-case testing and small-scale demos**.
+Suitable for **local use**, **public free-trial hosting**, and small demos. Not a fully
+unattended “build the product for you” agent yet (coding stays at `patch_existing` Prompt).
 
 ### Supported capabilities
 
@@ -27,20 +29,29 @@ Questionnaire validation, manual public-signal import, automated market discover
 | **Market signal discovery** | AI keyword generation + Tavily search + candidate source list |
 | **Search demand analysis** | Automatic search-intent / demand-strength analysis from selected sources |
 | **URL content extraction** | Firecrawl page body extract → public comment → auto pain analysis |
-| **GitHub Issues / Comments** | Import public repo issues & comments as developer feedback signals |
+| **GitHub Issues / Comments** | Import **1–3** public repos (batch URLs); Agent can also **search GitHub** from demand keywords |
 | **Alternative signal detection** | Extract existing workarounds from extracted pages, GitHub, public comments |
-| **Evidence board** | Multi-signal cards, AI overall judgment, quality hints per signal type |
+| **Evidence board** | Multi-signal cards, AI overall judgment, single- vs multi-repo bias hints |
 | **Multi-signal PRD** | PRD generation informed by survey + public pains + discovery signals |
-| **Multi-signal Cursor / Claude Code prompt** | Coding prompt generation from combined evidence |
-| **Validation Agent (alpha)** | Bounded orchestration, persistent steps, retry/resume, automatic source selection, Evidence Board approval checkpoint |
+| **Multi-signal Cursor / Claude Code prompt** | `patch_existing` coding prompt from combined evidence |
+| **Validation Agent (alpha)** | Bounded orchestration, persistent steps, retry/resume, auto source selection, GitHub repo search, Evidence Board approval checkpoint |
+| **Bring your own keys** | Per-user API keys in **Settings** (`/settings`) for LLM / Tavily / Firecrawl / GitHub |
 
 Need2Code is **not** a generic form builder. The outcome is a **build / don’t-build decision** and an **executable dev brief**, not just charts or exports.
 
+## Current product direction
+
+**Public free trial** (not paid alpha first):
+
+1. Deploy a public instance — [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
+2. Users sign up → add **their own** API keys in Settings → run Discovery / Validation Agent
+3. Prefer **2 comparable GitHub repos** (manual batch or Agent auto-search) to reduce single-repo bias
+
+Hosted free-trial servers should **leave** LLM / Tavily / Firecrawl env keys empty and rely on `/settings`.
+
 ## Current Validation Status
 
-The validated product baseline is **v0.3-beta stable**. **v0.3-beta validation is complete**
-(Case 01 + Case 05); the Validation Agent is an **alpha orchestration layer** on top of
-that baseline and is not yet production validated.
+The validated product baseline is **v0.3-beta stable** (Case 01 + Case 05). The Validation Agent is an **alpha orchestration layer** on top of that baseline.
 
 | Case | Status | Conclusion |
 |------|--------|------------|
@@ -49,12 +60,7 @@ that baseline and is not yet production validated.
 
 **Strongest wedge:** GitHub Issues → AI triage → Evidence Board → Roadmap / PRD → `patch_existing` Cursor Prompt
 
-**Next step:** **Limited maintainer alpha** (target 3–5 participants), including
-comparison of the manual workflow against the new bounded Validation Agent.
-
-Alpha materials: [Maintainer Alpha Plan](docs/Need2Code_Maintainer_Alpha_Plan.md) · [Session Template](docs/alpha/Maintainer_Alpha_Session_Template.md) · [Outreach](docs/alpha/Maintainer_Alpha_Outreach.md)
-
-Full summary: [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md) · Alpha checklist: [Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md](docs/Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md)
+Full summary: [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md)
 
 ### H4 comparison results (Case 01)
 
@@ -69,52 +75,49 @@ Full summary: [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_be
 | Cursor friendliness | 4 | 3 |
 | **Average** | **4.0** | **1.7** |
 
-**Conclusion (中文):**
-
-> Case 01 元验证显示，Need2Code 在证据引用、风险披露、相关性控制和基于现有代码库的 Cursor Prompt 可执行性方面明显优于直接问 AI。H4 部分成立；速度和外部信号完整性仍需继续验证。
-
-**Conclusion (English):**
-
-> Case 01 meta validation showed that Need2Code’s multi-signal PRD / Cursor Prompt outperformed Direct AI on evidence citation, risk disclosure, relevance control, and patch_existing execution quality. H4 is partially validated; speed and external signal completeness remain open issues.
-
 Full record: [Case_01_Need2Code_Meta_Validation.md](docs/cases/Case_01_Need2Code_Meta_Validation.md)
 
 ### Case 05 results (Developer / Maintainer Tool)
 
 | Field | Result |
 |-------|--------|
-| Repos | `jesseduffield/lazygit` (70 records) + `usebruno/bruno` (77 records) |
+| Repos | `jesseduffield/lazygit` + `usebruno/bruno` |
 | Total | **147 GitHub records across 2 repos** |
 | Evidence board | demand_strength: **high** |
 | H4 | Need2Code **4.0** vs Direct AI **1.9** |
-| Tavily / Firecrawl | Supplemental corroboration; SEO / 403 noise remains |
-| Conclusion | **Partially passed** — GitHub-first path validated; real maintainer validation remains open |
+| Conclusion | **Partially passed** — GitHub-first path validated |
 
 Full record: [Case_05_Developer_Maintainer_Tool.md](docs/cases/Case_05_Developer_Maintainer_Tool.md)
-
-**Next recommended step:** **Limited maintainer alpha** — recruit **3–5 maintainers** using [Maintainer Alpha Plan](docs/Need2Code_Maintainer_Alpha_Plan.md) and [Outreach templates](docs/alpha/Maintainer_Alpha_Outreach.md). Productionization assessment only after real maintainer validation.
-
-**Do not start yet:** v0.3-full, v0.4, landing page, payment, production deployment, or WeChat mini program.
 
 ## What it does
 
 ```text
 Idea → Hypotheses → Survey → Responses
   ↓
-Market discovery (search / URL / GitHub / alternatives)
+Market discovery (search / URL / multi-repo GitHub / alternatives)
   ↓
-Evidence board → Analysis → MVP scope → PRD → Coding prompt
+Evidence board → (optional Validation Agent) → approval → PRD → Coding prompt
 ```
+
+**Validation Agent (alpha)** — browser-driven step loop (`advance` one stage per call):
+
+```text
+Keywords → Tavily search → select/extract → GitHub search + import
+→ search demand / alternatives → Evidence Board → human approval → PRD → Prompt
+```
+
+Closing the tab pauses at the last finished stage; reopen to continue. No background worker yet.
 
 ## Tech stack
 
 - **Framework:** Next.js 15 (App Router)
 - **UI:** Tailwind CSS 4
-- **Database:** SQLite via Prisma (swap to PostgreSQL / Supabase for production)
+- **Database:** SQLite via Prisma (PostgreSQL later if needed)
 - **Auth:** NextAuth.js (email + password)
-- **AI:** DeepSeek / OpenAI (optional — mock outputs when no key is set)
-- **Discovery:** Tavily, Firecrawl, GitHub REST API
+- **AI:** DeepSeek / OpenAI — prefer **per-user Settings**; env vars are optional local fallback
+- **Discovery:** Tavily, Firecrawl, GitHub REST + Search API
 - **Import:** PapaParse (CSV), SheetJS (Excel)
+- **Deploy:** Docker + persistent SQLite volume — see [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 
 ## Quick start
 
@@ -129,15 +132,7 @@ Evidence board → Analysis → MVP scope → PRD → Coding prompt
 npm install
 ```
 
-### AI provider (DeepSeek)
-
-Set `AI_PROVIDER=deepseek` and `DEEPSEEK_API_KEY` in `.env`. With `AI_PROVIDER=auto`, DeepSeek is used when `DEEPSEEK_API_KEY` is set, otherwise OpenAI, otherwise mock data.
-
-**Never commit API keys.** Keep secrets only in `.env` (gitignored).
-
 ### 2. Environment
-
-Copy the example env file and adjust as needed:
 
 ```bash
 cp .env.example .env
@@ -148,25 +143,22 @@ cp .env.example .env
 | `DATABASE_URL` | Prisma URL, default `file:./dev.db` |
 | `NEXTAUTH_URL` | App URL, e.g. `http://localhost:3000` |
 | `NEXTAUTH_SECRET` | Random secret (32+ chars) |
-| `AI_PROVIDER` | `auto` (default), `deepseek`, `openai`, or `mock` |
-| `DEEPSEEK_API_KEY` | DeepSeek API key (OpenAI-compatible) |
-| `DEEPSEEK_MODEL` | Default `deepseek-chat` |
-| `OPENAI_API_KEY` | Optional OpenAI fallback |
-| `OPENAI_MODEL` | Default `gpt-4o-mini` |
-| `NEXT_PUBLIC_APP_URL` | Used for H5 survey public links |
-| `TAVILY_API_KEY` | Market signal search (v0.3-lite) |
-| `FIRECRAWL_API_KEY` | URL content extraction (v0.3-beta) |
-| `GITHUB_TOKEN` | GitHub Issues import; optional but recommended for rate limits |
+| `NEXT_PUBLIC_APP_URL` | H5 survey public link prefix |
+| `AI_PROVIDER` | `auto` / `deepseek` / `openai` / `mock` (optional server fallback) |
+| `DEEPSEEK_*` / `OPENAI_*` | Optional server fallback keys |
+| `TAVILY_API_KEY` / `FIRECRAWL_API_KEY` / `GITHUB_TOKEN` | Optional server fallback; **prefer `/settings`** |
+
+For day-to-day use after signup: open **Settings** and paste your own LLM / Tavily / Firecrawl / GitHub keys.
+
+**Never commit API keys.**
 
 ### 3. Database
 
 ```bash
-npx prisma migrate deploy
-# or for local dev without migrations history:
 npx prisma db push
 ```
 
-**Windows note:** If `npx prisma generate` fails with `EPERM` on `query_engine-windows.dll.node`, another process (dev server, Prisma Studio, or a running script) is locking the file. Stop those processes and retry.
+**Windows note:** If `npx prisma generate` fails with `EPERM` on `query_engine-windows.dll.node`, stop the dev server / Prisma Studio and retry.
 
 ### 4. Run
 
@@ -178,60 +170,58 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### UI language
 
-Use the **EN / 中文** toggle in the top navigation. Your choice is saved in `localStorage` (`n2c_locale`).
+**EN / 中文** toggle in the header (`localStorage` key `n2c_locale`).
 
-### 5. Typical flow (v0.3-beta)
+### 5. Typical flow
 
-1. **Sign up** at `/signup` → **Create a project**
-2. Fill **Overview** (idea, target users, problem statement)
-3. **Hypotheses** → generate & edit validation assumptions
-4. **Survey** → generate → **Publish H5 link** or import responses
-5. **Market discovery** → keywords → Tavily search → search demand analysis → URL extract → GitHub import → alternatives
-6. **Public pains** → paste / import comments (optional manual path)
-7. **Evidence board** → review signals → **Generate overall judgment**
-8. **PRD** → **Prompt** → copy into Cursor / Claude Code
+1. **Sign up** → **Settings** → add your API keys  
+2. **Create a project** (idea, users, problem)  
+3. Either:
+   - **Manual:** Discovery → import **2** GitHub repos → Evidence Board → PRD → Prompt  
+   - **Agent:** Validation Agent → leave GitHub blank to auto-search, or paste 2 URLs → approve Evidence Board → PRD / Prompt  
+4. Copy the `patch_existing` prompt into Cursor / Claude Code  
 
 ## Project structure
 
 ```text
 src/
-├── app/api/              # REST API routes
+├── app/
+│   ├── api/              # REST API routes
+│   ├── settings/         # BYOK API key settings
+│   └── projects/         # Project workspace
 ├── components/
-│   ├── discovery/        # Market signal discovery panel
+│   ├── agent/            # Validation Agent panel
+│   ├── discovery/        # Market signal discovery
 │   └── signals/          # Public pains, evidence board
 ├── lib/
+│   ├── agent/            # Validation Agent orchestrator + policy
 │   ├── ai/               # Prompts + AI client
-│   └── discovery/        # Tavily, Firecrawl, GitHub providers
+│   ├── discovery/        # Tavily, Firecrawl, GitHub providers
+│   └── user-credentials.ts
 prisma/schema.prisma
-docs/                     # Version guides, QA, case templates
+docker/                   # Public-trial container entrypoint
+docs/                     # Specs, cases, deploy guide
 ```
 
 ## Documentation
 
 | Document | Purpose |
 |----------|---------|
-| [Need2Code_v0.3_beta_User_Guide.md](docs/Need2Code_v0.3_beta_User_Guide.md) | End-user guide for v0.3-beta stable |
-| [Need2Code_v0.3_beta_QA_Checklist.md](docs/Need2Code_v0.3_beta_QA_Checklist.md) | Manual QA flows |
-| [Need2Code_v0.3_beta_Case_Test_Template.md](docs/Need2Code_v0.3_beta_Case_Test_Template.md) | Real-case test record template |
-| [Need2Code_v0.3_beta_Demo_Cases.md](docs/Need2Code_v0.3_beta_Demo_Cases.md) | Five preset demo cases to run |
-| [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md) | v0.3-beta validation summary (Case 01 + Case 05) |
-| [Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md](docs/Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md) | Alpha readiness checklist |
-| [Need2Code_Maintainer_Alpha_Plan.md](docs/Need2Code_Maintainer_Alpha_Plan.md) | Limited maintainer alpha plan (3–5 participants) |
-| [alpha/Maintainer_Alpha_Session_Template.md](docs/alpha/Maintainer_Alpha_Session_Template.md) | Per-session alpha trial record template |
-| [alpha/Maintainer_Alpha_Outreach.md](docs/alpha/Maintainer_Alpha_Outreach.md) | Alpha recruitment outreach (中文 / English) |
-| [cases/Case_01_Need2Code_Meta_Validation.md](docs/cases/Case_01_Need2Code_Meta_Validation.md) | Case 01 meta validation + H4 comparison (complete) |
-| [cases/Case_05_Developer_Maintainer_Tool.md](docs/cases/Case_05_Developer_Maintainer_Tool.md) | Case 05 developer / maintainer tool validation (complete) |
-| [Need2Code_Version_Upgrade_Full_Roadmap.md](docs/Need2Code_Version_Upgrade_Full_Roadmap.md) | Full version roadmap |
-| [Need2Code_Validation_Agent_Spec.md](docs/Need2Code_Validation_Agent_Spec.md) | Validation Agent architecture, state machine, budgets, and approval rules |
+| [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md) | Public free-trial Docker / Railway deploy |
+| [Need2Code_Validation_Agent_Spec.md](docs/Need2Code_Validation_Agent_Spec.md) | Validation Agent state machine & budgets |
+| [Need2Code_v0.3_beta_User_Guide.md](docs/Need2Code_v0.3_beta_User_Guide.md) | End-user guide (v0.3-beta baseline) |
+| [Need2Code_v0.3_beta_Validation_Summary.md](docs/Need2Code_v0.3_beta_Validation_Summary.md) | Case 01 + Case 05 summary |
+| [Need2Code_Maintainer_Alpha_Plan.md](docs/Need2Code_Maintainer_Alpha_Plan.md) | Optional later human alpha |
 | [Need2Code_Product_Development_Doc.md](docs/Need2Code_Product_Development_Doc.md) | PRD, data model, API |
 | [Need2Code_Product_Guide.md](docs/Need2Code_Product_Guide.md) | Product guide (Chinese) |
 
-## Production notes
+## Production / free-trial notes
 
-- Replace SQLite with **PostgreSQL** for production.
+- Free trial: Docker + volume SQLite is enough; migrate to PostgreSQL when scaling.
 - Set strong `NEXTAUTH_SECRET` and HTTPS `NEXTAUTH_URL`.
-- AI and discovery outputs are **decision support only** — verify with real users before building.
-- Payment / quotas are **not** implemented.
+- AI and discovery outputs are **decision support only**.
+- Payment / quotas are **not** implemented; users bring their own API keys.
+- Agent does **not** execute coding prompts or open PRs yet.
 
 ## Scripts
 
@@ -239,11 +229,11 @@ docs/                     # Version guides, QA, case templates
 |---------|-------------|
 | `npm run dev` | Development server |
 | `npm run build` | Production build |
-| `npm test` | Run automated regression tests |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run lint` | Run ESLint against source files |
-| `npm start` | Start production server |
-| `npm run db:push` | Sync Prisma schema to DB |
+| `npm test` | Automated regression tests |
+| `npm run test:watch` | Tests in watch mode |
+| `npm run lint` | ESLint |
+| `npm start` | Production server |
+| `npm run db:push` | Sync Prisma schema |
 | `npm run db:studio` | Prisma Studio |
 
 ## License
