@@ -5,7 +5,11 @@ import { prisma } from "@/lib/db";
 import { assertProjectOwner } from "@/lib/project-access";
 import { flattenKeywordGroups } from "@/lib/discovery/discovery-types";
 import { rankSources } from "@/lib/discovery/source-ranker";
-import { isTavilyConfigured, searchTavily, TavilyConfigError } from "@/lib/discovery/tavily-provider";
+import {
+  isWebSearchConfigured,
+  searchWeb,
+  WebSearchConfigError,
+} from "@/lib/discovery/web-search-provider";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -49,12 +53,11 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  if (!(await isTavilyConfigured())) {
+  if (!(await isWebSearchConfigured())) {
     return NextResponse.json(
       {
-        error:
-          "Tavily API key is not configured. Add it in Settings (/settings).",
-        code: "TAVILY_NOT_CONFIGURED",
+        error: "Web search is not configured on this server.",
+        code: "WEB_SEARCH_NOT_CONFIGURED",
       },
       { status: 503 }
     );
@@ -81,13 +84,13 @@ export async function POST(req: Request, { params }: Params) {
     data: {
       projectId,
       query: queryText,
-      provider: "tavily",
+      provider: "pending",
       status: "pending",
     },
   });
 
   try {
-    const rawSources = await searchTavily(keywords, limit);
+    const { sources: rawSources, provider } = await searchWeb(keywords, limit);
     const ranked = await rankSources(project, rawSources);
 
     const created = await prisma.$transaction(
@@ -111,11 +114,12 @@ export async function POST(req: Request, { params }: Params) {
 
     await prisma.discoveryQuery.update({
       where: { id: query.id },
-      data: { status: "completed" },
+      data: { status: "completed", provider },
     });
 
     return NextResponse.json({
       query_id: query.id,
+      provider,
       sources: created.map(serializeSource),
     });
   } catch (error) {
@@ -124,9 +128,9 @@ export async function POST(req: Request, { params }: Params) {
       data: { status: "failed" },
     });
 
-    if (error instanceof TavilyConfigError) {
+    if (error instanceof WebSearchConfigError) {
       return NextResponse.json(
-        { error: error.message, code: "TAVILY_NOT_CONFIGURED" },
+        { error: error.message, code: "WEB_SEARCH_NOT_CONFIGURED" },
         { status: 503 }
       );
     }

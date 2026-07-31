@@ -200,6 +200,7 @@ export function SettingsClient() {
 
           <section className="space-y-3 border-t border-stone-100 pt-4">
             <h2 className="font-semibold">{t("settings.tavilySection")}</h2>
+            <p className="text-xs text-stone-500">{t("settings.tavilyOptionalHint")}</p>
             <label className="block text-sm">
               <span className="text-stone-600">Tavily API Key</span>
               <input
@@ -229,6 +230,7 @@ export function SettingsClient() {
 
           <section className="space-y-3 border-t border-stone-100 pt-4">
             <h2 className="font-semibold">{t("settings.firecrawlSection")}</h2>
+            <p className="text-xs text-stone-500">{t("settings.firecrawlOptionalHint")}</p>
             <label className="block text-sm">
               <span className="text-stone-600">Firecrawl API Key</span>
               <input
@@ -290,8 +292,6 @@ export function SettingsClient() {
             <p className="text-xs text-stone-500">
               {t("settings.effectiveStatus", {
                 llm: settings.effective.llm_configured ? "✓" : "✗",
-                tavily: settings.effective.tavily_configured ? "✓" : "✗",
-                firecrawl: settings.effective.firecrawl_configured ? "✓" : "✗",
                 github: settings.effective.github_configured ? "✓" : "✗",
               })}
             </p>

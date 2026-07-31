@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-07-31T10:39:10.972Z",
+  "host": "EGBERT",
+  "summary": {
+    "total": 7,
+    "ok": 2,
+    "failed": 5
+  },
+  "results": [
+    {
+      "name": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
+      "ok": true,
+      "ms": 2689,
+      "comments": 16,
+      "title": "Why is conditional processing of a sorted array faster than of an unsorted array?"
+    },
+    {
+      "name": "reddit",
+      "url": "https://www.reddit.com/r/programming/comments/1h0zqzq/",
+      "ok": false,
+      "ms": 21325,
+      "error": "Reddit unreachable from this host (https://www.reddit.com/r/programming/comments/1h0zqzq.json?raw_json=1 → fetch failed; https://old.reddit.com/r/programming/comments/1h0zqzq.json?raw_json=1 → fetch failed). Try again later or import the thread URL manually as text."
+    },
+    {
+      "name": "producthunt",
+      "url": "https://www.producthunt.com/posts/cursor",
+      "ok": false,
+      "ms": 73994,
+      "error": "fetch failed"
+    },
+    {
+      "name": "appstore",
+      "url": "https://apps.apple.com/us/app/whatsapp-messenger/id310633997",
+      "ok": true,
+      "ms": 510,
+      "comments": 50,
+      "title": "App Store reviews · 310633997"
+    },
+    {
+      "name": "googleplay",
+      "url": "https://play.google.com/store/apps/details?id=com.whatsapp&hl=en&gl=us",
+      "ok": false,
+      "ms": 27171,
+      "error": "Google Play scrape failed for com.whatsapp: Error requesting Google Play:connect ETIMEDOUT 157.240.7.20:443"
+    },
+    {
+      "name": "twitter",
+      "url": "https://x.com/GitHub/status/20",
+      "ok": false,
+      "ms": 10635,
+      "error": "Twitter/X syndication failed and no TWITTER_AUTH_TOKEN/TWITTER_CT0 cookies are set. Unauthenticated scrapers (twint/snscrape) are broken; try twscrape/Scweet sidecar or skip X for free-trial defaults."
+    },
+    {
+      "name": "linkedin",
+      "url": "https://www.linkedin.com/posts/linkedin_activity-7000000000000000000-abcd",
+      "ok": false,
+      "ms": 1770,
+      "error": "LinkedIn blocked automated fetch (451, no LINKEDIN_COOKIE). Not suitable as a free-trial default. Prefer manual paste/CSV import, or a paid Apify actor for experiments."
+    }
+  ],
+  "notes": [
+    "App Store / Play are preferred free-trial candidates when ok.",
+    "Twitter requires TWITTER_AUTH_TOKEN+TWITTER_CT0 or syndication luck.",
+    "LinkedIn is expected to fail without a privileged session.",
+    "See docs/WORKLOG_DATA_SOURCES.md for history."
+  ]
+}

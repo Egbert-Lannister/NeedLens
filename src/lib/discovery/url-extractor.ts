@@ -1,9 +1,10 @@
 import { createHash } from "crypto";
 import { prisma } from "@/lib/db";
+import { tryImportSiteAdapter } from "./site-adapters";
 import {
-  FirecrawlConfigError,
-  scrapeUrlWithFirecrawl,
-} from "./firecrawl-provider";
+  scrapeUrl,
+  WebScrapeConfigError,
+} from "./web-scrape-provider";
 
 const EXTRACTED_SOURCE_TYPE = "extracted_content";
 const EXTRACTED_SOURCE_NAME = "Extracted web pages";
@@ -37,7 +38,8 @@ async function getOrCreateExtractedEvidenceSource(projectId: string) {
       projectId,
       type: EXTRACTED_SOURCE_TYPE,
       name: EXTRACTED_SOURCE_NAME,
-      description: "Page content extracted via Firecrawl from discovered URLs",
+      description:
+        "Page content extracted from discovered URLs (builtin / Crawl4AI / optional Firecrawl)",
     },
   });
 }
@@ -48,6 +50,9 @@ export type ExtractBatchResult = {
   failed: { source_id: string; reason: string }[];
   evidence_source_id: string | null;
   should_analyze: boolean;
+  /** Evidence sources that received new records and should be analyzed. */
+  analyze_source_ids: string[];
+  site_adapter_hits: { source_id: string; site: string; imported: number }[];
 };
 
 export async function extractDiscoveredSources(
@@ -62,6 +67,8 @@ export async function extractDiscoveredSources(
       failed: [],
       evidence_source_id: null,
       should_analyze: false,
+      analyze_source_ids: [],
+      site_adapter_hits: [],
     };
   }
 
@@ -71,10 +78,11 @@ export async function extractDiscoveredSources(
   const sourceMap = new Map(sources.map((source) => [source.id, source]));
 
   const failed: { source_id: string; reason: string }[] = [];
+  const analyzeSourceIds = new Set<string>();
+  const siteAdapterHits: ExtractBatchResult["site_adapter_hits"] = [];
   let extracted = 0;
   let skipped = 0;
   let evidenceSourceId: string | null = null;
-  let shouldAnalyze = false;
 
   for (const sourceId of uniqueIds) {
     const source = sourceMap.get(sourceId);
@@ -84,7 +92,57 @@ export async function extractDiscoveredSources(
     }
 
     try {
-      const result = await scrapeUrlWithFirecrawl(source.url);
+      // Prefer structured community adapters (Reddit / SO / Product Hunt)
+      try {
+        const adapted = await tryImportSiteAdapter({
+          projectId,
+          discoveredSourceId: source.id,
+          url: source.url,
+        });
+        if (adapted) {
+          if (adapted.imported > 0) {
+            extracted += 1;
+            analyzeSourceIds.add(adapted.evidence_source_id);
+            evidenceSourceId = evidenceSourceId ?? adapted.evidence_source_id;
+          } else {
+            skipped += 1;
+          }
+          siteAdapterHits.push({
+            source_id: sourceId,
+            site: adapted.site,
+            imported: adapted.imported,
+          });
+          continue;
+        }
+      } catch (adapterError) {
+        // Fall through to generic scrape for non-SO pages; SO/Reddit often block generic HTML.
+        const message =
+          adapterError instanceof Error
+            ? adapterError.message
+            : "Site adapter failed";
+        const detectedHost = (() => {
+          try {
+            return new URL(source.url).hostname;
+          } catch {
+            return "";
+          }
+        })();
+        if (
+          /stackoverflow|stackexchange|reddit\.com|producthunt\.com|apps\.apple\.com|itunes\.apple\.com|play\.google\.com|twitter\.com|\.x\.com|^x\.com|linkedin\.com/i.test(
+            detectedHost
+          )
+        ) {
+          failed.push({
+            source_id: sourceId,
+            reason: `Site adapter failed: ${message}`,
+          });
+          continue;
+        }
+        // otherwise fall through
+      }
+
+      const result = await scrapeUrl(source.url);
+      const provider = result.provider;
       const normalizedUrl = normalizeUrl(result.url);
       const commentBody = truncateContent(
         `# ${result.title}\n\nURL: ${result.url}\n\n${result.content}`
@@ -127,7 +185,7 @@ export async function extractDiscoveredSources(
               url: normalizedUrl,
               content: result.content,
               format: result.format,
-              provider: "firecrawl",
+              provider,
             },
           });
         } else {
@@ -139,7 +197,7 @@ export async function extractDiscoveredSources(
               url: normalizedUrl,
               content: result.content,
               format: result.format,
-              provider: "firecrawl",
+              provider,
             },
           });
         }
@@ -162,7 +220,7 @@ export async function extractDiscoveredSources(
       if (duplicateByHash) {
         skipped += 1;
         extracted += 1;
-        shouldAnalyze = true;
+        analyzeSourceIds.add(evidenceSourceId);
         continue;
       }
 
@@ -173,7 +231,7 @@ export async function extractDiscoveredSources(
             content: commentBody,
             metadata: JSON.stringify({
               discovered_source_id: source.id,
-              provider: "firecrawl",
+              provider,
               content_hash: hash,
             }),
           },
@@ -190,7 +248,7 @@ export async function extractDiscoveredSources(
             url: normalizedUrl,
             metadata: JSON.stringify({
               discovered_source_id: source.id,
-              provider: "firecrawl",
+              provider,
               content_hash: hash,
             }),
           },
@@ -198,9 +256,9 @@ export async function extractDiscoveredSources(
       }
 
       extracted += 1;
-      shouldAnalyze = true;
+      analyzeSourceIds.add(evidenceSourceId);
     } catch (error) {
-      if (error instanceof FirecrawlConfigError) {
+      if (error instanceof WebScrapeConfigError) {
         throw error;
       }
       failed.push({
@@ -210,11 +268,14 @@ export async function extractDiscoveredSources(
     }
   }
 
+  const analyze_source_ids = [...analyzeSourceIds];
   return {
     extracted,
     skipped,
     failed,
-    evidence_source_id: evidenceSourceId,
-    should_analyze: shouldAnalyze,
+    evidence_source_id: evidenceSourceId ?? analyze_source_ids[0] ?? null,
+    should_analyze: analyze_source_ids.length > 0,
+    analyze_source_ids,
+    site_adapter_hits: siteAdapterHits,
   };
 }

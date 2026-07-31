@@ -8,7 +8,14 @@ import {
   EMPTY_SEARCH_DEMAND_ANALYSIS,
   type SearchDemandAnalysis,
 } from "@/lib/discovery/discovery-types";
-import { isFirecrawlConfigured } from "@/lib/discovery/firecrawl-provider";
+import {
+  isWebScrapeConfigured,
+  resolveWebScrapeProvider,
+} from "@/lib/discovery/web-scrape-provider";
+import {
+  isWebSearchConfigured,
+  resolveWebSearchProvider,
+} from "@/lib/discovery/web-search-provider";
 import { isGitHubTokenConfigured } from "@/lib/discovery/github-provider";
 import { getLatestAlternativeAnalysis } from "@/lib/discovery/alternative-extractor";
 
@@ -95,7 +102,13 @@ export async function GET(_req: Request, { params }: Params) {
     extracted_count: extractedCount,
     alternative_count: alternativeCount,
     providers: {
-      firecrawl_configured: await isFirecrawlConfigured(),
+      web_search_configured: await isWebSearchConfigured(),
+      web_search_provider: await resolveWebSearchProvider().catch(() => null),
+      web_scrape_configured: await isWebScrapeConfigured(),
+      web_scrape_provider: await resolveWebScrapeProvider().catch(() => null),
+      // Backward-compatible aliases for older clients
+      tavily_configured: await isWebSearchConfigured(),
+      firecrawl_configured: await isWebScrapeConfigured(),
       github_token_configured: await isGitHubTokenConfigured(),
     },
   });

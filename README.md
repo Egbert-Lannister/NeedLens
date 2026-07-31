@@ -26,16 +26,35 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | **H5 survey collection** | Public link `/s/{publicId}`, mobile-friendly, auto store responses |
 | **Public / competitor comments** | Paste import, CSV / Excel import with column mapping preview |
 | **AI public pain analysis** | Cluster pains from imported comments; auto-run after URL extract / GitHub import |
-| **Market signal discovery** | AI keyword generation + Tavily search + candidate source list |
+| **Market signal discovery** | AI keywords + **built-in search** (DuckDuckGo / optional SearXNG) + candidate sources |
 | **Search demand analysis** | Automatic search-intent / demand-strength analysis from selected sources |
-| **URL content extraction** | Firecrawl page body extract → public comment → auto pain analysis |
+| **URL content extraction** | **Built-in HTML scrape** (optional Crawl4AI); **site adapters** when URL matches |
+| **Site adapters (7 added this phase)** | Stack Overflow, Product Hunt, App Store, Google Play, Reddit, X/Twitter, LinkedIn (see table) |
 | **GitHub Issues / Comments** | Import **1–3** public repos (batch URLs); Agent can also **search GitHub** from demand keywords |
 | **Alternative signal detection** | Extract existing workarounds from extracted pages, GitHub, public comments |
 | **Evidence board** | Multi-signal cards, AI overall judgment, single- vs multi-repo bias hints |
 | **Multi-signal PRD** | PRD generation informed by survey + public pains + discovery signals |
 | **Multi-signal Cursor / Claude Code prompt** | `patch_existing` coding prompt from combined evidence |
 | **Validation Agent (alpha)** | Bounded orchestration, persistent steps, retry/resume, auto source selection, GitHub repo search, Evidence Board approval checkpoint |
-| **Bring your own keys** | Per-user API keys in **Settings** (`/settings`) for LLM / Tavily / Firecrawl / GitHub |
+| **Bring your own keys** | Per-user **LLM** key (required) + optional GitHub token in **Settings**; search/scrape are built-in |
+
+### Data sources (ingestion)
+
+| Source | How | Status |
+|--------|-----|--------|
+| Survey / H5 / CSV·paste comments | Built-in product | ✅ |
+| Market search | DuckDuckGo (optional SearXNG) | ✅ default |
+| Generic page extract | builtin HTML (optional Crawl4AI) | ✅ default |
+| GitHub Issues / repo search | Official REST + Search API | ✅ |
+| Stack Overflow | Stack Exchange API (`STACKEXCHANGE_KEY` optional) | ✅ |
+| Product Hunt | GraphQL (`PRODUCTHUNT_TOKEN`) | ✅ needs token |
+| App Store reviews | iTunes RSS | ✅ |
+| Google Play reviews | `google-play-scraper` | ⚠️ network-dependent |
+| Reddit | public `.json` | ⚠️ experimental |
+| X / Twitter | syndication / cookies | ⚠️ experimental |
+| LinkedIn | public page / cookies | ⚠️ experimental, not a default |
+
+Work log + smoke artifacts: [docs/WORKLOG_DATA_SOURCES.md](docs/WORKLOG_DATA_SOURCES.md)
 
 Need2Code is **not** a generic form builder. The outcome is a **build / don’t-build decision** and an **executable dev brief**, not just charts or exports.
 
@@ -44,10 +63,10 @@ Need2Code is **not** a generic form builder. The outcome is a **build / don’t-
 **Public free trial** (not paid alpha first):
 
 1. Deploy a public instance — [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
-2. Users sign up → add **their own** API keys in Settings → run Discovery / Validation Agent
+2. Users sign up → add **their own LLM key** in Settings → run Discovery / Validation Agent
 3. Prefer **2 comparable GitHub repos** (manual batch or Agent auto-search) to reduce single-repo bias
 
-Hosted free-trial servers should **leave** LLM / Tavily / Firecrawl env keys empty and rely on `/settings`.
+Hosted free-trial servers should **leave** LLM env keys empty (users bring their own). Market search / URL extract use built-in providers; optionally set `SEARXNG_URL` / `CRAWL4AI_URL`.
 
 ## Current Validation Status
 
@@ -94,7 +113,7 @@ Full record: [Case_05_Developer_Maintainer_Tool.md](docs/cases/Case_05_Developer
 ```text
 Idea → Hypotheses → Survey → Responses
   ↓
-Market discovery (search / URL / multi-repo GitHub / alternatives)
+Market discovery (built-in search / scrape or site adapters / multi-repo GitHub API / alternatives)
   ↓
 Evidence board → (optional Validation Agent) → approval → PRD → Coding prompt
 ```
@@ -102,7 +121,7 @@ Evidence board → (optional Validation Agent) → approval → PRD → Coding p
 **Validation Agent (alpha)** — browser-driven step loop (`advance` one stage per call):
 
 ```text
-Keywords → Tavily search → select/extract → GitHub search + import
+Keywords → built-in search → select → extract or SO/PH/store adapters → GitHub API search + import
 → search demand / alternatives → Evidence Board → human approval → PRD → Prompt
 ```
 
@@ -115,7 +134,7 @@ Closing the tab pauses at the last finished stage; reopen to continue. No backgr
 - **Database:** SQLite via Prisma (PostgreSQL later if needed)
 - **Auth:** NextAuth.js (email + password)
 - **AI:** DeepSeek / OpenAI — prefer **per-user Settings**; env vars are optional local fallback
-- **Discovery:** Tavily, Firecrawl, GitHub REST + Search API
+- **Discovery:** DuckDuckGo / SearXNG; builtin / Crawl4AI; site adapters (SO, PH, App Store, Play, Reddit, X, LinkedIn); GitHub REST + Search API
 - **Import:** PapaParse (CSV), SheetJS (Excel)
 - **Deploy:** Docker + persistent SQLite volume — see [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 
@@ -146,9 +165,13 @@ cp .env.example .env
 | `NEXT_PUBLIC_APP_URL` | H5 survey public link prefix |
 | `AI_PROVIDER` | `auto` / `deepseek` / `openai` / `mock` (optional server fallback) |
 | `DEEPSEEK_*` / `OPENAI_*` | Optional server fallback keys |
-| `TAVILY_API_KEY` / `FIRECRAWL_API_KEY` / `GITHUB_TOKEN` | Optional server fallback; **prefer `/settings`** |
+| `WEB_SEARCH_PROVIDER` | `auto` (DuckDuckGo; prefers `SEARXNG_URL` when set) |
+| `SEARXNG_URL` / `CRAWL4AI_URL` | Optional self-hosted search / scrape |
+| `STACKEXCHANGE_KEY` | Optional; higher SO quota — [register](https://stackapps.com/apps/oauth/register) |
+| `PRODUCTHUNT_TOKEN` | PH GraphQL developer token — [dashboard](https://api.producthunt.com/v2/oauth/applications) |
+| `GITHUB_TOKEN` | Optional; also settable in `/settings` |
 
-For day-to-day use after signup: open **Settings** and paste your own LLM / Tavily / Firecrawl / GitHub keys.
+For day-to-day use after signup: open **Settings** and paste your LLM key (GitHub token optional). Host may also set SO / PH keys.
 
 **Never commit API keys.**
 
@@ -196,7 +219,7 @@ src/
 ├── lib/
 │   ├── agent/            # Validation Agent orchestrator + policy
 │   ├── ai/               # Prompts + AI client
-│   ├── discovery/        # Tavily, Firecrawl, GitHub providers
+│   ├── discovery/        # Built-in search/scrape + site-adapters/ + GitHub
 │   └── user-credentials.ts
 prisma/schema.prisma
 docker/                   # Public-trial container entrypoint

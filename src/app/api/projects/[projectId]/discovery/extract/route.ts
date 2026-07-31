@@ -2,9 +2,11 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { assertProjectOwner } from "@/lib/project-access";
-import { isFirecrawlConfigured } from "@/lib/discovery/firecrawl-provider";
 import { extractDiscoveredSources } from "@/lib/discovery/url-extractor";
-import { FirecrawlConfigError } from "@/lib/discovery/firecrawl-provider";
+import {
+  isWebScrapeConfigured,
+  WebScrapeConfigError,
+} from "@/lib/discovery/web-scrape-provider";
 import { analyzeEvidenceSource } from "@/lib/signals/public-analysis";
 
 type Params = { params: Promise<{ projectId: string }> };
@@ -23,12 +25,11 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  if (!(await isFirecrawlConfigured())) {
+  if (!(await isWebScrapeConfigured())) {
     return NextResponse.json(
       {
-        error:
-          "Firecrawl API key is not configured. Add it in Settings (/settings).",
-        code: "FIRECRAWL_NOT_CONFIGURED",
+        error: "Web scrape is not configured on this server.",
+        code: "WEB_SCRAPE_NOT_CONFIGURED",
       },
       { status: 503 }
     );
@@ -52,19 +53,38 @@ export async function POST(req: Request, { params }: Params) {
       | { status: "skipped"; warning?: string }
       | null = null;
 
-    if (result.evidence_source_id && result.should_analyze) {
-      const analysisResult = await analyzeEvidenceSource(
-        project,
-        result.evidence_source_id,
-        projectId
-      );
-      if (analysisResult.success) {
-        analysis = { status: "success", insight_id: analysisResult.insight_id };
+    const analyzeIds =
+      result.analyze_source_ids?.length > 0
+        ? result.analyze_source_ids
+        : result.should_analyze && result.evidence_source_id
+          ? [result.evidence_source_id]
+          : [];
+
+    if (analyzeIds.length > 0) {
+      let lastSuccess: string | null = null;
+      const warnings: string[] = [];
+      for (const sourceId of analyzeIds) {
+        const analysisResult = await analyzeEvidenceSource(
+          project,
+          sourceId,
+          projectId
+        );
+        if (analysisResult.success) {
+          lastSuccess = analysisResult.insight_id;
+        } else {
+          warnings.push(
+            analysisResult.error ??
+              "Extraction succeeded but automatic pain analysis failed."
+          );
+        }
+      }
+      if (lastSuccess) {
+        analysis = { status: "success", insight_id: lastSuccess };
       } else {
         analysis = {
           status: "failed",
           warning:
-            analysisResult.error ??
+            warnings[0] ??
             "Extraction succeeded but automatic pain analysis failed. Analyze manually in Public pains.",
         };
       }
@@ -80,12 +100,13 @@ export async function POST(req: Request, { params }: Params) {
       skipped: result.skipped,
       failed: result.failed,
       evidence_source_id: result.evidence_source_id,
+      site_adapter_hits: result.site_adapter_hits,
       analysis,
     });
   } catch (error) {
-    if (error instanceof FirecrawlConfigError) {
+    if (error instanceof WebScrapeConfigError) {
       return NextResponse.json(
-        { error: error.message, code: "FIRECRAWL_NOT_CONFIGURED" },
+        { error: error.message, code: "WEB_SCRAPE_NOT_CONFIGURED" },
         { status: 503 }
       );
     }

@@ -25,7 +25,7 @@ const zh = {
   settings: {
     title: "API Key 设置",
     subtitle:
-      "请自行填写 LLM / Tavily / Firecrawl Key。公网免费试用不会共用主机方的 Key。",
+      "市场搜索与 URL 抽取已内置（DuckDuckGo / 本地抽取）；只需自备 LLM Key。Tavily / Firecrawl 为可选增强。",
     storageWarning:
       "Key 会保存在本 Need2Code 服务器上的你的账号下，可随时清空。请勿填入无法轮换的生产密钥。",
     llmSection: "LLM（AI 功能必需）",
@@ -33,8 +33,12 @@ const zh = {
     llmKey: "API Key",
     baseUrl: "Base URL（可选）",
     model: "模型（可选）",
-    tavilySection: "Tavily（市场搜索）",
-    firecrawlSection: "Firecrawl（URL 抽取）",
+    tavilySection: "Tavily（可选，覆盖默认搜索）",
+    tavilyOptionalHint:
+      "默认使用内置 DuckDuckGo / SearXNG。仅当服务器设置 WEB_SEARCH_PROVIDER=tavily 时才会使用此 Key。",
+    firecrawlSection: "Firecrawl（可选，覆盖默认抽取）",
+    firecrawlOptionalHint:
+      "默认使用内置 HTML 抽取 / Crawl4AI。仅当服务器设置 WEB_SCRAPE_PROVIDER=firecrawl 时才会使用此 Key。",
     githubSection: "GitHub Token（可选）",
     githubHint: "提高 Issues 导入限额。可用带 public repo 读权限的 classic PAT。",
     pasteKey: "粘贴新 Key 以保存",
@@ -49,7 +53,7 @@ const zh = {
     loadFailed: "加载设置失败",
     saveFailed: "保存设置失败",
     effectiveStatus:
-      "当前可用 — LLM {{llm}} · Tavily {{tavily}} · Firecrawl {{firecrawl}} · GitHub {{github}}",
+      "当前可用 — LLM {{llm}} · 搜索（内置） · 抽取（内置） · GitHub {{github}}",
   },
   home: {
     tagline: "先验证需求，再开始 Vibe Coding",
@@ -68,7 +72,7 @@ const zh = {
     faq1A: "不是。目标是产品决策：是否值得做、MVP 该做什么、以及给 AI 编程工具的 Prompt。",
     faq2Q: "需要配置 API Key 吗？",
     faq2A:
-      "真实 AI/搜索需要。注册后打开「设置」，填写你自己的 DeepSeek/OpenAI、Tavily、Firecrawl Key。未配置时可用 Mock 点点界面流程。",
+      "真实 AI 需要 LLM Key（设置页填写 DeepSeek/OpenAI）。市场搜索与网页抽取已内置，无需 Tavily/Firecrawl。未配置 LLM 时可用 Mock 走通界面。",
   },
   auth: {
     loginTitle: "登录",
@@ -253,7 +257,8 @@ const zh = {
       english: "英文关键词",
     },
     sourcesTitle: "候选来源",
-    sourcesHint: "使用 Tavily 搜索竞品、公开讨论和相关网页，勾选后再分析。",
+    sourcesHint:
+      "使用内置搜索查找竞品与讨论。抽取时会对 SO / Reddit / PH / App Store / Play / X / LinkedIn 尝试结构化导入（后两者常需登录或会被拦），其它链接走通用抽页。",
     searchSources: "搜索候选来源",
     searchingSources: "搜索中…",
     sourcesFound: "找到 {{count}} 个候选来源。",
@@ -275,7 +280,12 @@ const zh = {
     noAnalysis: "还没有搜索需求分析。",
     selectSourcesFirst: "请先勾选至少一个候选来源。",
     keywordsRequired: "请至少添加一个关键词后再搜索。",
-    tavilyNotConfigured: "未配置 Tavily Key，请到「设置」中填写后再使用市场信号搜索。",
+    tavilyNotConfigured: "网页搜索不可用，请检查服务器 WEB_SEARCH_PROVIDER / SEARXNG_URL 配置。",
+    webSearchNotConfigured:
+      "网页搜索不可用，请检查服务器 WEB_SEARCH_PROVIDER / SEARXNG_URL 配置。",
+    webSearchProviderHint: "当前市场搜索后端：{{provider}}（无需 Tavily Key）",
+    webScrapeProviderHint: "当前 URL 抽取后端：{{provider}}（无需 Firecrawl Key）",
+    webScrapeNotConfigured: "URL 抽取不可用，请检查服务器 WEB_SCRAPE_PROVIDER / CRAWL4AI_URL 配置。",
     requestFailed: "请求失败",
     analysisFailed: "搜索需求分析失败，请重试。",
     noSourcesToAnalyze: "请先添加并勾选候选来源，再进行分析。",
@@ -293,7 +303,8 @@ const zh = {
     noSignalsInAnalysis: "已保存分析中没有搜索需求信号。",
     noContentOpportunities: "暂无内容机会。",
     noSeoOpportunities: "暂无 SEO 机会。",
-    firecrawlNotConfigured: "未配置 Firecrawl Key，请到「设置」中填写后再抽取 URL 正文。",
+    firecrawlNotConfigured:
+      "URL 抽取不可用，请检查服务器 WEB_SCRAPE_PROVIDER / CRAWL4AI_URL 配置。",
     githubTokenHint:
       "未配置 GitHub Token。可尝试匿名请求，但很容易触发频率限制；建议在「设置」中填写。",
     extractSelectedUrls: "抽取已选 URL",

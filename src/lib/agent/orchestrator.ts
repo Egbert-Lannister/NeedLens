@@ -12,10 +12,10 @@ import {
   type SourceType,
 } from "@/lib/discovery/discovery-types";
 import {
-  isTavilyConfigured,
-  searchTavily,
-} from "@/lib/discovery/tavily-provider";
-import { isFirecrawlConfigured } from "@/lib/discovery/firecrawl-provider";
+  isWebSearchConfigured,
+  searchWeb,
+} from "@/lib/discovery/web-search-provider";
+import { isWebScrapeConfigured } from "@/lib/discovery/web-scrape-provider";
 import { rankSources } from "@/lib/discovery/source-ranker";
 import { extractDiscoveredSources } from "@/lib/discovery/url-extractor";
 import { importGithubEvidence } from "@/lib/discovery/github-importer";
@@ -214,8 +214,8 @@ async function executeStage(input: {
   }
 
   if (stage === "search_market") {
-    if (!(await isTavilyConfigured())) {
-      return { skipped: true, reason: "Tavily API key is not configured (Settings)" };
+    if (!(await isWebSearchConfigured())) {
+      return { skipped: true, reason: "Web search is not configured" };
     }
     const planning = stepOutput<{ keywords?: DiscoveryKeywordGroups }>(
       run.steps,
@@ -233,12 +233,12 @@ async function executeStage(input: {
       data: {
         projectId: run.projectId,
         query: keywords.slice(0, 8).join(" | "),
-        provider: "tavily",
+        provider: "pending",
         status: "pending",
       },
     });
     try {
-      const rawSources = await searchTavily(
+      const { sources: rawSources, provider } = await searchWeb(
         keywords,
         config.searchResultLimit
       );
@@ -272,10 +272,11 @@ async function executeStage(input: {
       }
       await prisma.discoveryQuery.update({
         where: { id: query.id },
-        data: { status: "completed" },
+        data: { status: "completed", provider },
       });
       return {
         query_id: query.id,
+        provider,
         source_ids: created.map((source) => source.id),
         source_count: created.length,
         keywords,
@@ -336,19 +337,27 @@ async function executeStage(input: {
     if (ids.length === 0) {
       return { skipped: true, reason: "No sources passed automatic selection" };
     }
-    if (!(await isFirecrawlConfigured())) {
-      return { skipped: true, reason: "Firecrawl API key is not configured (Settings)" };
+    if (!(await isWebScrapeConfigured())) {
+      return { skipped: true, reason: "Web scrape is not configured" };
     }
     const result = await extractDiscoveredSources(run.projectId, ids);
-    let analysis = null;
-    if (result.evidence_source_id && result.should_analyze) {
-      analysis = await analyzeEvidenceSource(
-        project,
-        result.evidence_source_id,
-        run.projectId
+    const analyzeIds =
+      result.analyze_source_ids?.length > 0
+        ? result.analyze_source_ids
+        : result.should_analyze && result.evidence_source_id
+          ? [result.evidence_source_id]
+          : [];
+    const analyses = [];
+    for (const sourceId of analyzeIds) {
+      analyses.push(
+        await analyzeEvidenceSource(project, sourceId, run.projectId)
       );
     }
-    return { ...result, analysis };
+    return {
+      ...result,
+      analysis: analyses[0] ?? null,
+      analyses,
+    };
   }
 
   if (stage === "import_github") {

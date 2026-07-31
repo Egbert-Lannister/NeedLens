@@ -94,8 +94,10 @@ export function MarketSignalDiscoveryPanel({
   const [alternativeAnalysis, setAlternativeAnalysis] = useState<AlternativeSignalAnalysis | null>(null);
   const [analysisUpdatedAt, setAnalysisUpdatedAt] = useState<string | null>(null);
   const [collapsedBatches, setCollapsedBatches] = useState<Record<string, boolean>>({});
-  const [tavilyConfigured, setTavilyConfigured] = useState<boolean | null>(null);
-  const [firecrawlConfigured, setFirecrawlConfigured] = useState<boolean | null>(null);
+  const [webSearchConfigured, setWebSearchConfigured] = useState<boolean | null>(null);
+  const [webScrapeConfigured, setWebScrapeConfigured] = useState<boolean | null>(null);
+  const [webSearchProvider, setWebSearchProvider] = useState<string | null>(null);
+  const [webScrapeProvider, setWebScrapeProvider] = useState<string | null>(null);
   const [githubTokenConfigured, setGithubTokenConfigured] = useState<boolean | null>(null);
   const [githubRepoUrl, setGithubRepoUrl] = useState("");
   const [lastGithubImport, setLastGithubImport] = useState<{
@@ -127,7 +129,26 @@ export function MarketSignalDiscoveryPanel({
     setAnalysisUpdatedAt(data.analysis_updated_at ?? null);
     setAlternativeAnalysis(normalizeAlternativeAnalysis(data.alternative_analysis));
     if (data.providers) {
-      setFirecrawlConfigured(Boolean(data.providers.firecrawl_configured));
+      setWebSearchConfigured(
+        Boolean(
+          data.providers.web_search_configured ?? data.providers.tavily_configured
+        )
+      );
+      setWebScrapeConfigured(
+        Boolean(
+          data.providers.web_scrape_configured ?? data.providers.firecrawl_configured
+        )
+      );
+      setWebSearchProvider(
+        data.providers.web_search_provider
+          ? String(data.providers.web_search_provider)
+          : null
+      );
+      setWebScrapeProvider(
+        data.providers.web_scrape_provider
+          ? String(data.providers.web_scrape_provider)
+          : null
+      );
       setGithubTokenConfigured(Boolean(data.providers.github_token_configured));
     }
 
@@ -147,13 +168,19 @@ export function MarketSignalDiscoveryPanel({
     fetch("/api/ai/status")
       .then((r) => r.json())
       .then((d) => {
-        setTavilyConfigured(Boolean(d.tavily_configured));
-        setFirecrawlConfigured(Boolean(d.firecrawl_configured));
+        setWebSearchConfigured(
+          Boolean(d.web_search_configured ?? d.tavily_configured)
+        );
+        setWebScrapeConfigured(
+          Boolean(d.web_scrape_configured ?? d.firecrawl_configured)
+        );
+        setWebSearchProvider(d.web_search_provider ? String(d.web_search_provider) : null);
+        setWebScrapeProvider(d.web_scrape_provider ? String(d.web_scrape_provider) : null);
         setGithubTokenConfigured(Boolean(d.github_token_configured));
       })
       .catch(() => {
-        setTavilyConfigured(false);
-        setFirecrawlConfigured(false);
+        setWebSearchConfigured(false);
+        setWebScrapeConfigured(false);
         setGithubTokenConfigured(false);
       });
     loadDiscovery();
@@ -233,8 +260,8 @@ export function MarketSignalDiscoveryPanel({
   }
 
   async function searchSources() {
-    if (!tavilyConfigured) {
-      showMessage(t("discovery.tavilyNotConfigured"), "error");
+    if (webSearchConfigured === false) {
+      showMessage(t("discovery.webSearchNotConfigured"), "error");
       return;
     }
     if (flatKeywords.length === 0) {
@@ -252,13 +279,17 @@ export function MarketSignalDiscoveryPanel({
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      if (data.code === "TAVILY_NOT_CONFIGURED") {
-        showMessage(t("discovery.tavilyNotConfigured"), "error");
+      if (
+        data.code === "WEB_SEARCH_NOT_CONFIGURED" ||
+        data.code === "TAVILY_NOT_CONFIGURED"
+      ) {
+        showMessage(t("discovery.webSearchNotConfigured"), "error");
       } else {
         showMessage(data.error ?? t("discovery.requestFailed"), "error");
       }
       return;
     }
+    if (data.provider) setWebSearchProvider(String(data.provider));
     await loadDiscovery();
     if (data.query_id) {
       setCollapsedBatches((prev) => ({ ...prev, [data.query_id]: false }));
@@ -310,8 +341,8 @@ export function MarketSignalDiscoveryPanel({
 
   async function extractSelectedUrls() {
     const selectedIds = sources.filter((s) => s.selected).map((s) => s.id);
-    if (!firecrawlConfigured) {
-      showMessage(t("discovery.firecrawlNotConfigured"), "error");
+    if (webScrapeConfigured === false) {
+      showMessage(t("discovery.webScrapeNotConfigured"), "error");
       return;
     }
     if (selectedIds.length === 0) {
@@ -329,8 +360,11 @@ export function MarketSignalDiscoveryPanel({
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      if (data.code === "FIRECRAWL_NOT_CONFIGURED") {
-        showMessage(t("discovery.firecrawlNotConfigured"), "error");
+      if (
+        data.code === "WEB_SCRAPE_NOT_CONFIGURED" ||
+        data.code === "FIRECRAWL_NOT_CONFIGURED"
+      ) {
+        showMessage(t("discovery.webScrapeNotConfigured"), "error");
       } else {
         showMessage(data.error ?? t("discovery.extractionFailed"), "error");
       }
@@ -569,16 +603,16 @@ export function MarketSignalDiscoveryPanel({
 
   return (
     <div className="space-y-6">
-      {tavilyConfigured === false && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {t("discovery.tavilyNotConfigured")}
+      {webSearchConfigured && webSearchProvider ? (
+        <div className="rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
+          {t("discovery.webSearchProviderHint", { provider: webSearchProvider })}
         </div>
-      )}
-      {firecrawlConfigured === false && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {t("discovery.firecrawlNotConfigured")}
+      ) : null}
+      {webScrapeConfigured && webScrapeProvider ? (
+        <div className="rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
+          {t("discovery.webScrapeProviderHint", { provider: webScrapeProvider })}
         </div>
-      )}
+      ) : null}
       {githubTokenConfigured === false && (
         <div className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
           {t("discovery.githubTokenHint")}
@@ -658,7 +692,7 @@ export function MarketSignalDiscoveryPanel({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={!!loading || tavilyConfigured === false || flatKeywords.length === 0}
+              disabled={!!loading || webSearchConfigured === false || flatKeywords.length === 0}
               title={flatKeywords.length === 0 ? t("discovery.keywordsRequired") : undefined}
               onClick={searchSources}
             >
@@ -670,7 +704,7 @@ export function MarketSignalDiscoveryPanel({
               type="button"
               className="btn btn-secondary"
               disabled={
-                !!loading || firecrawlConfigured === false || selectedCount === 0
+                !!loading || webScrapeConfigured === false || selectedCount === 0
               }
               title={
                 selectedCount === 0 ? t("discovery.selectSourcesFirst") : undefined

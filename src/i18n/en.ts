@@ -25,7 +25,7 @@ const en = {
   settings: {
     title: "API keys",
     subtitle:
-      "Bring your own keys for LLM, Tavily, and Firecrawl. The free public trial does not share host keys.",
+      "Market search and URL extract are built in (DuckDuckGo / local scrape). You only need an LLM key. Tavily / Firecrawl remain optional upgrades.",
     storageWarning:
       "Keys are stored on this Need2Code server for your account only. Clear them anytime. Do not use production keys you cannot rotate.",
     llmSection: "LLM (required for AI features)",
@@ -33,8 +33,12 @@ const en = {
     llmKey: "API key",
     baseUrl: "Base URL (optional)",
     model: "Model (optional)",
-    tavilySection: "Tavily (market search)",
-    firecrawlSection: "Firecrawl (URL extract)",
+    tavilySection: "Tavily (optional search override)",
+    tavilyOptionalHint:
+      "Default is built-in DuckDuckGo / SearXNG. This key is only used when the server sets WEB_SEARCH_PROVIDER=tavily.",
+    firecrawlSection: "Firecrawl (optional scrape override)",
+    firecrawlOptionalHint:
+      "Default is built-in HTML scrape / Crawl4AI. This key is only used when the server sets WEB_SCRAPE_PROVIDER=firecrawl.",
     githubSection: "GitHub token (optional)",
     githubHint:
       "Improves Issues import rate limits. Create a classic PAT with public_repo read access.",
@@ -50,7 +54,7 @@ const en = {
     loadFailed: "Failed to load settings",
     saveFailed: "Failed to save settings",
     effectiveStatus:
-      "Ready now — LLM {{llm}} · Tavily {{tavily}} · Firecrawl {{firecrawl}} · GitHub {{github}}",
+      "Ready now — LLM {{llm}} · Search (built-in) · Scrape (built-in) · GitHub {{github}}",
   },
   home: {
     tagline: "Validate demand before you Vibe Code",
@@ -70,7 +74,7 @@ const en = {
       "No — the goal is product decisions: whether to build, what MVP to ship, and prompts for AI coding tools.",
     faq2Q: "Do I need an API key?",
     faq2A:
-      "Yes for real AI/search. After signup, open Settings and add your own DeepSeek/OpenAI, Tavily, and Firecrawl keys. Without keys, mock outputs still let you click through the UI.",
+      "An LLM key is required for real AI (add DeepSeek/OpenAI in Settings). Market search and page extract are built in — Tavily/Firecrawl are optional. Without an LLM key, mock mode still lets you click through the UI.",
   },
   auth: {
     loginTitle: "Log in",
@@ -257,7 +261,8 @@ const en = {
       english: "English keywords",
     },
     sourcesTitle: "Candidate sources",
-    sourcesHint: "Search Tavily for competitors, discussions, and public pages. Select sources to analyze.",
+    sourcesHint:
+      "Search for competitors and discussions. Extraction tries structured adapters for SO / Reddit / PH / App Store / Play / X / LinkedIn (X/LinkedIn often need login or get blocked); other URLs use generic scrape.",
     searchSources: "Search candidate sources",
     searchingSources: "Searching…",
     sourcesFound: "Found {{count}} candidate sources.",
@@ -280,7 +285,13 @@ const en = {
     selectSourcesFirst: "Select at least one candidate source first.",
     keywordsRequired: "Add at least one keyword before searching.",
     tavilyNotConfigured:
-      "Tavily is not configured. Add your Tavily key in Settings.",
+      "Web search is unavailable. Check WEB_SEARCH_PROVIDER / SEARXNG_URL on the server.",
+    webSearchNotConfigured:
+      "Web search is unavailable. Check WEB_SEARCH_PROVIDER / SEARXNG_URL on the server.",
+    webSearchProviderHint: "Market search backend: {{provider}} (no Tavily key required)",
+    webScrapeProviderHint: "URL extract backend: {{provider}} (no Firecrawl key required)",
+    webScrapeNotConfigured:
+      "URL extract is unavailable. Check WEB_SCRAPE_PROVIDER / CRAWL4AI_URL on the server.",
     requestFailed: "Request failed",
     analysisFailed: "Search demand analysis failed. Please try again.",
     noSourcesToAnalyze: "Add and select candidate sources before running analysis.",
@@ -300,7 +311,7 @@ const en = {
     noContentOpportunities: "No content opportunities identified.",
     noSeoOpportunities: "No SEO opportunities identified.",
     firecrawlNotConfigured:
-      "Firecrawl is not configured. Add your Firecrawl key in Settings.",
+      "URL extract is unavailable. Check WEB_SCRAPE_PROVIDER / CRAWL4AI_URL on the server.",
     githubTokenHint:
       "No GitHub token yet. Anonymous requests may hit rate limits — add one in Settings.",
     extractSelectedUrls: "Extract selected URLs",

@@ -14,8 +14,8 @@
 | 项 | 说明 |
 |----|------|
 | 平台账号 | Railway / Render |
-| AI Key | `DEEPSEEK_API_KEY` 或 `OPENAI_API_KEY`（试用成本由你承担） |
-| 可选 | `TAVILY_API_KEY`、`FIRECRAWL_API_KEY`、`GITHUB_TOKEN`（无则市场搜索/URL 抽取能力会弱） |
+| AI Key | 试用者在 `/settings` 自填 LLM Key（主机可留空） |
+| 可选 | `SEARXNG_URL`、`CRAWL4AI_URL`（增强内置搜索/抽取）；`GITHUB_TOKEN` |
 
 ---
 
@@ -40,7 +40,7 @@ docker run --rm -p 3000:3000 -v need2code-data:/data ^
   need2code
 ```
 
-（公网试用主机不要注入 LLM/Tavily/Firecrawl Key；用户在 `/settings` 自填。）
+（公网试用主机不要注入 LLM Key；用户在 `/settings` 自填。搜索/抽页默认内置。）
 
 ---
 
@@ -58,17 +58,27 @@ docker run --rm -p 3000:3000 -v need2code-data:/data ^
 | 变量 | 说明 |
 |------|------|
 | `DEEPSEEK_API_KEY` / `OPENAI_API_KEY` | 用户自备 LLM Key |
-| `TAVILY_API_KEY` | 用户自备 |
-| `FIRECRAWL_API_KEY` | 用户自备 |
 | `GITHUB_TOKEN` | 可选，用户也可在设置里填 |
 
-本地自用仍可把上述 Key 放进 `.env` 作为回退；**有登录会话时优先用用户 Settings 里的 Key**。
+市场搜索默认 **DuckDuckGo**；URL 抽取默认 **builtin HTML**。可选自建与站点 Key：
+
+| 变量 | 说明 |
+|------|------|
+| `SEARXNG_URL` | 自建 SearXNG（需开启 `format=json`） |
+| `CRAWL4AI_URL` | 自建 Crawl4AI Docker API |
+| `WEB_SEARCH_PROVIDER` / `WEB_SCRAPE_PROVIDER` | `auto` / `duckduckgo` / `searxng` / `builtin` / `crawl4ai`；仅在显式设为 `tavily` / `firecrawl` 时才用付费 Key |
+| `STACKEXCHANGE_KEY` | 可选；提高 Stack Overflow 配额 |
+| `PRODUCTHUNT_TOKEN` | 可选；启用 Product Hunt GraphQL（评论正文可读，用户名常 redacted） |
+
+本阶段另有站点适配器：App Store（RSS）、Google Play、Reddit、X、LinkedIn（后三者多为实验，见 [WORKLOG_DATA_SOURCES.md](./WORKLOG_DATA_SOURCES.md)）。
+
+本地自用仍可把 LLM Key 放进 `.env` 作为回退；**有登录会话时优先用用户 Settings 里的 Key**。
 
 ---
 
 ## 免费试用运营注意（重要）
 
-1. **API 费用由试用者自己出** — 注册后打开 `/settings` 填写 LLM / Tavily / Firecrawl（及可选 GitHub Token）。  
+1. **LLM 费用由试用者自己出** — 注册后打开 `/settings` 填写 LLM（及可选 GitHub Token）。搜索/抽页默认内置，无需 Tavily/Firecrawl。  
 2. **先开注册门槛** — 当前需注册；小范围发链接即可。  
 3. **Key 存在服务器账号下** — 设置页有提示；后续可加加密/邀请码。  
 4. **Agent 仍是前端逐步 `advance`** — 关页面会停；公网试用可接受，不必先上 Worker。
@@ -78,7 +88,9 @@ docker run --rm -p 3000:3000 -v need2code-data:/data ^
 ## 上线后最小验收
 
 - [ ] `/signup` 能注册
-- [ ] `/settings` 能保存自己的 LLM / Tavily / Firecrawl Key
+- [ ] `/settings` 能保存自己的 LLM Key
+- [ ] 不填 Tavily/Firecrawl 也能搜索候选来源并抽取 URL
+- [ ]（可选）配置 `STACKEXCHANGE_KEY` / `PRODUCTHUNT_TOKEN` 后可抽取 SO / PH 链接
 - [ ] 能创建项目
 - [ ] 能导入一个公开 GitHub repo
 - [ ] Evidence Board 能出摘要
@@ -89,7 +101,7 @@ docker run --rm -p 3000:3000 -v need2code-data:/data ^
 ## 发给试用者的短文案
 
 > Need2Code 公网免费试用：用公开 GitHub Issues 整理痛点 / 证据板，并可生成 PRD 与 Cursor Prompt。  
-> 打开：[你的 URL] → 注册 → **设置里填入你自己的 LLM / Tavily / Firecrawl Key** → 新建项目 → 粘贴公开 repo。  
+> 打开：[你的 URL] → 注册 → **设置里填入你自己的 LLM Key** → 新建项目 → 粘贴公开 repo。  
 > 仅用公开数据；输出可能不准，欢迎直接跟我说哪里离谱。
 
 ---
