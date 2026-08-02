@@ -128,7 +128,7 @@ export async function extractDiscoveredSources(
           }
         })();
         if (
-          /stackoverflow|stackexchange|reddit\.com|producthunt\.com|apps\.apple\.com|itunes\.apple\.com|play\.google\.com|twitter\.com|\.x\.com|^x\.com|linkedin\.com/i.test(
+          /stackoverflow|stackexchange|reddit\.com|producthunt\.com|apps\.apple\.com|itunes\.apple\.com|play\.google\.com|twitter\.com|\.x\.com|^x\.com|linkedin\.com|zhihu\.com|xiaohongshu\.com|xhslink\.com|\.g2\.com|^g2\.com|capterra\.com|chromewebstore\.google\.com|chrome\.google\.com|indiehackers\.com/i.test(
             detectedHost
           )
         ) {

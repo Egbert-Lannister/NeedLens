@@ -25,7 +25,7 @@
 | **市场信号发现** | AI 关键词 + **内置搜索**（DuckDuckGo / 可选 SearXNG）+ 候选来源 |
 | **搜索需求分析** | 从已选来源生成搜索意图 / 需求强度 |
 | **URL 正文抽取** | **内置 HTML 抽取**（可选 Crawl4AI）；命中站点时走 **结构化适配器** |
-| **站点适配器（本阶段新增 7 个）** | Stack Overflow、Product Hunt、App Store、Google Play、Reddit、X/Twitter、LinkedIn（见下表） |
+| **站点适配器** | SO / PH / App Store / Play / Reddit / X / LinkedIn + 低频兜底（知乎、小红书、G2、Capterra、Chrome Web Store、Indie Hackers） |
 | **GitHub Issues** | **一次导入 1–3 个仓**；Agent 也可按需求关键词 **自动搜仓** |
 | **替代方案信号** | 从页面 / GitHub / 评论中抽取 workaround |
 | **证据板** | 多信号卡片、综合判断、单仓/多仓偏差提示 |
@@ -44,10 +44,15 @@
 | Stack Overflow | Stack Exchange API（`STACKEXCHANGE_KEY` 可选） | ✅ |
 | Product Hunt | GraphQL（`PRODUCTHUNT_TOKEN`） | ✅ 需 Token |
 | App Store 评论 | iTunes RSS | ✅ |
-| Google Play 评论 | `google-play-scraper` | ⚠️ 视网络 |
-| Reddit | 公开 `.json` | ⚠️ 实验 |
-| X / Twitter | syndication / cookie | ⚠️ 实验 |
+| Google Play 评论 | `@mradex77/google-play-scraper` + 可选 `GOOGLE_PLAY_PROXY` | ⚠️ 需能访问 Google |
+| Reddit | 公开 `.json` / 待 OAuth | ⚠️ 实验 |
+| X / Twitter | syndication / fxtwitter / cookie | ⚠️ 高风险兜底 |
 | LinkedIn | 公开页 / cookie | ⚠️ 实验，不推荐默认 |
+| 知乎 | HTML + 可选 `ZHIHU_COOKIE` | ⚠️ 单链兜底 |
+| 小红书 | HTML + 可选 `XHS_COOKIE` | ⚠️ 高风险单链 |
+| G2 / Capterra | HTML 评分解析 | ⚠️ 常被 Cloudflare 拦 |
+| Chrome Web Store | HTML / DOM | ⚠️ 中等，注意频率 |
+| Indie Hackers | HTML | ⚠️ 低–中风险兜底 |
 
 工作留痕与冒烟结果：[docs/WORKLOG_DATA_SOURCES.md](docs/WORKLOG_DATA_SOURCES.md)
 
@@ -102,7 +107,7 @@
 - **数据库：** SQLite + Prisma（规模上来再迁 PostgreSQL）
 - **认证：** NextAuth.js（邮箱密码）
 - **AI：** DeepSeek / OpenAI — **优先用户 Settings**；`.env` 仅作本地回退
-- **发现：** DuckDuckGo / SearXNG；builtin / Crawl4AI；站点适配器（SO、PH、App Store、Play、Reddit、X、LinkedIn）；GitHub REST + Search API
+- **发现：** DuckDuckGo / SearXNG；builtin / Crawl4AI；站点适配器（含知乎/小红书/G2 等低频兜底）；GitHub REST + Search API
 - **导入：** PapaParse（CSV）、SheetJS（Excel）
 - **部署：** Docker + 持久化 SQLite 卷 — 见 [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 

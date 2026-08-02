@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "email": "demo-walkthrough-1785664158843@need2code.local",
+  "projectId": "cmsbmcano001ghvn85iy10wag",
+  "steps": [
+    {
+      "name": "01-home",
+      "note": "首页落地",
+      "file": "docs/artifacts/frontend-demo/01-home.png",
+      "url": "http://localhost:3000/"
+    },
+    {
+      "name": "02-signup",
+      "note": "注册页",
+      "file": "docs/artifacts/frontend-demo/02-signup.png",
+      "url": "http://localhost:3000/signup"
+    },
+    {
+      "name": "03-after-signup",
+      "note": "注册成功后进入新建项目",
+      "file": "docs/artifacts/frontend-demo/03-after-signup.png",
+      "url": "http://localhost:3000/projects/new"
+    },
+    {
+      "name": "04-new-project",
+      "note": "新建项目表单",
+      "file": "docs/artifacts/frontend-demo/04-new-project.png",
+      "url": "http://localhost:3000/projects/new"
+    },
+    {
+      "name": "05-new-project-filled",
+      "note": "已填写项目信息",
+      "file": "docs/artifacts/frontend-demo/05-new-project-filled.png",
+      "url": "http://localhost:3000/projects/new"
+    },
+    {
+      "name": "06-project-overview",
+      "note": "项目概览",
+      "file": "docs/artifacts/frontend-demo/06-project-overview.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "07-hypotheses",
+      "note": "验证假设",
+      "file": "docs/artifacts/frontend-demo/07-hypotheses.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "08-discovery",
+      "note": "市场信号发现",
+      "file": "docs/artifacts/frontend-demo/08-discovery.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "11-public-signals",
+      "note": "公开痛点",
+      "file": "docs/artifacts/frontend-demo/11-public-signals.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "12-evidence-board",
+      "note": "需求证据板",
+      "file": "docs/artifacts/frontend-demo/12-evidence-board.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "13-agent",
+      "note": "Validation Agent",
+      "file": "docs/artifacts/frontend-demo/13-agent.png",
+      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+    },
+    {
+      "name": "14-dashboard",
+      "note": "仪表盘项目列表",
+      "file": "docs/artifacts/frontend-demo/14-dashboard.png",
+      "url": "http://localhost:3000/dashboard"
+    }
+  ],
+  "errors": []
+}

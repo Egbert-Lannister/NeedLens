@@ -45,6 +45,30 @@ const cases: { name: string; url: string }[] = [
     name: "linkedin",
     url: "https://www.linkedin.com/posts/linkedin_activity-7000000000000000000-abcd",
   },
+  {
+    name: "zhihu",
+    url: "https://www.zhihu.com/question/19550225",
+  },
+  {
+    name: "xiaohongshu",
+    url: "https://www.xiaohongshu.com/explore/000000000000000000000000",
+  },
+  {
+    name: "g2",
+    url: "https://www.g2.com/products/notion/reviews",
+  },
+  {
+    name: "capterra",
+    url: "https://www.capterra.com/p/143833/Notion/",
+  },
+  {
+    name: "chromestore",
+    url: "https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm",
+  },
+  {
+    name: "indiehackers",
+    url: "https://www.indiehackers.com/post/how-i-got-my-first-100-customers",
+  },
 ];
 
 describe.runIf(enabled)("all site adapters live smoke + artifact", () => {
@@ -99,8 +123,10 @@ describe.runIf(enabled)("all site adapters live smoke + artifact", () => {
         results: rows,
         notes: [
           "App Store / Play are preferred free-trial candidates when ok.",
-          "Twitter requires TWITTER_AUTH_TOKEN+TWITTER_CT0 or syndication luck.",
-          "LinkedIn is expected to fail without a privileged session.",
+          "Twitter: syndication / fxtwitter mirrors / optional cookies — high risk.",
+          "LinkedIn / Xiaohongshu / G2 / Capterra often fail locally (login or Cloudflare).",
+          "Zhihu / Indie Hackers / Chrome Web Store are low-frequency HTML fallbacks.",
+          "Do not schedule bulk crawls for fallback adapters.",
           "See docs/WORKLOG_DATA_SOURCES.md for history.",
         ],
       };

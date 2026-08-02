@@ -1,12 +1,18 @@
 import { importAppStore } from "./appstore";
+import { importCapterra } from "./capterra";
+import { importChromeStore } from "./chromestore";
 import { detectSiteUrl } from "./detect";
+import { importG2 } from "./g2";
 import { importGooglePlay } from "./googleplay";
 import { persistSiteAdapterImport } from "./import";
+import { importIndieHackers } from "./indiehackers";
 import { importLinkedIn } from "./linkedin";
 import { importProductHunt } from "./producthunt";
 import { importReddit } from "./reddit";
 import { importStackOverflow } from "./stackoverflow";
 import { importTwitter } from "./twitter";
+import { importXiaohongshu } from "./xiaohongshu";
+import { importZhihu } from "./zhihu";
 import type { SiteAdapterImport } from "./types";
 
 export { detectSiteUrl } from "./detect";
@@ -30,6 +36,18 @@ async function runAdapter(
       return importTwitter(detected);
     case "linkedin":
       return importLinkedIn(detected);
+    case "zhihu":
+      return importZhihu(detected);
+    case "xiaohongshu":
+      return importXiaohongshu(detected);
+    case "g2":
+      return importG2(detected);
+    case "capterra":
+      return importCapterra(detected);
+    case "chromestore":
+      return importChromeStore(detected);
+    case "indiehackers":
+      return importIndieHackers(detected);
     default: {
       const _exhaustive: never = detected;
       return _exhaustive;

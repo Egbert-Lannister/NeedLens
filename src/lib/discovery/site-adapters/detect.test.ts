@@ -65,6 +65,32 @@ describe("detectSiteUrl", () => {
     ).toMatchObject({ site: "linkedin" });
   });
 
+  it("detects low-frequency fallback sites", () => {
+    expect(
+      detectSiteUrl("https://www.zhihu.com/question/123456789")
+    ).toMatchObject({ site: "zhihu", kind: "question", resourceId: "123456789" });
+    expect(
+      detectSiteUrl("https://www.xiaohongshu.com/explore/64abcdef0123456789abcdef")
+    ).toMatchObject({ site: "xiaohongshu", noteId: "64abcdef0123456789abcdef" });
+    expect(
+      detectSiteUrl("https://www.g2.com/products/notion/reviews")
+    ).toMatchObject({ site: "g2", slug: "notion" });
+    expect(
+      detectSiteUrl("https://www.capterra.com/p/12345/Notion/")
+    ).toMatchObject({ site: "capterra", slug: "Notion" });
+    expect(
+      detectSiteUrl(
+        "https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm"
+      )
+    ).toMatchObject({
+      site: "chromestore",
+      extensionId: "cjpalhdlnbpafiamejdnhcphjbkeiagm",
+    });
+    expect(
+      detectSiteUrl("https://www.indiehackers.com/post/how-i-built-x")
+    ).toMatchObject({ site: "indiehackers", kind: "post", slug: "how-i-built-x" });
+  });
+
   it("returns null for generic URLs", () => {
     expect(detectSiteUrl("https://example.com/blog")).toBeNull();
   });

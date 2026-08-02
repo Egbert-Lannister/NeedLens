@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-07-31T10:39:10.972Z",
+  "generated_at": "2026-08-01T06:55:58.654Z",
   "host": "EGBERT",
   "summary": {
-    "total": 7,
-    "ok": 2,
-    "failed": 5
+    "total": 13,
+    "ok": 3,
+    "failed": 10
   },
   "results": [
     {
       "name": "stackoverflow",
       "url": "https://stackoverflow.com/questions/11227809/why-is-processing-a-sorted-array-faster-than-processing-an-unsorted-array",
       "ok": true,
-      "ms": 2689,
+      "ms": 1630,
       "comments": 16,
       "title": "Why is conditional processing of a sorted array faster than of an unsorted array?"
     },
@@ -19,50 +19,95 @@
       "name": "reddit",
       "url": "https://www.reddit.com/r/programming/comments/1h0zqzq/",
       "ok": false,
-      "ms": 21325,
+      "ms": 21022,
       "error": "Reddit unreachable from this host (https://www.reddit.com/r/programming/comments/1h0zqzq.json?raw_json=1 → fetch failed; https://old.reddit.com/r/programming/comments/1h0zqzq.json?raw_json=1 → fetch failed). Try again later or import the thread URL manually as text."
     },
     {
       "name": "producthunt",
       "url": "https://www.producthunt.com/posts/cursor",
-      "ok": false,
-      "ms": 73994,
-      "error": "fetch failed"
+      "ok": true,
+      "ms": 922,
+      "comments": 1,
+      "title": "Cursor"
     },
     {
       "name": "appstore",
       "url": "https://apps.apple.com/us/app/whatsapp-messenger/id310633997",
-      "ok": true,
-      "ms": 510,
-      "comments": 50,
-      "title": "App Store reviews · 310633997"
+      "ok": false,
+      "ms": 336,
+      "error": "App Store returned no reviews for id=310633997 (country=us)"
     },
     {
       "name": "googleplay",
       "url": "https://play.google.com/store/apps/details?id=com.whatsapp&hl=en&gl=us",
       "ok": false,
-      "ms": 27171,
-      "error": "Google Play scrape failed for com.whatsapp: Error requesting Google Play:connect ETIMEDOUT 157.240.7.20:443"
+      "ms": 23525,
+      "error": "Google Play scrape failed for com.whatsapp: Error requesting Google Play:connect ETIMEDOUT 69.171.235.22:443"
     },
     {
       "name": "twitter",
       "url": "https://x.com/GitHub/status/20",
-      "ok": false,
-      "ms": 10635,
-      "error": "Twitter/X syndication failed and no TWITTER_AUTH_TOKEN/TWITTER_CT0 cookies are set. Unauthenticated scrapers (twint/snscrape) are broken; try twscrape/Scweet sidecar or skip X for free-trial defaults."
+      "ok": true,
+      "ms": 11840,
+      "comments": 1,
+      "title": "Tweet 20"
     },
     {
       "name": "linkedin",
       "url": "https://www.linkedin.com/posts/linkedin_activity-7000000000000000000-abcd",
       "ok": false,
-      "ms": 1770,
+      "ms": 642,
       "error": "LinkedIn blocked automated fetch (451, no LINKEDIN_COOKIE). Not suitable as a free-trial default. Prefer manual paste/CSV import, or a paid Apify actor for experiments."
+    },
+    {
+      "name": "zhihu",
+      "url": "https://www.zhihu.com/question/19550224",
+      "ok": false,
+      "ms": 155,
+      "error": "Zhihu blocked fetch (403, no ZHIHU_COOKIE). Use as single-link fallback only; set ZHIHU_COOKIE from a logged-in browser, or paste Markdown manually. See: https://github.com/yuchenzhu-research/zhihu-scraper"
+    },
+    {
+      "name": "xiaohongshu",
+      "url": "https://www.xiaohongshu.com/explore/000000000000000000000000",
+      "ok": false,
+      "ms": 360,
+      "error": "Xiaohongshu returned HTML without extractable note text (signature/login wall). Set XHS_COOKIE from a logged-in browser session, or paste the note manually."
+    },
+    {
+      "name": "g2",
+      "url": "https://www.g2.com/products/notion/reviews",
+      "ok": false,
+      "ms": 792,
+      "error": "G2 blocked automated fetch (403). Commercial anti-bot is strict; local free scrapers usually need residential proxies or Apify. Use manual paste/CSV for free-trial defaults, or retry later as a single-link fallback."
+    },
+    {
+      "name": "capterra",
+      "url": "https://www.capterra.com/p/143833/Notion/",
+      "ok": false,
+      "ms": 812,
+      "error": "Capterra blocked automated fetch (403). Treat as low-frequency single-link fallback; prefer manual paste or a paid scraper actor for bulk work."
+    },
+    {
+      "name": "chromestore",
+      "url": "https://chromewebstore.google.com/detail/ublock-origin/cjpalhdlnbpafiamejdnhcphjbkeiagm",
+      "ok": false,
+      "ms": 10604,
+      "error": "fetch failed"
+    },
+    {
+      "name": "indiehackers",
+      "url": "https://www.indiehackers.com/post/how-i-got-my-first-100-customers",
+      "ok": false,
+      "ms": 2445,
+      "error": "Indie Hackers fetch failed (200). Retry later as a single-link fallback."
     }
   ],
   "notes": [
     "App Store / Play are preferred free-trial candidates when ok.",
-    "Twitter requires TWITTER_AUTH_TOKEN+TWITTER_CT0 or syndication luck.",
-    "LinkedIn is expected to fail without a privileged session.",
+    "Twitter: syndication / fxtwitter mirrors / optional cookies — high risk.",
+    "LinkedIn / Xiaohongshu / G2 / Capterra often fail locally (login or Cloudflare).",
+    "Zhihu / Indie Hackers / Chrome Web Store are low-frequency HTML fallbacks.",
+    "Do not schedule bulk crawls for fallback adapters.",
     "See docs/WORKLOG_DATA_SOURCES.md for history."
   ]
 }

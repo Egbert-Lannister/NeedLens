@@ -5,7 +5,13 @@ export type SiteAdapterSite =
   | "appstore"
   | "googleplay"
   | "twitter"
-  | "linkedin";
+  | "linkedin"
+  | "zhihu"
+  | "xiaohongshu"
+  | "g2"
+  | "capterra"
+  | "chromestore"
+  | "indiehackers";
 
 export type SiteAdapterComment = {
   content: string;
@@ -68,5 +74,37 @@ export type DetectedSiteUrl =
   | {
       site: "linkedin";
       pathHint: string | null;
+      url: string;
+    }
+  | {
+      site: "zhihu";
+      kind: "question" | "answer" | "zhuanlan" | "pin";
+      resourceId: string;
+      url: string;
+    }
+  | {
+      site: "xiaohongshu";
+      noteId: string;
+      url: string;
+    }
+  | {
+      site: "g2";
+      slug: string;
+      url: string;
+    }
+  | {
+      site: "capterra";
+      slug: string;
+      url: string;
+    }
+  | {
+      site: "chromestore";
+      extensionId: string;
+      url: string;
+    }
+  | {
+      site: "indiehackers";
+      kind: "post" | "product" | "interview" | "other";
+      slug: string;
       url: string;
     };

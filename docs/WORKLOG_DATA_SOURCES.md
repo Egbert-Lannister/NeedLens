@@ -1,7 +1,7 @@
 # Need2Code 数据源工作留痕
 
 > 持续记录数据源相关改造与联网验证结果。  
-> 最近更新：2026-07-31（PH GraphQL 鉴权通过；文档与 README 同步）
+> 最近更新：2026-08-02（Google Play 换 `@mradex77/google-play-scraper` + 代理/重试/地区回退）
 
 ---
 
@@ -16,10 +16,16 @@
 | 1 | **Stack Overflow / SE** | Stack Exchange API（`STACKEXCHANGE_KEY` 可选） | 默认可用 | ✅ Key 后 `quota_remaining≈9992` |
 | 2 | **Product Hunt** | GraphQL（`PRODUCTHUNT_TOKEN`）优先；HTML 回退 | 有 Token 可用 | ✅ Token 可读帖子+**评论正文**（用户名 `[REDACTED]`）；`cursor` slug 本身 comments=0 |
 | 3 | **App Store** | iTunes Customer Reviews RSS | 默认可用 | ✅ 冒烟 50 条 |
-| 4 | **Google Play** | `google-play-scraper` | 默认代码已接 | ⚠️ 本机连 Google 超时；换网络再验 |
-| 5 | **Reddit** | 公开 `.json` | 实验 | ❌ 本机超时 |
-| 6 | **Twitter/X** | syndication / cookie | 实验 | ❌ 需 cookie 或旁路 |
+| 4 | **Google Play** | `@mradex77/google-play-scraper` + `GOOGLE_PLAY_PROXY` | 默认代码已接 | ⚠️ 需能访问 Google / 代理 |
+| 5 | **Reddit** | 公开 `.json` | 实验 | ❌ 本机超时 / 待 Data API |
+| 6 | **Twitter/X** | syndication / fxtwitter / cookie | 实验，高风险 | 视网络 |
 | 7 | **LinkedIn** | 公开页 / cookie | 实验，不默认 | ❌ 451 登录墙 |
+| 8 | **知乎** | HTML + 可选 `ZHIHU_COOKIE` | 单链兜底 | 视 Cookie/风控 |
+| 9 | **小红书** | HTML + 可选 `XHS_COOKIE` | 高风险单链 | 常需 Cookie/签名 |
+| 10 | **G2** | HTML 评论 | 单链兜底 | 常 Cloudflare |
+| 11 | **Capterra** | HTML 评论 | 单链兜底 | 常反爬 |
+| 12 | **Chrome Web Store** | HTML/DOM | 单链兜底 | 中等 |
+| 13 | **Indie Hackers** | HTML | 单链兜底 | 相对稳 |
 
 ### 0.2 取数通道替换（不算新「站点」，但换了底座）
 
@@ -62,7 +68,15 @@
 ### 2.3 App Store / Play / X / LinkedIn
 
 - App Store：iTunes RSS  
-- Play：`google-play-scraper` 依赖  
+- Play：原 `google-play-scraper` → **`@mradex77/google-play-scraper`**（维护中的 TS 重写）
+
+### 2.7 Google Play 加固（2026-08-02）
+
+- 依赖：`@mradex77/google-play-scraper` + `undici`（ProxyAgent）
+- 环境变量：`GOOGLE_PLAY_PROXY`（或 `HTTPS_PROXY`）、`GOOGLE_PLAY_TIMEOUT_MS`、`GOOGLE_PLAY_RETRIES`
+- 地区回退：URL 的 `gl/hl` → `us/en` → `sg/en` → `gb/en`
+- 评论全失败时：尝试 `app()` 元数据/描述作为弱信号（`googleplay_app_meta`）
+- Python 侧（JoMingyu / app-reviews）仍作可选 sidecar，未打进 Next 主进程  
 - X / LinkedIn：实验适配器 + 明确失败信息  
 
 ### 2.4 PH 评论能力澄清（2026-07-31）
@@ -104,11 +118,25 @@ node scripts/probe-ph-comments.mjs
 | Stack Overflow | ✅ | 建议配置 `STACKEXCHANGE_KEY` |
 | App Store | ✅ | RSS，无 Key |
 | Product Hunt | ✅（有 Token） | `PRODUCTHUNT_TOKEN` |
-| Google Play | ⚠️ | 代码已接；视网络 |
-| Reddit | ⚠️ | 网络敏感 |
-| Twitter/X | 实验 | cookie / twscrape |
+| Google Play | ⚠️ | `@mradex77` + 代理；评论失败可降级 app 元数据 |
+| Reddit | ⚠️ | 网络敏感；优先等 Data API |
+| Twitter/X | 实验 | syndication / fxtwitter；勿高频 |
 | LinkedIn | ❌ | 不作为默认；手动导入 |
-| Hacker News | 🔜 | 下一刀候选 |
+| 知乎 / 小红书 | ⚠️ 单链 | Cookie 可选；禁止定时爬 |
+| G2 / Capterra | ⚠️ 单链 | 本地免费成功率低 |
+| Chrome Web Store | ⚠️ 单链 | 注意频率 |
+| Indie Hackers | ⚠️ 单链 | 相对可试 |
+| Hacker News | 🔜 | 下一刀候选（官方 API） |
+
+### 2.6 低频开源爬虫风格兜底（2026-08-01）
+
+原则（与评估一致）：
+
+- **不** vendoring MediaCrawler / Apify actor 到主仓（生命周期短、Cookie/签名重）
+- 做成 **用户触发单链** site-adapter；失败要明确报错
+- 共享 helpers：`scrape-fallback.ts`
+- X：在 syndication 后增加 `api.fxtwitter.com` / `api.vxtwitter.com` 镜像
+- 环境变量：`ZHIHU_COOKIE`、`XHS_COOKIE`（见 `.env.example`）
 
 ---
 
