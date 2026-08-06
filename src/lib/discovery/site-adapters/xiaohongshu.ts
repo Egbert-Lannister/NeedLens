@@ -9,14 +9,84 @@ import {
   uniqueTexts,
 } from "./scrape-fallback";
 
+async function extractViaXhsSidecar(url: string) {
+  const base = process.env.XHS_SIDECAR_URL?.trim();
+  if (!base) return null;
+  const endpoint = `${base.replace(/\/$/, "")}/extract`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 90_000);
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({ url }),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      title?: string;
+      texts?: string[];
+      via?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.texts?.length) {
+      throw new Error(data.error || `XHS sidecar failed (${res.status})`);
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
- * Low-frequency Xiaohongshu (RED) fallback.
- * Full MediaCrawler-style reverse-signing is intentionally NOT vendored here.
- * Single-note URL + optional XHS_COOKIE only; expect frequent breakage.
+ * Xiaohongshu — prefer external sidecar (MediaCrawler wrapper / Playwright+cookie).
+ * Do NOT vendor MediaCrawler into this Next.js repo.
  */
 export async function importXiaohongshu(
   detected: Extract<DetectedSiteUrl, { site: "xiaohongshu" }>
 ): Promise<SiteAdapterImport> {
+  let sidecarError: string | null = null;
+
+  // 1) Sidecar first
+  if (process.env.XHS_SIDECAR_URL?.trim()) {
+    try {
+      const data = await extractViaXhsSidecar(detected.url);
+      if (data?.texts?.length) {
+        const title =
+          data.title ||
+          `Xiaohongshu note ${detected.noteId}`;
+        const comments: SiteAdapterComment[] = data.texts.map(
+          (content, index) => ({
+            content: content.slice(0, 6000),
+            author: null,
+            url: detected.url,
+            publishedAt: null,
+            rating: null,
+            metadata: {
+              kind: index === 0 ? "xhs_note" : "xhs_snippet",
+              note_id: detected.noteId,
+              via: data.via || "xhs_sidecar",
+              index,
+              risk: "experimental_high",
+            },
+          })
+        );
+        return {
+          site: "xiaohongshu",
+          sourceType: "xiaohongshu",
+          sourceName: `Xiaohongshu · ${title}`.slice(0, 120),
+          description: `Xiaohongshu import via sidecar (${data.via || "xhs"})`,
+          title,
+          canonicalUrl: detected.url,
+          comments,
+        };
+      }
+    } catch (error) {
+      sidecarError = error instanceof Error ? error.message : String(error);
+    }
+  }
+
+  // 2) Lightweight in-process HTML (often blocked)
   const cookie = process.env.XHS_COOKIE?.trim() || process.env.XIAOHONGSHU_COOKIE?.trim();
   const page = await fetchHtmlPage(detected.url, {
     cookie,
@@ -26,9 +96,9 @@ export async function importXiaohongshu(
 
   if (looksBlocked(page.html, page.status) || page.status >= 400) {
     throw new Error(
-      `Xiaohongshu blocked fetch (${page.status}${cookie ? ", cookie set" : ", no XHS_COOKIE"}). ` +
-        "High risk / short-lived: use only as user-triggered single-note import. " +
-        "Prefer manual paste, or an external sidecar such as NanmiCoder/MediaCrawler — do not schedule bulk crawls."
+      `Xiaohongshu blocked (${page.status}${cookie ? ", cookie set" : ", no XHS_COOKIE"}). ` +
+        "Start sidecars/xhs (Playwright+cookie or XHS_EXTRACT_CMD→MediaCrawler) and set XHS_SIDECAR_URL. " +
+        (sidecarError ? `Sidecar error: ${sidecarError}` : "")
     );
   }
 
@@ -60,8 +130,8 @@ export async function importXiaohongshu(
   const unique = uniqueTexts(texts, 20);
   if (unique.length === 0) {
     throw new Error(
-      "Xiaohongshu returned HTML without extractable note text (signature/login wall). " +
-        "Set XHS_COOKIE from a logged-in browser session, or paste the note manually."
+      "Xiaohongshu returned HTML without extractable note text. " +
+        "Use sidecars/xhs with XHS_COOKIE or MediaCrawler via XHS_EXTRACT_CMD."
     );
   }
 
@@ -85,7 +155,7 @@ export async function importXiaohongshu(
     sourceType: "xiaohongshu",
     sourceName: `Xiaohongshu · ${title}`.slice(0, 120),
     description:
-      "Experimental Xiaohongshu single-note fallback (cookie/signature fragile; not for bulk crawl)",
+      "Xiaohongshu in-process HTML fallback (prefer XHS_SIDECAR_URL)",
     title,
     canonicalUrl: detected.url,
     comments,

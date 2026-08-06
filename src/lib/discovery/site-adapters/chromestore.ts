@@ -4,10 +4,11 @@ import {
   extractMetaContent,
   extractNextData,
   extractTitle,
-  fetchHtmlPage,
   looksBlocked,
   uniqueTexts,
 } from "./scrape-fallback";
+import { fetchHtmlSmart } from "./fetch-html-smart";
+import { browserScrapeConfigured } from "@/lib/discovery/browser-sidecar";
 
 function parseStoreReviews(html: string): string[] {
   const out: string[] = [];
@@ -39,9 +40,7 @@ function parseStoreReviews(html: string): string[] {
   return out;
 }
 
-/**
- * Chrome Web Store extension detail / reviews — DOM/JSON scrape, medium difficulty.
- */
+/** Chrome Web Store — fetch, then Playwright sidecar when network/bot wall. */
 export async function importChromeStore(
   detected: Extract<DetectedSiteUrl, { site: "chromestore" }>
 ): Promise<SiteAdapterImport> {
@@ -51,13 +50,26 @@ export async function importChromeStore(
       ? detected.url
       : `https://chromewebstore.google.com/detail/${detected.extensionId}`;
 
-  const page = await fetchHtmlPage(detailUrl, {
-    referer: "https://chromewebstore.google.com/",
-  });
+  let page;
+  try {
+    page = await fetchHtmlSmart(detailUrl, {
+      referer: "https://chromewebstore.google.com/",
+      waitMs: 3000,
+    });
+  } catch (error) {
+    throw new Error(
+      `Chrome Web Store fetch failed: ${
+        error instanceof Error ? error.message : String(error)
+      }. ` +
+        (browserScrapeConfigured()
+          ? "Check BROWSER_PROXY / sidecar logs."
+          : "Start sidecars/browser-scrape and set BROWSER_SIDECAR_URL.")
+    );
+  }
 
   if (looksBlocked(page.html, page.status) || page.status >= 400) {
     throw new Error(
-      `Chrome Web Store fetch failed (${page.status}). Retry as a single-link import; avoid high-frequency polling.`
+      `Chrome Web Store blocked (${page.status}, via=${page.via}).`
     );
   }
 
@@ -86,7 +98,7 @@ export async function importChromeStore(
   const unique = uniqueTexts(texts, 40);
   if (unique.length === 0) {
     throw new Error(
-      "Chrome Web Store page had no parseable description/reviews (layout churn)."
+      `Chrome Web Store page had no parseable text (via=${page.via}).`
     );
   }
 
@@ -99,7 +111,7 @@ export async function importChromeStore(
     metadata: {
       kind: index === 0 ? "chromestore_primary" : "chromestore_review",
       extension_id: detected.extensionId,
-      via: "html_fallback",
+      via: page.via === "browser" ? "browser_sidecar" : "html_fallback",
       index,
       risk: "experimental_medium",
     },
@@ -109,8 +121,7 @@ export async function importChromeStore(
     site: "chromestore",
     sourceType: "competitor_review",
     sourceName: `Chrome Web Store · ${title}`.slice(0, 120),
-    description:
-      "Low-frequency Chrome Web Store HTML fallback (DOM parse; rate-limit carefully)",
+    description: `Chrome Web Store import via ${page.via}`,
     title,
     canonicalUrl: detailUrl,
     comments,

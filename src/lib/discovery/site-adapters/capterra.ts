@@ -4,10 +4,11 @@ import {
   extractMetaContent,
   extractNextData,
   extractTitle,
-  fetchHtmlPage,
   looksBlocked,
   uniqueTexts,
 } from "./scrape-fallback";
+import { fetchHtmlSmart } from "./fetch-html-smart";
+import { browserScrapeConfigured } from "@/lib/discovery/browser-sidecar";
 
 function parseReviewBlocks(html: string): string[] {
   const out: string[] = [];
@@ -32,18 +33,21 @@ function parseReviewBlocks(html: string): string[] {
   return out;
 }
 
-/** Capterra reviews — similar anti-bot posture to G2; single-URL fallback only. */
+/** Capterra — plain fetch, then Playwright sidecar + proxy when blocked. */
 export async function importCapterra(
   detected: Extract<DetectedSiteUrl, { site: "capterra" }>
 ): Promise<SiteAdapterImport> {
-  const page = await fetchHtmlPage(detected.url, {
+  const page = await fetchHtmlSmart(detected.url, {
     referer: "https://www.capterra.com/",
+    waitMs: 3500,
   });
 
   if (looksBlocked(page.html, page.status) || page.status >= 400) {
     throw new Error(
-      `Capterra blocked automated fetch (${page.status}). ` +
-        "Treat as low-frequency single-link fallback; prefer manual paste or a paid scraper actor for bulk work."
+      `Capterra blocked (${page.status}, via=${page.via}). ` +
+        (browserScrapeConfigured()
+          ? "Browser sidecar still hit a wall — try another proxy or manual paste."
+          : "Start sidecars/browser-scrape with BROWSER_PROXY and set BROWSER_SIDECAR_URL.")
     );
   }
 
@@ -66,7 +70,7 @@ export async function importCapterra(
   const unique = uniqueTexts(texts, 40);
   if (unique.length === 0) {
     throw new Error(
-      "Capterra page loaded but no review text was parseable (likely JS/bot wall)."
+      `Capterra page loaded (via=${page.via}) but no review text was parseable.`
     );
   }
 
@@ -79,7 +83,7 @@ export async function importCapterra(
     metadata: {
       kind: index === 0 ? "capterra_primary" : "capterra_review",
       slug: detected.slug,
-      via: "html_fallback",
+      via: page.via === "browser" ? "browser_sidecar" : "html_fallback",
       index,
       risk: "experimental_medium_high",
     },
@@ -89,7 +93,7 @@ export async function importCapterra(
     site: "capterra",
     sourceType: "competitor_review",
     sourceName: `Capterra · ${title}`.slice(0, 120),
-    description: "Low-frequency Capterra HTML fallback (anti-bot sensitive)",
+    description: `Capterra import via ${page.via}`,
     title,
     canonicalUrl: detected.url,
     comments,

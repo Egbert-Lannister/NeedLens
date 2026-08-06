@@ -29,7 +29,7 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | **Market signal discovery** | AI keywords + **built-in search** (DuckDuckGo / optional SearXNG) + candidate sources |
 | **Search demand analysis** | Automatic search-intent / demand-strength analysis from selected sources |
 | **URL content extraction** | **Built-in HTML scrape** (optional Crawl4AI); **site adapters** when URL matches |
-| **Site adapters** | SO / PH / App Store / Play / Reddit / X / LinkedIn + low-freq fallbacks (Zhihu, Xiaohongshu, G2, Capterra, Chrome Web Store, Indie Hackers) |
+| **Site adapters** | SO / PH / App Store / Play / Reddit / X / LinkedIn + low-freq fallbacks (Zhihu, Xiaohongshu, G2, Capterra, Chrome Web Store, Indie Hackers); hard sites can use optional **browser / XHS sidecars** |
 | **GitHub Issues / Comments** | Import **1–3** public repos (batch URLs); Agent can also **search GitHub** from demand keywords |
 | **Alternative signal detection** | Extract existing workarounds from extracted pages, GitHub, public comments |
 | **Evidence board** | Multi-signal cards, AI overall judgment, single- vs multi-repo bias hints |
@@ -50,14 +50,20 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | Product Hunt | GraphQL (`PRODUCTHUNT_TOKEN`) | ✅ needs token |
 | App Store reviews | iTunes RSS | ✅ |
 | Google Play reviews | `@mradex77/google-play-scraper` + optional `GOOGLE_PLAY_PROXY` | ⚠️ needs Google reachability |
-| Reddit | public `.json` / pending OAuth | ⚠️ experimental |
-| X / Twitter | syndication / fxtwitter / cookies | ⚠️ high-risk fallback |
-| LinkedIn | public page / cookies | ⚠️ experimental, not a default |
-| Zhihu | HTML + optional `ZHIHU_COOKIE` | ⚠️ single-link fallback |
-| Xiaohongshu | HTML + optional `XHS_COOKIE` | ⚠️ high-risk single-link |
-| G2 / Capterra | HTML review parse | ⚠️ often Cloudflare-blocked |
-| Chrome Web Store | HTML / DOM parse | ⚠️ medium, rate-limit |
 | Indie Hackers | HTML parse | ⚠️ low–medium fallback |
+| Zhihu | answers API / HTML + `ZHIHU_COOKIE` | ⚠️ single-link fallback |
+| Chrome Web Store | HTML → optional `BROWSER_SIDECAR_URL` + proxy | ⚠️ medium; browser sidecar helps |
+| Xiaohongshu | `XHS_SIDECAR_URL` (Playwright + `XHS_COOKIE` / `XHS_EXTRACT_CMD`) | ⚠️ needs cookie + sidecar; prefer `XHS_DIRECT=1` |
+| X / Twitter | syndication / fxtwitter / cookies | ⚠️ high-risk fallback |
+| Reddit | public `.json` / pending Data API | ❌ often unreachable locally |
+| G2 / Capterra | HTML → browser sidecar + proxy | ❌ Clash often still Cloudflare-blocked |
+| LinkedIn | public page / cookies | ❌ experimental, not a default |
+
+**Optional sidecars** (local only; not required for free-trial defaults):
+
+- Browser scrape `sidecars/browser-scrape` → `BROWSER_SIDECAR_URL` (port **8765**) for G2 / Capterra / Chrome Web Store when plain `fetch` fails  
+- Xiaohongshu `sidecars/xhs` → `XHS_SIDECAR_URL` (port **8766**) + `XHS_COOKIE`; use note URLs with `xsec_token`  
+- Setup: [docs/SIDECARS.md](docs/SIDECARS.md) · `npm run sidecar:install` / `sidecar:browser` / `sidecar:xhs`
 
 Work log + smoke artifacts: [docs/WORKLOG_DATA_SOURCES.md](docs/WORKLOG_DATA_SOURCES.md)
 
@@ -139,7 +145,7 @@ Closing the tab pauses at the last finished stage; reopen to continue. No backgr
 - **Database:** SQLite via Prisma (PostgreSQL later if needed)
 - **Auth:** NextAuth.js (email + password)
 - **AI:** DeepSeek / OpenAI — prefer **per-user Settings**; env vars are optional local fallback
-- **Discovery:** DuckDuckGo / SearXNG; builtin / Crawl4AI; site adapters (SO, PH, App Store, Play, Reddit, X, LinkedIn); GitHub REST + Search API
+- **Discovery:** DuckDuckGo / SearXNG; builtin / Crawl4AI; site adapters; optional `sidecars/browser-scrape` + `sidecars/xhs`; GitHub REST + Search API
 - **Import:** PapaParse (CSV), SheetJS (Excel)
 - **Deploy:** Docker + persistent SQLite volume — see [DEPLOY_PUBLIC_TRIAL.md](docs/DEPLOY_PUBLIC_TRIAL.md)
 

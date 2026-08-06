@@ -32,6 +32,16 @@ yarn-error.log*
 .env
 .env*.local
 
+# sidecar local Python envs
+sidecars/**/.venv/
+sidecars/**/node_modules/
+sidecars/**/__pycache__/
+sidecars/**/_debug*
+docs/artifacts/xhs-playwright-dump.html
+*.pyc
+tmp-*.ts
+pytest-timesplat-jul25-audit/
+
 # vercel
 .vercel
 

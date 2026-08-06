@@ -1,7 +1,7 @@
 # Need2Code 数据源工作留痕
 
 > 持续记录数据源相关改造与联网验证结果。  
-> 最近更新：2026-08-02（Google Play 换 `@mradex77/google-play-scraper` + 代理/重试/地区回退）
+> 最近更新：2026-08-06（小红书 sidecar 本机出数；浏览器 sidecar；README 同步；见 `docs/SIDECARS.md`）
 
 ---
 
@@ -21,10 +21,10 @@
 | 6 | **Twitter/X** | syndication / fxtwitter / cookie | 实验，高风险 | 视网络 |
 | 7 | **LinkedIn** | 公开页 / cookie | 实验，不默认 | ❌ 451 登录墙 |
 | 8 | **知乎** | HTML + 可选 `ZHIHU_COOKIE` | 单链兜底 | 视 Cookie/风控 |
-| 9 | **小红书** | HTML + 可选 `XHS_COOKIE` | 高风险单链 | 常需 Cookie/签名 |
-| 10 | **G2** | HTML 评论 | 单链兜底 | 常 Cloudflare |
-| 11 | **Capterra** | HTML 评论 | 单链兜底 | 常反爬 |
-| 12 | **Chrome Web Store** | HTML/DOM | 单链兜底 | 中等 |
+| 9 | **小红书** | **`XHS_SIDECAR_URL`**（`XHS_EXTRACT_CMD` / Playwright+`XHS_COOKIE`，建议 `XHS_DIRECT=1`） | 高风险单链 | ✅ 本机 Cookie+直连可出数 |
+| 10 | **G2** | HTML → **`BROWSER_SIDECAR_URL` + 代理** | 单链兜底 | ❌ Clash 下仍常 403 |
+| 11 | **Capterra** | 同上 | 单链兜底 | ❌ 同上 |
+| 12 | **Chrome Web Store** | 同上 | 单链兜底 | ✅ sidecar 可出数 |
 | 13 | **Indie Hackers** | HTML | 单链兜底 | 相对稳 |
 
 ### 0.2 取数通道替换（不算新「站点」，但换了底座）
@@ -98,6 +98,10 @@
 # 全适配器冒烟 → docs/artifacts/data-source-smoke-latest.json
 LIVE_SITE_ADAPTER_SMOKE=1 npm run smoke:data-sources
 
+# 实验源矩阵（Reddit/X/LI/知乎/小红书/G2/Capterra/CWS/IH/Play）
+# → docs/artifacts/scraper-matrix-latest.json
+node scripts/probe-scraper-matrix.mjs
+
 # SO + PH（读 .env）
 node scripts/smoke-so-ph.mjs
 
@@ -105,7 +109,36 @@ node scripts/smoke-so-ph.mjs
 node scripts/probe-ph-comments.mjs
 ```
 
-制品：[`docs/artifacts/data-source-smoke-latest.json`](./artifacts/data-source-smoke-latest.json)
+制品：
+- [`docs/artifacts/data-source-smoke-latest.json`](./artifacts/data-source-smoke-latest.json)
+- [`docs/artifacts/scraper-matrix-latest.json`](./artifacts/scraper-matrix-latest.json)
+
+### 2.9 浏览器 + 代理 / 小红书 sidecar（2026-08-03 → 08-06）
+
+- `src/lib/discovery/browser-sidecar.ts` + `fetch-html-smart.ts`（`fetch` 失败也回退浏览器）
+- G2 / Capterra / Chrome Store：`BROWSER_SIDECAR_URL` / `BROWSER_PROXY`
+- 小红书：`sidecars/xhs`（`extract_one.py` + Playwright 回退）；`XHS_DIRECT=1` 避开 Clash；笔记尽量带 `xsec_token`
+- 2026-08-06 本机：修 Cookie 首字符引号后，Playwright 可抽正文；G2/Capterra 仍 403
+- 文档：[`docs/SIDECARS.md`](./SIDECARS.md)；脚本：`npm run sidecar:install|browser|xhs`
+
+### 2.8 GitHub 爬虫对照探针（2026-08-03）
+
+对本机 Need2Code 适配器跑矩阵（有 `ZHIHU_COOKIE`、本地 `127.0.0.1:7890` 代理）：
+
+| 源 | 本机结果 | 对照 GitHub 建议 |
+|----|----------|------------------|
+| Reddit | ❌ `.json` 不可达 | 优先 `praw` / Data API（待审核） |
+| X/Twitter | ✅ fxtwitter 镜像 1 条 | `twscrape`/`twikit` 作更深 sidecar |
+| LinkedIn | ❌ 451 | 不默认；手动粘贴 |
+| 知乎 | ✅ Cookie + API 10 条 | 不必上 MediaCrawler 主进程 |
+| 小红书 | ✅ Cookie + `XHS_DIRECT` + sidecar（2026-08-06） | Playwright / `extract_one.py`；链接带 `xsec_token` |
+| G2 | ❌ 403（Playwright+Clash） | 住宅代理 / 手动粘贴 |
+| Capterra | ❌ 403 | 同上 |
+| Chrome Web Store | ✅ browser sidecar | `fetchHtmlSmart` 网络失败也会回退 |
+| Indie Hackers | ✅ HTML 2 条 | 可继续单链 HTML |
+| Google Play | ✅ 代理下 50 条 | `@mradex77` 已接入 |
+
+原则不变：**不把 MediaCrawler 打进 Next 主进程**；实验源保持用户触发单链。
 
 ---
 
