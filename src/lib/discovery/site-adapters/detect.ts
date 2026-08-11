@@ -259,6 +259,18 @@ export function detectSiteUrl(rawUrl: string): DetectedSiteUrl | null {
     }
   }
 
+  if (host === "news.ycombinator.com") {
+    const itemId = parsed.searchParams.get("id");
+    if (itemId && /^\d+$/.test(itemId) && /\/item\/?/i.test(path)) {
+      return {
+        site: "hackernews",
+        itemId: Number(itemId),
+        url: `https://news.ycombinator.com/item?id=${itemId}`,
+      };
+    }
+    return null;
+  }
+
   if (host === "indiehackers.com" || host.endsWith(".indiehackers.com")) {
     const post = path.match(/\/post\/([^/]+)/i);
     if (post) {

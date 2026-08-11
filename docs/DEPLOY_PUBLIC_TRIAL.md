@@ -73,7 +73,25 @@ docker run --rm -p 3000:3000 -v need2code-data:/data ^
 | `STACKEXCHANGE_KEY` | 可选；提高 Stack Overflow 配额 |
 | `PRODUCTHUNT_TOKEN` | 可选；启用 Product Hunt GraphQL（评论正文可读，用户名常 redacted） |
 
-本阶段另有站点适配器：App Store（RSS）、Google Play、Reddit、X、LinkedIn（后三者多为实验，见 [WORKLOG_DATA_SOURCES.md](./WORKLOG_DATA_SOURCES.md)）。
+#### 可选：自建 SearXNG（试用主机推荐）
+
+DuckDuckGo 默认可用，但偶发限流。试用主机若有一台旁路机器，可挂 SearXNG 提升搜索稳定性：
+
+```bash
+# 示例：官方 searxng docker；务必在 settings.yml 打开 JSON 输出
+# search.formats 含 json
+docker run -d --name searxng -p 8080:8080 searxng/searxng:latest
+```
+
+然后设置：
+
+```bash
+SEARXNG_URL=http://127.0.0.1:8080
+# 可选显式：WEB_SEARCH_PROVIDER=searxng
+# 默认 WEB_SEARCH_PROVIDER=auto 时，只要 SEARXNG_URL 可用就会优先用它
+```
+
+本阶段另有站点适配器：App Store（RSS）、**Hacker News（Firebase API，无需 Key）**、Google Play、Reddit、X、LinkedIn（后三者多为实验，见 [WORKLOG_DATA_SOURCES.md](./WORKLOG_DATA_SOURCES.md)）。
 
 本地自用仍可把 LLM Key 放进 `.env` 作为回退；**有登录会话时优先用用户 Settings 里的 Key**。
 

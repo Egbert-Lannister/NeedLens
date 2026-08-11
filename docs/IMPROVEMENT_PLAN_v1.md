@@ -76,7 +76,7 @@ Phase D  韧性与增量源       (约 2–4 人日)   ← 可并行、可砍
 
 | 档 | 源 | UI 文案 |
 |----|-----|---------|
-| **默认可用** | GitHub、Stack Overflow、App Store；（有 `PRODUCTHUNT_TOKEN` 时）PH；（有 `ZHIHU_ACCESS_SECRET` 时）知乎 OpenAPI | 「推荐」 |
+| **默认可用** | GitHub、Stack Overflow、App Store、Hacker News；（有 `PRODUCTHUNT_TOKEN` 时）PH；（有 `ZHIHU_ACCESS_SECRET` 时）知乎 OpenAPI | 「推荐」 |
 | **需配置** | Google Play（代理）、知乎（Secret/Cookie）、Chrome Store（浏览器 sidecar） | 「需环境变量 / sidecar」 |
 | **不推荐试用** | Reddit、LinkedIn、G2、Capterra、小红书、X 深度 | 「请粘贴/CSV；自动化易失败」 |
 
@@ -198,8 +198,10 @@ Phase D  韧性与增量源       (约 2–4 人日)   ← 可并行、可砍
 | C1 | ✅ | GitHub `empty_import` + demand_strength 钳制 + Agent 空证据决策 |
 | C2 | ✅ | Evidence Board 置顶 bias callout + 再加仓 CTA |
 | C3 | ✅ | 「现有替代方案」固定可见（0 条显示未检出） |
-| D* | ⏳ | 可选：HN / SearXNG 文档 / Agent 队列 |
+| D1 | ✅ | `DEPLOY_PUBLIC_TRIAL.md` SearXNG 试用侧车说明 |
+| D2 | ✅ | Hacker News Firebase API 适配器（推荐档） |
+| D3–D5 | ⏳ | Reddit Data API / Agent 队列 / G2 不爬 |
 
 **公网门禁（A1+A2+B1+B2+C1）：** 已满足代码侧条件；部署前确认 `.env` 含 `CREDENTIALS_ENCRYPTION_KEY` 与 `SIGNUP_INVITE_CODE`。
 
-**下一步（可选 Phase D）：** D2 HN 适配器，或 D4 Agent 服务端队列。
+**下一步（可选）：** D4 Agent 服务端队列，或公网试用部署自测。

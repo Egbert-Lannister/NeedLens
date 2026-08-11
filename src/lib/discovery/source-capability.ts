@@ -16,6 +16,7 @@ export const SOURCE_CAPABILITIES: SourceCapability[] = [
   { id: "github", tier: "recommended", noteKey: "github" },
   { id: "stackoverflow", tier: "recommended", noteKey: "stackoverflow" },
   { id: "appstore", tier: "recommended", noteKey: "appstore" },
+  { id: "hackernews", tier: "recommended", noteKey: "hackernews" },
   { id: "producthunt", tier: "needs_config", noteKey: "producthunt" },
   { id: "zhihu", tier: "needs_config", noteKey: "zhihu" },
   { id: "googleplay", tier: "needs_config", noteKey: "googleplay" },

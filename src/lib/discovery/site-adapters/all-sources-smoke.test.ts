@@ -69,6 +69,10 @@ const cases: { name: string; url: string }[] = [
     name: "indiehackers",
     url: "https://www.indiehackers.com/post/how-i-got-my-first-100-customers",
   },
+  {
+    name: "hackernews",
+    url: "https://news.ycombinator.com/item?id=8863",
+  },
 ];
 
 describe.runIf(enabled)("all site adapters live smoke + artifact", () => {

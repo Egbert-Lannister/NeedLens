@@ -62,6 +62,12 @@ export function siteCommentDedupeKey(
   if (kind === "indiehackers_primary" || kind === "indiehackers_snippet") {
     return `ih:${metadata.slug}:${metadata.index ?? url}`;
   }
+  if (kind === "hackernews_story") {
+    return `hn:story:${metadata.story_id}`;
+  }
+  if (kind === "hackernews_comment") {
+    return `hn:c:${metadata.comment_id}`;
+  }
   if (url) return `url:${url}`;
   return "";
 }

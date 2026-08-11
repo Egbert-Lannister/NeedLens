@@ -29,7 +29,7 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | **Market signal discovery** | AI keywords + **built-in search** (DuckDuckGo / optional SearXNG) + candidate sources |
 | **Search demand analysis** | Automatic search-intent / demand-strength analysis from selected sources |
 | **URL content extraction** | **Built-in HTML scrape** (optional Crawl4AI); **site adapters** when URL matches |
-| **Site adapters** | SO / PH / App Store / Play / Reddit / X / LinkedIn + low-freq fallbacks (Zhihu, Xiaohongshu, G2, Capterra, Chrome Web Store, Indie Hackers); hard sites can use optional **browser / XHS sidecars** |
+| **Site adapters** | SO / PH / App Store / Play / HN / Reddit / X / LinkedIn + low-freq fallbacks (Zhihu, Xiaohongshu, G2, Capterra, Chrome Web Store, Indie Hackers); hard sites can use optional **browser / XHS sidecars** |
 | **GitHub Issues / Comments** | Import **1–3** public repos (batch URLs); Agent can also **search GitHub** from demand keywords |
 | **Alternative signal detection** | Extract existing workarounds from extracted pages, GitHub, public comments |
 | **Evidence board** | Multi-signal cards, AI overall judgment, single- vs multi-repo bias hints |
@@ -49,6 +49,7 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | Stack Overflow | Stack Exchange API (`STACKEXCHANGE_KEY` optional) | ✅ |
 | Product Hunt | GraphQL (`PRODUCTHUNT_TOKEN`) | ✅ needs token |
 | App Store reviews | iTunes RSS | ✅ |
+| Hacker News | Official Firebase API (no key) | ✅ |
 | Google Play reviews | `@mradex77/google-play-scraper` + optional `GOOGLE_PLAY_PROXY` | ⚠️ needs Google reachability |
 | Indie Hackers | HTML parse | ⚠️ low–medium fallback |
 | Zhihu | official OpenAPI `zhihu_search` (`ZHIHU_ACCESS_SECRET`) → answers API / `ZHIHU_COOKIE` | ✅ with Access Secret |

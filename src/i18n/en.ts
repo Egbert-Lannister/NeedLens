@@ -273,7 +273,7 @@ const en = {
     },
     sourcesTitle: "Candidate sources",
     sourcesHint:
-      "Prefer GitHub, Stack Overflow, and App Store for free-trial validation. Hard sites (Reddit, LinkedIn, G2, Xiaohongshu, …) often fail — use paste/CSV or see the capability matrix below.",
+      "Prefer GitHub, Stack Overflow, App Store, and Hacker News for free-trial validation. Hard sites (Reddit, LinkedIn, G2, Xiaohongshu, …) often fail — use paste/CSV or see the capability matrix below.",
     capabilityTitle: "Source capability (trial)",
     capabilityHint:
       "Honest defaults: automate what works; paste what does not. Host env vars unlock the middle tier.",
@@ -284,6 +284,7 @@ const en = {
       github: "GitHub Issues",
       stackoverflow: "Stack Overflow",
       appstore: "App Store",
+      hackernews: "Hacker News",
       producthunt: "Product Hunt",
       zhihu: "Zhihu",
       googleplay: "Google Play",
@@ -300,6 +301,7 @@ const en = {
       github: "Official API; best default wedge",
       stackoverflow: "Stack Exchange API",
       appstore: "iTunes RSS",
+      hackernews: "Official Firebase API; no key",
       producthunt: "Needs PRODUCTHUNT_TOKEN",
       zhihu: "Needs ZHIHU_ACCESS_SECRET (official OpenAPI)",
       googleplay: "Needs Google reachability / GOOGLE_PLAY_PROXY",

@@ -12,6 +12,12 @@ describe("site adapter dedupe", () => {
     expect(
       siteCommentDedupeKey({ kind: "reddit_comment", comment_id: "xyz" }, null)
     ).toBe("reddit:c:xyz");
+    expect(
+      siteCommentDedupeKey({ kind: "hackernews_story", story_id: 100 }, null)
+    ).toBe("hn:story:100");
+    expect(
+      siteCommentDedupeKey({ kind: "hackernews_comment", comment_id: 101 }, null)
+    ).toBe("hn:c:101");
   });
 
   it("filters already-imported records", () => {

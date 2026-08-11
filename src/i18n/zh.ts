@@ -269,7 +269,7 @@ const zh = {
     },
     sourcesTitle: "候选来源",
     sourcesHint:
-      "试用优先 GitHub、Stack Overflow、App Store。Reddit / LinkedIn / G2 / 小红书等难站易失败——请用粘贴/CSV，或查看下方能力矩阵。",
+      "试用优先 GitHub、Stack Overflow、App Store、Hacker News。Reddit / LinkedIn / G2 / 小红书等难站易失败——请用粘贴/CSV，或查看下方能力矩阵。",
     capabilityTitle: "数据源能力（试用）",
     capabilityHint:
       "诚实默认：能自动的自动；不能的用粘贴。中间档需主机配置环境变量。",
@@ -280,6 +280,7 @@ const zh = {
       github: "GitHub Issues",
       stackoverflow: "Stack Overflow",
       appstore: "App Store",
+      hackernews: "Hacker News",
       producthunt: "Product Hunt",
       zhihu: "知乎",
       googleplay: "Google Play",
@@ -296,6 +297,7 @@ const zh = {
       github: "官方 API，默认主路径",
       stackoverflow: "Stack Exchange API",
       appstore: "iTunes RSS",
+      hackernews: "官方 Firebase API，无需 Key",
       producthunt: "需要 PRODUCTHUNT_TOKEN",
       zhihu: "需要 ZHIHU_ACCESS_SECRET（官方 OpenAPI）",
       googleplay: "需要可达 Google / GOOGLE_PLAY_PROXY",

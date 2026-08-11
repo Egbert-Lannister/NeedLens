@@ -25,7 +25,7 @@
 | **市场信号发现** | AI 关键词 + **内置搜索**（DuckDuckGo / 可选 SearXNG）+ 候选来源 |
 | **搜索需求分析** | 从已选来源生成搜索意图 / 需求强度 |
 | **URL 正文抽取** | **内置 HTML 抽取**（可选 Crawl4AI）；命中站点时走 **结构化适配器** |
-| **站点适配器** | SO / PH / App Store / Play / Reddit / X / LinkedIn + 低频兜底（知乎、小红书、G2、Capterra、Chrome Web Store、Indie Hackers）；难站可选 **浏览器 / 小红书 sidecar** |
+| **站点适配器** | SO / PH / App Store / Play / HN / Reddit / X / LinkedIn + 低频兜底（知乎、小红书、G2、Capterra、Chrome Web Store、Indie Hackers）；难站可选 **浏览器 / 小红书 sidecar** |
 | **GitHub Issues** | **一次导入 1–3 个仓**；Agent 也可按需求关键词 **自动搜仓** |
 | **替代方案信号** | 从页面 / GitHub / 评论中抽取 workaround |
 | **证据板** | 多信号卡片、综合判断、单仓/多仓偏差提示 |
@@ -44,6 +44,7 @@
 | Stack Overflow | Stack Exchange API（`STACKEXCHANGE_KEY` 可选） | ✅ |
 | Product Hunt | GraphQL（`PRODUCTHUNT_TOKEN`） | ✅ 需 Token |
 | App Store 评论 | iTunes RSS | ✅ |
+| Hacker News | 官方 Firebase API（无需 Key） | ✅ |
 | Google Play 评论 | `@mradex77/google-play-scraper` + 可选 `GOOGLE_PLAY_PROXY` | ⚠️ 需能访问 Google |
 | Indie Hackers | HTML | ⚠️ 低–中风险兜底 |
 | 知乎 | 官方 OpenAPI `zhihu_search`（`ZHIHU_ACCESS_SECRET`）→ answers API / `ZHIHU_COOKIE` | ✅ 有 Access Secret |

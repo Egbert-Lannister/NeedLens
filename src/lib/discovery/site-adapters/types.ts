@@ -11,7 +11,8 @@ export type SiteAdapterSite =
   | "g2"
   | "capterra"
   | "chromestore"
-  | "indiehackers";
+  | "indiehackers"
+  | "hackernews";
 
 export type SiteAdapterComment = {
   content: string;
@@ -106,5 +107,10 @@ export type DetectedSiteUrl =
       site: "indiehackers";
       kind: "post" | "product" | "interview" | "other";
       slug: string;
+      url: string;
+    }
+  | {
+      site: "hackernews";
+      itemId: number;
       url: string;
     };

@@ -101,6 +101,12 @@
 
 部署前确认 `.env`：`CREDENTIALS_ENCRYPTION_KEY`、`SIGNUP_INVITE_CODE`。
 
+### 2.9 Hacker News + SearXNG 文档（2026-08-11）
+
+- 适配器：`site-adapters/hackernews.ts`（Firebase `v0/item/{id}.json`，无需 Key）
+- 能力矩阵：HN 归入「推荐」档
+- 试用部署：`DEPLOY_PUBLIC_TRIAL.md` 补充 SearXNG 侧车说明
+
 ---
 
 ## 3. 冒烟与探针命令

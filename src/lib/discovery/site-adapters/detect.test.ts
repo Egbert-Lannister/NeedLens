@@ -89,6 +89,9 @@ describe("detectSiteUrl", () => {
     expect(
       detectSiteUrl("https://www.indiehackers.com/post/how-i-built-x")
     ).toMatchObject({ site: "indiehackers", kind: "post", slug: "how-i-built-x" });
+    expect(
+      detectSiteUrl("https://news.ycombinator.com/item?id=8863")
+    ).toMatchObject({ site: "hackernews", itemId: 8863 });
   });
 
   it("returns null for generic URLs", () => {
