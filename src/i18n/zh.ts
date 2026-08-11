@@ -149,7 +149,7 @@ const zh = {
   agent: {
     title: "需求验证 Agent",
     description:
-      "运行有预算限制、可恢复的自动证据工作流。生成 PRD 前，Agent 会停下来等待你的审批。",
+      "运行有预算限制、可恢复的自动证据工作流。审批后先写行动计划，仅在分数允许时才生成 PRD/Prompt。",
     serverAdvanceHint:
       "服务端队列：配置 CRON_SECRET 后，即使关掉页面也会继续推进。回到项目审批证据即可。",
     defaultObjective: "验证 {{title}} 的真实需求",
@@ -173,15 +173,28 @@ const zh = {
     noSteps: "尚未执行工具步骤。",
     approvalTitle: "需要审批证据",
     approvalDescription:
-      "请检查建议、主要证据、风险和 Evidence Board，再决定是否允许生成 PRD 与编码 Prompt。",
+      "请检查打分与需求证据板。批准后先生成行动计划；仅 GO 档才会继续生成 PRD/Prompt。",
     weakEvidenceContinue:
       "当前建议为 COLLECT_MORE_EVIDENCE。若仍点批准，表示你明确选择「弱证据继续」。",
     approve: "批准并生成产物",
     approveWeak: "弱证据继续",
+    approveWait: "批准并生成补证计划",
+    approveWeakGo: "批准并生成窄 MVP PRD",
+    approveStrongGo: "批准并生成 PRD + 开发 Prompt",
     reject: "拒绝并保留证据",
+    developmentMode: "开发模式（编码 Prompt）",
+    modeGreenfield: "绿场 — 新项目",
+    modePatchExisting: "改现有仓 — 修改本仓库",
+    developmentModeHint:
+      "默认绿场；若像开源维护者/开发者工具场景，会默认改为改现有仓。",
+    actionPlanTitle: "行动计划（plan.md）",
+    actionPlanCopied: "行动计划已复制。",
     completedTitle: "自动验证已完成",
-    completedDesc:
-      "Evidence Board 综合结论、PRD 和 patch_existing 编码 Prompt 已保存到当前项目。",
+    completedDesc: "已按「值不值得做」等级保存对应产物。",
+    completedDescWait: "仅保存了补证 / 下一步行动计划 — 尚未生成建设型 PRD。",
+    completedDescWeakGo:
+      "已保存行动计划 + 窄 MVP PRD。如需继续，可在 Prompt 页手动生成开发 Prompt。",
+    completedDescStrong: "行动计划、窄 MVP PRD 与编码 Prompt 已保存到当前项目。",
   },
   workspace: {
     loading: "加载项目中…",
@@ -231,6 +244,7 @@ const zh = {
     copyReport: "复制报告",
     downloadReportMd: "下载 Markdown",
     generatePrd: "生成 PRD",
+    generateNarrowPrd: "生成窄 MVP PRD",
     generatingPrd: "生成中…",
     copyPrd: "复制 PRD",
     downloadPrdMd: "下载 Markdown",
@@ -247,6 +261,18 @@ const zh = {
     downloadedMd: "已下载 Markdown",
     importedRows: "已导入 {{count}} 条",
     requestFailed: "请求失败",
+    seeActionPlan: "请查看上方或需求证据板中的行动计划。",
+    buildBlockedSeePlan:
+      "当前分数等级不允许生成建设型 PRD/Prompt — 请先按行动计划补证。",
+    actionPlanTitle: "行动计划（plan.md）",
+    prdGateHint:
+      "WAIT / NO_GO 不能生成建设型 PRD — 请先按行动计划补证据。",
+    promptGateHint:
+      "开发 Prompt 需要 WEAK_GO+ 且已有 PRD。STRONG_GO 的 Agent 会自动生成 Prompt。",
+    developmentMode: "开发模式",
+    modeGreenfield: "绿场 — 新项目",
+    modePatchExisting: "改现有仓 — 修改本仓库",
+    developmentModeHint: "默认绿场。仅在改已有应用时选择「改现有仓」。",
     multiSignalPrdHint:
       "生成 PRD 时将结合问卷反馈、公开痛点信号与搜索需求线索。",
     multiSignalPromptHint:
@@ -446,6 +472,29 @@ const zh = {
     alternativeSignals: "替代方案信号",
     existingWorkarounds: "现有替代方案（Workarounds）",
     noWorkaroundsDetected: "尚未检出 — 请先提取替代方案，或手动记录用户当前怎么解决。",
+    worthScoreTitle: "值不值得做（打分）",
+    worthBreakdownTitle: "分数构成",
+    worthGrade: {
+      strongGo: "强烈建议做 — 可做窄范围 MVP",
+      weakGo: "谨慎可做 — 范围必须收紧",
+      wait: "先等等 — 先补证据",
+      noGo: "先别做 — 证据太弱",
+    },
+    worthOneLiner: {
+      STRONG_GO: "证据支持窄范围开工，但仍需审风险。",
+      WEAK_GO: "仅有方向性支持 — 要么极窄 MVP，要么继续验证。",
+      WAIT: "独立证据不足，不宜做建设决策。",
+      NO_GO: "先别做；请先导入更强信号。",
+    },
+    worthBreakdown: {
+      coverage: "证据覆盖面",
+      volume: "直接证据量",
+      demand: "需求强度",
+      corroboration: "交叉印证",
+      penalties: "扣分项",
+    },
+    actionPlanTitle: "行动计划（plan.md）",
+    actionPlanCopied: "行动计划已复制。",
     bias: {
       title: "证据偏差提示（在相信「高需求」前必读）",
       emptyEvidence:

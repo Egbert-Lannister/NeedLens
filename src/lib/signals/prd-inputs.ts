@@ -2,6 +2,9 @@ import { prisma } from "@/lib/db";
 import { parseJson } from "@/lib/utils";
 import { getLatestSignalContext } from "./context";
 import { enrichSignalContextWithRelevance } from "./relevance";
+import { shouldAllowBuildPrd } from "./action-plan";
+import { computeWorthScore, isWorthScore, type WorthGrade } from "./worth-score";
+import { buildGithubReposAggregation } from "./github-aggregation";
 
 type ProjectForPrd = {
   title: string;
@@ -108,6 +111,116 @@ export function buildMvpFromEvidenceBoard(
       },
     ],
   };
+}
+
+export async function resolveProjectWorthGrade(projectId: string): Promise<{
+  grade: WorthGrade | null;
+  score: number | null;
+  action_plan_markdown: string | null;
+  source: "action_plan" | "evidence_summary" | "recomputed" | "none";
+}> {
+  const actionPlan = await prisma.aiOutput.findFirst({
+    where: { projectId, type: "action_plan" },
+    orderBy: { createdAt: "desc" },
+  });
+  if (actionPlan) {
+    const data = parseJson<{
+      grade?: WorthGrade;
+      score?: number;
+      markdown?: string;
+    }>(actionPlan.content, {});
+    if (data.grade) {
+      return {
+        grade: data.grade,
+        score: typeof data.score === "number" ? data.score : null,
+        action_plan_markdown: data.markdown ?? null,
+        source: "action_plan",
+      };
+    }
+  }
+
+  const summaryInsight = await prisma.validationInsight.findFirst({
+    where: { projectId, type: "evidence_board_summary" },
+    orderBy: { createdAt: "desc" },
+  });
+  if (summaryInsight) {
+    const content = parseJson<{
+      worth_score?: unknown;
+      demand_strength?: "low" | "medium" | "medium_high" | "high";
+    }>(summaryInsight.content, {});
+    if (isWorthScore(content.worth_score)) {
+      return {
+        grade: content.worth_score.grade,
+        score: content.worth_score.score,
+        action_plan_markdown: null,
+        source: "evidence_summary",
+      };
+    }
+  }
+
+  const [
+    surveyCount,
+    publicComments,
+    searchSignals,
+    extractedPages,
+    alternatives,
+    githubAggregation,
+  ] = await Promise.all([
+    prisma.survey
+      .findFirst({
+        where: { projectId },
+        orderBy: { createdAt: "desc" },
+        include: { _count: { select: { responses: true } } },
+      })
+      .then((s) => s?._count.responses ?? 0),
+    prisma.publicComment.count({
+      where: {
+        projectId,
+        NOT: { sourceType: "github_issue" },
+      },
+    }),
+    prisma.searchDemandSignal.count({ where: { projectId } }),
+    prisma.extractedContent.count({ where: { projectId } }),
+    prisma.alternativeSignal.count({ where: { projectId } }),
+    buildGithubReposAggregation(projectId),
+  ]);
+
+  const counts = {
+    survey_responses: surveyCount,
+    public_comments: publicComments,
+    search_signals: searchSignals,
+    extracted_pages: extractedPages,
+    github_repos: githubAggregation?.repo_count ?? 0,
+    github_records: githubAggregation?.total_record_count ?? 0,
+    alternatives,
+  };
+  const worth = computeWorthScore({
+    demand_strength:
+      (summaryInsight
+        ? parseJson<{ demand_strength?: "low" | "medium" | "medium_high" | "high" }>(
+            summaryInsight.content,
+            {}
+          ).demand_strength
+        : undefined) ?? "medium",
+    counts,
+  });
+
+  return {
+    grade: worth.grade,
+    score: worth.score,
+    action_plan_markdown: null,
+    source: "recomputed",
+  };
+}
+
+export function assertBuildPrdAllowed(grade: WorthGrade | null) {
+  if (!shouldAllowBuildPrd(grade)) {
+    return {
+      ok: false as const,
+      error: `Build PRD is blocked for worth grade ${grade ?? "unknown"} (WAIT/NO_GO). Open the Action plan and collect more evidence first.`,
+    };
+  }
+  return { ok: true as const };
 }
 
 export async function getPrdGenerationInputs(projectId: string, project: ProjectForPrd) {

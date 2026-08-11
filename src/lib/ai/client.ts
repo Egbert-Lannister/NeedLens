@@ -253,7 +253,11 @@ export async function generatePrd(
   analysis: unknown,
   mvpFeatures: unknown,
   signalContext?: unknown,
-  options?: { hasSurveyAnalysis?: boolean }
+  options?: {
+    hasSurveyAnalysis?: boolean;
+    worthGrade?: string;
+    actionPlanMarkdown?: string;
+  }
 ) {
   const fallback = `# PRD: ${project.title}
 
@@ -290,7 +294,7 @@ export async function generateCodingPrompt(
   signalContext?: unknown,
   options?: { developmentMode?: "greenfield" | "patch_existing" }
 ) {
-  const developmentMode = options?.developmentMode ?? "patch_existing";
+  const developmentMode = options?.developmentMode ?? "greenfield";
   const fallback =
     developmentMode === "patch_existing"
       ? buildPatchExistingCodingPromptFallback(prd)

@@ -202,6 +202,7 @@ Phase D  韧性与增量源       (约 2–4 人日)   ← 可并行、可砍
 | D2 | ✅ | Hacker News Firebase API 适配器（推荐档） |
 | D4 | ✅ | `/api/cron/agent-advance` + lease；关页可续 |
 | D3 / D5 | ⏳ | Reddit Data API / G2 不爬 |
+| E1 | ✅ | 终局产物按 worth grade 分支：`action_plan` → 窄 PRD / Prompt；WAIT/NO_GO 不生成建设 PRD |
 
 **公网门禁（A1+A2+B1+B2+C1）：** 已满足代码侧条件；部署前确认 `.env` 含 `CREDENTIALS_ENCRYPTION_KEY` 与 `SIGNUP_INVITE_CODE`。
 

@@ -35,6 +35,14 @@ export async function POST(req: Request, { params }: Params) {
       projectId,
       approved: body.approved,
       rationale: body.rationale,
+      developmentMode:
+        body.development_mode === "patch_existing" ||
+        body.developmentMode === "patch_existing"
+          ? "patch_existing"
+          : body.development_mode === "greenfield" ||
+              body.developmentMode === "greenfield"
+            ? "greenfield"
+            : undefined,
     });
     return NextResponse.json({ run: serializeValidationRun(run) });
   } catch (error) {

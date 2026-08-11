@@ -27,6 +27,14 @@ import { getPrdGenerationInputs } from "@/lib/signals/prd-inputs";
 import { getLatestSignalContext } from "@/lib/signals/context";
 import { enrichSignalContextWithRelevance } from "@/lib/signals/relevance";
 import {
+  buildActionPlan,
+  shouldAllowBuildPrd,
+  shouldAutoGeneratePrompt,
+} from "@/lib/signals/action-plan";
+import type { WorthScore } from "@/lib/signals/worth-score";
+import { isWorthScore } from "@/lib/signals/worth-score";
+import { isMaintainerScenario } from "@/lib/signals/scenario-detection";
+import {
   decideEvidenceOutcome,
   discoverGithubRepoUrls,
   selectAgentSources,
@@ -57,7 +65,8 @@ const NEXT_STAGE: Record<ValidationAgentStage, ValidationAgentStage> = {
   analyze_search: "extract_alternatives",
   extract_alternatives: "summarize_evidence",
   summarize_evidence: "awaiting_approval",
-  awaiting_approval: "generate_prd",
+  awaiting_approval: "generate_action_plan",
+  generate_action_plan: "generate_prd",
   generate_prd: "generate_prompt",
   generate_prompt: "complete",
   complete: "complete",
@@ -73,6 +82,7 @@ const TOOL_BY_STAGE: Record<ValidationAgentStage, string> = {
   extract_alternatives: "extract_alternatives",
   summarize_evidence: "summarize_evidence",
   awaiting_approval: "human_approval",
+  generate_action_plan: "generate_action_plan",
   generate_prd: "generate_prd",
   generate_prompt: "generate_coding_prompt",
   complete: "complete",
@@ -600,21 +610,127 @@ async function executeStage(input: {
     return summarizeProjectEvidence(run.projectId, project);
   }
 
+  if (stage === "generate_action_plan") {
+    const prior = parseJson<{
+      worth_score?: WorthScore;
+      summary?: {
+        demand_strength?: string;
+        mvp_implications?: string[];
+        risks?: string[];
+        main_evidence?: string[];
+        summary?: string;
+      };
+      counts?: {
+        survey_responses?: number;
+        public_comments?: number;
+        search_signals?: number;
+        extracted_pages?: number;
+        github_repos?: number;
+        github_records?: number;
+        alternatives?: number;
+      };
+    }>(
+      (
+        await prisma.validationRun.findUnique({
+          where: { id: run.id },
+          select: { result: true },
+        })
+      )?.result ?? "{}",
+      {}
+    );
+
+    const counts = {
+      survey_responses: prior.counts?.survey_responses ?? 0,
+      public_comments: prior.counts?.public_comments ?? 0,
+      search_signals: prior.counts?.search_signals ?? 0,
+      extracted_pages: prior.counts?.extracted_pages ?? 0,
+      github_repos: prior.counts?.github_repos ?? 0,
+      github_records: prior.counts?.github_records ?? 0,
+      alternatives: prior.counts?.alternatives ?? 0,
+    };
+
+    const worth: WorthScore = isWorthScore(prior.worth_score)
+      ? prior.worth_score
+      : {
+          score: 0,
+          grade: "NO_GO",
+          caps_applied: ["missing_worth_score"],
+          breakdown: [],
+          one_liner: "Worth score missing — treat as no-go until re-summarized.",
+          decision: "COLLECT_MORE_EVIDENCE",
+        };
+
+    const plan = buildActionPlan({
+      projectTitle: project.title,
+      worth,
+      counts,
+      mvpImplications: prior.summary?.mvp_implications ?? [],
+      risks: prior.summary?.risks ?? [],
+      mainEvidence: prior.summary?.main_evidence ?? [],
+    });
+
+    const output = await prisma.aiOutput.create({
+      data: {
+        projectId: run.projectId,
+        type: "action_plan",
+        content: serializeJson({
+          markdown: plan.markdown,
+          kind: plan.kind,
+          grade: plan.grade,
+          score: plan.score,
+          this_week: plan.this_week,
+          not_doing: plan.not_doing,
+          evidence_gaps: plan.evidence_gaps,
+          mvp_slice: plan.mvp_slice,
+          allows_prd: plan.allows_prd,
+          allows_prompt: plan.allows_prompt,
+        }),
+      },
+    });
+
+    return {
+      ai_output_id: output.id,
+      ...plan,
+    };
+  }
+
   if (stage === "generate_prd") {
+    const runRow = await prisma.validationRun.findUnique({
+      where: { id: run.id },
+      select: { result: true },
+    });
+    const prior = parseJson<{ worth_score?: WorthScore }>(runRow?.result ?? "{}", {});
+    const grade = prior.worth_score?.grade;
+    if (!shouldAllowBuildPrd(grade)) {
+      throw new Error(
+        `Build PRD blocked for worth grade ${grade ?? "unknown"}. Use the action plan to collect more evidence first.`
+      );
+    }
     const inputs = await getPrdGenerationInputs(run.projectId, project);
     if (!inputs) throw new Error("No meaningful evidence is available for PRD");
+    const actionPlanOut = await prisma.aiOutput.findFirst({
+      where: { projectId: run.projectId, type: "action_plan" },
+      orderBy: { createdAt: "desc" },
+    });
+    const actionPlan = actionPlanOut
+      ? parseJson<{ markdown?: string }>(actionPlanOut.content, {})
+      : null;
     const generated = await generatePrd(
       project,
       inputs.analysis,
       inputs.mvpFeatures,
       inputs.signalContext ?? undefined,
-      { hasSurveyAnalysis: inputs.hasSurveyAnalysis }
+      {
+        hasSurveyAnalysis: inputs.hasSurveyAnalysis,
+        worthGrade: grade,
+        actionPlanMarkdown: actionPlan?.markdown,
+      }
     );
     const output = await prisma.aiOutput.create({
       data: {
         projectId: run.projectId,
         type: "prd",
-        content: serializeJson({ markdown: generated.prd }),
+        content: serializeJson({ markdown: generated.prd, worth_grade: grade }),
         modelName: generated.modelName,
         promptVersion: generated.promptVersion,
       },
@@ -627,10 +743,26 @@ async function executeStage(input: {
       ai_output_id: output.id,
       has_survey_analysis: inputs.hasSurveyAnalysis,
       markdown: generated.prd,
+      worth_grade: grade,
     };
   }
 
   if (stage === "generate_prompt") {
+    const runRow = await prisma.validationRun.findUnique({
+      where: { id: run.id },
+      select: { result: true, config: true },
+    });
+    const prior = parseJson<{ worth_score?: WorthScore }>(runRow?.result ?? "{}", {});
+    const grade = prior.worth_score?.grade;
+    if (!shouldAutoGeneratePrompt(grade) && !shouldAllowBuildPrd(grade)) {
+      throw new Error(
+        `Coding prompt blocked for worth grade ${grade ?? "unknown"}.`
+      );
+    }
+    const cfg = normalizeValidationAgentConfig(
+      parseJson(runRow?.config ?? "{}", DEFAULT_VALIDATION_AGENT_CONFIG)
+    );
+    const developmentMode = cfg.developmentMode;
     const prdOut = await prisma.aiOutput.findFirst({
       where: { projectId: run.projectId, type: "prd" },
       orderBy: { createdAt: "desc" },
@@ -647,7 +779,7 @@ async function executeStage(input: {
     const generated = await generateCodingPrompt(
       prdData.markdown ?? prdOut.content,
       signalContext ?? undefined,
-      { developmentMode: "patch_existing" }
+      { developmentMode }
     );
     const markdown = `# Cursor — Development Prompt\n\n${generated.prompt}`;
     const output = await prisma.aiOutput.create({
@@ -657,13 +789,14 @@ async function executeStage(input: {
         content: serializeJson({
           tool: "cursor",
           markdown,
-          development_mode: "patch_existing",
+          development_mode: developmentMode,
+          worth_grade: grade,
         }),
         modelName: generated.modelName,
         promptVersion: generated.promptVersion,
       },
     });
-    return { ai_output_id: output.id, markdown };
+    return { ai_output_id: output.id, markdown, development_mode: developmentMode };
   }
 
   return { completed: true };
@@ -802,7 +935,24 @@ async function advanceValidationRunLocked(input: {
       },
     });
 
-    const nextStage = NEXT_STAGE[stage];
+    let nextStage = NEXT_STAGE[stage];
+    if (stage === "generate_action_plan") {
+      const plan = output as { allows_prd?: boolean; grade?: string };
+      nextStage = plan.allows_prd ? "generate_prd" : "complete";
+    } else if (stage === "generate_prd") {
+      const runRow = await prisma.validationRun.findUnique({
+        where: { id: run.id },
+        select: { result: true },
+      });
+      const prior = parseJson<{ worth_score?: { grade?: string } }>(
+        runRow?.result ?? "{}",
+        {}
+      );
+      nextStage = shouldAutoGeneratePrompt(prior.worth_score?.grade)
+        ? "generate_prompt"
+        : "complete";
+    }
+
     const updateData: {
       currentStage: string;
       status: string;
@@ -814,11 +964,51 @@ async function advanceValidationRunLocked(input: {
       status: nextStage === "awaiting_approval" ? "awaiting_approval" : "running",
     };
 
+    if (stage === "generate_action_plan") {
+      const plan = output as {
+        markdown?: string;
+        grade?: string;
+        score?: number;
+        allows_prd?: boolean;
+        allows_prompt?: boolean;
+      };
+      const existing = parseJson<Record<string, unknown>>(
+        (
+          await prisma.validationRun.findUnique({
+            where: { id: run.id },
+            select: { result: true },
+          })
+        )?.result ?? "{}",
+        {}
+      );
+      updateData.result = serializeJson({
+        ...existing,
+        action_plan: plan,
+      });
+    }
+
     if (stage === "summarize_evidence") {
       const evidence = output as Awaited<
         ReturnType<typeof summarizeProjectEvidence>
       >;
       const outcome = decideEvidenceOutcome(evidence.summary, evidence.counts);
+      const { computeWorthScore } = await import("@/lib/signals/worth-score");
+      const worth_score =
+        evidence.worth_score ??
+        computeWorthScore({
+          demand_strength: evidence.summary.demand_strength,
+          counts: evidence.counts,
+          decision: outcome.decision,
+        });
+      // Align grade with the decision persisted on this checkpoint.
+      const alignedWorth =
+        worth_score.decision === outcome.decision
+          ? worth_score
+          : computeWorthScore({
+              demand_strength: evidence.summary.demand_strength,
+              counts: evidence.counts,
+              decision: outcome.decision,
+            });
       await prisma.agentDecision.create({
         data: {
           runId: run.id,
@@ -834,7 +1024,11 @@ async function advanceValidationRunLocked(input: {
         evidence_insight_id: evidence.insight_id,
         summary: evidence.summary,
         counts: evidence.counts,
-        recommendation: outcome,
+        worth_score: alignedWorth,
+        recommendation: {
+          ...outcome,
+          worth_score: alignedWorth,
+        },
       });
     }
     if (nextStage === "complete") {
@@ -873,6 +1067,7 @@ export async function approveValidationRun(input: {
   projectId: string;
   approved: boolean;
   rationale?: string;
+  developmentMode?: "greenfield" | "patch_existing";
 }) {
   const run = await prisma.validationRun.findFirst({
     where: { id: input.runId, projectId: input.projectId },
@@ -894,20 +1089,46 @@ export async function approveValidationRun(input: {
       requiresApproval: false,
     },
   });
+
+  if (!input.approved) {
+    return prisma.validationRun.update({
+      where: { id: run.id },
+      data: {
+        approvalStatus: "rejected",
+        status: "paused",
+        error: null,
+      },
+      include: {
+        steps: { orderBy: { sequence: "asc" } },
+        decisions: { orderBy: { createdAt: "asc" } },
+      },
+    });
+  }
+
+  const project = await prisma.project.findUnique({
+    where: { id: input.projectId },
+  });
+  const existingConfig = normalizeValidationAgentConfig(
+    parseJson(run.config, DEFAULT_VALIDATION_AGENT_CONFIG)
+  );
+  const developmentMode =
+    input.developmentMode ??
+    (project && isMaintainerScenario(project)
+      ? "patch_existing"
+      : existingConfig.developmentMode);
+
   return prisma.validationRun.update({
     where: { id: run.id },
-    data: input.approved
-      ? {
-          approvalStatus: "approved",
-          currentStage: "generate_prd",
-          status: "running",
-          error: null,
-        }
-      : {
-          approvalStatus: "rejected",
-          status: "paused",
-          error: null,
-        },
+    data: {
+      approvalStatus: "approved",
+      currentStage: "generate_action_plan",
+      status: "running",
+      error: null,
+      config: serializeJson({
+        ...existingConfig,
+        developmentMode,
+      }),
+    },
     include: {
       steps: { orderBy: { sequence: "asc" } },
       decisions: { orderBy: { createdAt: "asc" } },

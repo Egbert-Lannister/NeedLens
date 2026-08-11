@@ -16,14 +16,40 @@ export async function POST(req: Request) {
   const body = await req.json();
   const projectId = body.project_id ?? body.projectId;
   const tool = body.tool ?? "cursor";
-  const developmentMode =
-    body.development_mode ?? body.developmentMode ?? "patch_existing";
+  const developmentModeRaw =
+    body.development_mode ?? body.developmentMode;
+  let developmentMode: "greenfield" | "patch_existing" =
+    developmentModeRaw === "patch_existing"
+      ? "patch_existing"
+      : developmentModeRaw === "greenfield"
+        ? "greenfield"
+        : "greenfield";
+
+  // If caller omitted mode, prefer patch_existing only when a PRD was tagged that way
+  // or when explicitly requested; default greenfield for indie builders.
+  if (developmentModeRaw == null) {
+    developmentMode = "greenfield";
+  }
 
   const project = await prisma.project.findFirst({
     where: { id: projectId, userId: session.user.id },
   });
   if (!project) {
     return NextResponse.json({ error: "Project not found" }, { status: 404 });
+  }
+
+  const { resolveProjectWorthGrade } = await import("@/lib/signals/prd-inputs");
+  const { shouldAllowBuildPrd } = await import("@/lib/signals/action-plan");
+  const worth = await resolveProjectWorthGrade(projectId);
+  if (!shouldAllowBuildPrd(worth.grade)) {
+    return NextResponse.json(
+      {
+        error: `Coding prompt blocked for worth grade ${worth.grade ?? "unknown"}. Follow the Action plan first.`,
+        worth_grade: worth.grade,
+        action_plan_markdown: worth.action_plan_markdown,
+      },
+      { status: 409 }
+    );
   }
 
   const prdOut = await prisma.aiOutput.findFirst({

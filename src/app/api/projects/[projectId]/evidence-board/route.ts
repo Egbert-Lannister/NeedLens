@@ -17,6 +17,7 @@ import {
   type AlternativeSignalAnalysis,
 } from "@/lib/discovery/discovery-types";
 import { buildGithubReposAggregation } from "@/lib/signals/github-aggregation";
+import { computeWorthScore, isWorthScore } from "@/lib/signals/worth-score";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -321,6 +322,46 @@ export async function GET(_req: Request, { params }: Params) {
     biasWarnings.push({ id: "no_alternatives", severity: "medium" });
   }
 
+  const publicCommentCount = publicSignals.reduce(
+    (sum, signal) => sum + (signal.evidence_count ?? 0),
+    0
+  );
+  const counts = {
+    survey_responses: surveyEvidenceCount,
+    public_comments: publicCommentCount,
+    search_signals: searchDemandCount,
+    extracted_pages: extractedCount,
+    github_repos: githubRepoCount,
+    github_records: githubCommentCount,
+    alternatives: alternativeCount,
+  };
+
+  const aiSummary = latestSummary
+    ? parseJson<Record<string, unknown>>(latestSummary.content, {})
+    : null;
+  const storedWorth = aiSummary?.worth_score;
+  const worth_score = isWorthScore(storedWorth)
+    ? storedWorth
+    : computeWorthScore({
+        demand_strength:
+          (typeof aiSummary?.demand_strength === "string"
+            ? (aiSummary.demand_strength as
+                | "low"
+                | "medium"
+                | "medium_high"
+                | "high")
+            : "medium"),
+        counts,
+      });
+
+  const actionPlanOut = await prisma.aiOutput.findFirst({
+    where: { projectId, type: "action_plan" },
+    orderBy: { createdAt: "desc" },
+  });
+  const action_plan = actionPlanOut
+    ? parseJson<Record<string, unknown>>(actionPlanOut.content, {})
+    : null;
+
   return NextResponse.json({
     project: {
       id: project.id,
@@ -337,8 +378,8 @@ export async function GET(_req: Request, { params }: Params) {
     main_evidence: mainEvidence,
     risks,
     next_steps: nextSteps.length > 0 ? nextSteps : ["Collect more evidence from non-friend target users."],
-    ai_summary: latestSummary
-      ? parseJson<Record<string, unknown>>(latestSummary.content, {})
-      : null,
+    worth_score,
+    action_plan,
+    ai_summary: aiSummary,
   });
 }

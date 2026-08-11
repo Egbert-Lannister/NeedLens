@@ -13,6 +13,7 @@ import { PublicSignalPanel } from "@/components/signals/PublicSignalPanel";
 import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
 import { MarketSignalDiscoveryPanel } from "@/components/discovery/MarketSignalDiscoveryPanel";
 import { ValidationAgentPanel } from "@/components/agent/ValidationAgentPanel";
+import { isMaintainerScenario } from "@/lib/signals/scenario-detection";
 
 type Hypothesis = {
   id?: string;
@@ -94,6 +95,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [editingPrd, setEditingPrd] = useState("");
   const [localPromptMarkdown, setLocalPromptMarkdown] = useState("");
   const [hasMultiSignalContext, setHasMultiSignalContext] = useState(false);
+  const [developmentMode, setDevelopmentMode] = useState<
+    "greenfield" | "patch_existing"
+  >("greenfield");
+  const [actionPlanMarkdown, setActionPlanMarkdown] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch(`/api/projects/${projectId}`, { cache: "no-store" });
@@ -103,6 +108,16 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       const sv = data.project.surveys?.[0];
       if (sv?.thankYouMessage) setThankYouMessage(sv.thankYouMessage);
       if (sv?.publicId) setPublicUrl(appUrl(`/s/${sv.publicId}`));
+      setDevelopmentMode(
+        isMaintainerScenario(data.project) ? "patch_existing" : "greenfield"
+      );
+      const planOut = (data.project.aiOutputs as AiOutput[] | undefined)?.find(
+        (o) => o.type === "action_plan"
+      );
+      if (planOut) {
+        const parsed = parseJson<{ markdown?: string }>(planOut.content, {});
+        setActionPlanMarkdown(parsed.markdown ?? planOut.content);
+      }
     }
   }, [projectId]);
 
@@ -152,6 +167,15 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     const data = await res.json();
     if (!res.ok) {
       setLoading("");
+      if (res.status === 409 && typeof data.action_plan_markdown === "string") {
+        setActionPlanMarkdown(data.action_plan_markdown);
+        setMessage(
+          data.error
+            ? `${data.error} ${t("workspace.seeActionPlan")}`
+            : t("workspace.buildBlockedSeePlan")
+        );
+        return;
+      }
       setMessage(data.error || t("workspace.requestFailed"));
       return;
     }
@@ -780,11 +804,29 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
         {tab === "prd" && (
           <div className="space-y-4">
+            {actionPlanMarkdown && (
+              <div className="card space-y-3 border-teal-200 bg-teal-50">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">{t("workspace.actionPlanTitle")}</h3>
+                  <button
+                    type="button"
+                    className="btn btn-secondary text-xs"
+                    onClick={() => copyText(actionPlanMarkdown)}
+                  >
+                    {t("common.copy")}
+                  </button>
+                </div>
+                <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs text-stone-800">
+                  {actionPlanMarkdown}
+                </pre>
+              </div>
+            )}
             {hasMultiSignalContext && (
               <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">
                 {t("workspace.multiSignalPrdHint")}
               </p>
             )}
+            <p className="text-sm text-stone-600">{t("workspace.prdGateHint")}</p>
             <button
               type="button"
               className="btn btn-primary"
@@ -793,7 +835,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 runAi("/api/ai/generate-prd", { project_id: projectId }, "PRD")
               }
             >
-              {loading === "PRD" ? t("workspace.generatingPrd") : t("workspace.generatePrd")}
+              {loading === "PRD" ? t("workspace.generatingPrd") : t("workspace.generateNarrowPrd")}
             </button>
             {displayPrd && (
               <div className="card space-y-3">
@@ -839,6 +881,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           <ValidationAgentPanel
             projectId={projectId}
             projectTitle={project.title}
+            defaultDevelopmentMode={
+              project && isMaintainerScenario(project)
+                ? "patch_existing"
+                : "greenfield"
+            }
           />
         )}
 
@@ -853,6 +900,27 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 {t("workspace.multiSignalPromptHint")}
               </p>
             )}
+            <label className="block max-w-md space-y-1 text-sm">
+              <span className="font-medium">{t("workspace.developmentMode")}</span>
+              <select
+                className="input"
+                value={developmentMode}
+                onChange={(e) =>
+                  setDevelopmentMode(
+                    e.target.value === "patch_existing"
+                      ? "patch_existing"
+                      : "greenfield"
+                  )
+                }
+              >
+                <option value="greenfield">{t("workspace.modeGreenfield")}</option>
+                <option value="patch_existing">{t("workspace.modePatchExisting")}</option>
+              </select>
+              <span className="text-xs text-stone-500">
+                {t("workspace.developmentModeHint")}
+              </span>
+            </label>
+            <p className="text-sm text-stone-600">{t("workspace.promptGateHint")}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -862,6 +930,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   runAi("/api/ai/generate-coding-prompt", {
                     project_id: projectId,
                     tool: "cursor",
+                    development_mode: developmentMode,
                   }, "Prompt")
                 }
               >
@@ -875,6 +944,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   runAi("/api/ai/generate-coding-prompt", {
                     project_id: projectId,
                     tool: "claude",
+                    development_mode: developmentMode,
                   }, "Prompt")
                 }
               >

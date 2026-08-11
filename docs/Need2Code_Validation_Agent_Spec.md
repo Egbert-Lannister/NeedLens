@@ -58,11 +58,20 @@ The Agent is not a free-form chat loop. It is a deterministic state machine whos
 | `import_github` | `search_discover_and_import_github` | Explicit seeds + GitHub Search (from demand keywords) + web-discovered roots → bounded import; empty imports are flagged and must not inflate demand |
 | `analyze_search` | `analyze_search_demand` | Structured search-demand signals |
 | `extract_alternatives` | `extract_alternatives` | Workaround and alternative signals |
-| `summarize_evidence` | `summarize_evidence` | Evidence Board judgment and decision; thin evidence clamps overconfident `demand_strength` |
-| `awaiting_approval` | Human checkpoint | Approve or reject PRD generation (including explicit weak-evidence continue) |
-| `generate_prd` | `generate_prd` | Evidence-backed PRD |
-| `generate_prompt` | `generate_coding_prompt` | `patch_existing` coding prompt |
+| `summarize_evidence` | `summarize_evidence` | Evidence Board judgment, worth-building score, and decision; thin evidence clamps overconfident `demand_strength` |
+| `awaiting_approval` | Human checkpoint | Approve or reject continuing; choose `development_mode` (`greenfield` default, `patch_existing` for maintainer scenarios) |
+| `generate_action_plan` | `generate_action_plan` | Deterministic `plan.md` action plan from worth grade (always) |
+| `generate_prd` | `generate_prd` | Narrow MVP PRD — only for `WEAK_GO` / `STRONG_GO` (blocked for `WAIT` / `NO_GO`) |
+| `generate_prompt` | `generate_coding_prompt` | Coding prompt using chosen `development_mode` — auto only for `STRONG_GO` |
 | `complete` | — | Terminal successful state |
+
+After approval, branching is grade-driven:
+
+| Worth grade | After `generate_action_plan` |
+|---|---|
+| `NO_GO` / `WAIT` (incl. `COLLECT_MORE_EVIDENCE`) | → `complete` (action plan only) |
+| `WEAK_GO` | → `generate_prd` → `complete` (no auto prompt) |
+| `STRONG_GO` | → `generate_prd` → `generate_prompt` → `complete` |
 
 Failed tools set the run to `failed` without deleting completed outputs. Retrying continues from `currentStage`.
 

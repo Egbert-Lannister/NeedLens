@@ -12,6 +12,8 @@ import {
   buildGithubReposAggregation,
 } from "./github-aggregation";
 import { clampEvidenceDemandStrength } from "@/lib/agent/policy";
+import { computeWorthScore } from "@/lib/signals/worth-score";
+import { buildActionPlan } from "@/lib/signals/action-plan";
 
 type ProjectForEvidenceSummary = {
   title: string;
@@ -159,11 +161,30 @@ export async function summarizeProjectEvidence(
           ],
         };
 
+  const worth_score = computeWorthScore({
+    demand_strength: summary.demand_strength,
+    counts,
+  });
+
+  const actionPlan = buildActionPlan({
+    projectTitle: project.title,
+    worth: worth_score,
+    counts,
+    mvpImplications: summary.mvp_implications ?? [],
+    risks: summary.risks ?? [],
+    mainEvidence: summary.main_evidence ?? [],
+  });
+
+  const summaryWithScore = {
+    ...summary,
+    worth_score,
+  };
+
   const insight = await prisma.validationInsight.create({
     data: {
       projectId,
       type: "evidence_board_summary",
-      content: JSON.stringify(summary),
+      content: JSON.stringify(summaryWithScore),
       rawOutput: result.rawOutput,
       summary: summary.summary,
       confidence: summary.demand_strength,
@@ -172,10 +193,31 @@ export async function summarizeProjectEvidence(
     },
   });
 
+  await prisma.aiOutput.create({
+    data: {
+      projectId,
+      type: "action_plan",
+      content: JSON.stringify({
+        markdown: actionPlan.markdown,
+        kind: actionPlan.kind,
+        grade: actionPlan.grade,
+        score: actionPlan.score,
+        this_week: actionPlan.this_week,
+        not_doing: actionPlan.not_doing,
+        evidence_gaps: actionPlan.evidence_gaps,
+        mvp_slice: actionPlan.mvp_slice,
+        allows_prd: actionPlan.allows_prd,
+        allows_prompt: actionPlan.allows_prompt,
+      }),
+    },
+  });
+
   return {
     insight_id: insight.id,
-    summary,
+    summary: summaryWithScore,
     counts,
+    worth_score,
+    action_plan: actionPlan,
     demand_strength_clamped:
       clampedStrength !== result.summary.demand_strength,
   };

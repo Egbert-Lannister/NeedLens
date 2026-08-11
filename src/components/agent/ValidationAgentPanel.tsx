@@ -20,10 +20,36 @@ type AgentRun = {
   objective: string;
   server_advance?: boolean;
   last_server_tick_at?: string | null;
-  result: {
-    summary?: { summary?: string; demand_strength?: string };
-    recommendation?: { decision?: string; rationale?: string };
-  } | null;
+    result: {
+      summary?: { summary?: string; demand_strength?: string };
+      worth_score?: {
+        score: number;
+        grade: "STRONG_GO" | "WEAK_GO" | "WAIT" | "NO_GO";
+        one_liner?: string;
+        breakdown?: Array<{
+          key: string;
+          points: number;
+          max: number;
+          note: string;
+        }>;
+      };
+      action_plan?: {
+        markdown?: string;
+        grade?: string;
+        score?: number;
+        allows_prd?: boolean;
+        allows_prompt?: boolean;
+      };
+      recommendation?: {
+        decision?: string;
+        rationale?: string;
+        worth_score?: {
+          score: number;
+          grade: "STRONG_GO" | "WEAK_GO" | "WAIT" | "NO_GO";
+          one_liner?: string;
+        };
+      };
+    } | null;
   error: string | null;
   steps: AgentStep[];
 };
@@ -31,9 +57,11 @@ type AgentRun = {
 export function ValidationAgentPanel({
   projectId,
   projectTitle,
+  defaultDevelopmentMode = "greenfield",
 }: {
   projectId: string;
   projectTitle: string;
+  defaultDevelopmentMode?: "greenfield" | "patch_existing";
 }) {
   const { t } = useLocale();
   const [run, setRun] = useState<AgentRun | null>(null);
@@ -43,6 +71,9 @@ export function ValidationAgentPanel({
   const [githubRepoUrl, setGithubRepoUrl] = useState("");
   const [maxSources, setMaxSources] = useState(6);
   const [maxGithubRepos, setMaxGithubRepos] = useState(2);
+  const [developmentMode, setDevelopmentMode] = useState<
+    "greenfield" | "patch_existing"
+  >(defaultDevelopmentMode);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -61,6 +92,10 @@ export function ValidationAgentPanel({
   useEffect(() => {
     loadRuns();
   }, [loadRuns]);
+
+  useEffect(() => {
+    setDevelopmentMode(defaultDevelopmentMode);
+  }, [defaultDevelopmentMode]);
 
   // Keep UI in sync when the server queue advances a run after the tab is closed/reopened.
   useEffect(() => {
@@ -141,7 +176,10 @@ export function ValidationAgentPanel({
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approved }),
+        body: JSON.stringify({
+          approved,
+          development_mode: developmentMode,
+        }),
       }
     );
     const data = await res.json();
@@ -157,7 +195,21 @@ export function ValidationAgentPanel({
 
   const recommendation = run?.result?.recommendation;
   const summary = run?.result?.summary;
+  const worth =
+    run?.result?.worth_score ?? run?.result?.recommendation?.worth_score ?? null;
+  const actionPlan = run?.result?.action_plan;
   const canStartNew = !run || ["completed", "paused"].includes(run.status);
+
+  function approveLabel() {
+    if (recommendation?.decision === "COLLECT_MORE_EVIDENCE") {
+      return t("agent.approveWeak");
+    }
+    const grade = worth?.grade;
+    if (grade === "STRONG_GO") return t("agent.approveStrongGo");
+    if (grade === "WEAK_GO") return t("agent.approveWeakGo");
+    if (grade === "WAIT" || grade === "NO_GO") return t("agent.approveWait");
+    return t("agent.approve");
+  }
 
   return (
     <div className="space-y-4">
@@ -306,6 +358,49 @@ export function ValidationAgentPanel({
               {t("agent.approvalDescription")}
             </p>
           </div>
+          {worth && (
+            <div className="rounded-lg bg-white p-3 text-sm">
+              <p className="text-xs uppercase tracking-wide text-stone-500">
+                {t("evidenceBoard.worthScoreTitle")}
+              </p>
+              <p className="mt-1 text-2xl font-bold tabular-nums">
+                {worth.score}
+                <span className="text-sm font-semibold text-stone-500">/100</span>
+              </p>
+              <p className="mt-1 font-medium">
+                {worth.grade === "STRONG_GO"
+                  ? t("evidenceBoard.worthGrade.strongGo")
+                  : worth.grade === "WEAK_GO"
+                    ? t("evidenceBoard.worthGrade.weakGo")
+                    : worth.grade === "WAIT"
+                      ? t("evidenceBoard.worthGrade.wait")
+                      : t("evidenceBoard.worthGrade.noGo")}
+              </p>
+              {worth.one_liner && (
+                <p className="mt-1 text-stone-600">{worth.one_liner}</p>
+              )}
+            </div>
+          )}
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium">{t("agent.developmentMode")}</span>
+            <select
+              className="input"
+              value={developmentMode}
+              onChange={(e) =>
+                setDevelopmentMode(
+                  e.target.value === "patch_existing"
+                    ? "patch_existing"
+                    : "greenfield"
+                )
+              }
+            >
+              <option value="greenfield">{t("agent.modeGreenfield")}</option>
+              <option value="patch_existing">{t("agent.modePatchExisting")}</option>
+            </select>
+            <span className="text-xs text-stone-500">
+              {t("agent.developmentModeHint")}
+            </span>
+          </label>
           {recommendation && (
             <div className="rounded-lg bg-white p-3 text-sm">
               <p className="font-semibold">{recommendation.decision}</p>
@@ -327,9 +422,7 @@ export function ValidationAgentPanel({
               disabled={busy}
               onClick={() => decide(true)}
             >
-              {recommendation?.decision === "COLLECT_MORE_EVIDENCE"
-                ? t("agent.approveWeak")
-                : t("agent.approve")}
+              {approveLabel()}
             </button>
             <button
               type="button"
@@ -344,9 +437,37 @@ export function ValidationAgentPanel({
       )}
 
       {run?.status === "completed" && (
-        <section className="card space-y-2 border-teal-200 bg-teal-50">
+        <section className="card space-y-3 border-teal-200 bg-teal-50">
           <h3 className="font-semibold">{t("agent.completedTitle")}</h3>
-          <p className="text-sm text-stone-700">{t("agent.completedDesc")}</p>
+          <p className="text-sm text-stone-700">
+            {actionPlan?.allows_prd
+              ? actionPlan.allows_prompt
+                ? t("agent.completedDescStrong")
+                : t("agent.completedDescWeakGo")
+              : t("agent.completedDescWait")}
+          </p>
+          {actionPlan?.markdown && (
+            <div className="space-y-2 rounded-lg bg-white p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold">{t("agent.actionPlanTitle")}</p>
+                <button
+                  type="button"
+                  className="btn btn-secondary text-xs"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(
+                      String(actionPlan.markdown ?? "")
+                    );
+                    setMessage(t("agent.actionPlanCopied"));
+                  }}
+                >
+                  {t("common.copy")}
+                </button>
+              </div>
+              <pre className="max-h-64 overflow-auto whitespace-pre-wrap text-xs text-stone-800">
+                {actionPlan.markdown}
+              </pre>
+            </div>
+          )}
         </section>
       )}
     </div>

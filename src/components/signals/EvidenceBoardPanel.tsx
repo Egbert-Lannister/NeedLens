@@ -24,6 +24,21 @@ type AiSummary = {
   recommended_next_steps?: string[];
   mvp_implications?: string[];
   summary?: string;
+  worth_score?: WorthScoreView;
+};
+
+type WorthScoreView = {
+  score: number;
+  grade: "STRONG_GO" | "WEAK_GO" | "WAIT" | "NO_GO";
+  caps_applied?: string[];
+  breakdown?: Array<{
+    key: string;
+    points: number;
+    max: number;
+    note: string;
+  }>;
+  one_liner?: string;
+  decision?: string;
 };
 
 type BiasWarning = {
@@ -38,6 +53,14 @@ type EvidenceBoard = {
   next_steps: string[];
   ai_summary?: AiSummary | null;
   bias_warnings?: BiasWarning[];
+  worth_score?: WorthScoreView | null;
+  action_plan?: {
+    markdown?: string;
+    grade?: string;
+    score?: number;
+    allows_prd?: boolean;
+    allows_prompt?: boolean;
+  } | null;
   workarounds?: {
     count: number;
     items: string[];
@@ -92,6 +115,29 @@ function signalRoleLabel(signal: EvidenceSignal, t: (key: string) => string) {
   }
   if (signal.type === "survey") return t("evidenceBoard.signalRole.survey");
   return null;
+}
+
+function gradeClass(grade: WorthScoreView["grade"]) {
+  if (grade === "STRONG_GO") return "bg-teal-50 text-teal-900 border-teal-200";
+  if (grade === "WEAK_GO") return "bg-sky-50 text-sky-900 border-sky-200";
+  if (grade === "WAIT") return "bg-amber-50 text-amber-950 border-amber-200";
+  return "bg-stone-100 text-stone-800 border-stone-200";
+}
+
+function gradeLabel(grade: WorthScoreView["grade"], t: (key: string) => string) {
+  if (grade === "STRONG_GO") return t("evidenceBoard.worthGrade.strongGo");
+  if (grade === "WEAK_GO") return t("evidenceBoard.worthGrade.weakGo");
+  if (grade === "WAIT") return t("evidenceBoard.worthGrade.wait");
+  return t("evidenceBoard.worthGrade.noGo");
+}
+
+function breakdownLabel(key: string, t: (key: string) => string) {
+  if (key === "coverage") return t("evidenceBoard.worthBreakdown.coverage");
+  if (key === "volume") return t("evidenceBoard.worthBreakdown.volume");
+  if (key === "demand") return t("evidenceBoard.worthBreakdown.demand");
+  if (key === "corroboration") return t("evidenceBoard.worthBreakdown.corroboration");
+  if (key === "penalties") return t("evidenceBoard.worthBreakdown.penalties");
+  return key;
 }
 
 function biasCopy(id: string, t: (key: string) => string) {
@@ -155,7 +201,16 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
       setMessage(data.error ?? t("evidenceBoard.summaryFailed"));
       return;
     }
-    setBoard((prev) => (prev ? { ...prev, ai_summary: data.summary } : prev));
+    setBoard((prev) =>
+      prev
+        ? {
+            ...prev,
+            ai_summary: data.summary,
+            worth_score: data.worth_score ?? data.summary?.worth_score ?? prev.worth_score,
+            action_plan: data.action_plan ?? prev.action_plan,
+          }
+        : prev
+    );
     setMessage(t("evidenceBoard.summaryGenerated"));
   }
 
@@ -176,11 +231,78 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
   const biasWarnings = board.bias_warnings ?? [];
   const workarounds = board.workarounds;
   const githubSignal = board.signals.find((s) => s.type === "github_issues");
+  const worth =
+    board.worth_score ??
+    board.ai_summary?.worth_score ??
+    null;
 
   return (
     <div className="space-y-4">
       {message && (
         <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">{message}</p>
+      )}
+
+      {worth && (
+        <section
+          className={`rounded-xl border px-4 py-4 ${gradeClass(worth.grade)}`}
+        >
+          <p className="text-xs font-semibold uppercase tracking-wide opacity-80">
+            {t("evidenceBoard.worthScoreTitle")}
+          </p>
+          <div className="mt-2 flex flex-wrap items-end gap-4">
+            <p className="text-4xl font-bold tabular-nums">
+              {worth.score}
+              <span className="text-lg font-semibold opacity-70">/100</span>
+            </p>
+            <div>
+              <p className="text-sm font-semibold">{gradeLabel(worth.grade, t)}</p>
+              <p className="mt-1 text-sm opacity-90">
+                {worth.one_liner || t(`evidenceBoard.worthOneLiner.${worth.grade}`)}
+              </p>
+            </div>
+          </div>
+          {worth.breakdown && worth.breakdown.length > 0 && (
+            <details className="mt-3">
+              <summary className="cursor-pointer text-xs font-medium">
+                {t("evidenceBoard.worthBreakdownTitle")}
+              </summary>
+              <ul className="mt-2 space-y-1 text-xs opacity-90">
+                {worth.breakdown.map((item) => (
+                  <li key={item.key}>
+                    <span className="font-medium">
+                      {breakdownLabel(item.key, t)}: {item.points}
+                      {item.max > 0 ? `/${item.max}` : ""}
+                    </span>
+                    <span className="opacity-80"> — {item.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
+
+      {board.action_plan?.markdown && (
+        <section className="card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-semibold">{t("evidenceBoard.actionPlanTitle")}</h3>
+            <button
+              type="button"
+              className="btn btn-secondary text-xs"
+              onClick={() => {
+                void navigator.clipboard.writeText(
+                  String(board.action_plan?.markdown ?? "")
+                );
+                setMessage(t("evidenceBoard.actionPlanCopied"));
+              }}
+            >
+              {t("common.copy")}
+            </button>
+          </div>
+          <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-stone-50 p-3 text-xs text-stone-800">
+            {board.action_plan.markdown}
+          </pre>
+        </section>
       )}
 
       {biasWarnings.length > 0 && (

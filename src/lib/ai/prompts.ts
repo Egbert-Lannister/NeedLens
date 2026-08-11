@@ -184,9 +184,15 @@ export function prdUserPrompt(
   analysis: unknown,
   mvpFeatures: unknown,
   signalContext?: unknown,
-  options?: { hasSurveyAnalysis?: boolean }
+  options?: {
+    hasSurveyAnalysis?: boolean;
+    worthGrade?: string;
+    actionPlanMarkdown?: string;
+  }
 ) {
   const hasSurveyAnalysis = options?.hasSurveyAnalysis !== false;
+  const worthGrade = options?.worthGrade ?? "WEAK_GO";
+  const actionPlan = options?.actionPlanMarkdown?.trim();
   return `Generate a PRD in Markdown for:
 
 Product: ${project.title}
@@ -195,8 +201,13 @@ Analysis: ${JSON.stringify(analysis)}
 MVP priorities: ${JSON.stringify(mvpFeatures)}
 Additional demand signals: ${signalContext ? JSON.stringify(signalContext) : "None"}
 Has survey analysis: ${hasSurveyAnalysis ? "yes" : "no"}
+Worth grade: ${worthGrade}
+${actionPlan ? `Action plan (authoritative for this-week scope):\n${actionPlan}` : ""}
 
 Requirements:
+- Cite the Worth grade (${worthGrade}) near the top (Verdict section).
+- At most 3 must-have features. Prefer the Action plan MVP slice / this-week steps when provided.
+- Include an "Explicitly out of scope" / "NOT doing" section that mirrors the action plan.
 - Decide MVP scope using survey feedback, public pain signals, and search demand clues when available.
 - Search demand signals are preliminary market clues only — do not treat them as proof of payment intent.
 - Do not put low_priority_noise or vague search keywords into the MVP scope.
@@ -204,6 +215,7 @@ Requirements:
 - High-intent search keywords may inform landing page or content marketing suggestions, not core MVP features by default.
 - If extracted URL content looks like marketing copy, do not treat it as user pain evidence.
 - GitHub issues are developer/user feedback clues, not proof of broad market demand.
+${worthGrade === "WEAK_GO" ? `- WEAK_GO mode: keep PRD validation-oriented and extremely narrow; prefer a one-week experiment over a product launch.` : ""}
 
 GitHub multi-repo attribution (mandatory when github_repos_summary exists):
 - Use github_repos_summary.attribution_line verbatim for total counts
@@ -243,7 +255,7 @@ ${hasSurveyAnalysis ? "" : `NO SURVEY ANALYSIS MODE (mandatory disclosure):
 - Explain why key MVP features are included and why deferred features are excluded.
 - If the product already has questionnaire, evidence board, discovery, PRD, and prompt capabilities, treat this as an incremental roadmap — do not rewrite the PRD as if nothing exists.
 
-Include: background, target users, core problem, evidence summary, MVP goals, user stories, scope, pages, flows, data model suggestions, non-functional requirements, out of scope, acceptance criteria, future iterations.`;
+Include: verdict (worth grade), background, target users, core problem, evidence summary, MVP goals (≤3 must-haves), user stories, scope, explicitly out of scope, pages, flows, data model suggestions, non-functional requirements, acceptance criteria, future iterations.`;
 }
 
 export function codingPromptUserPrompt(
@@ -255,7 +267,7 @@ export function codingPromptUserPrompt(
     existingFileTree?: string;
   }
 ) {
-  const developmentMode = options?.developmentMode ?? "patch_existing";
+  const developmentMode = options?.developmentMode ?? "greenfield";
   const fileTree = options?.existingFileTree ?? "(file tree not provided — use find existing equivalent strategy)";
 
   return `Convert this PRD into a Cursor/Claude Code development prompt (Markdown).

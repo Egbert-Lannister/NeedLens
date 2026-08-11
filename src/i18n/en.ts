@@ -151,7 +151,7 @@ const en = {
   agent: {
     title: "Validation Agent",
     description:
-      "Run a bounded, resumable evidence workflow. The Agent pauses before PRD generation for your approval.",
+      "Run a bounded, resumable evidence workflow. After approval, the Agent writes an action plan and only generates PRD/prompt when the worth grade allows it.",
     serverAdvanceHint:
       "Server queue: with CRON_SECRET configured, runs continue even if you close this tab. Reopen the project to approve evidence when ready.",
     defaultObjective: "Validate demand for {{title}}",
@@ -175,15 +175,31 @@ const en = {
     noSteps: "No tool steps have run yet.",
     approvalTitle: "Evidence approval required",
     approvalDescription:
-      "Review the recommendation, evidence, risks, and Evidence Board before allowing PRD and coding-prompt generation.",
+      "Review the worth score and Evidence Board. Approving generates an action plan first; PRD/prompt follow only for GO grades.",
     weakEvidenceContinue:
       "Recommendation is COLLECT_MORE_EVIDENCE. Approving means you explicitly continue with weak or empty evidence.",
     approve: "Approve and generate outputs",
     approveWeak: "Continue with weak evidence",
+    approveWait: "Approve and generate evidence plan",
+    approveWeakGo: "Approve and generate narrow MVP PRD",
+    approveStrongGo: "Approve and generate PRD + coding prompt",
     reject: "Reject and keep evidence",
+    developmentMode: "Development mode (for coding prompt)",
+    modeGreenfield: "Greenfield — new project",
+    modePatchExisting: "Patch existing — modify this codebase",
+    developmentModeHint:
+      "Defaults to greenfield unless this looks like a maintainer / open-source tool scenario.",
+    actionPlanTitle: "Action plan (plan.md)",
+    actionPlanCopied: "Action plan copied.",
     completedTitle: "Validation run complete",
     completedDesc:
-      "The evidence summary, PRD, and patch_existing coding prompt have been saved to this project.",
+      "Outputs were saved according to the worth-building grade.",
+    completedDescWait:
+      "Only an evidence / next-steps action plan was saved — no build PRD yet.",
+    completedDescWeakGo:
+      "Action plan + narrow MVP PRD were saved. Generate a coding prompt from the Prompt tab if you want to continue.",
+    completedDescStrong:
+      "Action plan, narrow MVP PRD, and coding prompt were saved to this project.",
   },
   workspace: {
     loading: "Loading project…",
@@ -235,6 +251,7 @@ const en = {
     copyReport: "Copy report",
     downloadReportMd: "Download Markdown",
     generatePrd: "Generate PRD",
+    generateNarrowPrd: "Generate narrow MVP PRD",
     generatingPrd: "Generating…",
     copyPrd: "Copy PRD",
     downloadPrdMd: "Download Markdown",
@@ -251,6 +268,19 @@ const en = {
     downloadedMd: "Downloaded Markdown",
     importedRows: "Imported {{count}} rows",
     requestFailed: "Request failed",
+    seeActionPlan: "See the Action plan above (or Evidence Board).",
+    buildBlockedSeePlan:
+      "Build PRD/prompt is blocked for this worth grade — follow the action plan first.",
+    actionPlanTitle: "Action plan (plan.md)",
+    prdGateHint:
+      "WAIT / NO_GO grades cannot generate a build PRD — use the action plan to collect evidence first.",
+    promptGateHint:
+      "Coding prompts require WEAK_GO+ and an existing PRD. STRONG_GO agent runs generate prompts automatically.",
+    developmentMode: "Development mode",
+    modeGreenfield: "Greenfield — new project",
+    modePatchExisting: "Patch existing — modify this codebase",
+    developmentModeHint:
+      "Default is greenfield. Choose patch_existing only when editing an existing app.",
     multiSignalPrdHint:
       "Will combine survey feedback, public pain signals, and search demand clues when generating the PRD.",
     multiSignalPromptHint:
@@ -454,6 +484,29 @@ const en = {
     alternativeSignals: "Alternative signals",
     existingWorkarounds: "Existing workarounds",
     noWorkaroundsDetected: "None detected yet — extract alternatives or document how users cope today.",
+    worthScoreTitle: "Worth building score",
+    worthBreakdownTitle: "Score breakdown",
+    worthGrade: {
+      strongGo: "Strong go — narrow MVP is justified",
+      weakGo: "Cautious go — keep scope tight",
+      wait: "Wait — collect more evidence first",
+      noGo: "No go yet — evidence too weak",
+    },
+    worthOneLiner: {
+      STRONG_GO: "Evidence supports a narrow build, subject to reviewing risks.",
+      WEAK_GO: "Directional support only — ship a tight MVP or keep validating.",
+      WAIT: "Not enough independent evidence for a build decision.",
+      NO_GO: "Do not build yet; import stronger signals first.",
+    },
+    worthBreakdown: {
+      coverage: "Evidence coverage",
+      volume: "Direct evidence volume",
+      demand: "Demand strength",
+      corroboration: "Cross-signal corroboration",
+      penalties: "Penalties",
+    },
+    actionPlanTitle: "Action plan (plan.md)",
+    actionPlanCopied: "Action plan copied.",
     bias: {
       title: "Evidence caveats (read before trusting high demand)",
       emptyEvidence:
