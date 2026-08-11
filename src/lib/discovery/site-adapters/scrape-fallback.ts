@@ -3,6 +3,8 @@
  * These are NOT high-volume crawlers — adapters must fail loudly when blocked.
  */
 
+import { assertSafePublicHttpUrl } from "@/lib/discovery/url-safety";
+
 export const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
 
@@ -26,6 +28,7 @@ export async function fetchHtmlPage(
     userAgent?: string;
   }
 ): Promise<FetchedPage> {
+  assertSafePublicHttpUrl(url);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), opts?.timeoutMs ?? 20_000);
   try {

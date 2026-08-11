@@ -25,22 +25,27 @@ const zh = {
   settings: {
     title: "API Key 设置",
     subtitle:
-      "市场搜索与 URL 抽取已内置（DuckDuckGo / 本地抽取）；只需自备 LLM Key。Tavily / Firecrawl 为可选增强。",
+      "推荐：LLM Key + 可选 GitHub Token。搜索/抽页已内置（DuckDuckGo / 本地 HTML）。知乎 OpenAPI 使用服务器环境变量 ZHIHU_ACCESS_SECRET，不在本页填写。",
     storageWarning:
-      "Key 会保存在本 Need2Code 服务器上的你的账号下，可随时清空。请勿填入无法轮换的生产密钥。",
+      "配置 CREDENTIALS_ENCRYPTION_KEY 后，密钥会加密落库。可随时清空。请勿填入无法轮换的生产密钥。",
+    recommendedStack:
+      "试用建议：先填 LLM（必需）→ 再填 GitHub Token（推荐）→ 通常不必填 Tavily/Firecrawl（除非主机强制启用）。",
+    serverEnvNote:
+      "主机侧密钥（知乎 Access Secret、Product Hunt、邀请码）在服务器 .env，不在本页。",
     llmSection: "LLM（AI 功能必需）",
     provider: "提供商",
     llmKey: "API Key",
     baseUrl: "Base URL（可选）",
     model: "模型（可选）",
+    githubSection: "GitHub Token（推荐）",
+    githubHint: "提高 Issues 导入限额与 Agent 仓库搜索。可用带 public repo 读权限的 classic PAT。",
+    advancedOverrides: "高级覆盖（一般留空）",
     tavilySection: "Tavily（可选，覆盖默认搜索）",
     tavilyOptionalHint:
       "默认使用内置 DuckDuckGo / SearXNG。仅当服务器设置 WEB_SEARCH_PROVIDER=tavily 时才会使用此 Key。",
     firecrawlSection: "Firecrawl（可选，覆盖默认抽取）",
     firecrawlOptionalHint:
       "默认使用内置 HTML 抽取 / Crawl4AI。仅当服务器设置 WEB_SCRAPE_PROVIDER=firecrawl 时才会使用此 Key。",
-    githubSection: "GitHub Token（可选）",
-    githubHint: "提高 Issues 导入限额。可用带 public repo 读权限的 classic PAT。",
     pasteKey: "粘贴新 Key 以保存",
     configuredAs: "已保存：",
     clearLlm: "清除 LLM Key",
@@ -83,6 +88,9 @@ const zh = {
     password: "密码",
     name: "昵称",
     passwordHint: "密码（至少 6 位）",
+    passwordHintStrong: "密码（至少 10 位，需含字母和数字）",
+    inviteCode: "邀请码",
+    inviteCodeHint: "主机配置了 SIGNUP_INVITE_CODE 时必填",
     signIn: "登录",
     signingIn: "登录中…",
     signUp: "注册",
@@ -164,7 +172,10 @@ const zh = {
     approvalTitle: "需要审批证据",
     approvalDescription:
       "请检查建议、主要证据、风险和 Evidence Board，再决定是否允许生成 PRD 与编码 Prompt。",
+    weakEvidenceContinue:
+      "当前建议为 COLLECT_MORE_EVIDENCE。若仍点批准，表示你明确选择「弱证据继续」。",
     approve: "批准并生成产物",
+    approveWeak: "弱证据继续",
     reject: "拒绝并保留证据",
     completedTitle: "自动验证已完成",
     completedDesc:
@@ -258,7 +269,48 @@ const zh = {
     },
     sourcesTitle: "候选来源",
     sourcesHint:
-      "使用内置搜索查找竞品与讨论。抽取时会对 SO / Reddit / PH / App Store / Play / X / LinkedIn 尝试结构化导入（后两者常需登录或会被拦），其它链接走通用抽页。",
+      "试用优先 GitHub、Stack Overflow、App Store。Reddit / LinkedIn / G2 / 小红书等难站易失败——请用粘贴/CSV，或查看下方能力矩阵。",
+    capabilityTitle: "数据源能力（试用）",
+    capabilityHint:
+      "诚实默认：能自动的自动；不能的用粘贴。中间档需主机配置环境变量。",
+    capabilityRecommended: "推荐",
+    capabilityNeedsConfig: "需主机配置",
+    capabilityPasteOnly: "请用粘贴 / CSV",
+    capabilitySources: {
+      github: "GitHub Issues",
+      stackoverflow: "Stack Overflow",
+      appstore: "App Store",
+      producthunt: "Product Hunt",
+      zhihu: "知乎",
+      googleplay: "Google Play",
+      chromestore: "Chrome 应用商店",
+      indiehackers: "Indie Hackers",
+      reddit: "Reddit",
+      linkedin: "LinkedIn",
+      g2: "G2",
+      capterra: "Capterra",
+      xiaohongshu: "小红书",
+      twitter: "X / Twitter",
+    },
+    capabilityNotes: {
+      github: "官方 API，默认主路径",
+      stackoverflow: "Stack Exchange API",
+      appstore: "iTunes RSS",
+      producthunt: "需要 PRODUCTHUNT_TOKEN",
+      zhihu: "需要 ZHIHU_ACCESS_SECRET（官方 OpenAPI）",
+      googleplay: "需要可达 Google / GOOGLE_PLAY_PROXY",
+      chromestore: "浏览器 sidecar 更稳",
+      indiehackers: "HTML，通常可用",
+      reddit: ".json 常不可达；请粘贴正文",
+      linkedin: "登录墙；仅粘贴",
+      g2: "Cloudflare；粘贴评论",
+      capterra: "Cloudflare；粘贴评论",
+      xiaohongshu: "Cookie + sidecar；不适合公网试用",
+      twitter: "镜像不稳；需要时粘贴",
+    },
+    extractFailuresTitle: "本次抽取失败明细",
+    githubEmptyImportWarning:
+      "导入了 0 条 Issue/评论——不要当作强需求证据。换仓库或手动粘贴信号。",
     searchSources: "搜索候选来源",
     searchingSources: "搜索中…",
     sourcesFound: "找到 {{count}} 个候选来源。",
@@ -388,6 +440,18 @@ const zh = {
     extractedContent: "URL 正文抽取",
     githubIssues: "GitHub Issues",
     alternativeSignals: "替代方案信号",
+    existingWorkarounds: "现有替代方案（Workarounds）",
+    noWorkaroundsDetected: "尚未检出 — 请先提取替代方案，或手动记录用户当前怎么解决。",
+    bias: {
+      title: "证据偏差提示（在相信「高需求」前必读）",
+      emptyEvidence:
+        "证据仍为空或过薄。在导入真实信号前，不要把需求强度当作「高」。",
+      singleRepo:
+        "单仓库偏差：结论可能只反映一个项目的用户或积压问题。请再导入一个可比仓库。",
+      noAlternatives:
+        "尚未检出替代方案信号。即使为 0，也应保留「现有替代方案」可见。",
+      addAnotherRepo: "下一步：打开「市场信号发现」，再导入一个 GitHub 仓库（或粘贴竞品工作流）。",
+    },
     qualityHint: {
       searchDemand: "搜索需求是初步市场线索，不等于付费意愿。",
       extractedContent:

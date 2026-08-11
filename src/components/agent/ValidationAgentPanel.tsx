@@ -289,6 +289,11 @@ export function ValidationAgentPanel({
             <div className="rounded-lg bg-white p-3 text-sm">
               <p className="font-semibold">{recommendation.decision}</p>
               <p className="mt-1 text-stone-600">{recommendation.rationale}</p>
+              {recommendation.decision === "COLLECT_MORE_EVIDENCE" && (
+                <p className="mt-2 rounded-md bg-amber-100 px-2 py-1 text-xs text-amber-950">
+                  {t("agent.weakEvidenceContinue")}
+                </p>
+              )}
             </div>
           )}
           {summary?.summary && (
@@ -301,7 +306,9 @@ export function ValidationAgentPanel({
               disabled={busy}
               onClick={() => decide(true)}
             >
-              {t("agent.approve")}
+              {recommendation?.decision === "COLLECT_MORE_EVIDENCE"
+                ? t("agent.approveWeak")
+                : t("agent.approve")}
             </button>
             <button
               type="button"

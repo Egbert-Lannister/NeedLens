@@ -25,23 +25,28 @@ const en = {
   settings: {
     title: "API keys",
     subtitle:
-      "Market search and URL extract are built in (DuckDuckGo / local scrape). You only need an LLM key. Tavily / Firecrawl remain optional upgrades.",
+      "Recommended: LLM key + optional GitHub token. Search/scrape are built-in (DuckDuckGo / local HTML). Zhihu OpenAPI uses server env ZHIHU_ACCESS_SECRET — not this form.",
     storageWarning:
-      "Keys are stored on this Need2Code server for your account only. Clear them anytime. Do not use production keys you cannot rotate.",
+      "Keys are encrypted at rest when CREDENTIALS_ENCRYPTION_KEY is set. Clear them anytime. Do not use production keys you cannot rotate.",
+    recommendedStack:
+      "Trial stack: LLM (required) → GitHub token (recommended) → leave Tavily/Firecrawl empty unless the host forced those providers.",
+    serverEnvNote:
+      "Host-only secrets (Zhihu Access Secret, Product Hunt, invite code) live in server .env — not in this page.",
     llmSection: "LLM (required for AI features)",
     provider: "Provider",
     llmKey: "API key",
     baseUrl: "Base URL (optional)",
     model: "Model (optional)",
+    githubSection: "GitHub token (recommended)",
+    githubHint:
+      "Improves Issues import rate limits and Agent repo search. Classic PAT with public_repo read access.",
+    advancedOverrides: "Advanced overrides (usually leave empty)",
     tavilySection: "Tavily (optional search override)",
     tavilyOptionalHint:
       "Default is built-in DuckDuckGo / SearXNG. This key is only used when the server sets WEB_SEARCH_PROVIDER=tavily.",
     firecrawlSection: "Firecrawl (optional scrape override)",
     firecrawlOptionalHint:
       "Default is built-in HTML scrape / Crawl4AI. This key is only used when the server sets WEB_SCRAPE_PROVIDER=firecrawl.",
-    githubSection: "GitHub token (optional)",
-    githubHint:
-      "Improves Issues import rate limits. Create a classic PAT with public_repo read access.",
     pasteKey: "Paste a new key to save",
     configuredAs: "Saved:",
     clearLlm: "Clear LLM key",
@@ -85,6 +90,9 @@ const en = {
     password: "Password",
     name: "Name",
     passwordHint: "Password (min 6)",
+    passwordHintStrong: "Password (min 10, letter + number)",
+    inviteCode: "Invite code",
+    inviteCodeHint: "Required when the host sets SIGNUP_INVITE_CODE",
     signIn: "Sign in",
     signingIn: "Signing in…",
     signUp: "Sign up",
@@ -166,7 +174,10 @@ const en = {
     approvalTitle: "Evidence approval required",
     approvalDescription:
       "Review the recommendation, evidence, risks, and Evidence Board before allowing PRD and coding-prompt generation.",
+    weakEvidenceContinue:
+      "Recommendation is COLLECT_MORE_EVIDENCE. Approving means you explicitly continue with weak or empty evidence.",
     approve: "Approve and generate outputs",
+    approveWeak: "Continue with weak evidence",
     reject: "Reject and keep evidence",
     completedTitle: "Validation run complete",
     completedDesc:
@@ -262,7 +273,48 @@ const en = {
     },
     sourcesTitle: "Candidate sources",
     sourcesHint:
-      "Search for competitors and discussions. Extraction tries structured adapters for SO / Reddit / PH / App Store / Play / X / LinkedIn (X/LinkedIn often need login or get blocked); other URLs use generic scrape.",
+      "Prefer GitHub, Stack Overflow, and App Store for free-trial validation. Hard sites (Reddit, LinkedIn, G2, Xiaohongshu, …) often fail — use paste/CSV or see the capability matrix below.",
+    capabilityTitle: "Source capability (trial)",
+    capabilityHint:
+      "Honest defaults: automate what works; paste what does not. Host env vars unlock the middle tier.",
+    capabilityRecommended: "Recommended",
+    capabilityNeedsConfig: "Needs host config",
+    capabilityPasteOnly: "Paste / CSV instead",
+    capabilitySources: {
+      github: "GitHub Issues",
+      stackoverflow: "Stack Overflow",
+      appstore: "App Store",
+      producthunt: "Product Hunt",
+      zhihu: "Zhihu",
+      googleplay: "Google Play",
+      chromestore: "Chrome Web Store",
+      indiehackers: "Indie Hackers",
+      reddit: "Reddit",
+      linkedin: "LinkedIn",
+      g2: "G2",
+      capterra: "Capterra",
+      xiaohongshu: "Xiaohongshu",
+      twitter: "X / Twitter",
+    },
+    capabilityNotes: {
+      github: "Official API; best default wedge",
+      stackoverflow: "Stack Exchange API",
+      appstore: "iTunes RSS",
+      producthunt: "Needs PRODUCTHUNT_TOKEN",
+      zhihu: "Needs ZHIHU_ACCESS_SECRET (official OpenAPI)",
+      googleplay: "Needs Google reachability / GOOGLE_PLAY_PROXY",
+      chromestore: "Browser sidecar helps",
+      indiehackers: "HTML; usually ok",
+      reddit: ".json often blocked; paste thread text",
+      linkedin: "Login wall; paste only",
+      g2: "Cloudflare; paste reviews",
+      capterra: "Cloudflare; paste reviews",
+      xiaohongshu: "Cookie + sidecar; not for public trial",
+      twitter: "Mirrors fragile; paste if needed",
+    },
+    extractFailuresTitle: "Extraction failures (this run)",
+    githubEmptyImportWarning:
+      "0 issues/comments imported — do not treat this as strong demand. Try another repo or paste signals.",
     searchSources: "Search candidate sources",
     searchingSources: "Searching…",
     sourcesFound: "Found {{count}} candidate sources.",
@@ -396,6 +448,18 @@ const en = {
     extractedContent: "Extracted URL content",
     githubIssues: "GitHub issues",
     alternativeSignals: "Alternative signals",
+    existingWorkarounds: "Existing workarounds",
+    noWorkaroundsDetected: "None detected yet — extract alternatives or document how users cope today.",
+    bias: {
+      title: "Evidence caveats (read before trusting high demand)",
+      emptyEvidence:
+        "Evidence is still empty or too thin. Do not treat demand strength as high until you import real signals.",
+      singleRepo:
+        "Single-repository bias: conclusions may reflect one project's users or backlog. Import a second comparable repo.",
+      noAlternatives:
+        "No workaround / alternative signals yet. Existing alternatives should stay visible even when empty.",
+      addAnotherRepo: "Next: open Discovery and import another GitHub repo (or paste competitor workflows).",
+    },
     qualityHint: {
       searchDemand:
         "Search demand is an early market clue — it does not equal willingness to pay.",

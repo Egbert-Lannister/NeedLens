@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  clampEvidenceDemandStrength,
   decideEvidenceOutcome,
   discoverGithubRepoUrls,
   selectAgentSources,
@@ -169,6 +170,46 @@ describe("Validation Agent policy", () => {
 
     expect(outcome.decision).toBe("COLLECT_MORE_EVIDENCE");
     expect(outcome.rationale).toContain("one repository");
+  });
+
+  it("flags empty evidence runs instead of allowing build", () => {
+    const outcome = decideEvidenceOutcome(
+      {
+        demand_strength: "high",
+        main_evidence: [],
+        risks: [],
+        conflicts: [],
+        recommended_next_steps: [],
+        mvp_implications: [],
+        summary: "Model overclaimed.",
+      },
+      {
+        survey_responses: 0,
+        public_comments: 0,
+        search_signals: 0,
+        extracted_pages: 0,
+        github_repos: 0,
+        github_records: 0,
+        alternatives: 0,
+      }
+    );
+
+    expect(outcome.decision).toBe("COLLECT_MORE_EVIDENCE");
+    expect(outcome.rationale.toLowerCase()).toContain("empty");
+  });
+
+  it("clamps high demand when direct evidence is thin", () => {
+    expect(
+      clampEvidenceDemandStrength("high", {
+        survey_responses: 0,
+        public_comments: 0,
+        search_signals: 2,
+        extracted_pages: 1,
+        github_repos: 0,
+        github_records: 1,
+        alternatives: 0,
+      })
+    ).toBe("medium");
   });
 
   it("allows a bounded build recommendation with multiple strong signals", () => {

@@ -13,6 +13,7 @@ export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +24,12 @@ export default function SignupPage() {
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+        invite_code: inviteCode,
+      }),
     });
     const data = await res.json();
     if (!res.ok) {
@@ -61,15 +67,25 @@ export default function SignupPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium">{t("auth.passwordHint")}</label>
+              <label className="text-sm font-medium">{t("auth.passwordHintStrong")}</label>
               <input
                 className="input mt-1"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={10}
               />
+            </div>
+            <div>
+              <label className="text-sm font-medium">{t("auth.inviteCode")}</label>
+              <input
+                className="input mt-1"
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                autoComplete="off"
+              />
+              <p className="mt-1 text-xs text-stone-500">{t("auth.inviteCodeHint")}</p>
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
             <button type="submit" className="btn btn-primary w-full" disabled={loading}>

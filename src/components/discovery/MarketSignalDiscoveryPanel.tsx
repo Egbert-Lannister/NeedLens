@@ -8,6 +8,10 @@ import type {
   AlternativeSignalAnalysis,
 } from "@/lib/discovery/discovery-types";
 import { EMPTY_KEYWORD_GROUPS } from "@/lib/discovery/discovery-types";
+import {
+  SOURCE_CAPABILITIES,
+  type SourceCapabilityTier,
+} from "@/lib/discovery/source-capability";
 
 type ProjectSummary = {
   title: string;
@@ -109,6 +113,9 @@ export function MarketSignalDiscoveryPanel({
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState("");
   const [messageKind, setMessageKind] = useState<"info" | "error">("info");
+  const [extractFailures, setExtractFailures] = useState<
+    { url?: string; reason?: string }[]
+  >([]);
 
   const showMessage = useCallback((text: string, kind: "info" | "error" = "info") => {
     setMessage(text);
@@ -371,11 +378,14 @@ export function MarketSignalDiscoveryPanel({
       return;
     }
     await loadDiscovery();
-    const failedCount = Array.isArray(data.failed) ? data.failed.length : 0;
+    const failedList = Array.isArray(data.failed) ? data.failed : [];
+    setExtractFailures(failedList);
+    const failedCount = failedList.length;
     const skippedCount = Number(data.skipped ?? 0);
+    const extractedCount = Number(data.extracted ?? 0);
     const parts = [
       t("discovery.extractionComplete", {
-        extracted: String(data.extracted ?? 0),
+        extracted: String(extractedCount),
         skipped: String(skippedCount),
         failed: String(failedCount),
       }),
@@ -390,9 +400,12 @@ export function MarketSignalDiscoveryPanel({
       parts.push(data.analysis.warning);
     }
     if (failedCount > 0) {
-      const details = data.failed
+      const details = failedList
         .slice(0, 2)
-        .map((item: { reason?: string }) => item.reason ?? t("discovery.extractionFailed"))
+        .map(
+          (item: { reason?: string }) =>
+            item.reason ?? t("discovery.extractionFailed")
+        )
         .join("; ");
       parts.push(
         t("discovery.extractionPartialFailure", {
@@ -401,7 +414,9 @@ export function MarketSignalDiscoveryPanel({
         })
       );
     }
-    showMessage(parts.join(" · "));
+    const kind: "info" | "error" =
+      extractedCount === 0 && failedCount > 0 ? "error" : "info";
+    showMessage(parts.join(" · "), kind);
   }
 
   async function importGitHubIssues() {
@@ -471,6 +486,9 @@ export function MarketSignalDiscoveryPanel({
         t("discovery.githubPartialFailure", { count: String(failedImports) })
       );
     }
+    if (data.empty_import || (data.issues_imported ?? 0) + (data.comments_imported ?? 0) === 0) {
+      parts.push(data.warning ?? t("discovery.githubEmptyImportWarning"));
+    }
     if (data.analysis?.status === "success") {
       parts.push(t("discovery.githubAnalysisSuccess"));
     } else if (data.analysis?.status === "failed") {
@@ -478,7 +496,12 @@ export function MarketSignalDiscoveryPanel({
     } else if (data.analysis?.status === "skipped" && data.analysis.warning) {
       parts.push(data.analysis.warning);
     }
-    showMessage(parts.join(" · "));
+    const kind: "info" | "error" =
+      data.empty_import ||
+      (data.issues_imported ?? 0) + (data.comments_imported ?? 0) === 0
+        ? "error"
+        : "info";
+    showMessage(parts.join(" · "), kind);
   }
 
   async function extractAlternatives() {
@@ -641,6 +664,63 @@ export function MarketSignalDiscoveryPanel({
           </p>
         )}
       </section>
+
+      <section className="card space-y-3">
+        <div>
+          <h3 className="font-semibold">{t("discovery.capabilityTitle")}</h3>
+          <p className="text-sm text-stone-500">{t("discovery.capabilityHint")}</p>
+        </div>
+        {(
+          [
+            ["recommended", "capabilityRecommended"],
+            ["needs_config", "capabilityNeedsConfig"],
+            ["paste_only", "capabilityPasteOnly"],
+          ] as const
+        ).map(([tier, titleKey]) => {
+          const items = SOURCE_CAPABILITIES.filter(
+            (s) => s.tier === (tier as SourceCapabilityTier)
+          );
+          return (
+            <div key={tier} className="rounded-lg border border-stone-200 p-3">
+              <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+                {t(`discovery.${titleKey}`)}
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-stone-700">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <span className="font-medium">
+                      {t(`discovery.capabilitySources.${item.id}`)}
+                    </span>
+                    <span className="text-stone-500">
+                      {" — "}
+                      {t(`discovery.capabilityNotes.${item.noteKey}`)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </section>
+
+      {extractFailures.length > 0 && (
+        <section className="card space-y-2 border border-amber-200 bg-amber-50/40">
+          <h3 className="font-semibold text-amber-950">
+            {t("discovery.extractFailuresTitle")}
+          </h3>
+          <ul className="space-y-2 text-sm text-amber-950">
+            {extractFailures.slice(0, 12).map((item, index) => (
+              <li key={`${item.url ?? "fail"}-${index}`} className="break-all">
+                <span className="font-mono text-xs">{item.url || "—"}</span>
+                <br />
+                <span className="text-amber-900">
+                  {item.reason || t("discovery.extractionFailed")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

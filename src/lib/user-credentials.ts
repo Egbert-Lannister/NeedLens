@@ -1,6 +1,12 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
+import {
+  decryptSecret,
+  encryptSecret,
+  isEncryptedSecret,
+  maybeUpgradeSecret,
+} from "@/lib/crypto/credentials";
 
 export type LlmProviderChoice = "auto" | "deepseek" | "openai";
 
@@ -62,15 +68,61 @@ export async function loadUserCredentialFields(
       githubToken: true,
     },
   });
+  // Decrypt at read time; lazily re-encrypt plaintext leftovers when key is set
+  const llmApiKey = decryptSecret(user?.llmApiKey);
+  const tavilyApiKey = decryptSecret(user?.tavilyApiKey);
+  const firecrawlApiKey = decryptSecret(user?.firecrawlApiKey);
+  const githubToken = decryptSecret(user?.githubToken);
+
+  void maybePersistUpgradedSecrets(userId, {
+    llmApiKey: user?.llmApiKey,
+    tavilyApiKey: user?.tavilyApiKey,
+    firecrawlApiKey: user?.firecrawlApiKey,
+    githubToken: user?.githubToken,
+  });
+
   return {
     llmProvider: asProvider(user?.llmProvider),
-    llmApiKey: trimOrNull(user?.llmApiKey),
+    llmApiKey: trimOrNull(llmApiKey),
     llmBaseUrl: trimOrNull(user?.llmBaseUrl),
     llmModel: trimOrNull(user?.llmModel),
-    tavilyApiKey: trimOrNull(user?.tavilyApiKey),
-    firecrawlApiKey: trimOrNull(user?.firecrawlApiKey),
-    githubToken: trimOrNull(user?.githubToken),
+    tavilyApiKey: trimOrNull(tavilyApiKey),
+    firecrawlApiKey: trimOrNull(firecrawlApiKey),
+    githubToken: trimOrNull(githubToken),
   };
+}
+
+async function maybePersistUpgradedSecrets(
+  userId: string,
+  stored: {
+    llmApiKey?: string | null;
+    tavilyApiKey?: string | null;
+    firecrawlApiKey?: string | null;
+    githubToken?: string | null;
+  }
+) {
+  const data: Record<string, string | null> = {};
+  for (const [field, value] of Object.entries(stored) as [
+    keyof typeof stored,
+    string | null | undefined,
+  ][]) {
+    if (!value || isEncryptedSecret(value)) continue;
+    const upgraded = maybeUpgradeSecret(value);
+    if (upgraded && upgraded !== value) {
+      data[field] = upgraded;
+    }
+  }
+  if (Object.keys(data).length === 0) return;
+  try {
+    await prisma.user.update({ where: { id: userId }, data });
+  } catch {
+    // best-effort migration
+  }
+}
+
+/** Encrypt secrets before writing to the database. */
+export function prepareSecretForStorage(plaintext: string | null): string | null {
+  return encryptSecret(plaintext);
 }
 
 export async function resolveCredentials(

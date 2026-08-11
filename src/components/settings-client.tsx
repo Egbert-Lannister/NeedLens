@@ -127,9 +127,13 @@ export function SettingsClient() {
           </Link>
           <h1 className="mt-2 text-2xl font-bold">{t("settings.title")}</h1>
           <p className="mt-2 text-sm text-stone-600">{t("settings.subtitle")}</p>
+          <p className="mt-2 rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-900">
+            {t("settings.recommendedStack")}
+          </p>
           <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
             {t("settings.storageWarning")}
           </p>
+          <p className="mt-2 text-xs text-stone-500">{t("settings.serverEnvNote")}</p>
         </div>
 
         <form onSubmit={onSubmit} className="card space-y-6">
@@ -199,66 +203,6 @@ export function SettingsClient() {
           </section>
 
           <section className="space-y-3 border-t border-stone-100 pt-4">
-            <h2 className="font-semibold">{t("settings.tavilySection")}</h2>
-            <p className="text-xs text-stone-500">{t("settings.tavilyOptionalHint")}</p>
-            <label className="block text-sm">
-              <span className="text-stone-600">Tavily API Key</span>
-              <input
-                className="input mt-1"
-                type="password"
-                autoComplete="off"
-                placeholder={
-                  settings?.tavily_api_key_masked
-                    ? `${t("settings.configuredAs")} ${settings.tavily_api_key_masked}`
-                    : t("settings.pasteKey")
-                }
-                value={tavilyApiKey}
-                onChange={(e) => setTavilyApiKey(e.target.value)}
-              />
-            </label>
-            {settings?.tavily_configured ? (
-              <button
-                type="button"
-                className="text-xs text-red-600 hover:underline"
-                onClick={() => clearKey("clear_tavily_api_key")}
-                disabled={busy}
-              >
-                {t("settings.clearTavily")}
-              </button>
-            ) : null}
-          </section>
-
-          <section className="space-y-3 border-t border-stone-100 pt-4">
-            <h2 className="font-semibold">{t("settings.firecrawlSection")}</h2>
-            <p className="text-xs text-stone-500">{t("settings.firecrawlOptionalHint")}</p>
-            <label className="block text-sm">
-              <span className="text-stone-600">Firecrawl API Key</span>
-              <input
-                className="input mt-1"
-                type="password"
-                autoComplete="off"
-                placeholder={
-                  settings?.firecrawl_api_key_masked
-                    ? `${t("settings.configuredAs")} ${settings.firecrawl_api_key_masked}`
-                    : t("settings.pasteKey")
-                }
-                value={firecrawlApiKey}
-                onChange={(e) => setFirecrawlApiKey(e.target.value)}
-              />
-            </label>
-            {settings?.firecrawl_configured ? (
-              <button
-                type="button"
-                className="text-xs text-red-600 hover:underline"
-                onClick={() => clearKey("clear_firecrawl_api_key")}
-                disabled={busy}
-              >
-                {t("settings.clearFirecrawl")}
-              </button>
-            ) : null}
-          </section>
-
-          <section className="space-y-3 border-t border-stone-100 pt-4">
             <h2 className="font-semibold">{t("settings.githubSection")}</h2>
             <p className="text-xs text-stone-500">{t("settings.githubHint")}</p>
             <label className="block text-sm">
@@ -286,6 +230,72 @@ export function SettingsClient() {
                 {t("settings.clearGithub")}
               </button>
             ) : null}
+          </section>
+
+          <section className="space-y-3 border-t border-stone-100 pt-4">
+            <h2 className="font-semibold text-stone-700">
+              {t("settings.advancedOverrides")}
+            </h2>
+            <div className="space-y-3 rounded-lg bg-stone-50 p-3">
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium">{t("settings.tavilySection")}</h3>
+                <p className="text-xs text-stone-500">{t("settings.tavilyOptionalHint")}</p>
+                <label className="block text-sm">
+                  <span className="text-stone-600">Tavily API Key</span>
+                  <input
+                    className="input mt-1"
+                    type="password"
+                    autoComplete="off"
+                    placeholder={
+                      settings?.tavily_api_key_masked
+                        ? `${t("settings.configuredAs")} ${settings.tavily_api_key_masked}`
+                        : t("settings.pasteKey")
+                    }
+                    value={tavilyApiKey}
+                    onChange={(e) => setTavilyApiKey(e.target.value)}
+                  />
+                </label>
+                {settings?.tavily_configured ? (
+                  <button
+                    type="button"
+                    className="text-xs text-red-600 hover:underline"
+                    onClick={() => clearKey("clear_tavily_api_key")}
+                    disabled={busy}
+                  >
+                    {t("settings.clearTavily")}
+                  </button>
+                ) : null}
+              </div>
+              <div className="space-y-2 border-t border-stone-200 pt-3">
+                <h3 className="text-sm font-medium">{t("settings.firecrawlSection")}</h3>
+                <p className="text-xs text-stone-500">{t("settings.firecrawlOptionalHint")}</p>
+                <label className="block text-sm">
+                  <span className="text-stone-600">Firecrawl API Key</span>
+                  <input
+                    className="input mt-1"
+                    type="password"
+                    autoComplete="off"
+                    placeholder={
+                      settings?.firecrawl_api_key_masked
+                        ? `${t("settings.configuredAs")} ${settings.firecrawl_api_key_masked}`
+                        : t("settings.pasteKey")
+                    }
+                    value={firecrawlApiKey}
+                    onChange={(e) => setFirecrawlApiKey(e.target.value)}
+                  />
+                </label>
+                {settings?.firecrawl_configured ? (
+                  <button
+                    type="button"
+                    className="text-xs text-red-600 hover:underline"
+                    onClick={() => clearKey("clear_firecrawl_api_key")}
+                    disabled={busy}
+                  >
+                    {t("settings.clearFirecrawl")}
+                  </button>
+                ) : null}
+              </div>
+            </div>
           </section>
 
           {settings ? (

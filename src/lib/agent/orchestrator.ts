@@ -463,12 +463,26 @@ async function executeStage(input: {
         });
       }
     }
+    const issuesImported = imports.reduce((sum, item) => {
+      if (item.status !== "completed" || !item.result) return sum;
+      const result = item.result as {
+        issues_imported?: number;
+        comments_imported?: number;
+      };
+      return sum + (result.issues_imported ?? 0) + (result.comments_imported ?? 0);
+    }, 0);
+    const emptyImport =
+      imports.every((item) => item.status !== "completed") || issuesImported === 0;
     return {
       repo_urls: repoUrls,
       selected_repos: selected,
       search_queries: searchQueries,
       search_errors: searchErrors,
       searched_count: searchedByUrl.size,
+      empty_import: emptyImport,
+      warning: emptyImport
+        ? "GitHub import produced 0 issues/comments. Do not treat this as strong demand — add another repo or paste signals before approving a high-demand conclusion."
+        : undefined,
       sources: {
         explicit_count: explicit.length,
         web_count: fromWeb.length,

@@ -174,17 +174,51 @@ export function selectGithubReposForDemand(input: {
   return picked.slice(0, maxRepos);
 }
 
+export type EvidenceCountSnapshot = {
+  survey_responses: number;
+  public_comments: number;
+  search_signals: number;
+  extracted_pages: number;
+  github_repos: number;
+  github_records: number;
+  alternatives: number;
+};
+
+/** Direct user/issue volume used to gate overconfident demand_strength. */
+export function directEvidenceVolume(counts: EvidenceCountSnapshot) {
+  return (
+    counts.survey_responses + counts.public_comments + counts.github_records
+  );
+}
+
+/**
+ * Prevent empty / thin evidence from being labeled "high" demand.
+ * LLM summaries can still over-claim; this is a hard post-clamp.
+ */
+export function clampEvidenceDemandStrength(
+  demand: EvidenceBoardSummary["demand_strength"],
+  counts: EvidenceCountSnapshot
+): EvidenceBoardSummary["demand_strength"] {
+  const direct = directEvidenceVolume(counts);
+  const anySignal =
+    direct > 0 ||
+    counts.search_signals > 0 ||
+    counts.extracted_pages > 0 ||
+    counts.alternatives > 0;
+
+  if (!anySignal) return "low";
+
+  const thin =
+    direct < 5 && counts.alternatives < 2 && counts.extracted_pages < 3;
+  if (thin && (demand === "high" || demand === "medium_high")) {
+    return "medium";
+  }
+  return demand;
+}
+
 export function decideEvidenceOutcome(
   summary: EvidenceBoardSummary,
-  counts: {
-    survey_responses: number;
-    public_comments: number;
-    search_signals: number;
-    extracted_pages: number;
-    github_repos: number;
-    github_records: number;
-    alternatives: number;
-  }
+  counts: EvidenceCountSnapshot
 ) {
   const independentSignalTypes = [
     counts.survey_responses > 0,
@@ -198,6 +232,16 @@ export function decideEvidenceOutcome(
     counts.github_repos === 1 &&
     independentSignalTypes === 1 &&
     counts.survey_responses === 0;
+  const emptyEvidence = independentSignalTypes === 0;
+
+  if (emptyEvidence) {
+    return {
+      decision: "COLLECT_MORE_EVIDENCE",
+      confidence: "low",
+      rationale:
+        "No usable evidence yet (empty GitHub import or failed extracts). Add another repo, paste signals, or confirm you want to continue with weak evidence.",
+    };
+  }
 
   if (
     independentSignalTypes < 2 ||

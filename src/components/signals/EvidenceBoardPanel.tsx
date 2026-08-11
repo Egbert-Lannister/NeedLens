@@ -26,12 +26,23 @@ type AiSummary = {
   summary?: string;
 };
 
+type BiasWarning = {
+  id: string;
+  severity: "high" | "medium";
+};
+
 type EvidenceBoard = {
   signals: EvidenceSignal[];
   main_evidence: string[];
   risks: string[];
   next_steps: string[];
   ai_summary?: AiSummary | null;
+  bias_warnings?: BiasWarning[];
+  workarounds?: {
+    count: number;
+    items: string[];
+    empty: boolean;
+  };
 };
 
 const strengthClass: Record<EvidenceSignal["strength"], string> = {
@@ -81,6 +92,13 @@ function signalRoleLabel(signal: EvidenceSignal, t: (key: string) => string) {
   }
   if (signal.type === "survey") return t("evidenceBoard.signalRole.survey");
   return null;
+}
+
+function biasCopy(id: string, t: (key: string) => string) {
+  if (id === "empty_evidence") return t("evidenceBoard.bias.emptyEvidence");
+  if (id === "single_repo") return t("evidenceBoard.bias.singleRepo");
+  if (id === "no_alternatives") return t("evidenceBoard.bias.noAlternatives");
+  return id;
 }
 
 function ListBlock({
@@ -155,10 +173,33 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
     board.signals[0]?.type === "survey" &&
     board.signals[0]?.evidence_count === 0;
 
+  const biasWarnings = board.bias_warnings ?? [];
+  const workarounds = board.workarounds;
+  const githubSignal = board.signals.find((s) => s.type === "github_issues");
+
   return (
     <div className="space-y-4">
       {message && (
         <p className="rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">{message}</p>
+      )}
+
+      {biasWarnings.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">
+            {t("evidenceBoard.bias.title")}
+          </p>
+          {biasWarnings.map((warning) => (
+            <p key={warning.id} className="text-sm text-amber-950">
+              {biasCopy(warning.id, t)}
+            </p>
+          ))}
+          {(githubSignal?.repo_count === 1 ||
+            biasWarnings.some((w) => w.id === "single_repo" || w.id === "empty_evidence")) && (
+            <p className="text-sm font-medium text-amber-950">
+              {t("evidenceBoard.bias.addAnotherRepo")}
+            </p>
+          )}
+        </div>
       )}
 
       <div className="flex justify-end">
@@ -217,6 +258,12 @@ export function EvidenceBoardPanel({ projectId }: { projectId: string }) {
           </div>
         </div>
       )}
+
+      <ListBlock
+        title={t("evidenceBoard.existingWorkarounds")}
+        items={workarounds?.items}
+        empty={t("evidenceBoard.noWorkaroundsDetected")}
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         {board.signals.map((signal) => {

@@ -4,8 +4,10 @@ import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import {
   getApiKeySettingsPublic,
+  prepareSecretForStorage,
   type LlmProviderChoice,
 } from "@/lib/user-credentials";
+import { normalizeLlmBaseUrl } from "@/lib/ai/llm-base-url";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -76,7 +78,10 @@ export async function PUT(req: Request) {
     existing?.githubToken
   );
 
-  const llmBaseUrl =
+  let llmBaseUrl:
+    | string
+    | null
+    | undefined =
     body.llm_base_url === undefined && body.llmBaseUrl === undefined
       ? undefined
       : String(body.llm_base_url ?? body.llmBaseUrl ?? "").trim() || null;
@@ -85,16 +90,44 @@ export async function PUT(req: Request) {
       ? undefined
       : String(body.llm_model ?? body.llmModel ?? "").trim() || null;
 
+  if (llmBaseUrl !== undefined && llmBaseUrl !== null) {
+    try {
+      llmBaseUrl = normalizeLlmBaseUrl(llmBaseUrl);
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error:
+            error instanceof Error ? error.message : "Invalid llm_base_url",
+        },
+        { status: 400 }
+      );
+    }
+  }
+
   const data: Record<string, string | null> = {};
   if (providerRaw === "deepseek" || providerRaw === "openai" || providerRaw === "auto") {
     data.llmProvider = llmProvider;
   }
-  if (llmApiKey !== undefined) data.llmApiKey = llmApiKey;
+  if (llmApiKey !== undefined) {
+    data.llmApiKey =
+      llmApiKey === null ? null : prepareSecretForStorage(llmApiKey);
+  }
   if (llmBaseUrl !== undefined) data.llmBaseUrl = llmBaseUrl;
   if (llmModel !== undefined) data.llmModel = llmModel;
-  if (tavilyApiKey !== undefined) data.tavilyApiKey = tavilyApiKey;
-  if (firecrawlApiKey !== undefined) data.firecrawlApiKey = firecrawlApiKey;
-  if (githubToken !== undefined) data.githubToken = githubToken;
+  if (tavilyApiKey !== undefined) {
+    data.tavilyApiKey =
+      tavilyApiKey === null ? null : prepareSecretForStorage(tavilyApiKey);
+  }
+  if (firecrawlApiKey !== undefined) {
+    data.firecrawlApiKey =
+      firecrawlApiKey === null
+        ? null
+        : prepareSecretForStorage(firecrawlApiKey);
+  }
+  if (githubToken !== undefined) {
+    data.githubToken =
+      githubToken === null ? null : prepareSecretForStorage(githubToken);
+  }
 
   // Clear flags
   if (body.clear_llm_api_key) data.llmApiKey = null;

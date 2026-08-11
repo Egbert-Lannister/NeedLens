@@ -1,9 +1,10 @@
 # Need2Code Validation Agent Spec
 
-> Version: v0.4-agent-alpha  
+> Version: v0.5-agent-alpha  
 > Status: implementation spec  
 > Scope: single bounded orchestration agent; no multi-agent system  
-> Product principle: automate evidence collection and synthesis, but keep consequential build decisions user-controlled.
+> Product principle: automate evidence collection and synthesis, but keep consequential build decisions user-controlled.  
+> Providers: default market search = DuckDuckGo / SearXNG; default extract = builtin HTML / Crawl4AI. Tavily and Firecrawl are optional host overrides only.
 
 ## 1. Objective
 
@@ -50,14 +51,14 @@ The Agent is not a free-form chat loop. It is a deterministic state machine whos
 | Stage | Tool | Result |
 |---|---|---|
 | `planning` | `generate_keywords` | Keyword groups saved in the step output |
-| `search_market` | `search_market` | Tavily query and ranked candidate sources |
+| `search_market` | `search_market` | Built-in web search (DuckDuckGo / optional SearXNG; Tavily only if `WEB_SEARCH_PROVIDER=tavily`) and ranked candidate sources |
 | `select_sources` | `select_sources` | Bounded high-confidence sources selected |
-| `extract_urls` | `extract_urls` | Firecrawl content and pain analysis |
-| `import_github` | `search_discover_and_import_github` | Explicit seeds + GitHub Search (from demand keywords) + web-discovered roots → bounded import |
+| `extract_urls` | `extract_urls` | Built-in HTML scrape / Crawl4AI (Firecrawl only if `WEB_SCRAPE_PROVIDER=firecrawl`) plus pain analysis |
+| `import_github` | `search_discover_and_import_github` | Explicit seeds + GitHub Search (from demand keywords) + web-discovered roots → bounded import; empty imports are flagged and must not inflate demand |
 | `analyze_search` | `analyze_search_demand` | Structured search-demand signals |
 | `extract_alternatives` | `extract_alternatives` | Workaround and alternative signals |
-| `summarize_evidence` | `summarize_evidence` | Evidence Board judgment and decision |
-| `awaiting_approval` | Human checkpoint | Approve or reject PRD generation |
+| `summarize_evidence` | `summarize_evidence` | Evidence Board judgment and decision; thin evidence clamps overconfident `demand_strength` |
+| `awaiting_approval` | Human checkpoint | Approve or reject PRD generation (including explicit weak-evidence continue) |
 | `generate_prd` | `generate_prd` | Evidence-backed PRD |
 | `generate_prompt` | `generate_coding_prompt` | `patch_existing` coding prompt |
 | `complete` | — | Terminal successful state |
@@ -142,10 +143,12 @@ The user reviews:
 - main evidence;
 - risks and conflicts;
 - single-repository or adjacent-signal bias;
-- demand-strength judgment;
+- empty / thin evidence warnings (including empty GitHub imports);
+- demand-strength judgment (server may clamp overconfident highs);
+- existing workarounds (shown even when none detected);
 - proposed MVP implications.
 
-Approval continues to PRD and prompt generation. Rejection keeps collected evidence and records the reason.
+Approval continues to PRD and prompt generation. Rejection keeps collected evidence and records the reason. Approving while the recommendation is `COLLECT_MORE_EVIDENCE` is an explicit “continue with weak evidence” choice.
 
 ## 9. API
 

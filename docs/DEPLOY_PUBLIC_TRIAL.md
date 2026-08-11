@@ -15,7 +15,10 @@
 |----|------|
 | 平台账号 | Railway / Render |
 | AI Key | 试用者在 `/settings` 自填 LLM Key（主机可留空） |
-| 可选 | `SEARXNG_URL`、`CRAWL4AI_URL`（增强内置搜索/抽取）；`GITHUB_TOKEN` |
+| **必填（公网）** | `CREDENTIALS_ENCRYPTION_KEY`（`openssl rand -hex 32`）加密用户 BYOK；`SIGNUP_INVITE_CODE` 邀请注册 |
+| 可选 | `SEARXNG_URL`、`CRAWL4AI_URL`；`GITHUB_TOKEN`；`ZHIHU_ACCESS_SECRET` |
+
+详见改造计划门禁：[`IMPROVEMENT_PLAN_v1.md`](./IMPROVEMENT_PLAN_v1.md)。
 
 ---
 

@@ -147,6 +147,8 @@ export async function POST(req: Request, { params }: Params) {
     analysis?: unknown;
   };
 
+  const emptyImport = issuesImported + commentsImported === 0;
+
   return NextResponse.json({
     repo_urls: repoUrls,
     repo_count: repoUrls.length,
@@ -154,6 +156,10 @@ export async function POST(req: Request, { params }: Params) {
     issues_imported: issuesImported,
     comments_imported: commentsImported,
     skipped,
+    empty_import: emptyImport,
+    warning: emptyImport
+      ? "GitHub import finished but found 0 issues/comments. Do not treat this as strong demand evidence — try another repo or paste signals manually."
+      : undefined,
     source_id: first.source_id,
     owner: first.owner,
     repo: first.repo,

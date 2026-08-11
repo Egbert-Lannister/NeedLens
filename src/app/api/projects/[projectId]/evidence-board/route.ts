@@ -175,7 +175,7 @@ export async function GET(_req: Request, { params }: Params) {
           summary:
             extractedInsight?.summary ??
             extractedAnalysis?.summary ??
-            `${extractedCount} pages extracted via Firecrawl.`,
+            `${extractedCount} pages extracted (builtin scrape / Crawl4AI / optional Firecrawl).`,
           disclaimer:
             "Extracted page content is stronger than search snippets, but marketing pages are not user pain proof.",
           main_evidence: pickEvidenceItems(extractedAnalysis ?? EMPTY_PUBLIC_COMMENT_ANALYSIS).slice(0, 5),
@@ -234,34 +234,37 @@ export async function GET(_req: Request, { params }: Params) {
     alternativeAnalysis?.alternative_signals.filter(
       (signal) => signal.pain_level === "high" || signal.pain_level === "medium"
     ).length ?? 0;
-  const alternativeSignalsSignal =
-    alternativeCount > 0 || alternativeAnalysis
-      ? {
-          type: "alternative_signals",
-          label: "Alternative signals",
-          evidence_count: alternativeCount,
-          strength:
-            alternativeCount >= 4 && highPainAlternatives >= 2
-              ? ("medium_high" as const)
-              : alternativeCount >= 2 || highPainAlternatives >= 1
-                ? ("medium" as const)
-                : ("low" as const),
-          summary:
-            alternativeInsight?.summary ??
-            alternativeAnalysis?.summary ??
-            `${alternativeCount} alternative/workaround signals identified.`,
-          main_evidence: (alternativeAnalysis?.alternative_signals ?? [])
-            .slice(0, 5)
-            .map(
-              (signal) =>
-                `${signal.tool_or_method ?? "Workaround"}: ${signal.description} (${signal.pain_level ?? "medium"})`
-            ),
-          risks: alternativeAnalysis?.risks?.slice(0, 4) ?? [
-            "Workaround signals suggest pain, but switching cost may still be high.",
-          ],
-          next_steps: alternativeAnalysis?.next_steps?.slice(0, 4) ?? [],
-        }
-      : null;
+  const alternativeSignalsSignal = {
+    type: "alternative_signals",
+    label: "Existing workarounds",
+    evidence_count: alternativeCount,
+    strength:
+      alternativeCount >= 4 && highPainAlternatives >= 2
+        ? ("medium_high" as const)
+        : alternativeCount >= 2 || highPainAlternatives >= 1
+          ? ("medium" as const)
+          : ("low" as const),
+    summary:
+      alternativeCount > 0 || alternativeAnalysis
+        ? alternativeInsight?.summary ??
+          alternativeAnalysis?.summary ??
+          `${alternativeCount} alternative/workaround signals identified.`
+        : "No existing workarounds detected yet — run alternative extraction or paste competitor workflows.",
+    main_evidence: (alternativeAnalysis?.alternative_signals ?? [])
+      .slice(0, 5)
+      .map(
+        (signal) =>
+          `${signal.tool_or_method ?? "Workaround"}: ${signal.description} (${signal.pain_level ?? "medium"})`
+      ),
+    risks: alternativeAnalysis?.risks?.slice(0, 4) ?? [
+      alternativeCount === 0
+        ? "Missing workaround signals makes it harder to prove users already feel this pain."
+        : "Workaround signals suggest pain, but switching cost may still be high.",
+    ],
+    next_steps: alternativeAnalysis?.next_steps?.slice(0, 4) ?? [
+      "Extract alternatives from imported pages / GitHub, or document how users cope today.",
+    ],
+  };
 
   const mainEvidence = [
     ...(surveyAnalysis?.top_pains && Array.isArray(surveyAnalysis.top_pains)
@@ -271,7 +274,7 @@ export async function GET(_req: Request, { params }: Params) {
     ...(searchDemandSignal?.main_evidence ?? []).slice(0, 4),
     ...(extractedContentSignal?.main_evidence ?? []).slice(0, 4),
     ...(githubIssuesSignal?.main_evidence ?? []).slice(0, 4),
-    ...(alternativeSignalsSignal?.main_evidence ?? []).slice(0, 4),
+    ...(alternativeSignalsSignal.main_evidence ?? []).slice(0, 4),
   ];
   const risks = [
     ...(surveyAnalysis?.risks && Array.isArray(surveyAnalysis.risks)
@@ -282,7 +285,7 @@ export async function GET(_req: Request, { params }: Params) {
     ...(searchDemandSignal ? searchDemandSignal.risks : []),
     ...(extractedContentSignal?.risks ?? []),
     ...(githubIssuesSignal?.risks ?? []),
-    ...(alternativeSignalsSignal?.risks ?? []),
+    ...(alternativeSignalsSignal.risks ?? []),
   ];
   const nextSteps = [
     ...(surveyAnalysis?.next_steps && Array.isArray(surveyAnalysis.next_steps)
@@ -292,7 +295,7 @@ export async function GET(_req: Request, { params }: Params) {
     ...(searchDemandSignal?.next_steps ?? []),
     ...(extractedContentSignal?.next_steps ?? []),
     ...(githubIssuesSignal?.next_steps ?? []),
-    ...(alternativeSignalsSignal?.next_steps ?? []),
+    ...(alternativeSignalsSignal.next_steps ?? []),
   ];
 
   const signals = [
@@ -301,8 +304,22 @@ export async function GET(_req: Request, { params }: Params) {
     ...(searchDemandSignal ? [searchDemandSignal] : []),
     ...(extractedContentSignal ? [extractedContentSignal] : []),
     ...(githubIssuesSignal ? [githubIssuesSignal] : []),
-    ...(alternativeSignalsSignal ? [alternativeSignalsSignal] : []),
+    alternativeSignalsSignal,
   ];
+
+  const githubRepoCount = githubAggregation?.repo_count ?? 0;
+  const biasWarnings: Array<{
+    id: string;
+    severity: "high" | "medium";
+  }> = [];
+  if (githubCommentCount === 0 && surveyEvidenceCount === 0 && publicSignals.every((s) => s.evidence_count === 0)) {
+    biasWarnings.push({ id: "empty_evidence", severity: "high" });
+  } else if (githubRepoCount === 1 && githubCommentCount > 0) {
+    biasWarnings.push({ id: "single_repo", severity: "high" });
+  }
+  if (alternativeCount === 0) {
+    biasWarnings.push({ id: "no_alternatives", severity: "medium" });
+  }
 
   return NextResponse.json({
     project: {
@@ -311,6 +328,12 @@ export async function GET(_req: Request, { params }: Params) {
       idea_description: project.ideaDescription,
     },
     signals,
+    bias_warnings: biasWarnings,
+    workarounds: {
+      count: alternativeCount,
+      items: alternativeSignalsSignal.main_evidence,
+      empty: alternativeCount === 0,
+    },
     main_evidence: mainEvidence,
     risks,
     next_steps: nextSteps.length > 0 ? nextSteps : ["Collect more evidence from non-friend target users."],

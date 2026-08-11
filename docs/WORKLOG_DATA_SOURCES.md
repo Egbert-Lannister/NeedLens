@@ -90,6 +90,17 @@
 
 推送 tip 去掉 Cursor `Co-authored-by`，仅保留 `project maintainer`。
 
+### 2.8 改造计划 v1 落地（2026-08-11）
+
+公网门禁项已落地，详见 [`IMPROVEMENT_PLAN_v1.md`](./IMPROVEMENT_PLAN_v1.md)：
+
+- **安全：** BYOK AES-GCM 加密、邀请码注册、密码策略、LLM base URL / HTML fetch SSRF
+- **发现诚实：** 源能力矩阵、抽取失败明细、Settings 弱化 Tavily/Firecrawl
+- **证据可信：** `empty_import`、demand_strength 钳制、Evidence bias callout、替代方案固定可见
+- **Spec：** Validation Agent Spec → v0.5（默认 DuckDuckGo/SearXNG + builtin/Crawl4AI）
+
+部署前确认 `.env`：`CREDENTIALS_ENCRYPTION_KEY`、`SIGNUP_INVITE_CODE`。
+
 ---
 
 ## 3. 冒烟与探针命令
@@ -184,6 +195,9 @@ node scripts/probe-ph-comments.mjs
 
 见仓库根目录 [`.env.example`](../.env.example)：
 
+- `CREDENTIALS_ENCRYPTION_KEY` — 公网必填；BYOK 落库加密  
+- `SIGNUP_INVITE_CODE` / `SIGNUP_RATE_LIMIT_PER_HOUR` — 试用注册管控  
+- `ZHIHU_ACCESS_SECRET` — 知乎官方 OpenAPI  
 - `STACKEXCHANGE_KEY` — https://stackapps.com/apps/oauth/register  
 - `PRODUCTHUNT_TOKEN` — https://api.producthunt.com/v2/oauth/applications  
 - `WEB_SEARCH_PROVIDER` / `SEARXNG_URL` / `WEB_SCRAPE_PROVIDER` / `CRAWL4AI_URL`  
@@ -193,6 +207,8 @@ node scripts/probe-ph-comments.mjs
 
 ## 6. 相关文档
 
-- README / README_zh：能力表与数据源小节  
+- README / README_zh：能力表与数据源章节  
+- [`IMPROVEMENT_PLAN_v1.md`](./IMPROVEMENT_PLAN_v1.md)：改造计划与落地进度  
+- [`Need2Code_Validation_Agent_Spec.md`](./Need2Code_Validation_Agent_Spec.md)：Agent Spec v0.5  
 - [`DEPLOY_PUBLIC_TRIAL.md`](./DEPLOY_PUBLIC_TRIAL.md)：公网试用 Key 策略  
 - 适配器代码：`src/lib/discovery/site-adapters/`

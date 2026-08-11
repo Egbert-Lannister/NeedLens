@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { resolveCredentials } from "@/lib/user-credentials";
+import { normalizeLlmBaseUrl } from "@/lib/ai/llm-base-url";
 
 export type AiProviderName = "openai" | "deepseek" | "mock";
 
@@ -18,10 +19,18 @@ export async function getAiClient(): Promise<AiClientConfig> {
     const apiKey = user?.llmApiKey ?? env.deepseekApiKey;
     if (!apiKey) return null;
     const model = user?.llmModel ?? env.deepseekModel ?? "deepseek-chat";
+    let baseURL =
+      user?.llmBaseUrl ?? env.deepseekBaseUrl ?? "https://api.deepseek.com";
+    try {
+      baseURL = normalizeLlmBaseUrl(baseURL) || baseURL;
+    } catch {
+      // fall back to DeepSeek default if user URL is unsafe
+      baseURL = env.deepseekBaseUrl ?? "https://api.deepseek.com";
+    }
     return {
       client: new OpenAI({
         apiKey,
-        baseURL: user?.llmBaseUrl ?? env.deepseekBaseUrl ?? "https://api.deepseek.com",
+        baseURL,
       }),
       provider: "deepseek",
       model,

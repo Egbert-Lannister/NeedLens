@@ -11,6 +11,7 @@ import {
   buildGithubIssuesSignalForSummarize,
   buildGithubReposAggregation,
 } from "./github-aggregation";
+import { clampEvidenceDemandStrength } from "@/lib/agent/policy";
 
 type ProjectForEvidenceSummary = {
   title: string;
@@ -131,14 +132,41 @@ export async function summarizeProjectEvidence(
     githubIssuesSignal,
     alternativeSignal,
   });
+
+  const counts = {
+    survey_responses: surveySignal.response_count,
+    public_comments: publicCommentSignal?.comment_count ?? 0,
+    search_signals: searchDemandCount,
+    extracted_pages: extractedCount,
+    github_repos: githubAggregation?.repo_count ?? 0,
+    github_records: githubAggregation?.total_record_count ?? 0,
+    alternatives: alternativeCount,
+  };
+
+  const clampedStrength = clampEvidenceDemandStrength(
+    result.summary.demand_strength,
+    counts
+  );
+  const summary =
+    clampedStrength === result.summary.demand_strength
+      ? result.summary
+      : {
+          ...result.summary,
+          demand_strength: clampedStrength,
+          risks: [
+            ...(result.summary.risks ?? []),
+            "Demand strength was capped because direct evidence volume is still thin (few survey/comments/issues).",
+          ],
+        };
+
   const insight = await prisma.validationInsight.create({
     data: {
       projectId,
       type: "evidence_board_summary",
-      content: JSON.stringify(result.summary),
+      content: JSON.stringify(summary),
       rawOutput: result.rawOutput,
-      summary: result.summary.summary,
-      confidence: result.summary.demand_strength,
+      summary: summary.summary,
+      confidence: summary.demand_strength,
       modelName: result.modelName,
       promptVersion: result.promptVersion,
     },
@@ -146,15 +174,9 @@ export async function summarizeProjectEvidence(
 
   return {
     insight_id: insight.id,
-    summary: result.summary,
-    counts: {
-      survey_responses: surveySignal.response_count,
-      public_comments: publicCommentSignal?.comment_count ?? 0,
-      search_signals: searchDemandCount,
-      extracted_pages: extractedCount,
-      github_repos: githubAggregation?.repo_count ?? 0,
-      github_records: githubAggregation?.total_record_count ?? 0,
-      alternatives: alternativeCount,
-    },
+    summary,
+    counts,
+    demand_strength_clamped:
+      clampedStrength !== result.summary.demand_strength,
   };
 }
