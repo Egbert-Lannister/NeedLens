@@ -303,12 +303,19 @@ model ValidationRun {
   result            String?
   error             String?
   approvalStatus    String          @default("not_requested")
+  /// When true, /api/cron/agent-advance may continue this run without an open browser tab.
+  serverAdvance     Boolean         @default(true)
+  /// Soft lock so client + cron do not advance the same stage twice.
+  leaseUntil        DateTime?
+  lastServerTickAt  DateTime?
   startedAt         DateTime?
   completedAt       DateTime?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
   steps             AgentStep[]
   decisions         AgentDecision[]
+
+  @@index([status, serverAdvance, leaseUntil])
 }
 
 model AgentStep {

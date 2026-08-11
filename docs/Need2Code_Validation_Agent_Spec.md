@@ -1,10 +1,11 @@
 # Need2Code Validation Agent Spec
 
-> Version: v0.5-agent-alpha  
+> Version: v0.6-agent-alpha  
 > Status: implementation spec  
 > Scope: single bounded orchestration agent; no multi-agent system  
 > Product principle: automate evidence collection and synthesis, but keep consequential build decisions user-controlled.  
-> Providers: default market search = DuckDuckGo / SearXNG; default extract = builtin HTML / Crawl4AI. Tavily and Firecrawl are optional host overrides only.
+> Providers: default market search = DuckDuckGo / SearXNG; default extract = builtin HTML / Crawl4AI. Tavily and Firecrawl are optional host overrides only.  
+> Queue: optional cron tick (`/api/cron/agent-advance` + `CRON_SECRET`) keeps `serverAdvance` runs moving without an open browser tab.
 
 ## 1. Objective
 
@@ -158,9 +159,10 @@ GET  /api/projects/{projectId}/agent/runs
 GET  /api/projects/{projectId}/agent/runs/{runId}
 POST /api/projects/{projectId}/agent/runs/{runId}/advance
 POST /api/projects/{projectId}/agent/runs/{runId}/approve
+GET|POST /api/cron/agent-advance   # Bearer CRON_SECRET; server queue tick
 ```
 
-`advance` executes at most one state-machine stage. The browser may call it repeatedly for an automatic run. This keeps each external operation bounded and makes interruption/resume safe without requiring a production queue in the alpha.
+`advance` executes at most one state-machine stage. The browser may call it repeatedly for an automatic run. When `CRON_SECRET` is set, `GET|POST /api/cron/agent-advance` also ticks a small batch of `serverAdvance` runs so closing the browser does not strand a run. Soft leases prevent client and cron from advancing the same stage twice.
 
 ## 10. Alpha acceptance criteria
 
@@ -176,7 +178,7 @@ POST /api/projects/{projectId}/agent/runs/{runId}/approve
 
 ## 11. Deferred
 
-- Background job queue and scheduled monitoring.
+- Full background worker / Redis queue and scheduled monitoring (beyond the minimal cron tick).
 - Automatic survey publishing or outreach.
 - Automatic maintainer contact.
 - GitHub write operations.

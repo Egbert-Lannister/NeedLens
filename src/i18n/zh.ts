@@ -150,6 +150,8 @@ const zh = {
     title: "需求验证 Agent",
     description:
       "运行有预算限制、可恢复的自动证据工作流。生成 PRD 前，Agent 会停下来等待你的审批。",
+    serverAdvanceHint:
+      "服务端队列：配置 CRON_SECRET 后，即使关掉页面也会继续推进。回到项目审批证据即可。",
     defaultObjective: "验证 {{title}} 的真实需求",
     objective: "验证目标",
     githubRepo: "GitHub 仓库（可选 — 留空则按需求自动搜仓）",

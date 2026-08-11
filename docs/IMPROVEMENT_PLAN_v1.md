@@ -200,8 +200,9 @@ Phase D  韧性与增量源       (约 2–4 人日)   ← 可并行、可砍
 | C3 | ✅ | 「现有替代方案」固定可见（0 条显示未检出） |
 | D1 | ✅ | `DEPLOY_PUBLIC_TRIAL.md` SearXNG 试用侧车说明 |
 | D2 | ✅ | Hacker News Firebase API 适配器（推荐档） |
-| D3–D5 | ⏳ | Reddit Data API / Agent 队列 / G2 不爬 |
+| D4 | ✅ | `/api/cron/agent-advance` + lease；关页可续 |
+| D3 / D5 | ⏳ | Reddit Data API / G2 不爬 |
 
 **公网门禁（A1+A2+B1+B2+C1）：** 已满足代码侧条件；部署前确认 `.env` 含 `CREDENTIALS_ENCRYPTION_KEY` 与 `SIGNUP_INVITE_CODE`。
 
-**下一步（可选）：** D4 Agent 服务端队列，或公网试用部署自测。
+**下一步：** 公网试用部署自测；可选配置 `CRON_SECRET` + 平台定时任务。

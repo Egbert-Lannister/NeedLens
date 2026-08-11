@@ -107,6 +107,12 @@
 - 能力矩阵：HN 归入「推荐」档
 - 试用部署：`DEPLOY_PUBLIC_TRIAL.md` 补充 SearXNG 侧车说明
 
+### 2.10 Agent 服务端队列 D4（2026-08-11）
+
+- `ValidationRun.serverAdvance` + soft `leaseUntil`
+- `GET|POST /api/cron/agent-advance`（`CRON_SECRET`）
+- UI 轮询 + 关页可续文案；客户端与 cron 争用 lease 时 409 重试
+
 ---
 
 ## 3. 冒烟与探针命令

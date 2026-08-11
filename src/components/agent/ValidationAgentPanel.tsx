@@ -18,6 +18,8 @@ type AgentRun = {
   status: string;
   current_stage: string;
   objective: string;
+  server_advance?: boolean;
+  last_server_tick_at?: string | null;
   result: {
     summary?: { summary?: string; demand_strength?: string };
     recommendation?: { decision?: string; rationale?: string };
@@ -60,16 +62,32 @@ export function ValidationAgentPanel({
     loadRuns();
   }, [loadRuns]);
 
+  // Keep UI in sync when the server queue advances a run after the tab is closed/reopened.
+  useEffect(() => {
+    if (!run || !["pending", "running"].includes(run.status)) return;
+    const timer = setInterval(() => {
+      void loadRuns();
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [run?.id, run?.status, loadRuns]);
+
   async function runUntilCheckpoint(runId: string) {
     setBusy(true);
-    setMessage("");
-    for (let index = 0; index < 20; index += 1) {
+    setMessage(t("agent.serverAdvanceHint"));
+    for (let index = 0; index < 24; index += 1) {
       const res = await fetch(
         `/api/projects/${projectId}/agent/runs/${runId}/advance`,
         { method: "POST" }
       );
       const data = await res.json();
       if (!res.ok) {
+        const err = String(data.error ?? "");
+        // Another worker (cron) holds the lease — wait and poll instead of failing.
+        if (res.status === 409 || err.toLowerCase().includes("lease")) {
+          await new Promise((r) => setTimeout(r, 1500));
+          await loadRuns();
+          continue;
+        }
         setMessage(data.error ?? t("agent.advanceFailed"));
         break;
       }
@@ -147,6 +165,9 @@ export function ValidationAgentPanel({
         <div>
           <h2 className="text-lg font-semibold">{t("agent.title")}</h2>
           <p className="mt-1 text-sm text-stone-600">{t("agent.description")}</p>
+          <p className="mt-2 rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-900">
+            {t("agent.serverAdvanceHint")}
+          </p>
         </div>
 
         {canStartNew ? (

@@ -152,6 +152,8 @@ const en = {
     title: "Validation Agent",
     description:
       "Run a bounded, resumable evidence workflow. The Agent pauses before PRD generation for your approval.",
+    serverAdvanceHint:
+      "Server queue: with CRON_SECRET configured, runs continue even if you close this tab. Reopen the project to approve evidence when ready.",
     defaultObjective: "Validate demand for {{title}}",
     objective: "Validation objective",
     githubRepo: "GitHub repositories (optional — leave empty to auto-search)",

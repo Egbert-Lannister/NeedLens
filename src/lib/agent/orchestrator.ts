@@ -104,6 +104,9 @@ export function serializeValidationRun(run: {
   result: string | null;
   error: string | null;
   approvalStatus: string;
+  serverAdvance?: boolean;
+  leaseUntil?: Date | null;
+  lastServerTickAt?: Date | null;
   startedAt: Date | null;
   completedAt: Date | null;
   createdAt: Date;
@@ -142,6 +145,9 @@ export function serializeValidationRun(run: {
     result: run.result ? parseJson(run.result, null) : null,
     error: run.error,
     approval_status: run.approvalStatus,
+    server_advance: run.serverAdvance ?? true,
+    lease_until: run.leaseUntil?.toISOString() ?? null,
+    last_server_tick_at: run.lastServerTickAt?.toISOString() ?? null,
     started_at: run.startedAt?.toISOString() ?? null,
     completed_at: run.completedAt?.toISOString() ?? null,
     created_at: run.createdAt.toISOString(),
@@ -186,6 +192,7 @@ export async function createValidationRun(input: {
       config: serializeJson(config),
       status: "pending",
       currentStage: "planning",
+      serverAdvance: true,
     },
     include: { steps: true, decisions: true },
   });
@@ -665,6 +672,8 @@ async function executeStage(input: {
 export async function advanceValidationRun(input: {
   runId: string;
   project: ProjectForAgent;
+  /** When true, caller already holds the soft lease (cron queue). */
+  skipLease?: boolean;
 }) {
   const run = await prisma.validationRun.findFirst({
     where: { id: input.runId, projectId: input.project.id },
@@ -680,6 +689,53 @@ export async function advanceValidationRun(input: {
   if (run.currentStage === "complete" || run.status === "completed") {
     return run;
   }
+
+  let leaseHeld = Boolean(input.skipLease);
+  if (!input.skipLease) {
+    const { tryAcquireRunLease } = await import("@/lib/agent/lease");
+    leaseHeld = await tryAcquireRunLease(run.id);
+    if (!leaseHeld) {
+      throw new Error(
+        "This run is already being advanced (client or server queue holds the lease)"
+      );
+    }
+  }
+
+  try {
+    return await advanceValidationRunLocked({
+      run,
+      project: input.project,
+    });
+  } finally {
+    if (leaseHeld && !input.skipLease) {
+      const { releaseRunLease } = await import("@/lib/agent/lease");
+      await releaseRunLease(run.id, false).catch(() => undefined);
+    }
+  }
+}
+
+async function advanceValidationRunLocked(input: {
+  run: {
+    id: string;
+    projectId: string;
+    status: string;
+    currentStage: string;
+    githubRepoUrl: string | null;
+    config: string;
+    startedAt: Date | null;
+    steps: {
+      id: string;
+      sequence: number;
+      stage: string;
+      tool: string;
+      status: string;
+      output: string | null;
+    }[];
+    decisions: unknown[];
+  };
+  project: ProjectForAgent;
+}) {
+  const run = input.run;
 
   const config = normalizeValidationAgentConfig(
     parseJson(run.config, DEFAULT_VALIDATION_AGENT_CONFIG)

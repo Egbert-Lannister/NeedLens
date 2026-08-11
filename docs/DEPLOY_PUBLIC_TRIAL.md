@@ -100,18 +100,26 @@ SEARXNG_URL=http://127.0.0.1:8080
 ## 免费试用运营注意（重要）
 
 1. **LLM 费用由试用者自己出** — 注册后打开 `/settings` 填写 LLM（及可选 GitHub Token）。搜索/抽页默认内置，无需 Tavily/Firecrawl。  
-2. **先开注册门槛** — 当前需注册；小范围发链接即可。  
-3. **Key 存在服务器账号下** — 设置页有提示；后续可加加密/邀请码。  
-4. **Agent 仍是前端逐步 `advance`** — 关页面会停；公网试用可接受，不必先上 Worker。
+2. **先开注册门槛** — 当前需邀请码（`SIGNUP_INVITE_CODE`）；小范围发链接即可。  
+3. **Key 加密落库** — 公网必须配置 `CREDENTIALS_ENCRYPTION_KEY`。  
+4. **Agent 关页可续（可选）** — 设置 `CRON_SECRET`，并让平台每 30–60s 调用一次：
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" \
+  "https://your-app.example/api/cron/agent-advance"
+```
+
+未配置 cron 时，浏览器内仍会逐步 `advance`；配置后即使关标签也会由服务端推进到证据审批。
 
 ---
 
 ## 上线后最小验收
 
-- [ ] `/signup` 能注册
-- [ ] `/settings` 能保存自己的 LLM Key
+- [ ] `/signup` 能注册（正确邀请码）
+- [ ] `/settings` 能保存自己的 LLM Key（库中为密文）
 - [ ] 不填 Tavily/Firecrawl 也能搜索候选来源并抽取 URL
 - [ ]（可选）配置 `STACKEXCHANGE_KEY` / `PRODUCTHUNT_TOKEN` 后可抽取 SO / PH 链接
+- [ ]（可选）配置 `CRON_SECRET` 后 `/api/cron/agent-advance` 返回 200
 - [ ] 能创建项目
 - [ ] 能导入一个公开 GitHub repo
 - [ ] Evidence Board 能出摘要

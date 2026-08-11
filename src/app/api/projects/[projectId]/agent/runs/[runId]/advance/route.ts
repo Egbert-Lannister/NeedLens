@@ -34,9 +34,11 @@ export async function POST(_req: Request, { params }: Params) {
       {
         status: message.includes("approval")
           ? 409
-          : message.includes("not found")
-            ? 404
-            : 400,
+          : message.includes("lease")
+            ? 409
+            : message.includes("not found")
+              ? 404
+              : 400,
       }
     );
   }
