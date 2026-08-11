@@ -1,7 +1,7 @@
 # Need2Code 数据源工作留痕
 
 > 持续记录数据源相关改造与联网验证结果。  
-> 最近更新：2026-08-06（小红书 sidecar 本机出数；浏览器 sidecar；README 同步；见 `docs/SIDECARS.md`）
+> 最近更新：2026-08-11（知乎官方 OpenAPI `zhihu_search` + `ZHIHU_ACCESS_SECRET`；见 `docs/SIDECARS.md`）
 
 ---
 
@@ -20,7 +20,7 @@
 | 5 | **Reddit** | 公开 `.json` | 实验 | ❌ 本机超时 / 待 Data API |
 | 6 | **Twitter/X** | syndication / fxtwitter / cookie | 实验，高风险 | 视网络 |
 | 7 | **LinkedIn** | 公开页 / cookie | 实验，不默认 | ❌ 451 登录墙 |
-| 8 | **知乎** | HTML + 可选 `ZHIHU_COOKIE` | 单链兜底 | 视 Cookie/风控 |
+| 8 | **知乎** | **官方 OpenAPI `zhihu_search`（`ZHIHU_ACCESS_SECRET`）** → api_v4+Cookie → HTML | 单链/搜索 | ✅ Secret 后 `zhihu_search` 可出数 |
 | 9 | **小红书** | **`XHS_SIDECAR_URL`**（`XHS_EXTRACT_CMD` / Playwright+`XHS_COOKIE`，建议 `XHS_DIRECT=1`） | 高风险单链 | ✅ 本机 Cookie+直连可出数 |
 | 10 | **G2** | HTML → **`BROWSER_SIDECAR_URL` + 代理** | 单链兜底 | ❌ Clash 下仍常 403 |
 | 11 | **Capterra** | 同上 | 单链兜底 | ❌ 同上 |
@@ -112,6 +112,13 @@ node scripts/probe-ph-comments.mjs
 制品：
 - [`docs/artifacts/data-source-smoke-latest.json`](./artifacts/data-source-smoke-latest.json)
 - [`docs/artifacts/scraper-matrix-latest.json`](./artifacts/scraper-matrix-latest.json)
+
+### 2.10 知乎官方 OpenAPI（2026-08-11）
+
+- `src/lib/discovery/zhihu-openapi.ts`：`ZHIHU_ACCESS_SECRET` → `GET /api/v1/content/zhihu_search`
+- `importZhihu` 优先 OpenAPI，再回退 api_v4+Cookie / HTML
+- 本机实测：`probe-zhihu-openapi.mjs "需求验证"` → HTTP 200、`Code=0`、5 条
+- 文档：https://developer.zhihu.com/docs?key=zhihu_search
 
 ### 2.9 浏览器 + 代理 / 小红书 sidecar（2026-08-03 → 08-06）
 

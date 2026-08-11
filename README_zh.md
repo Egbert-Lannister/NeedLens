@@ -46,7 +46,7 @@
 | App Store 评论 | iTunes RSS | ✅ |
 | Google Play 评论 | `@mradex77/google-play-scraper` + 可选 `GOOGLE_PLAY_PROXY` | ⚠️ 需能访问 Google |
 | Indie Hackers | HTML | ⚠️ 低–中风险兜底 |
-| 知乎 | answers API / HTML + `ZHIHU_COOKIE` | ⚠️ 单链兜底 |
+| 知乎 | 官方 OpenAPI `zhihu_search`（`ZHIHU_ACCESS_SECRET`）→ answers API / `ZHIHU_COOKIE` | ✅ 有 Access Secret |
 | Chrome Web Store | HTML → 可选 `BROWSER_SIDECAR_URL` + 代理 | ⚠️ 中等；浏览器 sidecar 可帮忙 |
 | 小红书 | `XHS_SIDECAR_URL`（Playwright + `XHS_COOKIE` / `XHS_EXTRACT_CMD`） | ⚠️ 需 Cookie + sidecar；建议 `XHS_DIRECT=1` |
 | X / Twitter | syndication / fxtwitter / cookie | ⚠️ 高风险兜底 |

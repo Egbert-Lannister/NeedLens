@@ -57,7 +57,22 @@ npm run sidecar:xhs
 
 本机（2026-08-06）：Cookie 修正 + `XHS_DIRECT=1` 后，Playwright 可从信息流笔记抽出正文。
 
-## 3. 探针
+## 3. 知乎官方 OpenAPI（非 sidecar）
+
+优先于 Cookie 爬取。在 [developer.zhihu.com/personal](https://developer.zhihu.com/personal) 创建 Access Secret：
+
+```env
+ZHIHU_ACCESS_SECRET=你的密钥
+```
+
+文档：[zhihu_search](https://developer.zhihu.com/docs?key=zhihu_search)  
+实现：`src/lib/discovery/zhihu-openapi.ts` → `importZhihu` 优先调用。
+
+```bash
+node scripts/probe-zhihu-openapi.mjs "需求验证"
+```
+
+## 4. 探针
 
 ```bash
 node scripts/probe-sidecars-live.mjs   # G2/Capterra/CWS + XHS health
@@ -65,7 +80,7 @@ node scripts/probe-xhs-once.mjs <noteUrl>
 npm run smoke:scraper-matrix           # 实验源矩阵 → docs/artifacts/scraper-matrix-latest.json
 ```
 
-## 4. 合规与边界
+## 5. 合规与边界
 
 - 仅用户触发的单链导入；不要定时批量爬。
 - Cookie / 签名方案短命且有封号风险；专业爬虫放在 sidecar，便于独立升级与隔离。

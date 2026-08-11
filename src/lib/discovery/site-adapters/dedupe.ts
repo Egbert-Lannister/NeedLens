@@ -41,6 +41,9 @@ export function siteCommentDedupeKey(
   if (kind === "zhihu_answer") {
     return `zhihu:a:${metadata.question_id ?? ""}:${metadata.resource_id}`;
   }
+  if (kind === "zhihu_openapi_item") {
+    return `zhihu:oa:${metadata.resource_id}:${metadata.index ?? 0}`;
+  }
   if (kind === "zhihu_primary" || kind === "zhihu_snippet") {
     return `zhihu:${metadata.zhihu_kind}:${metadata.resource_id}:${metadata.index ?? 0}`;
   }

@@ -51,7 +51,7 @@ unattended “build the product for you” agent yet (coding stays at `patch_exi
 | App Store reviews | iTunes RSS | ✅ |
 | Google Play reviews | `@mradex77/google-play-scraper` + optional `GOOGLE_PLAY_PROXY` | ⚠️ needs Google reachability |
 | Indie Hackers | HTML parse | ⚠️ low–medium fallback |
-| Zhihu | answers API / HTML + `ZHIHU_COOKIE` | ⚠️ single-link fallback |
+| Zhihu | official OpenAPI `zhihu_search` (`ZHIHU_ACCESS_SECRET`) → answers API / `ZHIHU_COOKIE` | ✅ with Access Secret |
 | Chrome Web Store | HTML → optional `BROWSER_SIDECAR_URL` + proxy | ⚠️ medium; browser sidecar helps |
 | Xiaohongshu | `XHS_SIDECAR_URL` (Playwright + `XHS_COOKIE` / `XHS_EXTRACT_CMD`) | ⚠️ needs cookie + sidecar; prefer `XHS_DIRECT=1` |
 | X / Twitter | syndication / fxtwitter / cookies | ⚠️ high-risk fallback |

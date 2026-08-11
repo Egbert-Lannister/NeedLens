@@ -9,6 +9,11 @@ import {
   uniqueTexts,
 } from "./scrape-fallback";
 import { unixToDate } from "./html-utils";
+import {
+  isZhihuOpenApiConfigured,
+  searchZhihuOpenApi,
+  type ZhihuOpenApiItem,
+} from "@/lib/discovery/zhihu-openapi";
 
 type ZhihuAnswer = {
   id?: number;
@@ -52,23 +57,147 @@ async function fetchZhihuAnswers(
   return { answers: json.data ?? [], error: null as string | null };
 }
 
+function questionIdFromDetected(
+  detected: Extract<DetectedSiteUrl, { site: "zhihu" }>
+) {
+  if (detected.kind === "question") return detected.resourceId;
+  return detected.url.match(/\/question\/(\d+)/i)?.[1] || null;
+}
+
+async function resolveOpenApiQuery(
+  detected: Extract<DetectedSiteUrl, { site: "zhihu" }>
+) {
+  // Prefer page title so zhihu_search returns on-topic Items
+  try {
+    const page = await fetchHtmlPage(detected.url, {
+      referer: "https://www.zhihu.com/",
+      acceptLanguage: "zh-CN,zh;q=0.9",
+      timeoutMs: 10_000,
+    });
+    const raw =
+      extractMetaContent(page.html, "og:title") ||
+      extractTitle(page.html) ||
+      "";
+    const cleaned = raw
+      .replace(/\s*[-|–]\s*知乎.*$/u, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (
+      cleaned.length >= 2 &&
+      !/荒原|验证|安全|404|不见了|登录/i.test(cleaned)
+    ) {
+      return cleaned.slice(0, 100);
+    }
+  } catch {
+    // ignore
+  }
+
+  if (detected.kind === "zhuanlan") {
+    return `知乎专栏 ${detected.resourceId}`;
+  }
+  if (detected.kind === "pin") {
+    return `知乎想法 ${detected.resourceId}`;
+  }
+  const qid = questionIdFromDetected(detected);
+  return qid ? `知乎 ${qid}` : `知乎 ${detected.resourceId}`;
+}
+
+function itemMatchesUrl(item: ZhihuOpenApiItem, detectedUrl: string, qid: string | null) {
+  const u = item.Url || "";
+  if (!u) return false;
+  if (u.split("?")[0] === detectedUrl.split("?")[0]) return true;
+  if (qid && u.includes(`/question/${qid}`)) return true;
+  const articleId = detectedUrl.match(/\/p\/(\d+)/i)?.[1];
+  if (articleId && u.includes(`/p/${articleId}`)) return true;
+  return false;
+}
+
+function commentsFromOpenApiItems(
+  items: ZhihuOpenApiItem[],
+  detectedUrl: string
+): SiteAdapterComment[] {
+  const comments: SiteAdapterComment[] = [];
+  for (const item of items) {
+    const title = (item.Title || "").trim();
+    const body = plainText(item.ContentText || "");
+    const content = [title, body].filter(Boolean).join("\n\n").trim();
+    if (content.length < 12) continue;
+    comments.push({
+      content: content.slice(0, 6000),
+      author: item.AuthorName || null,
+      url: item.Url || detectedUrl,
+      publishedAt: unixToDate(item.EditTime),
+      rating: typeof item.VoteUpCount === "number" ? item.VoteUpCount : null,
+      metadata: {
+        kind: "zhihu_openapi_item",
+        resource_id: item.Url || detectedUrl,
+        zhihu_kind: item.ContentType || "unknown",
+        via: "openapi_zhihu_search",
+        content_type: item.ContentType || null,
+        comment_count: item.CommentCount ?? null,
+        index: comments.length,
+      },
+    });
+  }
+  return comments;
+}
+
+async function tryOpenApiImport(
+  detected: Extract<DetectedSiteUrl, { site: "zhihu" }>
+): Promise<SiteAdapterImport | null> {
+  if (!isZhihuOpenApiConfigured()) return null;
+
+  const query = await resolveOpenApiQuery(detected);
+  const { items } = await searchZhihuOpenApi(query, 10);
+  if (items.length === 0) return null;
+
+  const qid = questionIdFromDetected(detected);
+  const matched = items.filter((it) => itemMatchesUrl(it, detected.url, qid));
+  const chosen = matched.length > 0 ? matched : items;
+  const comments = commentsFromOpenApiItems(chosen, detected.url);
+  if (comments.length === 0) return null;
+
+  const title =
+    chosen[0]?.Title ||
+    query ||
+    `Zhihu ${detected.kind} ${detected.resourceId}`;
+
+  return {
+    site: "zhihu",
+    sourceType: "zhihu",
+    sourceName: `Zhihu · ${title}`.slice(0, 120),
+    description:
+      "Zhihu import via official Open Platform zhihu_search (ZHIHU_ACCESS_SECRET)",
+    title,
+    canonicalUrl: detected.url,
+    comments,
+  };
+}
+
 /**
- * Low-frequency Zhihu fallback (user-triggered single URL).
- * Prefer cookie + answers API; HTML is secondary (often “荒原” shell).
+ * Zhihu import priority:
+ * 1) Official Open Platform search (ZHIHU_ACCESS_SECRET) — developer.zhihu.com
+ * 2) Legacy www.zhihu.com answers API (+ optional ZHIHU_COOKIE)
+ * 3) HTML fallback
  */
 export async function importZhihu(
   detected: Extract<DetectedSiteUrl, { site: "zhihu" }>
 ): Promise<SiteAdapterImport> {
+  let openApiError: string | null = null;
+  try {
+    const open = await tryOpenApiImport(detected);
+    if (open) return open;
+  } catch (error) {
+    openApiError = error instanceof Error ? error.message : String(error);
+  }
+
   const cookie = process.env.ZHIHU_COOKIE?.trim();
   const comments: SiteAdapterComment[] = [];
   let title = `Zhihu ${detected.kind} ${detected.resourceId}`;
   let via = "html_fallback";
 
   if (detected.kind === "question" || detected.kind === "answer") {
-    // For answer URLs resourceId is answer id; recover question id from the path.
-    const qFromUrl = detected.url.match(/\/question\/(\d+)/i)?.[1];
-    const targetQuestionId =
-      detected.kind === "question" ? detected.resourceId : qFromUrl;
+    const targetQuestionId = questionIdFromDetected(detected);
 
     if (targetQuestionId) {
       try {
@@ -106,14 +235,14 @@ export async function importZhihu(
               sourceType: "zhihu",
               sourceName: `Zhihu · ${title}`.slice(0, 120),
               description:
-                "Low-frequency Zhihu import via answers API (cookie recommended)",
+                "Zhihu import via legacy answers API (cookie recommended when OpenAPI secret unset)",
               title,
               canonicalUrl: detected.url,
               comments,
             };
           }
         } else if (error && !cookie) {
-          // keep going to HTML; cookie-less often fails
+          // keep going to HTML
         }
       } catch {
         // fall through to HTML
@@ -131,16 +260,14 @@ export async function importZhihu(
   if (looksBlocked(page.html, page.status) || wasteland) {
     throw new Error(
       `Zhihu blocked fetch (${page.status}${cookie ? ", cookie set" : ", no ZHIHU_COOKIE"}${wasteland ? ", wasteland page" : ""}). ` +
-        "Cookie may be valid but this URL needs answers API / anti-bot headers. " +
-        "Retry with a live question URL, refresh ZHIHU_COOKIE, or paste Markdown manually."
+        "Prefer ZHIHU_ACCESS_SECRET from https://developer.zhihu.com/personal (official zhihu_search), " +
+        "or refresh ZHIHU_COOKIE / paste Markdown manually." +
+        (openApiError ? ` OpenAPI: ${openApiError}` : "")
     );
   }
 
   const ogDesc = extractMetaContent(page.html, "og:description");
-  title =
-    extractTitle(page.html) ||
-    ogDesc.slice(0, 120) ||
-    title;
+  title = extractTitle(page.html) || ogDesc.slice(0, 120) || title;
 
   const texts: string[] = [];
   if (ogDesc) texts.push(ogDesc);
@@ -165,7 +292,8 @@ export async function importZhihu(
   if (unique.length === 0) {
     throw new Error(
       "Zhihu page loaded but no usable answer/question text was found. " +
-        "Set/refresh ZHIHU_COOKIE or use manual paste."
+        "Set ZHIHU_ACCESS_SECRET (official API) or ZHIHU_COOKIE, or use manual paste." +
+        (openApiError ? ` OpenAPI: ${openApiError}` : "")
     );
   }
 
@@ -174,7 +302,7 @@ export async function importZhihu(
     sourceType: "zhihu",
     sourceName: `Zhihu · ${title}`.slice(0, 120),
     description:
-      "Low-frequency Zhihu import (user-triggered HTML/API fallback; cookie optional)",
+      "Low-frequency Zhihu HTML fallback (prefer official ZHIHU_ACCESS_SECRET)",
     title,
     canonicalUrl: detected.url,
     comments: unique.map((content, index) => ({
