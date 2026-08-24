@@ -57,7 +57,7 @@ async function buildRequestOptions() {
       const undici = await import("undici");
       const agent = new undici.ProxyAgent(proxyUrl);
       fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) =>
-        undici.fetch(input, {
+        undici.fetch(input as Parameters<typeof undici.fetch>[0], {
           ...(init as object),
           dispatcher: agent,
         } as Parameters<typeof undici.fetch>[1])) as unknown as typeof fetch;
@@ -104,24 +104,25 @@ function withBudget<T>(promise: Promise<T>, ms: number, label: string): Promise<
 export async function importGooglePlay(
   detected: Extract<DetectedSiteUrl, { site: "googleplay" }>
 ): Promise<SiteAdapterImport> {
-  let reviewsFn: (opts: Record<string, unknown>) => Promise<{ data: PlayReview[] }>;
+  type AppFn = (opts: Record<string, unknown>) => Promise<{
+    title?: string;
+    summary?: string;
+    description?: string;
+    score?: number;
+    ratings?: number;
+    reviews?: number;
+  }>;
+  type ReviewsFn = (opts: Record<string, unknown>) => Promise<{ data: PlayReview[] }>;
+
+  let reviewsFn: ReviewsFn;
   let sortNewest: unknown;
-  let appFn:
-    | ((opts: Record<string, unknown>) => Promise<{
-        title?: string;
-        summary?: string;
-        description?: string;
-        score?: number;
-        ratings?: number;
-        reviews?: number;
-      }>)
-    | null = null;
+  let appFn: AppFn | null = null;
 
   try {
     const mod = await import("@mradex77/google-play-scraper");
-    reviewsFn = mod.reviews as typeof reviewsFn;
+    reviewsFn = mod.reviews as unknown as ReviewsFn;
     sortNewest = mod.sort.NEWEST;
-    appFn = mod.app as typeof appFn;
+    appFn = mod.app as unknown as AppFn;
   } catch {
     throw new Error(
       "@mradex77/google-play-scraper is not installed. Run: npm install @mradex77/google-play-scraper"

@@ -84,13 +84,23 @@ export default function NewProjectPage() {
               <label className="text-sm font-medium">
                 {t(`projectNew.fields.${key}`)}
               </label>
-              <textarea
-                className="input mt-1 min-h-[80px]"
-                value={form[key]}
-                onChange={(e) => set(key, e.target.value)}
-                required={requiredFields.has(key)}
-                disabled={loading}
-              />
+              {key === "title" ? (
+                <input
+                  className="input mt-1"
+                  value={form[key]}
+                  onChange={(e) => set(key, e.target.value)}
+                  required={requiredFields.has(key)}
+                  disabled={loading}
+                />
+              ) : (
+                <textarea
+                  className="input mt-1 min-h-[80px]"
+                  value={form[key]}
+                  onChange={(e) => set(key, e.target.value)}
+                  required={requiredFields.has(key)}
+                  disabled={loading}
+                />
+              )}
             </div>
           ))}
           <button type="submit" className="btn btn-primary w-full" disabled={loading}>

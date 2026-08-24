@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { LanguageSwitch } from "@/components/language-switch";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { useLocale } from "@/components/locale-provider";
 
 export default function SignupPage() {
@@ -44,10 +45,8 @@ export default function SignupPage() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex justify-end p-4">
-        <LanguageSwitch />
-      </div>
-      <div className="flex flex-1 items-center justify-center px-4">
+      <SiteHeader />
+      <div className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="card w-full max-w-md">
           <h1 className="text-2xl font-bold">{t("auth.signupTitle")}</h1>
           <p className="mt-1 text-sm text-stone-500">{t("auth.signupSubtitle")}</p>
@@ -100,6 +99,7 @@ export default function SignupPage() {
           </p>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

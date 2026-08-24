@@ -1,7 +1,7 @@
 {
   "ok": true,
-  "email": "demo-walkthrough-1785664158843@need2code.local",
-  "projectId": "cmsbmcano001ghvn85iy10wag",
+  "email": "demo-walkthrough-1787482541318@need2code.local",
+  "projectId": "cmt5oylus0002hvd0p4o1g2vw",
   "steps": [
     {
       "name": "01-home",
@@ -37,37 +37,49 @@
       "name": "06-project-overview",
       "note": "项目概览",
       "file": "docs/artifacts/frontend-demo/06-project-overview.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "07-hypotheses",
       "note": "验证假设",
       "file": "docs/artifacts/frontend-demo/07-hypotheses.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "08-discovery",
       "note": "市场信号发现",
       "file": "docs/artifacts/frontend-demo/08-discovery.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
+    },
+    {
+      "name": "09-discovery-keywords",
+      "note": "关键词已生成",
+      "file": "docs/artifacts/frontend-demo/09-discovery-keywords.png",
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "11-public-signals",
       "note": "公开痛点",
       "file": "docs/artifacts/frontend-demo/11-public-signals.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "12-evidence-board",
       "note": "需求证据板",
       "file": "docs/artifacts/frontend-demo/12-evidence-board.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "13-agent",
       "note": "Validation Agent",
       "file": "docs/artifacts/frontend-demo/13-agent.png",
-      "url": "http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag"
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
+    },
+    {
+      "name": "13c-prd",
+      "note": "PRD 产出",
+      "file": "docs/artifacts/frontend-demo/13c-prd.png",
+      "url": "http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw"
     },
     {
       "name": "14-dashboard",

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "@/components/locale-provider";
+import { friendlyLabel } from "@/lib/ui/labels";
 
 const SOURCE_TYPES = [
   "public_comment",
@@ -79,6 +81,7 @@ function renderList(items: unknown[] | undefined, empty: string) {
 }
 
 export function PublicSignalPanel({ projectId }: { projectId: string }) {
+  const { t } = useLocale();
   const [sources, setSources] = useState<Source[]>([]);
   const [sourceType, setSourceType] = useState("public_comment");
   const [sourceName, setSourceName] = useState("");
@@ -120,17 +123,17 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
     try {
       setAnalysis(JSON.parse(latest.content));
     } catch {
-      setAnalysis({ summary: latest.summary ?? "Analysis could not be parsed." });
+      setAnalysis({ summary: latest.summary ?? t("publicSignals.parseFailed") });
     }
-  }, [selectedSource]);
+  }, [selectedSource, t]);
 
   async function savePastedComments() {
     if (!sourceName.trim()) {
-      setMessage("Source name is required before saving comments.");
+      setMessage(t("publicSignals.nameRequired"));
       return;
     }
     if (!commentsText.trim()) {
-      setMessage("Paste at least one comment before saving.");
+      setMessage(t("publicSignals.pasteRequired"));
       return;
     }
     setLoading("save");
@@ -147,10 +150,10 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      setMessage(data.error ?? "Save failed");
+      setMessage(data.error ?? t("publicSignals.saveFailed"));
       return;
     }
-    setMessage(`Saved ${data.imported} comments.`);
+    setMessage(t("publicSignals.savedCount", { count: data.imported }));
     setCommentsText("");
     setSelectedSourceId(data.source_id);
     await loadSources();
@@ -158,7 +161,7 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
 
   async function previewFile(file: File) {
     if (!sourceName.trim()) {
-      setMessage("Source name is required before previewing an import.");
+      setMessage(t("publicSignals.previewNameRequired"));
       return;
     }
     setLoading("preview");
@@ -174,18 +177,18 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      setMessage(data.error ?? "Preview failed");
+      setMessage(data.error ?? t("publicSignals.previewFailed"));
       return;
     }
     setImportPreview(data);
     setMapping(data.guessed_mapping ?? {});
-    setMessage(`Preview loaded: ${data.total_rows} rows.`);
+    setMessage(t("publicSignals.previewLoaded", { count: data.total_rows }));
   }
 
   async function confirmImport() {
     if (!importPreview) return;
     if (!mapping.content) {
-      setMessage("Map the content field before confirming import.");
+      setMessage(t("publicSignals.mapContent"));
       return;
     }
     setLoading("confirm");
@@ -198,10 +201,10 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      setMessage(data.error ?? "Import failed");
+      setMessage(data.error ?? t("publicSignals.importFailed"));
       return;
     }
-    setMessage(`Imported ${data.imported} comments.`);
+    setMessage(t("publicSignals.importedCount", { count: data.imported }));
     setImportPreview(null);
     setSelectedSourceId(data.source_id);
     await loadSources();
@@ -209,7 +212,7 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
 
   async function runAnalysis() {
     if (!selectedSource) {
-      setMessage("Import or save a comment source before running AI analysis.");
+      setMessage(t("publicSignals.analyzeNeedSource"));
       return;
     }
     setLoading("analyze");
@@ -222,11 +225,11 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
     const data = await res.json();
     setLoading("");
     if (!res.ok) {
-      setMessage(data.error ?? "Analysis failed");
+      setMessage(data.error ?? t("publicSignals.analyzeFailed"));
       return;
     }
     setAnalysis(data.analysis);
-    setMessage("AI analysis completed.");
+    setMessage(t("publicSignals.analyzeDone"));
     await loadSources();
   }
 
@@ -239,42 +242,42 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
       <div className="card space-y-3">
         <div className="grid gap-3 md:grid-cols-2">
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Source type</span>
+            <span className="font-medium">{t("publicSignals.sourceType")}</span>
             <select className="input" value={sourceType} onChange={(e) => setSourceType(e.target.value)}>
               {SOURCE_TYPES.map((type) => (
                 <option key={type} value={type}>
-                  {type}
+                  {friendlyLabel(t, "labels.sourceType", type)}
                 </option>
               ))}
             </select>
           </label>
           <label className="space-y-1 text-sm">
-            <span className="font-medium">Source name</span>
+            <span className="font-medium">{t("publicSignals.sourceName")}</span>
             <input
               className="input"
               value={sourceName}
               onChange={(e) => setSourceName(e.target.value)}
-              placeholder="Competitor A, App Store reviews, community thread"
+              placeholder={t("publicSignals.sourceNamePlaceholder")}
             />
           </label>
         </div>
 
         <label className="space-y-1 text-sm">
-          <span className="font-medium">Paste comments</span>
+          <span className="font-medium">{t("publicSignals.pasteComments")}</span>
           <textarea
             className="input min-h-[150px]"
             value={commentsText}
             onChange={(e) => setCommentsText(e.target.value)}
-            placeholder="Separate comments with blank lines."
+            placeholder={t("publicSignals.pastePlaceholder")}
           />
         </label>
 
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="btn btn-primary" disabled={!!loading} onClick={savePastedComments}>
-            {loading === "save" ? "Saving..." : "Save pasted comments"}
+            {loading === "save" ? t("publicSignals.saving") : t("publicSignals.savePasted")}
           </button>
           <label className="btn btn-secondary cursor-pointer">
-            Preview CSV / Excel
+            {t("publicSignals.previewCsv")}
             <input
               type="file"
               accept=".csv,.xlsx,.xls"
@@ -288,9 +291,9 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
       {importPreview && (
         <div className="card space-y-4">
           <div>
-            <h3 className="font-semibold">Import preview</h3>
+            <h3 className="font-semibold">{t("publicSignals.importPreview")}</h3>
             <p className="text-sm text-stone-500">
-              {importPreview.total_rows} rows found. Map columns, then confirm import.
+              {t("publicSignals.importPreviewHint", { count: importPreview.total_rows })}
             </p>
           </div>
 
@@ -298,7 +301,7 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
             {TARGET_FIELDS.map((field) => (
               <label key={field} className="space-y-1 text-sm">
                 <span className="font-medium">
-                  {field}
+                  {friendlyLabel(t, "labels.targetField", field)}
                   {field === "content" ? " *" : ""}
                 </span>
                 <select
@@ -306,7 +309,7 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
                   value={mapping[field] ?? ""}
                   onChange={(e) => setMapping((prev) => ({ ...prev, [field]: e.target.value || undefined }))}
                 >
-                  <option value="">Not mapped</option>
+                  <option value="">{t("publicSignals.notMapped")}</option>
                   {importPreview.headers.map((header) => (
                     <option key={header} value={header}>
                       {header}
@@ -343,7 +346,7 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
           </div>
 
           <button type="button" className="btn btn-primary" disabled={!!loading || !mapping.content} onClick={confirmImport}>
-            {loading === "confirm" ? "Importing..." : "Confirm import"}
+            {loading === "confirm" ? t("publicSignals.importing") : t("publicSignals.confirmImport")}
           </button>
         </div>
       )}
@@ -351,17 +354,20 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
       <div className="card space-y-3">
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-[260px] flex-1 space-y-1 text-sm">
-            <span className="font-medium">Saved sources</span>
+            <span className="font-medium">{t("publicSignals.savedSources")}</span>
             <select className="input" value={selectedSourceId} onChange={(e) => setSelectedSourceId(e.target.value)}>
               {sources.map((source) => (
                 <option key={source.id} value={source.id}>
-                  {source.name} / {source.type} / {source._count?.publicComments ?? 0} comments
+                  {source.name} / {friendlyLabel(t, "labels.sourceType", source.type)} /{" "}
+                  {t("publicSignals.commentsCount", {
+                    count: source._count?.publicComments ?? 0,
+                  })}
                 </option>
               ))}
             </select>
           </label>
           <button type="button" className="btn btn-primary" disabled={!!loading || !selectedSource} onClick={runAnalysis}>
-            {loading === "analyze" ? "Analyzing..." : "Analyze pains"}
+            {loading === "analyze" ? t("publicSignals.analyzing") : t("publicSignals.analyze")}
           </button>
         </div>
       </div>
@@ -369,17 +375,40 @@ export function PublicSignalPanel({ projectId }: { projectId: string }) {
       {analysis && (
         <div className="card space-y-5">
           <div>
-            <h3 className="font-semibold">Summary</h3>
+            <h3 className="font-semibold">{t("publicSignals.summary")}</h3>
             <p className="mt-1 text-sm text-stone-700">{analysis.summary}</p>
-            <p className="mt-1 text-xs text-stone-500">confidence: {analysis.confidence ?? "low"}</p>
+            <p className="mt-1 text-xs text-stone-500">
+              {t("publicSignals.confidence", { value: analysis.confidence ?? "low" })}
+            </p>
           </div>
-          <section><h3 className="font-semibold">Pain points</h3>{renderList(analysis.pain_points, "No pain points yet")}</section>
-          <section><h3 className="font-semibold">Feature requests</h3>{renderList(analysis.feature_requests, "No feature requests yet")}</section>
-          <section><h3 className="font-semibold">Switching signals</h3>{renderList(analysis.switching_signals, "No switching signals yet")}</section>
-          <section><h3 className="font-semibold">Pricing objections</h3>{renderList(analysis.pricing_objections, "No pricing objections yet")}</section>
-          <section><h3 className="font-semibold">MVP opportunities</h3>{renderList(analysis.mvp_opportunities, "No MVP opportunities yet")}</section>
-          <section><h3 className="font-semibold">Low priority noise</h3>{renderList(analysis.low_priority_noise, "No low priority noise yet")}</section>
-          <section><h3 className="font-semibold">Next steps</h3>{renderList(analysis.next_steps, "No next steps yet")}</section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.painPoints")}</h3>
+            {renderList(analysis.pain_points, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.featureRequests")}</h3>
+            {renderList(analysis.feature_requests, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.switchingSignals")}</h3>
+            {renderList(analysis.switching_signals, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.pricingObjections")}</h3>
+            {renderList(analysis.pricing_objections, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.mvpOpportunities")}</h3>
+            {renderList(analysis.mvp_opportunities, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.lowPriorityNoise")}</h3>
+            {renderList(analysis.low_priority_noise, t("publicSignals.emptyList"))}
+          </section>
+          <section>
+            <h3 className="font-semibold">{t("publicSignals.nextSteps")}</h3>
+            {renderList(analysis.next_steps, t("publicSignals.emptyList"))}
+          </section>
         </div>
       )}
     </div>

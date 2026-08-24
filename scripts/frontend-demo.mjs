@@ -37,6 +37,14 @@ async function clickTab(page, pattern) {
   return true;
 }
 
+async function clickTabGroup(page, pattern) {
+  const group = page.locator("nav button").filter({ hasText: new RegExp(pattern, "i") }).first();
+  if ((await group.count()) === 0) return false;
+  await group.click();
+  await page.waitForTimeout(600);
+  return true;
+}
+
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({
   viewport: { width: 1440, height: 900 },
@@ -67,6 +75,11 @@ try {
   await page.locator("form input").nth(0).fill(name);
   await page.locator('input[type="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
+  // Invite code: second non-email/password text input (after name)
+  const inviteInput = page.locator("form input:not([type=email]):not([type=password])").nth(1);
+  if (await inviteInput.count()) {
+    await inviteInput.fill(process.env.DEMO_INVITE_CODE || "need2code-trial");
+  }
 
   await Promise.all([
     page.waitForResponse(
@@ -81,7 +94,7 @@ try {
 
   await page.goto(`${BASE}/projects/new`, { waitUntil: "networkidle" });
   await waitReady(page);
-  await page.locator("form textarea").first().waitFor({ state: "visible" });
+  await page.locator("form input.input, form textarea").first().waitFor({ state: "visible" });
   await shot(page, "04-new-project", "新建项目表单");
 
   const values = [
@@ -93,10 +106,12 @@ try {
     "Free for public repos; Pro for private orgs",
     "Will maintainers pay for triage help? Which signals matter most?",
   ];
+  // Title is a single-line input; remaining fields are textareas
+  await page.locator("form input.input").first().fill(values[0]);
   const textareas = page.locator("form textarea");
   const taCount = await textareas.count();
-  for (let i = 0; i < Math.min(taCount, values.length); i++) {
-    await textareas.nth(i).fill(values[i]);
+  for (let i = 0; i < Math.min(taCount, values.length - 1); i++) {
+    await textareas.nth(i).fill(values[i + 1]);
   }
   await shot(page, "05-new-project-filled", "已填写项目信息");
 
@@ -116,10 +131,14 @@ try {
   }
   projectId = createBody.id;
   report.projectId = projectId;
-  await page.waitForURL(
-    (url) => url.pathname === `/projects/${projectId}`,
-    { timeout: 30_000 }
-  );
+  try {
+    await page.waitForURL(
+      (url) => url.pathname === `/projects/${projectId}`,
+      { timeout: 15_000 }
+    );
+  } catch {
+    await page.goto(`${BASE}/projects/${projectId}`, { waitUntil: "networkidle" });
+  }
   await waitReady(page);
   await shot(page, "06-project-overview", "项目概览");
 
@@ -140,7 +159,8 @@ try {
   }
   await shot(page, "07-hypotheses", "验证假设");
 
-  // Discovery
+  // Evidence group (discovery / public / board / agent)
+  await clickTabGroup(page, "证据|Evidence|市场");
   await clickTab(page, "市场信号发现|Discovery");
   await page.waitForTimeout(1200);
   await shot(page, "08-discovery", "市场信号发现");
@@ -173,6 +193,12 @@ try {
   await clickTab(page, "验证 Agent|Validation Agent|Agent");
   await page.waitForTimeout(1000);
   await shot(page, "13-agent", "Validation Agent");
+
+  // Build group
+  await clickTabGroup(page, "构建|Build|产出");
+  await clickTab(page, "PRD");
+  await page.waitForTimeout(800);
+  await shot(page, "13c-prd", "PRD 产出");
 
   // Dashboard
   await page.goto(`${BASE}/dashboard`, { waitUntil: "networkidle" });

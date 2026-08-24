@@ -108,9 +108,40 @@ async function fetchHtmlInProcess(
     timeoutMs?: number;
   }
 ): Promise<BrowserFetchResult> {
-  let playwright: typeof import("playwright");
+  // Optional peer: avoid `import("playwright")` type resolution so lean hosts can build
+  // without installing Playwright. Prefer BROWSER_SIDECAR_URL in production.
+  type PlaywrightLike = {
+    chromium: {
+      launch: (options?: {
+        headless?: boolean;
+        proxy?: { server: string };
+      }) => Promise<{
+        newContext: (options?: {
+          userAgent?: string;
+          locale?: string;
+          extraHTTPHeaders?: Record<string, string>;
+        }) => Promise<{
+          setExtraHTTPHeaders: (headers: Record<string, string>) => Promise<void>;
+          newPage: () => Promise<{
+            goto: (
+              target: string,
+              options?: { waitUntil?: "domcontentloaded"; timeout?: number }
+            ) => Promise<{ status: () => number } | null>;
+            waitForTimeout: (ms: number) => Promise<void>;
+            content: () => Promise<string>;
+            title: () => Promise<string>;
+            url: () => string;
+          }>;
+        }>;
+        close: () => Promise<void>;
+      }>;
+    };
+  };
+
+  let playwright: PlaywrightLike;
   try {
-    playwright = await import("playwright");
+    const moduleName = "playwright";
+    playwright = (await import(moduleName)) as PlaywrightLike;
   } catch {
     throw new Error(
       "playwright is not installed for in-process browser scrape. " +

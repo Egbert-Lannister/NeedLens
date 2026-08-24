@@ -150,7 +150,7 @@ export function SettingsClient() {
                   )
                 }
               >
-                <option value="auto">auto</option>
+                <option value="auto">{t("settings.providerAuto")}</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="openai">OpenAI</option>
               </select>
@@ -206,7 +206,7 @@ export function SettingsClient() {
             <h2 className="font-semibold">{t("settings.githubSection")}</h2>
             <p className="text-xs text-stone-500">{t("settings.githubHint")}</p>
             <label className="block text-sm">
-              <span className="text-stone-600">GitHub Token</span>
+              <span className="text-stone-600">{t("settings.githubTokenLabel")}</span>
               <input
                 className="input mt-1"
                 type="password"
@@ -232,16 +232,17 @@ export function SettingsClient() {
             ) : null}
           </section>
 
-          <section className="space-y-3 border-t border-stone-100 pt-4">
-            <h2 className="font-semibold text-stone-700">
+          <details className="space-y-3 border-t border-stone-100 pt-4">
+            <summary className="cursor-pointer font-semibold text-stone-700">
               {t("settings.advancedOverrides")}
-            </h2>
+            </summary>
+            <p className="text-xs text-stone-500">{t("settings.advancedHint")}</p>
             <div className="space-y-3 rounded-lg bg-stone-50 p-3">
               <div className="space-y-2">
                 <h3 className="text-sm font-medium">{t("settings.tavilySection")}</h3>
                 <p className="text-xs text-stone-500">{t("settings.tavilyOptionalHint")}</p>
                 <label className="block text-sm">
-                  <span className="text-stone-600">Tavily API Key</span>
+                  <span className="text-stone-600">{t("settings.tavilyKeyLabel")}</span>
                   <input
                     className="input mt-1"
                     type="password"
@@ -270,7 +271,7 @@ export function SettingsClient() {
                 <h3 className="text-sm font-medium">{t("settings.firecrawlSection")}</h3>
                 <p className="text-xs text-stone-500">{t("settings.firecrawlOptionalHint")}</p>
                 <label className="block text-sm">
-                  <span className="text-stone-600">Firecrawl API Key</span>
+                  <span className="text-stone-600">{t("settings.firecrawlKeyLabel")}</span>
                   <input
                     className="input mt-1"
                     type="password"
@@ -296,15 +297,27 @@ export function SettingsClient() {
                 ) : null}
               </div>
             </div>
-          </section>
+          </details>
 
           {settings ? (
-            <p className="text-xs text-stone-500">
-              {t("settings.effectiveStatus", {
-                llm: settings.effective.llm_configured ? "✓" : "✗",
-                github: settings.effective.github_configured ? "✓" : "✗",
-              })}
-            </p>
+            <ul className="flex flex-wrap gap-2 text-xs">
+              <li className="rounded-full bg-stone-100 px-2 py-1">
+                {settings.effective.llm_configured
+                  ? t("settings.llmReady")
+                  : t("settings.llmMissing")}
+              </li>
+              <li className="rounded-full bg-stone-100 px-2 py-1">
+                {t("settings.searchReady")}
+              </li>
+              <li className="rounded-full bg-stone-100 px-2 py-1">
+                {t("settings.scrapeReady")}
+              </li>
+              <li className="rounded-full bg-stone-100 px-2 py-1">
+                {settings.effective.github_configured
+                  ? t("settings.githubReady")
+                  : t("settings.githubMissing")}
+              </li>
+            </ul>
           ) : null}
 
           {message ? <p className="text-sm text-teal-800">{message}</p> : null}

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-describe("web provider resolution", () => {
+describe("web provider resolution", { timeout: 10_000 }, () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.resetModules();

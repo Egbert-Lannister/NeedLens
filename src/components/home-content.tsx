@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { useLocale } from "@/components/locale-provider";
 
 export function HomeContent({ signedIn }: { signedIn: boolean }) {
@@ -18,10 +19,10 @@ export function HomeContent({ signedIn }: { signedIn: boolean }) {
       <SiteHeader signedIn={signedIn} />
       <main>
         <section className="mx-auto max-w-4xl px-4 py-20 text-center">
-          <p className="mb-3 text-sm font-medium uppercase tracking-wide text-teal-700">
-            Need2Code
+          <p className="mb-3 inline-flex items-center rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-teal-800">
+            {t("home.badge")}
           </p>
-          <h1 className="text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
             {t("home.tagline")}
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-stone-600">{t("home.subtitle")}</p>
@@ -42,8 +43,10 @@ export function HomeContent({ signedIn }: { signedIn: boolean }) {
           <div className="mx-auto grid max-w-5xl gap-8 px-4 md:grid-cols-3">
             {steps.map((item) => (
               <div key={item.step} className="card">
-                <span className="text-2xl font-bold text-teal-600">{item.step}</span>
-                <h3 className="mt-2 font-semibold">{item.title}</h3>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-teal-50 text-lg font-bold text-teal-700">
+                  {item.step}
+                </span>
+                <h3 className="mt-3 font-semibold">{item.title}</h3>
                 <p className="mt-2 text-sm text-stone-600">{item.desc}</p>
               </div>
             ))}
@@ -53,17 +56,18 @@ export function HomeContent({ signedIn }: { signedIn: boolean }) {
         <section className="mx-auto max-w-3xl px-4 py-16">
           <h2 className="text-center text-2xl font-bold">{t("home.faqTitle")}</h2>
           <dl className="mt-8 space-y-6">
-            <div>
+            <div className="card">
               <dt className="font-medium">{t("home.faq1Q")}</dt>
               <dd className="mt-1 text-sm text-stone-600">{t("home.faq1A")}</dd>
             </div>
-            <div>
+            <div className="card">
               <dt className="font-medium">{t("home.faq2Q")}</dt>
               <dd className="mt-1 text-sm text-stone-600">{t("home.faq2A")}</dd>
             </div>
           </dl>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -85,7 +85,8 @@ export default function PublicSurveyPage() {
   if (survey?.status === "closed") {
     return (
       <div className="flex min-h-screen flex-col">
-        <div className="flex justify-end p-4">
+        <div className="flex items-center justify-between px-4 py-4">
+          <span className="text-sm font-bold text-teal-700">Need2Code</span>
           <LanguageSwitch />
         </div>
         <div className="flex flex-1 items-center justify-center p-6 text-center">
@@ -98,7 +99,8 @@ export default function PublicSurveyPage() {
   if (!survey) {
     return (
       <div className="flex min-h-screen flex-col">
-        <div className="flex justify-end p-4">
+        <div className="flex items-center justify-between px-4 py-4">
+          <span className="text-sm font-bold text-teal-700">Need2Code</span>
           <LanguageSwitch />
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
@@ -110,7 +112,8 @@ export default function PublicSurveyPage() {
 
   return (
     <div className="min-h-screen bg-stone-50 px-4 py-8">
-      <div className="mx-auto mb-4 flex max-w-lg justify-end">
+      <div className="mx-auto mb-4 flex max-w-lg items-center justify-between">
+        <span className="text-sm font-bold text-teal-700">Need2Code</span>
         <LanguageSwitch />
       </div>
       <form onSubmit={onSubmit} className="mx-auto max-w-lg">
@@ -145,18 +148,25 @@ export default function PublicSurveyPage() {
                 />
               )}
               {q.type === "rating" && (
-                <select
-                  className="input mt-2"
-                  required={q.required}
-                  onChange={(e) => setAnswer(q.id, e.target.value)}
-                >
-                  <option value="">{t("common.select")}</option>
-                  {q.options.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {q.options.map((o) => {
+                    const selected = answers[q.id] === o;
+                    return (
+                      <button
+                        key={o}
+                        type="button"
+                        className={`min-w-10 rounded-lg border px-3 py-2 text-sm font-medium ${
+                          selected
+                            ? "border-teal-600 bg-teal-50 text-teal-800"
+                            : "border-stone-200 bg-white text-stone-700"
+                        }`}
+                        onClick={() => setAnswer(q.id, o)}
+                      >
+                        {o}
+                      </button>
+                    );
+                  })}
+                </div>
               )}
               {(q.type === "single_choice" || q.type === "multiple_choice") && (
                 <div className="mt-2 space-y-2">
@@ -193,6 +203,7 @@ export default function PublicSurveyPage() {
         >
           {submitting ? t("publicSurvey.submitting") : t("publicSurvey.submit")}
         </button>
+        <p className="mt-4 text-center text-xs text-stone-400">{t("publicSurvey.poweredBy")}</p>
       </form>
     </div>
   );

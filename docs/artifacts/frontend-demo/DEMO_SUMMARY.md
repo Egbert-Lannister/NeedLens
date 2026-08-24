@@ -1,38 +1,54 @@
 # Frontend demo walkthrough / 前端全程演示
 
-- Time: 2026-08-02
+- Time: 2026-08-23T10:56:45.369Z
 - Base: http://localhost:3000
-- Result: **OK（已跑通主链路）**
-- Project: [Indie maintainer triage helper](http://localhost:3000/projects/cmsbmcano001ghvn85iy10wag)
-- Project ID: `cmsbmcano001ghvn85iy10wag`
+- Account: `demo-walkthrough-1787482541318@need2code.local`
+- Project ID: `cmt5oylus0002hvd0p4o1g2vw`
+- Result: **OK**
 
-## 演示账号
+打开项目: [http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw](http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw)
 
-注册邮箱见 `demo-report.json`（密码均为 `demo123456`）。本地可直接打开上面的项目链接（需先登录该账号）。
+## Steps
+1. **01-home** — 首页落地  
+   URL: `http://localhost:3000/`  
+   ![01-home](01-home.png)
+2. **02-signup** — 注册页  
+   URL: `http://localhost:3000/signup`  
+   ![02-signup](02-signup.png)
+3. **03-after-signup** — 注册成功后进入新建项目  
+   URL: `http://localhost:3000/projects/new`  
+   ![03-after-signup](03-after-signup.png)
+4. **04-new-project** — 新建项目表单  
+   URL: `http://localhost:3000/projects/new`  
+   ![04-new-project](04-new-project.png)
+5. **05-new-project-filled** — 已填写项目信息  
+   URL: `http://localhost:3000/projects/new`  
+   ![05-new-project-filled](05-new-project-filled.png)
+6. **06-project-overview** — 项目概览  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![06-project-overview](06-project-overview.png)
+7. **07-hypotheses** — 验证假设  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![07-hypotheses](07-hypotheses.png)
+8. **08-discovery** — 市场信号发现  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![08-discovery](08-discovery.png)
+9. **09-discovery-keywords** — 关键词已生成  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![09-discovery-keywords](09-discovery-keywords.png)
+10. **11-public-signals** — 公开痛点  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![11-public-signals](11-public-signals.png)
+11. **12-evidence-board** — 需求证据板  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![12-evidence-board](12-evidence-board.png)
+12. **13-agent** — Validation Agent  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![13-agent](13-agent.png)
+13. **13c-prd** — PRD 产出  
+   URL: `http://localhost:3000/projects/cmt5oylus0002hvd0p4o1g2vw`  
+   ![13c-prd](13c-prd.png)
+14. **14-dashboard** — 仪表盘项目列表  
+   URL: `http://localhost:3000/dashboard`  
+   ![14-dashboard](14-dashboard.png)
 
-## 已完成步骤
-
-| 步骤 | 截图 | 说明 |
-|------|------|------|
-| 首页 | `01-home.png` | 落地页「先验证需求，再开始 Vibe Coding」 |
-| 注册 | `02-signup.png` | 中文注册页 |
-| 新建项目 | `04-new-project.png` / `05-new-project-filled.png` | 填写 triage helper 想法 |
-| 项目概览 | `06b-project-loaded.png` | AI=deepseek，状态草稿 |
-| 验证假设 | `07c-hypotheses-generated.png` | AI 生成 6 条假设 |
-| 市场信号发现 | `08b-discovery.png` / `09b-keywords.png` | DuckDuckGo + builtin；关键词已生成 |
-| 搜索候选来源 | `10b-search-results.png` | 搜索候选来源 |
-| GitHub 导入 | `10c-github-import.png` | 导入 `cli/cli` Issues |
-| 公开痛点 | `11b-public.png` | 公开信号面板 |
-| 需求证据板 | `12c-evidence-after.png` | 证据板（导入后） |
-| 验证 Agent | `13b-agent.png` | 可「开始自动验证」 |
-| 仪表盘 | `14-dashboard.png` | 项目出现在「我的项目」 |
-
-## 本地复现
-
-```bash
-# 确保 http://localhost:3000 已启动
-node scripts/frontend-demo.mjs
-node scripts/frontend-demo-continue.mjs
-```
-
-截图目录：`docs/artifacts/frontend-demo/`

@@ -14,6 +14,7 @@ import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
 import { MarketSignalDiscoveryPanel } from "@/components/discovery/MarketSignalDiscoveryPanel";
 import { ValidationAgentPanel } from "@/components/agent/ValidationAgentPanel";
 import { isMaintainerScenario } from "@/lib/signals/scenario-detection";
+import { formatMvpPriorities, friendlyLabel } from "@/lib/ui/labels";
 
 type Hypothesis = {
   id?: string;
@@ -76,12 +77,29 @@ const TAB_KEYS = [
   "prompt",
 ] as const;
 
+type TabKey = (typeof TAB_KEYS)[number];
+type TabGroup = "validate" | "evidence" | "build";
+
+const TAB_GROUPS: Record<TabGroup, TabKey[]> = {
+  validate: ["overview", "hypotheses", "survey", "responses", "analysis"],
+  evidence: ["discovery", "publicSignals", "evidenceBoard", "agent"],
+  build: ["prd", "prompt"],
+};
+
+function groupForTab(key: TabKey): TabGroup {
+  if (TAB_GROUPS.evidence.includes(key)) return "evidence";
+  if (TAB_GROUPS.build.includes(key)) return "build";
+  return "validate";
+}
+
 const QUESTION_TYPES = ["single_choice", "multiple_choice", "text", "rating", "number"];
 
 export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const { t, locale, messages } = useLocale();
   const [project, setProject] = useState<Project | null>(null);
-  const [tab, setTab] = useState<(typeof TAB_KEYS)[number]>("overview");
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [tabGroup, setTabGroup] = useState<TabGroup>("validate");
+  const [editingPrdSource, setEditingPrdSource] = useState(false);
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState("");
   const [aiProvider, setAiProvider] = useState("");
@@ -427,20 +445,51 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
     <div>
       <div className="border-b border-stone-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-6">
-          <h1 className="text-2xl font-bold">{project.title}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold">{project.title}</h1>
+            <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800">
+              {getProjectStatusLabel(messages, project.status)}
+            </span>
+          </div>
           <p className="mt-1 text-sm text-stone-500">{project.ideaDescription}</p>
-          <nav className="mt-4 flex flex-wrap items-center gap-2">
-            {TAB_KEYS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`tab ${tab === key ? "tab-active" : ""}`}
-                onClick={() => setTab(key)}
-              >
-                {t(`tabs.${key}`)}
-              </button>
-            ))}
-            <LanguageSwitch />
+          <nav className="mt-4 space-y-2">
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(TAB_GROUPS) as TabGroup[]).map((group) => (
+                <button
+                  key={group}
+                  type="button"
+                  className={`rounded-full px-3 py-1 text-sm font-medium ${
+                    tabGroup === group
+                      ? "bg-teal-700 text-white"
+                      : "bg-stone-100 text-stone-600 hover:bg-stone-200"
+                  }`}
+                  onClick={() => {
+                    setTabGroup(group);
+                    if (!TAB_GROUPS[group].includes(tab)) {
+                      setTab(TAB_GROUPS[group][0]);
+                    }
+                  }}
+                >
+                  {t(`tabGroups.${group}`)}
+                </button>
+              ))}
+              <LanguageSwitch />
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              {TAB_GROUPS[tabGroup].map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`tab ${tab === key ? "tab-active" : ""}`}
+                  onClick={() => {
+                    setTab(key);
+                    setTabGroup(groupForTab(key));
+                  }}
+                >
+                  {t(`tabs.${key}`)}
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
       </div>
@@ -566,7 +615,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                     {t("workspace.saveSurvey")}
                   </button>
                   <button type="button" className="btn btn-secondary" onClick={publishSurvey}>
-                    {t("workspace.publishH5")}
+                    {t("workspace.publishSurvey")}
                   </button>
                   {survey.status === "published" && (
                     <button type="button" className="btn btn-secondary" onClick={closeSurvey}>
@@ -608,7 +657,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
 
             {publicUrl && (
               <p className="text-sm">
-                {t("workspace.h5Link")}:{" "}
+                {t("workspace.surveyLink")}:{" "}
                 <a href={publicUrl} className="text-teal-700 underline" target="_blank" rel="noreferrer">
                   {publicUrl}
                 </a>
@@ -662,7 +711,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   >
                     {QUESTION_TYPES.map((qt) => (
                       <option key={qt} value={qt}>
-                        {qt}
+                        {friendlyLabel(t, "labels.questionType", qt)}
                       </option>
                     ))}
                   </select>
@@ -723,9 +772,30 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 <p className="text-sm">
                   {t("workspace.previewRows", { count: importPreview.preview.length })}
                 </p>
-                <pre className="mt-2 max-h-40 overflow-auto rounded bg-stone-50 p-2 text-xs">
-                  {JSON.stringify(importPreview.preview.slice(0, 3), null, 2)}
-                </pre>
+                <div className="mt-2 overflow-auto rounded border border-stone-200">
+                  <table className="min-w-full text-left text-xs">
+                    <thead className="bg-stone-50">
+                      <tr>
+                        {Object.keys(importPreview.preview[0] ?? {}).map((header) => (
+                          <th key={header} className="px-3 py-2 font-medium">
+                            {header}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {importPreview.preview.slice(0, 8).map((row, index) => (
+                        <tr key={index} className="border-t border-stone-100">
+                          {Object.keys(importPreview.preview[0] ?? {}).map((header) => (
+                            <td key={header} className="max-w-[240px] truncate px-3 py-2">
+                              {String(row[header] ?? "")}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
                 <button type="button" className="btn btn-primary mt-2" onClick={confirmImport}>
                   {t("workspace.confirmImport")}
                 </button>
@@ -771,9 +841,20 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                 {mvp && (
                   <div className="mt-6">
                     <h3 className="font-semibold">{t("workspace.mvpPriorities")}</h3>
-                    <pre className="mt-2 overflow-auto rounded bg-stone-50 p-3 text-xs">
-                      {JSON.stringify(mvp, null, 2)}
-                    </pre>
+                    {formatMvpPriorities(mvp).map((section, index) => (
+                      <div key={`${section.title}-${index}`} className="mt-2">
+                        {section.title ? (
+                          <p className="text-xs font-medium uppercase tracking-wide text-stone-500">
+                            {section.title}
+                          </p>
+                        ) : null}
+                        <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
+                          {section.items.map((item, itemIndex) => (
+                            <li key={itemIndex}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 )}
                 <div className="mt-4 flex gap-2">
@@ -839,12 +920,16 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             </button>
             {displayPrd && (
               <div className="card space-y-3">
-                <textarea
-                  className="input min-h-[300px] font-mono text-xs"
-                  value={displayPrd}
-                  onChange={(e) => setEditingPrd(e.target.value)}
-                />
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-secondary text-xs"
+                    onClick={() => setEditingPrdSource((v) => !v)}
+                  >
+                    {editingPrdSource
+                      ? t("workspace.showPrdPreview")
+                      : t("workspace.editPrdSource")}
+                  </button>
                   <button type="button" className="btn btn-secondary" onClick={() => copyText(displayPrd)}>
                     {t("workspace.copyPrd")}
                   </button>
@@ -856,9 +941,17 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                     {t("workspace.downloadPrdMd")}
                   </button>
                 </div>
-                <div className="prose-output border-t pt-4">
-                  <ReactMarkdown>{displayPrd}</ReactMarkdown>
-                </div>
+                {editingPrdSource ? (
+                  <textarea
+                    className="input min-h-[300px] font-mono text-xs"
+                    value={displayPrd}
+                    onChange={(e) => setEditingPrd(e.target.value)}
+                  />
+                ) : (
+                  <div className="prose-output">
+                    <ReactMarkdown>{displayPrd}</ReactMarkdown>
+                  </div>
+                )}
               </div>
             )}
           </div>

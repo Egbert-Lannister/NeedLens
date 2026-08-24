@@ -22,7 +22,8 @@ function ThanksContent() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex justify-end p-4">
+      <div className="flex items-center justify-between px-4 py-4">
+        <span className="text-sm font-bold text-teal-700">Need2Code</span>
         <LanguageSwitch />
       </div>
       <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">

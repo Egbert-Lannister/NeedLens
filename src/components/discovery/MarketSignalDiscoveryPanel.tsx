@@ -12,6 +12,7 @@ import {
   SOURCE_CAPABILITIES,
   type SourceCapabilityTier,
 } from "@/lib/discovery/source-capability";
+import { friendlyLabel, relevanceBand } from "@/lib/ui/labels";
 
 type ProjectSummary = {
   title: string;
@@ -601,11 +602,11 @@ export function MarketSignalDiscoveryPanel({
           </label>
           <div className="flex flex-wrap gap-2 text-xs">
             <span className="rounded-full bg-stone-100 px-2 py-1">
-              {t("discovery.sourceType")}: {source.source_type}
+              {friendlyLabel(t, "labels.sourceType", source.source_type)}
             </span>
             <span className="rounded-full bg-stone-100 px-2 py-1">
               {t("discovery.relevance")}:{" "}
-              {source.relevance_score != null ? source.relevance_score.toFixed(2) : "—"}
+              {t(`labels.relevance.${relevanceBand(source.relevance_score)}`)}
             </span>
                     {source.platform && (
                       <span className="rounded-full bg-stone-100 px-2 py-1">{source.platform}</span>
@@ -666,10 +667,11 @@ export function MarketSignalDiscoveryPanel({
       </section>
 
       <section className="card space-y-3">
-        <div>
-          <h3 className="font-semibold">{t("discovery.capabilityTitle")}</h3>
-          <p className="text-sm text-stone-500">{t("discovery.capabilityHint")}</p>
-        </div>
+        <details>
+          <summary className="cursor-pointer font-semibold">
+            {t("discovery.capabilityTitle")}
+          </summary>
+          <p className="mt-2 text-sm text-stone-500">{t("discovery.capabilityHint")}</p>
         {(
           [
             ["recommended", "capabilityRecommended"],
@@ -681,7 +683,7 @@ export function MarketSignalDiscoveryPanel({
             (s) => s.tier === (tier as SourceCapabilityTier)
           );
           return (
-            <div key={tier} className="rounded-lg border border-stone-200 p-3">
+            <div key={tier} className="mt-3 rounded-lg border border-stone-200 p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
                 {t(`discovery.${titleKey}`)}
               </p>
@@ -701,6 +703,7 @@ export function MarketSignalDiscoveryPanel({
             </div>
           );
         })}
+        </details>
       </section>
 
       {extractFailures.length > 0 && (

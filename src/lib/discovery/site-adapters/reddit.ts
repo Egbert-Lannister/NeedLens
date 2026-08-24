@@ -54,47 +54,50 @@ function flattenComments(
   for (const child of children) {
     if (out.length >= MAX_COMMENTS) break;
     if (child.kind === "more") continue;
-    if (child.kind !== "t1" || !child.data?.id) {
-      if (child.data?.replies) {
-        flattenComments(child.data.replies, postId, subreddit, out, depth);
+    const data = child.data as RedditThing["data"] | undefined;
+    if (child.kind !== "t1" || !data?.id) {
+      if (data?.replies) {
+        flattenComments(data.replies, postId, subreddit, out, depth);
       }
       continue;
     }
-    const body = String(child.data.body ?? "").trim();
+    const body = String(data.body ?? "").trim();
     if (!body || body === "[deleted]" || body === "[removed]") {
-      if (child.data.replies) {
-        flattenComments(child.data.replies, postId, subreddit, out, depth + 1);
+      if (data.replies) {
+        flattenComments(data.replies, postId, subreddit, out, depth + 1);
       }
       continue;
     }
     const permalink = absoluteRedditUrl(
-      child.data.permalink,
-      `https://www.reddit.com/comments/${postId}/_/${child.data.id}/`
+      data.permalink,
+      `https://www.reddit.com/comments/${postId}/_/${data.id}/`
     );
     out.push({
       content: `${depth > 0 ? `(reply depth ${depth}) ` : ""}${body}`.slice(0, 6000),
-      author: child.data.author && child.data.author !== "[deleted]"
-        ? child.data.author
+      author: data.author && data.author !== "[deleted]"
+        ? data.author
         : null,
       url: permalink,
-      publishedAt: unixToDate(child.data.created_utc),
+      publishedAt: unixToDate(data.created_utc),
       rating:
-        typeof child.data.score === "number"
-          ? child.data.score
-          : typeof child.data.ups === "number"
-            ? child.data.ups
+        typeof data.score === "number"
+          ? data.score
+          : typeof data.ups === "number"
+            ? data.ups
             : null,
       metadata: {
-        kind: "reddit_comment",
-        post_id: postId,
-        comment_id: child.data.id,
-        subreddit,
-        score: child.data.score ?? child.data.ups ?? null,
+        reddit_comment_id: data.id,
         depth,
+        score:
+          typeof data.score === "number"
+            ? data.score
+            : typeof data.ups === "number"
+              ? data.ups
+              : null,
       },
     });
-    if (child.data.replies) {
-      flattenComments(child.data.replies, postId, subreddit, out, depth + 1);
+    if (data.replies) {
+      flattenComments(data.replies, postId, subreddit, out, depth + 1);
     }
   }
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { friendlyLabel } from "@/lib/ui/labels";
 
 type AgentStep = {
   id: string;
@@ -280,10 +281,10 @@ export function ValidationAgentPanel({
         ) : (
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="rounded-full bg-sky-50 px-3 py-1 text-sky-800">
-              {t("agent.status")}: {run.status}
+              {t("agent.status")}: {friendlyLabel(t, "labels.agentStatus", run.status)}
             </span>
             <span className="rounded-full bg-stone-100 px-3 py-1 text-stone-700">
-              {t("agent.stage")}: {run.current_stage}
+              {t("agent.stage")}: {friendlyLabel(t, "labels.agentStage", run.current_stage)}
             </span>
             {run.status === "failed" && (
               <button
@@ -333,15 +334,17 @@ export function ValidationAgentPanel({
                 >
                   <div>
                     <p className="font-medium">
-                      {step.sequence}. {step.tool}
+                      {step.sequence}. {friendlyLabel(t, "labels.agentTool", step.tool)}
                     </p>
-                    <p className="text-xs text-stone-500">{step.stage}</p>
+                    <p className="text-xs text-stone-500">
+                      {friendlyLabel(t, "labels.agentStage", step.stage)}
+                    </p>
                     {step.error && (
                       <p className="mt-1 text-xs text-red-700">{step.error}</p>
                     )}
                   </div>
                   <span className="rounded-full bg-stone-100 px-2 py-1 text-xs">
-                    {step.status}
+                    {friendlyLabel(t, "labels.agentStatus", step.status)}
                   </span>
                 </li>
               ))}
@@ -403,7 +406,9 @@ export function ValidationAgentPanel({
           </label>
           {recommendation && (
             <div className="rounded-lg bg-white p-3 text-sm">
-              <p className="font-semibold">{recommendation.decision}</p>
+              <p className="font-semibold">
+                {friendlyLabel(t, "labels.agentDecision", recommendation.decision)}
+              </p>
               <p className="mt-1 text-stone-600">{recommendation.rationale}</p>
               {recommendation.decision === "COLLECT_MORE_EVIDENCE" && (
                 <p className="mt-2 rounded-md bg-amber-100 px-2 py-1 text-xs text-amber-950">
