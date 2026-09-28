@@ -1,0 +1,1061 @@
+{
+  "schemaVersion": 2,
+  "checkedAt": "2026-09-28T06:21:02.395Z",
+  "searchBackend": "tavily",
+  "searchApiKeyPresent": true,
+  "browserSidecarConfigured": false,
+  "note": "One bounded discovery and at most one candidate extraction per source. This is not a whole-platform availability claim. Readiness/key presence is configuration inspection, not validated credentials/login. A discussion body alone never verifies replies. Unattempted/unverified operations do not pass. Sensitive share-link tokens are omitted from recorded URLs. RSS uses an empty query to probe feed parsing rather than keyword relevance.",
+  "sources": [
+    {
+      "sourceId": "appstore",
+      "checkedAt": "2026-09-28T06:20:15.501Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281?uo=4",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "appstore",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "native_api"
+      ],
+      "declaredDiscovery": "native",
+      "discovery": "available",
+      "detail": "empty",
+      "detailMethods": [],
+      "replies": "unverified",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "App Store storefront: us; query language is a search hint, not a content-language guarantee."
+      ],
+      "reason": "Source request empty; inspect source configuration or retry",
+      "durationMs": 363
+    },
+    {
+      "sourceId": "bilibili",
+      "checkedAt": "2026-09-28T06:20:29.334Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://www.bilibili.com/video/BV1qRoxYnEKQ",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "bilibili",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 863
+    },
+    {
+      "sourceId": "capterra",
+      "checkedAt": "2026-09-28T06:20:21.581Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.capterra.com/p/186596/Notion",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "capterra",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "partial",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "access_denied",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "HTTP 403 from www.capterra.com",
+      "durationMs": 7507
+    },
+    {
+      "sourceId": "chromestore",
+      "checkedAt": "2026-09-28T06:20:21.952Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://chromewebstore.google.com/publisher/notion-labs-inc/u2fd0ab1b7a73832e5e23f8a81f789e83",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "chromestore",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "partial",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "product_description"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 6389
+    },
+    {
+      "sourceId": "csdn",
+      "checkedAt": "2026-09-28T06:20:32.217Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://blog.csdn.net/m0_43401436/article/details/144153501",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "csdn",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 1146
+    },
+    {
+      "sourceId": "discourse",
+      "checkedAt": "2026-09-28T06:20:28.341Z",
+      "query": "Notion",
+      "language": "en",
+      "discoveryInputUrls": [
+        "https://meta.discourse.org/"
+      ],
+      "candidateUrl": "https://meta.discourse.org/t/222322",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "discourse",
+        "status": "partial",
+        "discovery": "needs_configuration",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "A public feed/forum URL must be supplied in each discovery request (or DISCOURSE_BASE_URL)."
+      },
+      "discoverMethod": [
+        "native_api"
+      ],
+      "declaredDiscovery": "native",
+      "discovery": "available",
+      "detail": "available",
+      "detailMethods": [
+        "native_api"
+      ],
+      "replies": "partial",
+      "replyEvidenceCount": 5,
+      "repliesVerified": true,
+      "candidates": 2,
+      "evidence": 6,
+      "evidenceKinds": [
+        "discussion"
+      ],
+      "warnings": [
+        "Search is scoped to the supplied Discourse instance."
+      ],
+      "durationMs": 2867
+    },
+    {
+      "sourceId": "douban",
+      "checkedAt": "2026-09-28T06:20:30.912Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://m.douban.com/note/834173793",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "douban",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 731
+    },
+    {
+      "sourceId": "g2",
+      "checkedAt": "2026-09-28T06:20:19.091Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://ai.g2.com/marketplace/tools/notion",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "g2",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "partial",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "blocked",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "Public page returned a login or verification gate",
+      "durationMs": 2861
+    },
+    {
+      "sourceId": "github",
+      "checkedAt": "2026-09-28T06:20:12.023Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://github.com/raycast/extensions/issues/31594",
+      "credentialPolicy": "optional_key",
+      "credentialPresent": true,
+      "readiness": {
+        "sourceId": "github",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "native_api"
+      ],
+      "declaredDiscovery": "native",
+      "discovery": "available",
+      "detail": "available",
+      "detailMethods": [
+        "native_api"
+      ],
+      "replies": "partial",
+      "replyEvidenceCount": 2,
+      "repliesVerified": true,
+      "candidates": 2,
+      "evidence": 3,
+      "evidenceKinds": [
+        "discussion"
+      ],
+      "warnings": [],
+      "durationMs": 9557
+    },
+    {
+      "sourceId": "googleplay",
+      "checkedAt": "2026-09-28T06:20:15.865Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://play.google.com/store/apps/details/Notion_notes_docs_tasks?id=notion.id&hl=en_NZ",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "googleplay",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "failed",
+      "detailMethods": [],
+      "replies": "failed",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "Source request failed; inspect source configuration or retry",
+      "durationMs": 2373
+    },
+    {
+      "sourceId": "hackernews",
+      "checkedAt": "2026-09-28T06:20:22.378Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://news.ycombinator.com/item?id=43378239",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "hackernews",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "algolia_hn_search"
+      ],
+      "declaredDiscovery": "native",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "native_api"
+      ],
+      "replies": "partial",
+      "replyEvidenceCount": 12,
+      "repliesVerified": true,
+      "candidates": 2,
+      "evidence": 12,
+      "evidenceKinds": [
+        "discussion"
+      ],
+      "warnings": [
+        "Some comments could not be retrieved within the request budget.",
+        "Only up to 15 top-level comments were retrieved; nested replies are not claimed complete.",
+        "The story has no user-authored body; its link/title/score were not converted into demand evidence."
+      ],
+      "durationMs": 40016
+    },
+    {
+      "sourceId": "indiehackers",
+      "checkedAt": "2026-09-28T06:20:22.048Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.indiehackers.com/post/tech/forms-layouts-mail-heres-everything-notion-just-announced-cZNGx7kiZS3Ls8DdEdO4",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "indiehackers",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "partial",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 7286
+    },
+    {
+      "sourceId": "juejin",
+      "checkedAt": "2026-09-28T06:20:31.643Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://juejin.cn/post/7497919799172759552",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "juejin",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 574
+    },
+    {
+      "sourceId": "linkedin",
+      "checkedAt": "2026-09-28T06:20:16.434Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.linkedin.com/company/notionhq",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "linkedin",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 5614
+    },
+    {
+      "sourceId": "producthunt",
+      "checkedAt": "2026-09-28T06:20:12.029Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.producthunt.com/stories/how-notion-fostered-an-avid-community-on-product-hunt",
+      "credentialPolicy": "optional_key",
+      "credentialPresent": true,
+      "readiness": {
+        "sourceId": "producthunt",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "blocked",
+      "detailMethods": [],
+      "replies": "blocked",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "Public page returned a login or verification gate",
+      "durationMs": 4118
+    },
+    {
+      "sourceId": "reddit",
+      "checkedAt": "2026-09-28T06:20:12.029Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.reddit.com/r/Notion",
+      "credentialPolicy": "approval",
+      "credentialPresent": "Native Data API credential/qualification flow not implemented; public JSON is best effort only.",
+      "readiness": {
+        "sourceId": "reddit",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "unverified",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Access qualification has not been verified. Public discovery or a successful browser login does not establish Reddit Data API permission. Restricted responses remain failures; import user-provided material when necessary."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "failed",
+      "detailMethods": [],
+      "replies": "failed",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "Source request failed; network ECONNRESET",
+      "durationMs": 3471
+    },
+    {
+      "sourceId": "rss",
+      "checkedAt": "2026-09-28T06:20:29.088Z",
+      "query": "",
+      "language": "en",
+      "discoveryInputUrls": [
+        "https://hnrss.org/newest"
+      ],
+      "candidateUrl": "https://www.eurogamer.net/minecraft-the-sift-new-dimension-2027",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "rss",
+        "status": "partial",
+        "discovery": "needs_configuration",
+        "detail": "available",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "A public feed/forum URL must be supplied in each discovery request (or DISCOURSE_BASE_URL)."
+      },
+      "discoverMethod": [
+        "rss_feed"
+      ],
+      "declaredDiscovery": "url_only",
+      "discovery": "available",
+      "detail": "blocked",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Feed entries and summaries are articles, not direct customer feedback."
+      ],
+      "reason": "Public page returned a login or verification gate",
+      "durationMs": 10775
+    },
+    {
+      "sourceId": "stackoverflow",
+      "checkedAt": "2026-09-28T06:20:12.023Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://stackoverflow.com/questions/2307283/what-does-olog-n-mean-exactly",
+      "credentialPolicy": "optional_key",
+      "credentialPresent": true,
+      "readiness": {
+        "sourceId": "stackoverflow",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "native_api"
+      ],
+      "declaredDiscovery": "native",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "legacy_native_adapter"
+      ],
+      "replies": "partial",
+      "replyEvidenceCount": 15,
+      "repliesVerified": true,
+      "candidates": 2,
+      "evidence": 16,
+      "evidenceKinds": [
+        "discussion"
+      ],
+      "warnings": [
+        "Legacy adapter returns a bounded subset; full reply/thread coverage is not guaranteed. Snippets and descriptions are not user feedback."
+      ],
+      "durationMs": 4410
+    },
+    {
+      "sourceId": "tieba",
+      "checkedAt": "2026-09-28T06:20:31.210Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://c.tieba.baidu.com/p/4176151967?lp=home_main_thread_pb&mo_device=1",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "tieba",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "access_denied",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "HTTP 403 from c.tieba.baidu.com",
+      "durationMs": 2229
+    },
+    {
+      "sourceId": "twitter",
+      "checkedAt": "2026-09-28T06:20:16.148Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://x.com/NotionHQ",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "twitter",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 6230
+    },
+    {
+      "sourceId": "v2ex",
+      "checkedAt": "2026-09-28T06:20:27.584Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://www.v2ex.com/t/1106847",
+      "credentialPolicy": "optional_key",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "v2ex",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "native_api"
+      ],
+      "replies": "partial",
+      "replyEvidenceCount": 30,
+      "repliesVerified": true,
+      "candidates": 2,
+      "evidence": 31,
+      "evidenceKinds": [
+        "discussion"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Reply retrieval was bounded to one page / 30 replies."
+      ],
+      "durationMs": 5628
+    },
+    {
+      "sourceId": "web",
+      "checkedAt": "2026-09-28T06:20:12.022Z",
+      "query": "Notion",
+      "language": "en",
+      "candidateUrl": "https://www.thegoodtrade.com/features/what-is-notion",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "web",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.014Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 15561
+    },
+    {
+      "sourceId": "wechat",
+      "checkedAt": "2026-09-28T06:20:33.212Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://mp.weixin.qq.com/miniprogram/landing_page/YBIgqfJQ8QHu6uon6vPkmoTV/en",
+      "credentialPolicy": "none",
+      "credentialPresent": "not_required",
+      "readiness": {
+        "sourceId": "wechat",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Connector implemented; live source access has not been verified in this run."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "partial",
+      "detailMethods": [
+        "public_html"
+      ],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 1,
+      "evidenceKinds": [
+        "article"
+      ],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "Public page text only. No structured comment/review completeness; language detection is heuristic and geography is unverified."
+      ],
+      "durationMs": 550
+    },
+    {
+      "sourceId": "weibo",
+      "checkedAt": "2026-09-28T06:20:30.197Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://m.weibo.cn/status/5317153311950406",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "weibo",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "empty",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments.",
+        "The page contained no usable public text; comments were not inferred."
+      ],
+      "durationMs": 714
+    },
+    {
+      "sourceId": "xiaohongshu",
+      "checkedAt": "2026-09-28T06:20:18.466Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "candidateUrl": "https://pages.xiaohongshu.com/activity/deeplink",
+      "credentialPolicy": "browser",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "xiaohongshu",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unsupported",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [
+        "site_search:tavily"
+      ],
+      "declaredDiscovery": "site_search",
+      "discovery": "available",
+      "detail": "blocked",
+      "detailMethods": [],
+      "replies": "unsupported",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 2,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [
+        "Discovery uses site-restricted web search, not the platform's native search API. Snippets are not extracted comments."
+      ],
+      "reason": "Page did not resolve to the requested source/content identity; no replacement content was imported",
+      "durationMs": 625
+    },
+    {
+      "sourceId": "youtube",
+      "checkedAt": "2026-09-28T06:20:27.584Z",
+      "query": "Notion",
+      "language": "en",
+      "credentialPolicy": "api_key",
+      "credentialPresent": false,
+      "readiness": {
+        "sourceId": "youtube",
+        "status": "needs_configuration",
+        "discovery": "needs_configuration",
+        "detail": "needs_configuration",
+        "replies": "needs_configuration",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Configure YOUTUBE_API_KEY for native discovery and comments."
+      },
+      "discoverMethod": [],
+      "declaredDiscovery": "native",
+      "discovery": "needs_configuration",
+      "detail": "not_attempted",
+      "detailMethods": [],
+      "replies": "not_attempted",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 0,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [],
+      "reason": "YOUTUBE_API_KEY is required for YouTube native discovery and comments",
+      "durationMs": 0
+    },
+    {
+      "sourceId": "zhihu",
+      "checkedAt": "2026-09-28T06:20:18.239Z",
+      "query": "笔记软件",
+      "language": "zh",
+      "credentialPolicy": "browser",
+      "credentialPresent": true,
+      "readiness": {
+        "sourceId": "zhihu",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_login",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T06:20:12.015Z",
+        "message": "Public discovery works independently; detail may require local browser setup/manual login. No session has been verified."
+      },
+      "discoverMethod": [],
+      "declaredDiscovery": "site_search",
+      "discovery": "rate_limited",
+      "detail": "not_attempted",
+      "detailMethods": [],
+      "replies": "not_attempted",
+      "replyEvidenceCount": 0,
+      "repliesVerified": false,
+      "candidates": 0,
+      "evidence": 0,
+      "evidenceKinds": [],
+      "warnings": [],
+      "reason": "Source request rate_limited; inspect source configuration or retry",
+      "durationMs": 227
+    }
+  ]
+}

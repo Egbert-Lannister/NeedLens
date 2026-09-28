@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 import { unixToDate } from "./html-utils";
 
 /**
@@ -41,7 +42,7 @@ function stripHnHtml(html: string) {
 }
 
 async function fetchHnItem(id: number): Promise<HnItem | null> {
-  const res = await fetch(
+  const res = await adapterFetch(
     `https://hacker-news.firebaseio.com/v0/item/${id}.json`,
     {
       headers: { Accept: "application/json", "User-Agent": UA },
@@ -152,7 +153,7 @@ export async function importHackerNews(
       author: item.by ?? null,
       url: canonicalUrl,
       publishedAt: unixToDate(item.time),
-      rating: typeof item.score === "number" ? item.score : null,
+      rating: null,
       metadata: {
         kind: "hackernews_story",
         story_id: item.id,

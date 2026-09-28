@@ -52,3 +52,6 @@ next-env.d.ts
 # prisma
 prisma/dev.db
 prisma/dev.db-journal
+prisma/backups/
+sidecars/**/.profiles/
+need2code-node_modules-*.tgz

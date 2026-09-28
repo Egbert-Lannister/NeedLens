@@ -11,8 +11,8 @@ export type AiClientConfig = {
   label: string;
 };
 
-export async function getAiClient(): Promise<AiClientConfig> {
-  const { user, env } = await resolveCredentials();
+export async function getAiClient(userId?: string): Promise<AiClientConfig> {
+  const { user, env } = await resolveCredentials(userId);
   const choice = user?.llmProvider ?? env.aiProvider;
 
   const tryDeepseek = (): AiClientConfig | null => {

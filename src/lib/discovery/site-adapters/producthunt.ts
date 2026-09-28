@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 import { htmlToPlain } from "./html-utils";
 
 type PhComment = {
@@ -72,7 +73,7 @@ async function importViaGraphql(
     }
   `;
 
-  const res = await fetch("https://api.producthunt.com/v2/api/graphql", {
+  const res = await adapterFetch("https://api.producthunt.com/v2/api/graphql", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -129,8 +130,9 @@ async function importViaGraphql(
       author: null,
       url: canonicalUrl,
       publishedAt: null,
-      rating: typeof post.votesCount === "number" ? post.votesCount : null,
+      rating: null,
       metadata: {
+        votes: post.votesCount ?? null,
         kind: "producthunt_post",
         slug: detected.slug,
         ph_kind: detected.kind,
@@ -148,7 +150,7 @@ async function importViaGraphql(
       author: node.user?.name || node.user?.username || null,
       url: canonicalUrl,
       publishedAt: node.createdAt ? new Date(node.createdAt) : null,
-      rating: typeof node.votesCount === "number" ? node.votesCount : null,
+      rating: null,
       metadata: {
         kind: "producthunt_comment",
         slug: detected.slug,
@@ -246,7 +248,7 @@ async function importViaHtml(
       ? `https://www.producthunt.com/posts/${detected.slug}`
       : `https://www.producthunt.com/products/${detected.slug}`;
 
-  const res = await fetch(canonicalUrl, {
+  const res = await adapterFetch(canonicalUrl, {
     headers: {
       Accept: "text/html,application/xhtml+xml",
       "User-Agent":
@@ -306,7 +308,7 @@ async function importViaHtml(
       author: item.user?.name || item.user?.username || null,
       url: canonicalUrl,
       publishedAt: item.createdAt ? new Date(item.createdAt) : null,
-      rating: typeof item.votesCount === "number" ? item.votesCount : null,
+      rating: null,
       metadata: {
         kind: "producthunt_comment",
         slug: detected.slug,

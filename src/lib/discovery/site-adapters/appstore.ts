@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 
 type ItunesReviewEntry = {
   id?: { label?: string };
@@ -27,7 +28,7 @@ export async function importAppStore(
   const country = detected.country || "us";
   const rssUrl = `https://itunes.apple.com/${country}/rss/customerreviews/id=${detected.appId}/sortBy=mostRecent/json`;
 
-  const res = await fetch(rssUrl, {
+  const res = await adapterFetch(rssUrl, {
     headers: {
       Accept: "application/json",
       "User-Agent": "Need2CodeBot/0.4 (+https://github.com/Egbert-Lannister/NeedLens)",

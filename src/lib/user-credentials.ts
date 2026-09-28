@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
+import { credentialUserId } from "@/lib/credential-context";
 import {
   decryptSecret,
   encryptSecret,
@@ -128,7 +129,7 @@ export function prepareSecretForStorage(plaintext: string | null): string | null
 export async function resolveCredentials(
   userId?: string | null
 ): Promise<ResolvedCredentials> {
-  let uid = userId ?? null;
+  let uid = userId ?? credentialUserId() ?? null;
   if (!uid) {
     const session = await getServerSession(authOptions);
     uid = session?.user?.id ?? null;

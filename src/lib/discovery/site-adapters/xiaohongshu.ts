@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 import {
   collectStringsByKeys,
   extractAssignedJson,
@@ -16,9 +17,9 @@ async function extractViaXhsSidecar(url: string) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90_000);
   try {
-    const res = await fetch(endpoint, {
+    const res = await adapterFetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN ? { Authorization: `Bearer ${process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN}` } : {}) },
       signal: controller.signal,
       body: JSON.stringify({ url }),
     });
@@ -28,10 +29,15 @@ async function extractViaXhsSidecar(url: string) {
       texts?: string[];
       via?: string;
       error?: string;
+      url?: string;
+      note_id?: string;
     };
     if (!res.ok || !data.ok || !data.texts?.length) {
       throw new Error(data.error || `XHS sidecar failed (${res.status})`);
     }
+    const requestedId = url.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})/i)?.[1];
+    const returnedId = data.note_id || data.url?.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})/i)?.[1];
+    if (requestedId && returnedId !== requestedId) throw new Error("XHS sidecar did not verify the requested note identity");
     return data;
   } finally {
     clearTimeout(timer);
@@ -101,6 +107,7 @@ export async function importXiaohongshu(
         (sidecarError ? `Sidecar error: ${sidecarError}` : "")
     );
   }
+  if (!new URL(page.url).pathname.includes(detected.noteId)) throw new Error("Xiaohongshu did not return the requested note identity");
 
   const title =
     extractTitle(page.html) ||
@@ -115,10 +122,12 @@ export async function importXiaohongshu(
     extractAssignedJson(page.html, "window.__INITIAL_STATE__") ||
     extractAssignedJson(page.html, "__INITIAL_STATE__");
   if (state) {
+    const root = state as { note?: { noteDetailMap?: Record<string, unknown> } };
+    const requestedNote = root.note?.noteDetailMap?.[detected.noteId];
     const found: { key: string; text: string }[] = [];
     collectStringsByKeys(
-      state,
-      new Set(["desc", "title", "content", "name", "display_title", "text"]),
+      requestedNote,
+      new Set(["desc", "title", "content", "display_title", "text"]),
       found
     );
     for (const item of found) {

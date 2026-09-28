@@ -212,6 +212,8 @@ def fetch_note_via_html(url: str, note_id: str) -> dict[str, Any] | None:
             res = requests.get(
                 candidate, headers=headers, proxies=proxies, timeout=30
             )
+            if note_id not in urlparse(res.url).path:
+                raise RuntimeError("The requested note redirected to a different resource")
             html = res.text or ""
             if res.status_code >= 400 and len(html) < 500:
                 last_err = RuntimeError(f"HTTP {res.status_code}")
@@ -243,20 +245,6 @@ def fetch_note_via_html(url: str, note_id: str) -> dict[str, Any] | None:
             if og_desc:
                 texts.append(og_desc.group(1).strip())
 
-            # Regex-extract text fields even when full INITIAL_STATE JSON is invalid
-            for pat in (
-                r'"(?:display_title|title)"\s*:\s*"((?:\\.|[^"\\]){4,200})"',
-                r'"desc"\s*:\s*"((?:\\.|[^"\\]){12,4000})"',
-                r'"name"\s*:\s*"((?:\\.|[^"\\]){4,120})"',
-            ):
-                for hit in re.findall(pat, html):
-                    try:
-                        texts.append(json.loads(f'"{hit}"'))
-                    except Exception:  # noqa: BLE001
-                        texts.append(
-                            hit.replace("\\n", "\n").replace('\\"', '"').strip()
-                        )
-
             m = re.search(
                 r"window\.__INITIAL_STATE__\s*=\s*(\{[\s\S]*?\})\s*(?:;</script>|;)",
                 html,
@@ -269,7 +257,9 @@ def fetch_note_via_html(url: str, note_id: str) -> dict[str, Any] | None:
                 )
                 try:
                     state = json.loads(raw)
-                    t2, texts2 = extract_from_note_obj(state)
+                    note_map = (state.get("note") or {}).get("noteDetailMap") or {}
+                    requested_note = note_map.get(note_id) or {}
+                    t2, texts2 = extract_from_note_obj(requested_note)
                     if t2 and not title:
                         title = t2
                     texts.extend(texts2)
@@ -393,6 +383,8 @@ def try_mediacrawler(url: str) -> dict[str, Any] | None:
             f"MediaCrawler helper failed: {proc.stderr[-500:] or proc.stdout[-500:]}"
         )
     data = json.loads(proc.stdout.strip().splitlines()[-1])
+    if str(data.get("note_id") or "") != note_id:
+        raise RuntimeError("MediaCrawler helper did not verify the requested note_id")
     data["via"] = data.get("via") or "mediacrawler"
     data["ok"] = True
     return data

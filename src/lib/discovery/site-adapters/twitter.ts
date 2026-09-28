@@ -141,8 +141,9 @@ function buildTwitterImport(
       author: tweet.author,
       url: detected.url,
       publishedAt: tweet.publishedAt,
-      rating: tweet.rating,
+      rating: null,
       metadata: {
+        votes: tweet.rating,
         kind: "twitter_tweet",
         tweet_id: detected.tweetId,
         via: tweet.via,

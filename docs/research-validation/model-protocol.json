@@ -1,0 +1,238 @@
+{
+  "checkedAt": "2026-09-28T06:20:22.888Z",
+  "totalCases": 4,
+  "completedCases": 4,
+  "results": [
+    {
+      "case": "consumer",
+      "status": "passed",
+      "markets": [
+        {
+          "language": "zh",
+          "priority": 2
+        },
+        {
+          "language": "en",
+          "priority": 1
+        }
+      ],
+      "hypotheses": 5,
+      "tasks": 4,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "mode": "report",
+      "durationMs": 24264,
+      "usage": [
+        {
+          "purpose": "research_planning",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1141,
+          "outputTokens": 725,
+          "totalTokens": 1866,
+          "durationMs": 4207,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:18:29.746Z"
+        },
+        {
+          "purpose": "research_evaluation",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1947,
+          "outputTokens": 1354,
+          "totalTokens": 3301,
+          "durationMs": 6797,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:18:36.567Z"
+        },
+        {
+          "purpose": "research_artifacts",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 2872,
+          "outputTokens": 3041,
+          "totalTokens": 5913,
+          "durationMs": 13187,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:18:49.769Z"
+        }
+      ],
+      "note": "Real configured LLM; intentionally empty evidence fixture. Not a research finding or old-vs-new quality benchmark."
+    },
+    {
+      "case": "developer",
+      "status": "passed",
+      "markets": [
+        {
+          "language": "zh",
+          "priority": 1
+        },
+        {
+          "language": "en",
+          "priority": 2
+        }
+      ],
+      "hypotheses": 5,
+      "tasks": 4,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "mode": "report",
+      "durationMs": 39131,
+      "usage": [
+        {
+          "purpose": "research_planning",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1146,
+          "outputTokens": 688,
+          "totalTokens": 1834,
+          "durationMs": 3524,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:18:53.297Z"
+        },
+        {
+          "purpose": "research_evaluation",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1909,
+          "outputTokens": 1703,
+          "totalTokens": 3612,
+          "durationMs": 7817,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:01.120Z"
+        },
+        {
+          "purpose": "research_artifacts",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 3137,
+          "outputTokens": 3365,
+          "totalTokens": 6502,
+          "durationMs": 14427,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:15.556Z"
+        },
+        {
+          "purpose": "research_artifacts",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 3204,
+          "outputTokens": 2984,
+          "totalTokens": 6188,
+          "durationMs": 13343,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:28.902Z"
+        }
+      ],
+      "note": "Real configured LLM; intentionally empty evidence fixture. Not a research finding or old-vs-new quality benchmark."
+    },
+    {
+      "case": "question",
+      "status": "passed",
+      "markets": [
+        {
+          "language": "zh",
+          "priority": 1
+        }
+      ],
+      "hypotheses": 3,
+      "tasks": 4,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "mode": "report",
+      "durationMs": 24946,
+      "usage": [
+        {
+          "purpose": "research_planning",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1187,
+          "outputTokens": 671,
+          "totalTokens": 1858,
+          "durationMs": 3648,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:32.552Z"
+        },
+        {
+          "purpose": "research_evaluation",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 4881,
+          "outputTokens": 1791,
+          "totalTokens": 6672,
+          "durationMs": 7819,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:40.373Z"
+        },
+        {
+          "purpose": "research_artifacts",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 2372,
+          "outputTokens": 3165,
+          "totalTokens": 5537,
+          "durationMs": 13475,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:53.849Z"
+        }
+      ],
+      "note": "Real configured LLM; intentionally empty evidence fixture. Not a research finding or old-vs-new quality benchmark."
+    },
+    {
+      "case": "sparse",
+      "status": "passed",
+      "markets": [
+        {
+          "language": "zh",
+          "priority": 1
+        },
+        {
+          "language": "en",
+          "priority": 1
+        }
+      ],
+      "hypotheses": 4,
+      "tasks": 4,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "mode": "experiment",
+      "durationMs": 29036,
+      "usage": [
+        {
+          "purpose": "research_planning",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1156,
+          "outputTokens": 692,
+          "totalTokens": 1848,
+          "durationMs": 3690,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:19:57.541Z"
+        },
+        {
+          "purpose": "research_evaluation",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 1913,
+          "outputTokens": 1323,
+          "totalTokens": 3236,
+          "durationMs": 6178,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:20:03.720Z"
+        },
+        {
+          "purpose": "research_artifacts",
+          "model": "deepseek/deepseek-chat",
+          "inputTokens": 2736,
+          "outputTokens": 4258,
+          "totalTokens": 6994,
+          "durationMs": 19164,
+          "estimatedCostUsd": null,
+          "status": "success",
+          "createdAt": "2026-09-28T06:20:22.886Z"
+        }
+      ],
+      "note": "Real configured LLM; intentionally empty evidence fixture. Not a research finding or old-vs-new quality benchmark."
+    }
+  ]
+}

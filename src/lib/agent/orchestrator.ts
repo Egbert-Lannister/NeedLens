@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { withCredentialUser } from "@/lib/credential-context";
 import { parseJson } from "@/lib/utils";
 import {
   generateCodingPrompt,
@@ -807,6 +808,7 @@ export async function advanceValidationRun(input: {
   project: ProjectForAgent;
   /** When true, caller already holds the soft lease (cron queue). */
   skipLease?: boolean;
+  leaseToken?: string;
 }) {
   const run = await prisma.validationRun.findFirst({
     where: { id: input.runId, projectId: input.project.id },
@@ -823,7 +825,7 @@ export async function advanceValidationRun(input: {
     return run;
   }
 
-  let leaseHeld = Boolean(input.skipLease);
+  let leaseHeld: string | null = input.skipLease ? input.leaseToken ?? null : null;
   if (!input.skipLease) {
     const { tryAcquireRunLease } = await import("@/lib/agent/lease");
     leaseHeld = await tryAcquireRunLease(run.id);
@@ -834,15 +836,23 @@ export async function advanceValidationRun(input: {
     }
   }
 
+  if (!leaseHeld) throw new Error("A valid lease token is required");
+  const { maintainRunLease } = await import("@/lib/agent/lease");
+  const stopHeartbeat = maintainRunLease(run.id, leaseHeld);
   try {
-    return await advanceValidationRunLocked({
-      run,
-      project: input.project,
+    const freshRun = await prisma.validationRun.findFirstOrThrow({
+      where: { id: run.id, leaseToken: leaseHeld },
+      include: { steps: { orderBy: { sequence: "asc" } }, decisions: { orderBy: { createdAt: "asc" } } },
     });
+    return await withCredentialUser(input.project.userId, () => advanceValidationRunLocked({
+      run: freshRun,
+      project: input.project,
+    }));
   } finally {
+    stopHeartbeat();
     if (leaseHeld && !input.skipLease) {
       const { releaseRunLease } = await import("@/lib/agent/lease");
-      await releaseRunLease(run.id, false).catch(() => undefined);
+      await releaseRunLease(run.id, leaseHeld, false).catch(() => undefined);
     }
   }
 }

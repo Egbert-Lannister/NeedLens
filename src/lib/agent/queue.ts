@@ -5,6 +5,7 @@ import {
   DEFAULT_LEASE_MS,
   releaseRunLease,
   tryAcquireRunLease,
+  maintainRunLease,
 } from "@/lib/agent/lease";
 
 const DEFAULT_BATCH = 2;
@@ -37,6 +38,7 @@ export async function tickAgentQueue(input?: {
   const candidates = await prisma.validationRun.findMany({
     where: {
       serverAdvance: true,
+      engineVersion: 1,
       status: { in: ["pending", "running"] },
       OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }],
     },
@@ -64,6 +66,7 @@ export async function tickAgentQueue(input?: {
       continue;
     }
 
+    const stopHeartbeat = maintainRunLease(candidate.id, acquired);
     try {
       const project = await getProjectForUser(
         candidate.projectId,
@@ -81,6 +84,7 @@ export async function tickAgentQueue(input?: {
         runId: candidate.id,
         project,
         skipLease: true,
+        leaseToken: acquired,
       });
       out.advanced += 1;
       out.results.push({
@@ -102,7 +106,8 @@ export async function tickAgentQueue(input?: {
         out.errors.push({ run_id: candidate.id, error: message });
       }
     } finally {
-      await releaseRunLease(candidate.id).catch(() => undefined);
+      stopHeartbeat();
+      await releaseRunLease(candidate.id, acquired).catch(() => undefined);
     }
   }
 

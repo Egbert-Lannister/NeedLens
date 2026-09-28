@@ -115,13 +115,16 @@ export function parseDuckDuckGoHtml(
 
 export async function searchDuckDuckGo(
   query: string,
-  limit = 10
+  limit = 10,
+  options?: { signal?: AbortSignal; language?: string; region?: string }
 ): Promise<DiscoveredSourceRecord[]> {
   const q = query.trim();
   if (!q) return [];
 
-  const body = new URLSearchParams({ q, kl: "us-en" });
+  const region = /^[a-z]{2}$/i.test(options?.region || "") ? options!.region!.toLowerCase() : options?.language === "zh" ? "cn" : "us";
+  const body = new URLSearchParams({ q, kl: `${region}-${options?.language === "zh" ? "zh" : "en"}` });
   const res = await fetch(DDG_HTML, {
+    signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { assertProjectOwner } from "@/lib/project-access";
+import { prisma } from "@/lib/db";
+import { approveResearchConclusion } from "@/lib/research/controller";
+import { researchApiError } from "@/lib/research/api";
 import {
   approveValidationRun,
   serializeValidationRun,
@@ -30,6 +33,12 @@ export async function POST(req: Request, { params }: Params) {
     );
   }
   try {
+    const record = await prisma.validationRun.findFirst({ where: { id: runId, projectId } });
+    if (!record) return NextResponse.json({ error: "Run not found", code: "NOT_FOUND" }, { status: 404 });
+    if (record.engineVersion === 2) {
+      try { return NextResponse.json({ run: await approveResearchConclusion(runId, { approved: body.approved, mode: body.mode || "report", snapshotId: body.snapshot_id }) }); }
+      catch (error) { return researchApiError(error); }
+    }
     const run = await approveValidationRun({
       runId,
       projectId,

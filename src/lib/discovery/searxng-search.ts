@@ -48,7 +48,8 @@ export function isSearxngConfigured() {
 
 export async function searchSearxng(
   query: string,
-  limit = 10
+  limit = 10,
+  options?: { signal?: AbortSignal; language?: string; region?: string }
 ): Promise<DiscoveredSourceRecord[]> {
   const base = searxngBaseUrl();
   if (!base) {
@@ -61,8 +62,10 @@ export async function searchSearxng(
   url.searchParams.set("q", q);
   url.searchParams.set("format", "json");
   url.searchParams.set("categories", "general");
+  if (options?.language) url.searchParams.set("language", options.language);
 
   const res = await fetch(url.toString(), {
+    signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
     headers: {
       Accept: "application/json",
       "User-Agent": "Need2CodeBot/0.4",

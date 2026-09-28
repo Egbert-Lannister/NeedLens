@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch, adapterSignal } from "./request-context";
 
 type PlayReview = {
   id?: string;
@@ -51,7 +52,7 @@ async function buildRequestOptions() {
   const retries = Number(process.env.GOOGLE_PLAY_RETRIES || 1);
   const proxyUrl = resolveProxyUrl();
 
-  let fetchImpl: typeof fetch | undefined;
+  let fetchImpl: typeof fetch | undefined = adapterFetch;
   if (proxyUrl) {
     try {
       const undici = await import("undici");
@@ -59,11 +60,12 @@ async function buildRequestOptions() {
       fetchImpl = ((input: RequestInfo | URL, init?: RequestInit) =>
         undici.fetch(input as Parameters<typeof undici.fetch>[0], {
           ...(init as object),
+          signal: adapterSignal(init?.signal),
           dispatcher: agent,
         } as Parameters<typeof undici.fetch>[1])) as unknown as typeof fetch;
     } catch {
       throw new Error(
-        `GOOGLE_PLAY_PROXY is set but undici ProxyAgent could not be created for ${proxyUrl}`
+        "GOOGLE_PLAY_PROXY is set but undici ProxyAgent could not be created; verify proxy configuration"
       );
     }
   }
@@ -71,7 +73,7 @@ async function buildRequestOptions() {
   return {
     timeoutMs: Number.isFinite(timeoutMs) ? timeoutMs : 12_000,
     retries: Number.isFinite(retries) ? Math.max(0, retries) : 1,
-    ...(fetchImpl ? { fetchImpl } : {}),
+    fetchImpl,
   };
 }
 
@@ -224,15 +226,16 @@ export async function importGooglePlay(
                 author: null,
                 url: canonicalUrl,
                 publishedAt: null,
-                rating:
-                  typeof details.score === "number" ? details.score : null,
+                rating: null,
                 metadata: {
                   kind: "googleplay_app_meta",
                   package_id: detected.packageId,
                   via: "app_details_fallback",
                   locale: `${locale.country}/${locale.lang}`,
+                  country: locale.country,
+                  lang: locale.lang,
                   proxy: Boolean(resolveProxyUrl()),
-                  review_errors: errors.slice(0, 6),
+                  review_errors: errors.slice(0, 6).map((error) => /timed? ?out|abort/i.test(error) ? "request_timeout" : /403|forbidden/i.test(error) ? "access_denied" : /429|rate/i.test(error) ? "rate_limited" : "request_failed"),
                 },
               },
             ],
@@ -257,8 +260,8 @@ export async function importGooglePlay(
     );
   }
 
-  const comments: SiteAdapterComment[] = data.slice(0, 50).map((review) => ({
-    content: String(review.text ?? "").trim().slice(0, 6000) || "(empty review body)",
+  const comments: SiteAdapterComment[] = data.filter((review) => String(review.text || "").trim()).slice(0, 50).map((review) => ({
+    content: String(review.text ?? "").trim().slice(0, 6000),
     author: review.userName ?? null,
     url:
       review.url ??
@@ -275,6 +278,8 @@ export async function importGooglePlay(
       locale: usedLocale
         ? `${usedLocale.country}/${usedLocale.lang}`
         : null,
+      country: usedLocale?.country,
+      lang: usedLocale?.lang,
       proxy: Boolean(resolveProxyUrl()),
     },
   }));

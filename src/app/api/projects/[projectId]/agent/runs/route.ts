@@ -9,6 +9,9 @@ import {
 } from "@/lib/agent/orchestrator";
 import { GitHubUrlError } from "@/lib/discovery/github-provider";
 import { parseGithubRepoUrlList } from "@/lib/discovery/github-url-list";
+import { createResearchRun, getResearchRun } from "@/lib/research/controller";
+import { researchApiError } from "@/lib/research/api";
+import { z } from "zod";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -32,7 +35,7 @@ export async function GET(_req: Request, { params }: Params) {
       decisions: { orderBy: { createdAt: "asc" } },
     },
   });
-  return NextResponse.json({ runs: runs.map(serializeValidationRun) });
+  return NextResponse.json({ default_engine: process.env.RESEARCH_AGENT_ENGINE === "legacy" ? 1 : 2, runs: await Promise.all(runs.map(run => run.engineVersion === 2 ? getResearchRun(run.id) : { ...serializeValidationRun(run), engine_version: 1 })) });
 }
 
 export async function POST(req: Request, { params }: Params) {
@@ -50,17 +53,25 @@ export async function POST(req: Request, { params }: Params) {
   const active = await prisma.validationRun.findFirst({
     where: {
       projectId,
-      status: { in: ["pending", "running", "awaiting_approval"] },
+      engineVersion: process.env.RESEARCH_AGENT_ENGINE === "legacy" ? 1 : 2,
+      status: { notIn: ["completed", "cancelled"] },
     },
   });
   if (active) {
     return NextResponse.json(
-      { error: "An active validation run already exists", run_id: active.id },
+      { error: "An unfinished research run already exists", code: "ACTIVE_RUN", run_id: active.id },
       { status: 409 }
     );
   }
 
   const body = await req.json().catch(() => ({}));
+  if (process.env.RESEARCH_AGENT_ENGINE !== "legacy") {
+    try {
+      const input = z.object({ objective: z.string().max(50_000).optional(), input_kind: z.enum(["idea", "question"]).optional(), markets: z.unknown().optional(), source_ids: z.array(z.string()).optional() }).parse(body);
+      const run = await createResearchRun({ projectId, objective: input.objective?.trim() || project.ideaDescription || project.title, inputKind: input.input_kind, markets: input.markets, sourceIds: input.source_ids });
+      return NextResponse.json({ run }, { status: 201 });
+    } catch (error) { return researchApiError(error); }
+  }
   const multi =
     body.github_repo_urls ??
     body.githubRepoUrls ??

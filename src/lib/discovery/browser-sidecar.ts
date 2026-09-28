@@ -54,7 +54,7 @@ export async function fetchHtmlViaBrowser(
     try {
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(process.env.BROWSER_SIDECAR_TOKEN ? { Authorization: `Bearer ${process.env.BROWSER_SIDECAR_TOKEN}` } : {}) },
         signal: controller.signal,
         body: JSON.stringify({
           url,

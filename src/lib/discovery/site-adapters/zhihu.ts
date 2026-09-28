@@ -102,14 +102,19 @@ async function resolveOpenApiQuery(
   return qid ? `知乎 ${qid}` : `知乎 ${detected.resourceId}`;
 }
 
-function itemMatchesUrl(item: ZhihuOpenApiItem, detectedUrl: string, qid: string | null) {
-  const u = item.Url || "";
-  if (!u) return false;
-  if (u.split("?")[0] === detectedUrl.split("?")[0]) return true;
-  if (qid && u.includes(`/question/${qid}`)) return true;
-  const articleId = detectedUrl.match(/\/p\/(\d+)/i)?.[1];
-  if (articleId && u.includes(`/p/${articleId}`)) return true;
-  return false;
+export function itemMatchesUrl(item: ZhihuOpenApiItem, detectedUrl: string, qid: string | null) {
+  try {
+    const actual = new URL(item.Url || "");
+    const requested = new URL(detectedUrl);
+    if (!/(^|\.)zhihu\.com$/i.test(actual.hostname)) return false;
+    const path = actual.pathname.replace(/\/$/, "");
+    const target = requested.pathname.replace(/\/$/, "");
+    if (path === target) return true;
+    // A question may include its answers; an individual answer must never
+    // silently resolve to another answer under the same question.
+    return Boolean(qid && /^\/question\/\d+$/.test(target) &&
+      new RegExp(`^/question/${qid}(?:/answer/\\d+)?$`).test(path));
+  } catch { return false; }
 }
 
 function commentsFromOpenApiItems(
@@ -127,8 +132,9 @@ function commentsFromOpenApiItems(
       author: item.AuthorName || null,
       url: item.Url || detectedUrl,
       publishedAt: unixToDate(item.EditTime),
-      rating: typeof item.VoteUpCount === "number" ? item.VoteUpCount : null,
+      rating: null,
       metadata: {
+        votes: item.VoteUpCount ?? null,
         kind: "zhihu_openapi_item",
         resource_id: item.Url || detectedUrl,
         zhihu_kind: item.ContentType || "unknown",
@@ -153,7 +159,8 @@ async function tryOpenApiImport(
 
   const qid = questionIdFromDetected(detected);
   const matched = items.filter((it) => itemMatchesUrl(it, detected.url, qid));
-  const chosen = matched.length > 0 ? matched : items;
+  // Search hits are discovery candidates, never substitute evidence for a URL.
+  const chosen = matched;
   const comments = commentsFromOpenApiItems(chosen, detected.url);
   if (comments.length === 0) return null;
 
@@ -209,6 +216,7 @@ export async function importZhihu(
         if (answers.length > 0) {
           via = cookie ? "api_v4_cookie" : "api_v4";
           for (const ans of answers) {
+            if (detected.kind === "answer" && String(ans.id) !== detected.resourceId) continue;
             const body = plainText(ans.content || ans.excerpt || "");
             if (body.length < 20) continue;
             comments.push({
@@ -216,9 +224,9 @@ export async function importZhihu(
               author: ans.author?.name || null,
               url: `https://www.zhihu.com/question/${targetQuestionId}/answer/${ans.id ?? ""}`,
               publishedAt: unixToDate(ans.created_time),
-              rating:
-                typeof ans.voteup_count === "number" ? ans.voteup_count : null,
+              rating: null,
               metadata: {
+                votes: ans.voteup_count ?? null,
                 kind: "zhihu_answer",
                 resource_id: String(ans.id ?? targetQuestionId),
                 question_id: targetQuestionId,

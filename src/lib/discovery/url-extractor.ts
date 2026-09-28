@@ -83,6 +83,7 @@ export async function extractDiscoveredSources(
   let extracted = 0;
   let skipped = 0;
   let evidenceSourceId: string | null = null;
+  let genericEvidenceSourceId: string | null = null;
 
   for (const sourceId of uniqueIds) {
     const source = sourceMap.get(sourceId);
@@ -150,15 +151,17 @@ export async function extractDiscoveredSources(
       const hash = contentHash(commentBody);
       const pageHash = contentHash(result.content);
 
-      if (!evidenceSourceId) {
-        evidenceSourceId = (await getOrCreateExtractedEvidenceSource(projectId)).id;
+      if (!genericEvidenceSourceId) {
+        genericEvidenceSourceId = (await getOrCreateExtractedEvidenceSource(projectId)).id;
       }
+      const pageEvidenceSourceId = genericEvidenceSourceId;
+      evidenceSourceId = evidenceSourceId ?? pageEvidenceSourceId;
 
       const existingExtracted = await prisma.extractedContent.findFirst({
         where: { projectId, discoveredSourceId: source.id, url: normalizedUrl },
       });
       const existingComment = await prisma.publicComment.findFirst({
-        where: { projectId, sourceId: evidenceSourceId, url: normalizedUrl },
+        where: { projectId, sourceId: pageEvidenceSourceId, url: normalizedUrl },
       });
 
       const unchanged =
@@ -211,7 +214,7 @@ export async function extractDiscoveredSources(
       const duplicateByHash = await prisma.publicComment.findFirst({
         where: {
           projectId,
-          sourceId: evidenceSourceId,
+          sourceId: pageEvidenceSourceId,
           content: commentBody,
           ...(existingComment ? { NOT: { id: existingComment.id } } : {}),
         },
@@ -220,7 +223,7 @@ export async function extractDiscoveredSources(
       if (duplicateByHash) {
         skipped += 1;
         extracted += 1;
-        analyzeSourceIds.add(evidenceSourceId);
+        analyzeSourceIds.add(pageEvidenceSourceId);
         continue;
       }
 
@@ -240,7 +243,7 @@ export async function extractDiscoveredSources(
         await prisma.publicComment.create({
           data: {
             projectId,
-            sourceId: evidenceSourceId,
+            sourceId: pageEvidenceSourceId,
             sourceType: EXTRACTED_SOURCE_TYPE,
             sourceName: EXTRACTED_SOURCE_NAME,
             content: commentBody,
@@ -256,7 +259,7 @@ export async function extractDiscoveredSources(
       }
 
       extracted += 1;
-      analyzeSourceIds.add(evidenceSourceId);
+      analyzeSourceIds.add(pageEvidenceSourceId);
     } catch (error) {
       if (error instanceof WebScrapeConfigError) {
         throw error;

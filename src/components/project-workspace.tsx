@@ -99,6 +99,13 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null);
   const [tab, setTab] = useState<TabKey>("overview");
   const [tabGroup, setTabGroup] = useState<TabGroup>("validate");
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (requested && TAB_KEYS.includes(requested as TabKey)) {
+      setTab(requested as TabKey);
+      setTabGroup(groupForTab(requested as TabKey));
+    }
+  }, []);
   const [editingPrdSource, setEditingPrdSource] = useState(false);
   const [loading, setLoading] = useState("");
   const [message, setMessage] = useState("");

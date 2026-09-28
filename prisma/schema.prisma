@@ -232,6 +232,7 @@ model DiscoveryQuery {
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
   sources   DiscoveredSource[]
+  @@index([projectId, createdAt])
 }
 
 model DiscoveredSource {
@@ -251,6 +252,8 @@ model DiscoveredSource {
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
   extractedContents ExtractedContent[]
+  @@index([projectId, selected])
+  @@index([projectId, queryId])
 }
 
 model SearchDemandSignal {
@@ -263,6 +266,7 @@ model SearchDemandSignal {
   source    String?
   evidence  String?
   createdAt DateTime @default(now())
+  @@index([projectId, createdAt])
 }
 
 model ExtractedContent {
@@ -277,6 +281,8 @@ model ExtractedContent {
   format             String           @default("markdown")
   provider           String           @default("firecrawl")
   createdAt          DateTime         @default(now())
+  @@index([projectId, createdAt])
+  @@index([discoveredSourceId])
 }
 
 model AlternativeSignal {
@@ -289,6 +295,7 @@ model AlternativeSignal {
   painLevel    String?
   evidence     String?
   createdAt    DateTime @default(now())
+  @@index([projectId, createdAt])
 }
 
 model ValidationRun {
@@ -303,6 +310,9 @@ model ValidationRun {
   result            String?
   error             String?
   approvalStatus    String          @default("not_requested")
+  engineVersion     Int             @default(1)
+  researchState     String          @default("{}")
+  leaseToken        String?
   /// When true, /api/cron/agent-advance may continue this run without an open browser tab.
   serverAdvance     Boolean         @default(true)
   /// Soft lock so client + cron do not advance the same stage twice.
@@ -314,8 +324,109 @@ model ValidationRun {
   updatedAt         DateTime        @updatedAt
   steps             AgentStep[]
   decisions         AgentDecision[]
+  researchPlans     ResearchPlan[]
+  researchTasks     ResearchTask[]
+  researchEvidence  ResearchEvidence[]
+  researchEvaluations ResearchEvaluation[]
+  researchSnapshots ResearchSnapshot[]
+  researchUsage     ResearchUsage[]
 
   @@index([status, serverAdvance, leaseUntil])
+}
+
+model ResearchPlan {
+  id         String @id @default(cuid())
+  runId      String
+  run        ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision   Int
+  version    Int
+  data       String
+  approvedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@unique([runId, revision, version])
+}
+
+model ResearchTask {
+  id            String @id @default(cuid())
+  runId         String
+  run           ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision      Int
+  taskKey       String
+  spec          String
+  round         Int @default(1)
+  status        String @default("pending")
+  attempts      Int @default(0)
+  result        String?
+  error         String?
+  nextAttemptAt DateTime?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([runId, revision, taskKey])
+  @@index([runId, revision, status])
+}
+
+model ResearchEvidence {
+  id             String @id @default(cuid())
+  runId          String
+  run            ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision       Int
+  dedupeKey      String
+  contentHash    String
+  independentKey String
+  sourceId       String
+  kind           String
+  url            String
+  data           String
+  hypothesisIds  String @default("[]")
+  createdAt      DateTime @default(now())
+  @@unique([runId, revision, dedupeKey])
+  @@index([runId, revision, contentHash])
+}
+
+model ResearchEvaluation {
+  id               String @id @default(cuid())
+  runId            String
+  run              ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision         Int
+  round            Int
+  data             String
+  newEvidenceCount Int
+  createdAt        DateTime @default(now())
+  @@unique([runId, revision, round])
+}
+
+model ResearchSnapshot {
+  id         String @id @default(cuid())
+  runId      String
+  run        ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision   Int
+  plan       String
+  evidence   String
+  evaluation String
+  report     String
+  artifacts  String?
+  approvedAt DateTime?
+  createdAt  DateTime @default(now())
+  @@unique([runId, revision])
+}
+
+model ResearchUsage {
+  id               String @id @default(cuid())
+  runId            String
+  run              ValidationRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  revision         Int
+  purpose          String
+  model            String
+  inputTokens      Int @default(0)
+  outputTokens     Int @default(0)
+  totalTokens      Int @default(0)
+  durationMs       Int
+  estimatedCostUsd Float?
+  status           String
+  createdAt        DateTime @default(now())
+  @@index([runId, revision])
 }
 
 model AgentStep {

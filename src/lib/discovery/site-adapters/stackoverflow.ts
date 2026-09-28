@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 import { htmlToPlain, unixToDate } from "./html-utils";
 
 type SeItem = {
@@ -28,7 +29,7 @@ function apiKeyParam() {
 
 async function seFetch(pathAndQuery: string): Promise<SeResponse> {
   const url = `https://api.stackexchange.com/2.3${pathAndQuery}${apiKeyParam()}`;
-  const res = await fetch(url, {
+  const res = await adapterFetch(url, {
     headers: {
       Accept: "application/json",
       "User-Agent": "Need2CodeBot/0.4 (+https://github.com/Egbert-Lannister/NeedLens)",
@@ -88,7 +89,7 @@ export async function importStackOverflow(
     author: question.owner?.display_name ?? null,
     url: canonicalUrl,
     publishedAt: unixToDate(question.creation_date),
-    rating: typeof question.score === "number" ? question.score : null,
+    rating: null,
     metadata: {
       kind: "stackoverflow_question",
       site,
@@ -108,7 +109,7 @@ export async function importStackOverflow(
       author: answer.owner?.display_name ?? null,
       url: answerUrl,
       publishedAt: unixToDate(answer.creation_date),
-      rating: typeof answer.score === "number" ? answer.score : null,
+      rating: null,
       metadata: {
         kind: "stackoverflow_answer",
         site,

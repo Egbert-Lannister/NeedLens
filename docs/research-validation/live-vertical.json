@@ -1,0 +1,198 @@
+{
+  "checkedAt": "2026-09-28T06:29:03.414Z",
+  "status": "passed",
+  "sourceUrl": "https://github.com/raycast/extensions/issues/31594",
+  "market": {
+    "language": "en",
+    "region": null
+  },
+  "mode": "report",
+  "database": "prisma/backups/verification-live-EOVDGJ/test.db",
+  "isolation": "Fresh SQLite in prisma/backups, independent test user/project; no business database writes or real-user approval.",
+  "limits": "Ten-minute test harness deadline only; not a product research-run limit. Single supplied issue and its replies, no other URLs.",
+  "implementation": "Real controller + LangGraph.js + existing configured model + real GitHub connector; no mocks for model/network/database.",
+  "transitions": [
+    {
+      "action": "create",
+      "status": "running",
+      "stage": "planning",
+      "revision": 1,
+      "round": 1,
+      "tasks": 0,
+      "evidence": 0,
+      "elapsedMs": 5068
+    },
+    {
+      "action": "foreground_advance",
+      "status": "awaiting_plan",
+      "stage": "planning",
+      "revision": 1,
+      "round": 1,
+      "tasks": 0,
+      "evidence": 0,
+      "elapsedMs": 7373
+    },
+    {
+      "action": "isolated_test_user_plan_approval",
+      "status": "running",
+      "stage": "executing",
+      "revision": 1,
+      "round": 1,
+      "tasks": 1,
+      "evidence": 0,
+      "elapsedMs": 7420
+    },
+    {
+      "action": "foreground_advance",
+      "status": "running",
+      "stage": "executing",
+      "revision": 1,
+      "round": 1,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 10797
+    },
+    {
+      "action": "foreground_advance",
+      "status": "running",
+      "stage": "evaluating",
+      "revision": 1,
+      "round": 1,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 10868
+    },
+    {
+      "action": "foreground_advance",
+      "status": "running",
+      "stage": "replanning",
+      "revision": 1,
+      "round": 1,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 20176
+    },
+    {
+      "action": "foreground_advance",
+      "status": "running",
+      "stage": "reporting",
+      "revision": 1,
+      "round": 2,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 21083
+    },
+    {
+      "action": "foreground_advance",
+      "status": "awaiting_approval",
+      "stage": "reporting",
+      "revision": 1,
+      "round": 2,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 47839
+    },
+    {
+      "action": "isolated_test_user_report_approval",
+      "status": "running",
+      "stage": "artifacts",
+      "revision": 1,
+      "round": 2,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 47941
+    },
+    {
+      "action": "foreground_advance",
+      "status": "completed",
+      "stage": "complete",
+      "revision": 1,
+      "round": 2,
+      "tasks": 1,
+      "evidence": 3,
+      "elapsedMs": 48093
+    }
+  ],
+  "steps": [
+    {
+      "stage": "planning",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:20.384Z",
+      "completedAt": "2026-09-28T06:28:22.649Z"
+    },
+    {
+      "stage": "executing",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:22.735Z",
+      "completedAt": "2026-09-28T06:28:26.064Z"
+    },
+    {
+      "stage": "executing",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:26.116Z",
+      "completedAt": "2026-09-28T06:28:26.146Z"
+    },
+    {
+      "stage": "evaluating",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:26.183Z",
+      "completedAt": "2026-09-28T06:28:35.435Z"
+    },
+    {
+      "stage": "replanning",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:35.511Z",
+      "completedAt": "2026-09-28T06:28:36.361Z"
+    },
+    {
+      "stage": "reporting",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:28:36.399Z",
+      "completedAt": "2026-09-28T06:29:03.098Z"
+    },
+    {
+      "stage": "artifacts",
+      "status": "completed",
+      "startedAt": "2026-09-28T06:29:03.273Z",
+      "completedAt": "2026-09-28T06:29:03.351Z"
+    }
+  ],
+  "totalDurationMs": 48113,
+  "finalStatus": "completed",
+  "stopReason": "actionable_sources_exhausted",
+  "tasks": [
+    {
+      "kind": "extract",
+      "sourceId": "github",
+      "status": "completed",
+      "attempts": 1,
+      "round": 1
+    }
+  ],
+  "evidenceCount": 3,
+  "independentUpstreamCount": 1,
+  "evidenceKinds": [
+    "discussion"
+  ],
+  "evaluationCitationCount": 9,
+  "reportReferenceCount": 24,
+  "exactOriginalQuoteValidation": "passed",
+  "allReportReferencesExist": "passed",
+  "sufficiency": "partial",
+  "opportunity": "uncertain",
+  "usage": {
+    "calls": 6,
+    "modelCalls": 5,
+    "toolCalls": 1,
+    "inputTokens": 28957,
+    "outputTokens": 9722,
+    "totalTokens": 38679,
+    "durationMs": 41936,
+    "elapsedMs": 40696,
+    "knownCostUsd": 0,
+    "estimatedCostUsd": null,
+    "unpricedCalls": 6
+  },
+  "failure": null,
+  "note": "One real-source narrow-question acceptance case, not a market validation conclusion, whole-source availability claim or old-vs-new quality benchmark. Report contains no original source text, generated report prose, API keys or cookies."
+}

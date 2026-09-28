@@ -64,7 +64,8 @@ export async function isWebSearchConfigured() {
 
 export async function searchWeb(
   keywords: string[],
-  limit = 20
+  limit = 20,
+  options?: { signal?: AbortSignal; language?: string; region?: string; includeDomains?: string[] }
 ): Promise<{ sources: DiscoveredSourceRecord[]; provider: WebSearchProviderName }> {
   const provider = await resolveWebSearchProvider();
   const uniqueKeywords = [
@@ -78,7 +79,7 @@ export async function searchWeb(
     if (!(await isTavilyConfigured())) {
       throw new TavilyConfigError();
     }
-    const sources = await searchTavily(uniqueKeywords, limit);
+    const sources = await searchTavily(uniqueKeywords, limit, options);
     return { sources, provider };
   }
 
@@ -86,10 +87,11 @@ export async function searchWeb(
   const merged = new Map<string, DiscoveredSourceRecord>();
 
   for (const keyword of uniqueKeywords) {
+    const scopedKeyword = options?.includeDomains?.length ? `${keyword} site:${options.includeDomains[0]}` : keyword;
     const batch =
       provider === "searxng"
-        ? await searchSearxng(keyword, perQueryLimit)
-        : await searchDuckDuckGo(keyword, perQueryLimit);
+        ? await searchSearxng(scopedKeyword, perQueryLimit, options)
+        : await searchDuckDuckGo(scopedKeyword, perQueryLimit, options);
 
     for (const record of batch) {
       const existing = merged.get(record.url);

@@ -1,4 +1,5 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
+import { adapterFetch } from "./request-context";
 import { unixToDate } from "./html-utils";
 
 type RedditThing = {
@@ -6,6 +7,7 @@ type RedditThing = {
   data?: {
     id?: string;
     name?: string;
+    parent_id?: string;
     title?: string;
     selftext?: string;
     body?: string;
@@ -79,13 +81,11 @@ function flattenComments(
         : null,
       url: permalink,
       publishedAt: unixToDate(data.created_utc),
-      rating:
-        typeof data.score === "number"
-          ? data.score
-          : typeof data.ups === "number"
-            ? data.ups
-            : null,
+      rating: null,
       metadata: {
+        kind: "reddit_comment",
+        comment_id: data.id,
+        parent_id: data.parent_id || postId,
         reddit_comment_id: data.id,
         depth,
         score:
@@ -116,7 +116,7 @@ async function fetchRedditJson(detected: Extract<DetectedSiteUrl, { site: "reddi
   const errors: string[] = [];
   for (const jsonUrl of paths) {
     try {
-      const res = await fetch(jsonUrl, {
+      const res = await adapterFetch(jsonUrl, {
         headers: {
           Accept: "application/json",
           "User-Agent":
@@ -167,7 +167,7 @@ export async function importReddit(
       author: post.author && post.author !== "[deleted]" ? post.author : null,
       url: canonicalUrl,
       publishedAt: unixToDate(post.created_utc),
-      rating: typeof post.score === "number" ? post.score : null,
+      rating: null,
       metadata: {
         kind: "reddit_post",
         post_id: post.id,

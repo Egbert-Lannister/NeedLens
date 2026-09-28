@@ -17,12 +17,16 @@
  */
 import { createServer } from "http";
 import { spawn } from "child_process";
+import { timingSafeEqual } from "node:crypto";
 import { chromium } from "playwright";
 import { loadRootEnv } from "../load-root-env.mjs";
+import { safeTarget } from "../public-target.mjs";
 
 loadRootEnv();
 
 const PORT = Number(process.env.PORT || 8766);
+const TOKEN = process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN || "";
+if (TOKEN.length < 24) throw new Error("Configure XHS_SIDECAR_TOKEN (or BROWSER_SIDECAR_TOKEN) with at least 24 characters");
 // Xiaohongshu is CN-facing; Clash overseas egress often hangs Playwright.
 // Prefer XHS_PROXY; set XHS_DIRECT=1 to force no proxy (recommended default locally).
 const PROXY =
@@ -43,13 +47,25 @@ function runExtractCmd(url) {
       shell: true,
       env: process.env,
       stdio: ["pipe", "pipe", "pipe"],
+      windowsHide: true,
     });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", (d) => (stdout += d));
-    child.stderr.on("data", (d) => (stderr += d));
+    let failure;
+    const stop = (message) => {
+      if (failure) return;
+      failure = new Error(message);
+      if (process.platform === "win32" && Number.isInteger(child.pid) && child.pid > 0) spawn("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "ignore" }).on("error", () => child.kill());
+      else child.kill();
+      reject(failure);
+    };
+    const timeout = setTimeout(() => stop("XHS_EXTRACT_CMD exceeded its 90 second call timeout"), 90_000);
+    child.stdout.on("data", (d) => { stdout += d; if (stdout.length > 3_000_000) stop("XHS_EXTRACT_CMD output exceeded 3 MB"); });
+    child.stderr.on("data", (d) => { stderr += d; if (stderr.length > 65_536) stop("XHS_EXTRACT_CMD error output exceeded limit"); });
     child.on("error", reject);
     child.on("close", (code) => {
+      clearTimeout(timeout);
+      if (failure) return;
       let parsed = null;
       try {
         const line = stdout.trim().split(/\r?\n/).filter(Boolean).pop();
@@ -80,8 +96,7 @@ function runExtractCmd(url) {
   });
 }
 
-function parseCookieHeader(raw, url) {
-  const host = new URL(url).hostname;
+function parseCookieHeader(raw) {
   let cookieRaw = String(raw || "").trim();
   while (cookieRaw.startsWith('"') || cookieRaw.startsWith("'")) {
     cookieRaw = cookieRaw.slice(1);
@@ -102,13 +117,15 @@ function parseCookieHeader(raw, url) {
       value,
       domain: ".xiaohongshu.com",
       path: "/",
-      url: `https://${host}/`,
+      secure: true,
     });
   }
   return out;
 }
 
 async function extractWithPlaywright(url) {
+  const requestedNoteId = new URL(url).pathname.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})/i)?.[1];
+  if (!requestedNoteId) throw new Error("Use the original full note URL with a note ID");
   if (!COOKIE) {
     throw new Error(
       "No XHS_COOKIE and no XHS_EXTRACT_CMD. " +
@@ -121,6 +138,8 @@ async function extractWithPlaywright(url) {
   });
   try {
     const context = await browser.newContext({
+      acceptDownloads: false,
+      serviceWorkers: "block",
       userAgent:
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
       locale: "zh-CN",
@@ -129,16 +148,11 @@ async function extractWithPlaywright(url) {
         "Accept-Language": "zh-CN,zh;q=0.9",
       },
     });
-    try {
-      await context.addCookies(parseCookieHeader(COOKIE, url));
-    } catch {
-      // fall back to header if cookie jar rejects some attrs
-      await context.setExtraHTTPHeaders({
-        Cookie: COOKIE,
-        Referer: "https://www.xiaohongshu.com/",
-        "Accept-Language": "zh-CN,zh;q=0.9",
-      });
-    }
+    // Domain-scoped cookies only: a context-wide Cookie header would leak the
+    // logged-in session to third-party assets and redirected requests.
+    await context.addCookies(parseCookieHeader(COOKIE));
+    await context.route("**/*", async (route) => { try { await safeTarget(route.request().url()); await route.continue(); } catch { await route.abort("blockedbyclient"); } });
+    await context.routeWebSocket("**/*", (socket) => socket.close());
 
     const page = await context.newPage();
     // XHS often never reaches networkidle/domcontentloaded (long-poll/ws). Use commit + settle.
@@ -148,25 +162,15 @@ async function extractWithPlaywright(url) {
     });
     await page.waitForTimeout(5000);
 
-    let targetUrl = url;
-    // If caller passed a bare explore note without xsec_token, prefer a live feed link.
-    if (!/xsec_token=/.test(url)) {
-      const feedUrl = await page.evaluate(() => {
-        const hrefs = [...document.querySelectorAll("a[href*='/explore/']")]
-          .map((a) => a.href)
-          .filter((h) => /explore\/[a-f0-9]{24}/i.test(h));
-        return hrefs.find((h) => h.includes("xsec_token")) || hrefs[0] || null;
-      });
-      if (feedUrl) targetUrl = feedUrl;
-    }
-
-    const response = await page.goto(targetUrl, {
+    // Never replace a missing token with an unrelated live-feed note.
+    const response = await page.goto(url, {
       waitUntil: "commit",
       timeout: 60_000,
     });
     await page.waitForTimeout(8000);
+    if (!new URL(page.url()).pathname.includes(requestedNoteId)) throw new Error("Requested note was not retrieved; provide its valid original share URL");
 
-    const extracted = await page.evaluate(() => {
+    const extracted = await page.evaluate((noteId) => {
       const texts = [];
       const push = (v) => {
         if (typeof v === "string" && v.trim().length >= 8) texts.push(v.trim());
@@ -188,15 +192,13 @@ async function extractWithPlaywright(url) {
           }
         }
       };
-      walk(window.__INITIAL_STATE__ || {});
+      const noteMap = window.__INITIAL_STATE__?.note?.noteDetailMap || {};
+      walk(noteMap[noteId]?.note || noteMap[noteId] || {});
       // DOM fallbacks
       for (const sel of [
         "#detail-desc",
         ".note-text",
-        ".desc",
         '[class*="note-text"]',
-        '[class*="desc"]',
-        "article",
       ]) {
         document.querySelectorAll(sel).forEach((el) => push(el.innerText || ""));
       }
@@ -208,7 +210,7 @@ async function extractWithPlaywright(url) {
           window.__INITIAL_STATE__?.note?.noteDetailMap || {}
         ),
       };
-    });
+    }, requestedNoteId);
 
     const html = await page.content();
     const status = response?.status() ?? 200;
@@ -217,13 +219,6 @@ async function extractWithPlaywright(url) {
       html.match(/property=["']og:description["'][^>]+content=["']([^"']+)["']/i)?.[1] ||
       html.match(/content=["']([^"']+)["'][^>]+property=["']og:description["']/i)?.[1];
     if (og) texts.push(decode(og));
-    for (const m of html.matchAll(/"(?:desc|display_title|title)"\s*:\s*"((?:\\.|[^"\\]){8,4000})"/g)) {
-      try {
-        texts.push(JSON.parse(`"${m[1]}"`));
-      } catch {
-        texts.push(m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'));
-      }
-    }
 
     const unique = uniq(texts);
     if (unique.length === 0) {
@@ -237,6 +232,7 @@ async function extractWithPlaywright(url) {
       via: "playwright_cookie",
       title: extracted.title || unique[0].slice(0, 80),
       url: extracted.href || url,
+      note_id: requestedNoteId,
       texts: unique.slice(0, 20),
       proxy: Boolean(PROXY),
     };
@@ -289,10 +285,16 @@ function uniq(items) {
 }
 
 async function extract(url) {
+  const parsedUrl = new URL(url);
+  if (parsedUrl.protocol !== "https:" || !/(^|\.)xiaohongshu\.com$/.test(parsedUrl.hostname) || parsedUrl.username || parsedUrl.password) throw new Error("Only full HTTPS xiaohongshu.com note URLs are supported");
+  const requestedNoteId = parsedUrl.pathname.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})/i)?.[1];
+  if (!requestedNoteId) throw new Error("A specific note ID is required");
   let cmdError = null;
   if (EXTRACT_CMD) {
     try {
       const data = await runExtractCmd(url);
+      const returnedId = data.note_id || data.url?.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})/i)?.[1];
+      if (returnedId !== requestedNoteId) throw new Error("External extractor returned an unverified or different note ID");
       const texts = Array.isArray(data.texts)
         ? data.texts
         : Array.isArray(data.comments)
@@ -306,6 +308,7 @@ async function extract(url) {
           via: data.via || "extract_cmd",
           title: data.title || texts[0].slice(0, 80),
           url,
+          note_id: requestedNoteId,
           texts: texts.slice(0, 20),
           proxy: Boolean(PROXY),
         };
@@ -313,7 +316,7 @@ async function extract(url) {
       cmdError = "XHS_EXTRACT_CMD returned no texts";
     } catch (error) {
       cmdError = error instanceof Error ? error.message : String(error);
-      console.error("[xhs-sidecar] extract_cmd failed:", cmdError);
+      console.error("[xhs-sidecar] external extraction failed; verify note identity and login locally");
     }
   }
   if (COOKIE) {
@@ -334,6 +337,15 @@ async function extract(url) {
 
 const server = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const actual = Buffer.from(String(req.headers.authorization || ""));
+  const expected = Buffer.from(`Bearer ${TOKEN}`);
+  if (req.headers.origin || actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+    res.statusCode = 401;
+    res.end(JSON.stringify({ ok: false, error: "Unauthorized" }));
+    return;
+  }
   try {
     if (req.method === "GET" && req.url === "/health") {
       res.end(
@@ -351,7 +363,8 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === "POST" && req.url === "/extract") {
       const chunks = [];
-      for await (const c of req) chunks.push(c);
+      let bytes = 0;
+      for await (const c of req) { bytes += c.length; if (bytes > 65536) throw new Error("Request too large"); chunks.push(c); }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
       const url = String(body.url || "").trim();
       if (!url) throw new Error("url required");
@@ -366,14 +379,14 @@ const server = createServer(async (req, res) => {
     res.end(
       JSON.stringify({
         ok: false,
-        error: error instanceof Error ? error.message : String(error),
+        error: "XHS extraction failed; verify the original note URL, local login and extractor configuration",
       })
     );
   }
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   console.log(
-    `[xhs-sidecar] http://127.0.0.1:${PORT}  cookie=${Boolean(COOKIE)} cmd=${Boolean(EXTRACT_CMD)} proxy=${PROXY || "(none)"}`
+    `[xhs-sidecar] http://127.0.0.1:${PORT}; token required; cookie=${Boolean(COOKIE)} cmd=${Boolean(EXTRACT_CMD)} proxy=${Boolean(PROXY)}`
   );
 });

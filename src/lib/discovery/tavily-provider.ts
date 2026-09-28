@@ -59,7 +59,8 @@ function heuristicSourceType(
 
 export async function searchTavily(
   keywords: string[],
-  limit = 20
+  limit = 20,
+  options?: { signal?: AbortSignal; language?: string; region?: string; includeDomains?: string[] }
 ): Promise<DiscoveredSourceRecord[]> {
   const creds = await resolveCredentials();
   const apiKey = resolveTavilyApiKey(creds);
@@ -79,6 +80,7 @@ export async function searchTavily(
 
   for (const keyword of uniqueKeywords) {
     const res = await fetch("https://api.tavily.com/search", {
+      signal: options?.signal ? AbortSignal.any([options.signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -88,6 +90,7 @@ export async function searchTavily(
         include_answer: false,
         include_raw_content: false,
         max_results: perQueryLimit,
+        ...(options?.includeDomains?.length ? { include_domains: options.includeDomains } : {}),
       }),
     });
 

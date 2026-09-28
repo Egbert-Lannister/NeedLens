@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
+import { z } from "zod";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -33,18 +34,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => ({}));
+  const idea = z.string().trim().min(1).max(50_000).safeParse(body.idea_description ?? body.ideaDescription);
+  if (!idea.success) return NextResponse.json({ error: "Provide a product idea or research question (1–50,000 characters)." }, { status: 400 });
+  const optional = (value: unknown) => typeof value === "string" ? value.slice(0, 50_000) : "";
   const project = await prisma.project.create({
     data: {
       userId: session.user.id,
-      title: body.title,
-      ideaDescription: body.idea_description ?? body.ideaDescription,
-      targetUsers: body.target_users ?? body.targetUsers,
-      problemStatement: body.problem_statement ?? body.problemStatement,
-      currentAlternatives: body.current_alternatives ?? body.currentAlternatives,
-      expectedSolution: body.expected_solution ?? body.expectedSolution,
-      expectedPricing: body.expected_pricing ?? body.expectedPricing,
-      keyQuestions: body.key_questions ?? body.keyQuestions,
+      title: optional(body.title).trim().slice(0, 200) || idea.data.slice(0, 60),
+      ideaDescription: idea.data,
+      targetUsers: optional(body.target_users ?? body.targetUsers),
+      problemStatement: optional(body.problem_statement ?? body.problemStatement),
+      currentAlternatives: optional(body.current_alternatives ?? body.currentAlternatives),
+      expectedSolution: optional(body.expected_solution ?? body.expectedSolution),
+      expectedPricing: optional(body.expected_pricing ?? body.expectedPricing),
+      keyQuestions: optional(body.key_questions ?? body.keyQuestions),
       status: "draft",
     },
   });

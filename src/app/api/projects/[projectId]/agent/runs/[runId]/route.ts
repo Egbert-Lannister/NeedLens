@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { assertProjectOwner } from "@/lib/project-access";
 import { serializeValidationRun } from "@/lib/agent/orchestrator";
+import { getResearchRun } from "@/lib/research/controller";
 
 type Params = {
   params: Promise<{ projectId: string; runId: string }>;
@@ -30,5 +31,5 @@ export async function GET(_req: Request, { params }: Params) {
   if (!run) {
     return NextResponse.json({ error: "Validation run not found" }, { status: 404 });
   }
-  return NextResponse.json({ run: serializeValidationRun(run) });
+  return NextResponse.json({ run: run.engineVersion === 2 ? await getResearchRun(run.id) : { ...serializeValidationRun(run), engine_version: 1 } });
 }
