@@ -1,0 +1,14 @@
+{
+  "source": {
+    "path": "prisma/backups/verification/bench-v07/current-production-20261015-r13/sparse-engine3/2026-10-15T09-19-13-554Z-79b9c208/blind-d7a1638f64b9.json",
+    "allowedSourceBatch": "current-production-20261015-r13",
+    "manifestSha256": "8114c25ff7845359d8867e7b641cf879dbc717e76d476e0814f6028b623dc975",
+    "packetSha256": "0c5916bd845f0001da98e1b8b7db40163288b233eca15a4c7584daef6a54fe38"
+  },
+  "statePins": {
+    "ValidationRun": "fed4a2bc828afea02f0683cdd6ac07120f8f00f3732f40904a01a9edf23b0858",
+    "ResearchPlan": "11d904c22f5e8dc2b00a6af6e8192f7982a4c2fb8713d56a2949b596c9f4f80f",
+    "ResearchEvidence": "3232bfa5e420f80f0c7e39c3970f394073e2f3d639418722c62314b5a0011ed7",
+    "ResearchClaimV3": "6593cacd9e3d3d855b44d9ee921ded2d83569fadc71558884406e7fb382ed39f"
+  }
+}

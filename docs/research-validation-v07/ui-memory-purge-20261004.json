@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-10-04T15:20:00.173Z",
+  "database": "prisma\\backups\\verification-v07-ui-ui-20261004-r2\\ui.db",
+  "syntheticOnly": true,
+  "reviewer": "Codex real browser actions and read-only engineering assertions; not market or human semantic acceptance",
+  "documentId": "cmutyk3520008hv0cdyrf0zve",
+  "versionId": "cmutyk354000ahv0cgewlx2ud",
+  "affectedRunIds": [
+    "v07-ui-run",
+    "v07-ui-experiment-run",
+    "v07-ui-editor-run"
+  ],
+  "checkedTextColumns": 311,
+  "passed": [
+    "one explicitly confirmed material purged",
+    "original and linked evidence replaced by tombstones",
+    "FTS entry removed",
+    "three stored reports invalidated",
+    "body-free deletion audit retained",
+    "other private synthetic material preserved and not shared",
+    "no purged literal in logical application text columns",
+    "zero model calls"
+  ],
+  "limits": [
+    "SQLite forensic erasure/free pages not claimed",
+    "independent backups, exported files and prior third-party copies are outside local purge",
+    "synthetic UI fixtures are not effectiveness evidence"
+  ]
+}

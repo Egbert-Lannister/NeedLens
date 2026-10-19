@@ -14,7 +14,7 @@ const CATALOG: SourceDefinition[] = [
   source("googleplay", "Google Play", ["play.google.com"], "site_search", ["review", "product_description"], "none", ["Unofficial review adapter; regional availability and blocking vary."]),
   source("twitter", "X / Twitter", ["x.com", "twitter.com"], "site_search", ["article", "search_snippet"], "browser", ["Public page text only; no promised thread/reply coverage."]),
   source("linkedin", "LinkedIn", ["linkedin.com"], "site_search", ["article", "search_snippet"], "browser", ["Login or access restrictions are reported; no automatic private-profile access."]),
-  source("zhihu", "知乎", ["zhihu.com"], "site_search", ["discussion", "article", "search_snippet"], "browser", ["URL-specific answers only; unrelated OpenAPI search hits are never substituted."]),
+  source("zhihu", "知乎", ["zhihu.com"], "site_search", ["discussion", "article", "search_snippet"], "browser", ["Optional official search key supplies partial original content at each returned URL. Browser login is separate for page completion/replies; unrelated search hits never substitute for a requested target."]),
   source("xiaohongshu", "小红书", ["xiaohongshu.com", "xhslink.com"], "site_search", ["article", "search_snippet"], "browser", ["A valid original note/share URL may be required. Missing tokens never select another note."]),
   source("g2", "G2", ["g2.com"], "site_search", ["product_description"], "none", ["Public HTML only; structured reviews are not implemented. Anti-bot restrictions are common."]),
   source("capterra", "Capterra", ["capterra.com"], "site_search", ["product_description"], "none", ["Public HTML only; structured reviews are not implemented. Page summaries are not reviews."]),

@@ -1,0 +1,113 @@
+{
+  "batchId": "retry-sparse-legacy-20260929-r1",
+  "checkedAt": "2026-09-29T11:04:01.948Z",
+  "kind": "real_engine_execution_pending_blind_review",
+  "manifest": {
+    "createdAt": "2026-09-29T11:03:26.144Z",
+    "baselineCommit": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "workingHead": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "baselineLockSha256": "43167c7c0594c9d793d127e721e4bced745920206ad91846787b53d6a7a1b00a",
+    "lockHashNormalization": "CRLF normalized to LF for Git archive on Windows; parsed dependency versions are unchanged",
+    "currentLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "baselineDependencies": "npm ci from the baseline lockfile, separate node_modules; no shared application providers",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "configuration": {
+      "AI_PROVIDER": "deepseek",
+      "DEEPSEEK_MODEL": "deepseek-chat",
+      "OPENAI_MODEL": "gpt-4o-mini",
+      "WEB_SEARCH_PROVIDER": "tavily",
+      "WEB_SCRAPE_PROVIDER": "default",
+      "REDDIT_API_ACCESS_APPROVED": "default"
+    },
+    "credentialPresent": {
+      "DEEPSEEK_API_KEY": true,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": true,
+      "FIRECRAWL_API_KEY": true,
+      "GITHUB_TOKEN": true,
+      "STACKEXCHANGE_KEY": true,
+      "V2EX_TOKEN": false,
+      "REDDIT_ACCESS_TOKEN": false,
+      "BROWSER_SIDECAR_TOKEN": false
+    },
+    "environmentScope": "Same inherited process environment for all arms. Isolated fixture users have no business-database secrets. Browser profiles are the same fixture owner across databases; a real user session is not silently copied.",
+    "approvals": "Fixture test operator approvals permit continuing isolated measurement; not a real product or investment approval.",
+    "baselineLimitations": "Legacy fixed workflow preserves its own source/round/score limits. Legacy has no initial-plan approval capability and may not separate markets; those are measured differences, not silently repaired.",
+    "noResearchBudgetCap": true,
+    "benchmarkSafety": "Per-call engine protections remain; optional interruption leaves partial metrics, never counts as acceptance.",
+    "kind": "execution",
+    "parallelArms": 1,
+    "armIsolation": "One Vitest child process and separate SQLite/result directory per unique case/engine; at most parallelArms active children, all awaited through close",
+    "currentSourceSha256": "34a5924d6ffc6a0c0764907dda92974d54c026bbf138529353229f77c22ec433",
+    "sourceSnapshotBatch": null,
+    "currentCodeSnapshot": "No v3 execution snapshot needed"
+  },
+  "results": [
+    {
+      "caseId": "sparse",
+      "engine": 1,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 34392,
+      "failure": "LEGACY_STAGE_FAILED: fetch failed",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "status": "legacy_not_supported",
+        "legacyQuoteReviewRequired": true
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "298972aed5af",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "pending",
+          "stage": "planning",
+          "elapsedMs": 4481
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "search_market",
+          "elapsedMs": 7738
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "search_market",
+          "elapsedMs": 34351
+        }
+      ],
+      "process": {
+        "exitCode": 1,
+        "signal": null
+      }
+    }
+  ]
+}

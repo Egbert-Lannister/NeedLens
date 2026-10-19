@@ -10,7 +10,7 @@ const base = `http://127.0.0.1:${port}`;
 let child;
 before(async () => {
   child = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], {
-    env: { ...process.env, BROWSER_SIDECAR_PORT: String(port), BROWSER_SIDECAR_TOKEN: token },
+    env: { ...process.env, BROWSER_SIDECAR_PORT: String(port), BROWSER_SIDECAR_TOKEN: token, XHS_COOKIE: "synthetic-invalid-cookie-header", XIAOHONGSHU_COOKIE: "", BROWSER_COOKIE_OWNER_ID: "sidecar-test-never-import" },
     stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
   });
   await new Promise((resolve, reject) => {
@@ -34,7 +34,7 @@ test("rejects browser-origin requests even with valid token", async () => {
 test("health exposes no secrets or profile paths", async () => {
   const res = await request("/health");
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true, service: "browser-scrape", version: 2 });
+  assert.deepEqual(await res.json(), { ok: true, service: "browser-scrape", version: 3 });
 });
 test("status is scoped and does not claim a valid login", async () => {
   const res = await request("/session/status?sourceId=zhihu&userId=sidecar-test-never-login");
@@ -51,4 +51,29 @@ test("denies a local/private scrape before browser launch", async () => {
 test("rejects unknown profile sources and traversal names", async () => {
   const res = await request("/session/status?sourceId=..%2F..&userId=fixture");
   assert.equal(res.status, 400);
+});
+test("Cookie reuse needs local authentication and explicit confirmation before browser launch", async () => {
+  const body = JSON.stringify({ sourceId: "xiaohongshu", userId: "sidecar-test-never-import", confirmed: true });
+  const unauthorized = await fetch(base + "/session/reuse_cookie", { method: "POST", body });
+  assert.equal(unauthorized.status, 401);
+  const missing = await request("/session/reuse_cookie", { method: "POST", body: JSON.stringify({ sourceId: "xiaohongshu", userId: "sidecar-test-never-import" }) });
+  assert.equal(missing.status, 400);
+  const invalid = await request("/session/reuse_cookie", { method: "POST", body });
+  assert.equal(invalid.status, 400); assert.equal((await invalid.text()).includes("synthetic-invalid-cookie-header"), false);
+});
+test("XHS configuration Boolean is not authentication and status never imports it", async () => {
+  const res = await request("/session/status?sourceId=xiaohongshu&userId=sidecar-test-never-import");
+  const data = await res.json();
+  assert.equal(data.configuredCookieAvailable, true); assert.equal(data.session, "needs_login");
+  assert.equal(data.configuredCookieOwnerBound, true); assert.equal(data.configuredCookieReuseAllowed, true);
+  assert.equal(data.sessionPresent, false); assert.equal(data.configuredCookieImported, undefined);
+  assert.equal(JSON.stringify(data).includes("synthetic-invalid-cookie-header"), false);
+});
+test("global Cookie cannot be imported or claimed by a different authenticated proxy owner", async () => {
+  const res = await request("/session/reuse_cookie", { method: "POST", body: JSON.stringify({ sourceId: "xiaohongshu", userId: "other-owner", confirmed: true }) });
+  assert.equal(res.status, 400); assert.match((await res.json()).error, /not authorized/);
+  const status = await request("/session/status?sourceId=xiaohongshu&userId=other-owner");
+  const data = await status.json();
+  assert.equal(data.configuredCookieReuseAllowed, false); assert.equal(data.sessionPresent, false);
+  assert.equal(JSON.stringify(data).includes("sidecar-test-never-import"), false);
 });

@@ -1,0 +1,529 @@
+{
+  "batchId": "acceptance-tavily-20260928-r1",
+  "checkedAt": "2026-09-28T14:48:14.981Z",
+  "kind": "real_engine_execution_pending_blind_review",
+  "manifest": {
+    "createdAt": "2026-09-28T14:40:45.642Z",
+    "baselineCommit": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "workingHead": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "baselineLockSha256": "43167c7c0594c9d793d127e721e4bced745920206ad91846787b53d6a7a1b00a",
+    "lockHashNormalization": "CRLF normalized to LF for Git archive on Windows; parsed dependency versions are unchanged",
+    "currentLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "baselineDependencies": "npm ci from the baseline lockfile, separate node_modules; no shared application providers",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "configuration": {
+      "AI_PROVIDER": "deepseek",
+      "DEEPSEEK_MODEL": "deepseek-chat",
+      "OPENAI_MODEL": "gpt-4o-mini",
+      "WEB_SEARCH_PROVIDER": "tavily",
+      "WEB_SCRAPE_PROVIDER": "default",
+      "REDDIT_API_ACCESS_APPROVED": "default"
+    },
+    "credentialPresent": {
+      "DEEPSEEK_API_KEY": true,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": true,
+      "FIRECRAWL_API_KEY": true,
+      "GITHUB_TOKEN": true,
+      "STACKEXCHANGE_KEY": true,
+      "V2EX_TOKEN": false,
+      "REDDIT_ACCESS_TOKEN": false,
+      "BROWSER_SIDECAR_TOKEN": false
+    },
+    "environmentScope": "Same inherited process environment for all arms. Isolated fixture users have no business-database secrets. Browser profiles are the same fixture owner across databases; a real user session is not silently copied.",
+    "approvals": "Fixture test operator approvals permit continuing isolated measurement; not a real product or investment approval.",
+    "baselineLimitations": "Legacy fixed workflow preserves its own source/round/score limits. Legacy has no initial-plan approval capability and may not separate markets; those are measured differences, not silently repaired.",
+    "noResearchBudgetCap": true,
+    "benchmarkSafety": "Per-call engine protections remain; optional interruption leaves partial metrics, never counts as acceptance.",
+    "currentSourceSha256": "93849e1ca751d2c3c03791953249679e6cc6ab2af8fb5ea8f681c8fcd93d1e35",
+    "currentCodeSnapshot": "Immutable batch copy of src, migrations, schema and lockfile, with separate npm ci; no .env/.git/user database/browser profile"
+  },
+  "results": [
+    {
+      "caseId": "consumer",
+      "engine": 1,
+      "status": "completed_pending_semantic_review",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 259784,
+      "evidenceRecords": 155,
+      "exactTextUnique": 154,
+      "independentUpstreams": 136,
+      "nonSnippetRecords": 155,
+      "languageCoverage": {
+        "zh": 77,
+        "en": 78,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "status": "legacy_not_supported",
+        "legacyQuoteReviewRequired": true
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 1,
+      "approvals": [
+        {
+          "kind": "conclusion",
+          "actor": "isolated_test_operator",
+          "scope": "continue measurement only",
+          "at": "2026-09-28T14:45:06.545Z"
+        }
+      ],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "7fcc38bf6b3e",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "pending",
+          "stage": "planning",
+          "elapsedMs": 3281
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "search_market",
+          "elapsedMs": 7064
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "select_sources",
+          "elapsedMs": 162803
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "extract_urls",
+          "elapsedMs": 162884
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "import_github",
+          "elapsedMs": 196209
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyze_search",
+          "elapsedMs": 237467
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "extract_alternatives",
+          "elapsedMs": 245782
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "summarize_evidence",
+          "elapsedMs": 253500
+        },
+        {
+          "action": "foreground_advance",
+          "status": "awaiting_approval",
+          "stage": "awaiting_approval",
+          "elapsedMs": 259651
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "generate_action_plan",
+          "elapsedMs": 259679
+        },
+        {
+          "action": "foreground_advance",
+          "status": "completed",
+          "stage": "complete",
+          "elapsedMs": 259766
+        }
+      ]
+    },
+    {
+      "caseId": "consumer",
+      "engine": 2,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 4171,
+      "failure": "RESEARCH_STAGE_FAILED: 402 Insufficient Balance (request_id: 2eee2e90-c1f9-490b-931d-1d88eee89eca)",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "citations": 0,
+        "missingEvidenceIds": 0,
+        "nonExactQuotes": 0,
+        "reportReferences": 0,
+        "missingReportReferences": 0
+      },
+      "usage": {
+        "calls": 1,
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 437,
+        "elapsedMs": 562,
+        "knownCostUsd": 0,
+        "estimatedCostUsd": null,
+        "unpricedCalls": 1
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "434183adbdd4",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "running",
+          "stage": "planning",
+          "elapsedMs": 3619,
+          "tasks": 0,
+          "evidence": 0,
+          "round": 1
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "planning",
+          "elapsedMs": 4166,
+          "tasks": 0,
+          "evidence": 0,
+          "round": 1
+        }
+      ]
+    },
+    {
+      "caseId": "consumer",
+      "engine": 3,
+      "status": "not_executed_pending_code_freeze",
+      "reason": "The v3 source snapshot preceded the registered citation-reference fix. Preserve v1/v2 comparison runs; execute v3 in a new frozen batch after the controller owner confirms readiness. Skipped arms are not acceptance passes.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "developer",
+      "engine": 1,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 129654,
+      "failure": "LEGACY_STAGE_FAILED: 402 Insufficient Balance (request_id: 4fd7e437-813d-492a-92dd-c2a004c40305)",
+      "evidenceRecords": 139,
+      "exactTextUnique": 138,
+      "independentUpstreams": 135,
+      "nonSnippetRecords": 139,
+      "languageCoverage": {
+        "zh": 75,
+        "en": 64,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "status": "legacy_not_supported",
+        "legacyQuoteReviewRequired": true
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 1,
+      "approvals": [
+        {
+          "kind": "conclusion",
+          "actor": "isolated_test_operator",
+          "scope": "continue measurement only",
+          "at": "2026-09-28T14:47:27.634Z"
+        }
+      ],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "e3eccb48fc24",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "pending",
+          "stage": "planning",
+          "elapsedMs": 3104
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "search_market",
+          "elapsedMs": 3627
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "select_sources",
+          "elapsedMs": 67242
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "extract_urls",
+          "elapsedMs": 67325
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "import_github",
+          "elapsedMs": 94733
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyze_search",
+          "elapsedMs": 127474
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "extract_alternatives",
+          "elapsedMs": 127982
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "summarize_evidence",
+          "elapsedMs": 128522
+        },
+        {
+          "action": "foreground_advance",
+          "status": "awaiting_approval",
+          "stage": "awaiting_approval",
+          "elapsedMs": 129069
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "generate_action_plan",
+          "elapsedMs": 129098
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "generate_prd",
+          "elapsedMs": 129183
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "generate_prd",
+          "elapsedMs": 129642
+        }
+      ]
+    },
+    {
+      "caseId": "developer",
+      "engine": 2,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 4093,
+      "failure": "RESEARCH_STAGE_FAILED: 402 Insufficient Balance (request_id: b5a68c2f-b8fa-4f63-b893-f42d61ec7216)",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "citations": 0,
+        "missingEvidenceIds": 0,
+        "nonExactQuotes": 0,
+        "reportReferences": 0,
+        "missingReportReferences": 0
+      },
+      "usage": {
+        "calls": 1,
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "durationMs": 442,
+        "elapsedMs": 564,
+        "knownCostUsd": 0,
+        "estimatedCostUsd": null,
+        "unpricedCalls": 1
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "fe8091608579",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "running",
+          "stage": "planning",
+          "elapsedMs": 3547,
+          "tasks": 0,
+          "evidence": 0,
+          "round": 1
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "planning",
+          "elapsedMs": 4088,
+          "tasks": 0,
+          "evidence": 0,
+          "round": 1
+        }
+      ]
+    },
+    {
+      "caseId": "developer",
+      "engine": 3,
+      "status": "not_executed_pending_code_freeze",
+      "reason": "The v3 source snapshot preceded the registered citation-reference fix. Preserve v1/v2 comparison runs; execute v3 in a new frozen batch after the controller owner confirms readiness. Skipped arms are not acceptance passes.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "specific",
+      "engine": 1,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 35953,
+      "failure": "LEGACY_STAGE_FAILED: fetch failed",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "status": "legacy_not_supported",
+        "legacyQuoteReviewRequired": true
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "2e75cd128b86",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "pending",
+          "stage": "planning",
+          "elapsedMs": 3167
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "search_market",
+          "elapsedMs": 3670
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "search_market",
+          "elapsedMs": 35940
+        }
+      ]
+    },
+    {
+      "caseId": "specific",
+      "engine": 2,
+      "status": "blocked_model_balance",
+      "reason": "After consumer legacy completed, the consumer v2 real model returned HTTP 402 Insufficient Balance. Further model calls are stopped until the operator restores the same model configuration; no automatic top-up, mock replacement or model switch. Existing completed/failed arms are retained.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "specific",
+      "engine": 3,
+      "status": "blocked_model_balance",
+      "reason": "After consumer legacy completed, the consumer v2 real model returned HTTP 402 Insufficient Balance. Further model calls are stopped until the operator restores the same model configuration; no automatic top-up, mock replacement or model switch. Existing completed/failed arms are retained.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "sparse",
+      "engine": 1,
+      "status": "blocked_model_balance",
+      "reason": "After consumer legacy completed, the consumer v2 real model returned HTTP 402 Insufficient Balance. Further model calls are stopped until the operator restores the same model configuration; no automatic top-up, mock replacement or model switch. Existing completed/failed arms are retained.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "sparse",
+      "engine": 2,
+      "status": "blocked_model_balance",
+      "reason": "After consumer legacy completed, the consumer v2 real model returned HTTP 402 Insufficient Balance. Further model calls are stopped until the operator restores the same model configuration; no automatic top-up, mock replacement or model switch. Existing completed/failed arms are retained.",
+      "humanReview": "not_performed"
+    },
+    {
+      "caseId": "sparse",
+      "engine": 3,
+      "status": "blocked_model_balance",
+      "reason": "After consumer legacy completed, the consumer v2 real model returned HTTP 402 Insufficient Balance. Further model calls are stopped until the operator restores the same model configuration; no automatic top-up, mock replacement or model switch. Existing completed/failed arms are retained.",
+      "humanReview": "not_performed"
+    }
+  ]
+}

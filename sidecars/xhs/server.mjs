@@ -21,8 +21,9 @@ import { timingSafeEqual } from "node:crypto";
 import { chromium } from "playwright";
 import { loadRootEnv } from "../load-root-env.mjs";
 import { safeTarget } from "../public-target.mjs";
+import { ownsConfiguredXhsCredentials } from "./owner-policy.mjs";
 
-loadRootEnv();
+loadRootEnv({ includeLocal: true });
 
 const PORT = Number(process.env.PORT || 8766);
 const TOKEN = process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN || "";
@@ -40,6 +41,7 @@ const PROXY =
 const COOKIE =
   process.env.XHS_COOKIE || process.env.XIAOHONGSHU_COOKIE || "";
 const EXTRACT_CMD = process.env.XHS_EXTRACT_CMD?.trim() || "";
+const COOKIE_OWNER = process.env.BROWSER_COOKIE_OWNER_ID?.trim() || "";
 
 function runExtractCmd(url) {
   return new Promise((resolve, reject) => {
@@ -366,6 +368,13 @@ const server = createServer(async (req, res) => {
       let bytes = 0;
       for await (const c of req) { bytes += c.length; if (bytes > 65536) throw new Error("Request too large"); chunks.push(c); }
       const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+      // The server-held bearer authenticates the app, not ownership of its global
+      // Cookie/extractor. Identity must come from that app's authenticated context.
+      if (!ownsConfiguredXhsCredentials(body, COOKIE_OWNER)) {
+        res.statusCode = 403;
+        res.end(JSON.stringify({ ok: false, error: "Configured Xiaohongshu credentials are not authorized for this account" }));
+        return;
+      }
       const url = String(body.url || "").trim();
       if (!url) throw new Error("url required");
       const result = await extract(url);

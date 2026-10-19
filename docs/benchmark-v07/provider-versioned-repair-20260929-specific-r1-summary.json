@@ -1,0 +1,240 @@
+{
+  "batch": "provider-versioned-repair-20260929-specific-r1",
+  "kind": "versioned_repaired_runtime_provider_changed_continuation",
+  "sourceBatch": "provider-repair-20260929-r1",
+  "generatedAt": "2026-09-29T17:37:15.373Z",
+  "status": "terminal",
+  "terminal": true,
+  "runtime": {
+    "sourceSha256": "9a3dbe66622d2f7649990a4d8fa81858719318f8afec2e6b53eede68a528e4e6",
+    "semanticModuleSha256": "4d7f02c84635b73c5aa596b6df39af0824901d39a640f13a55865456634f3325",
+    "timeoutMs": 300000,
+    "snapshotFiles": {
+      "prisma/schema.prisma": "fcb9449e1d1272dc2f2a89593a54fccb5c6ed0754b65ab54b35cb929aa44740c",
+      "package.json": "073573a7ad1763c2af188bdffcc84fc38e90235b1fef3f7865bba0fb6cca8fc4",
+      "package-lock.json": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+      "tsconfig.json": "7e52b05f8b2b02db7fcd7516838499b1c5eac27b26e906977420c6398824b6fa"
+    },
+    "harnessFiles": {
+      "scripts/versioned-review-audit-v07.mjs": "9b2678830f24891dfd3ad77caf3f35c8a2cb78a9958fb1a4c1a2336f63978db6",
+      "scripts/versioned-repair-continuation-v07.mjs": "6854ae099f811abe96ff237921586cfe202656b574665924528ced7fd310c507",
+      "scripts/versioned-repair-continuation-v07.config.ts": "7bb3eb2b85f319efdef351b054aa5424a068621430a2f0d52ab347cf5c9bf932",
+      "scripts/versioned-repair-continuation-v07.worker.test.ts": "8c89ec8314fdcaec404ab5460e27b725f18362c12bf697484d1ed2cff232ce97",
+      "scripts/continue-benchmark-v07.mjs": "29c136bc9e71c9a10f77ccdcc1d507c960c880104125d41c4d5ea2138526f84d",
+      "scripts/repair-provider-continuation-v07.mjs": "5105977044cebccdec8870ba8b78db81131d568baefef9fd2ee5ffc311a8d3c3",
+      "scripts/replay-evaluation-v07.mjs": "42a0d4cdd380e61583fd16d1144964a2c7a1e9ba7b8154d78736118037682a26"
+    },
+    "sharedDependencies": {
+      "independentInstall": false,
+      "path": "WORKSPACE\\Need2Code\\node_modules",
+      "nodeVersion": "v24.15.0",
+      "files": {
+        "package.json": "073573a7ad1763c2af188bdffcc84fc38e90235b1fef3f7865bba0fb6cca8fc4",
+        "package-lock.json": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+        "node_modules/.package-lock.json": "a80c7bab3ddb986922df850726e855658aff21c97d91274f6bd9bc7c6426b796",
+        "node_modules/@prisma/client/package.json": "219e507d9671f4d8bcf6161274201015bd97aaaff76eb464b8de7ab624f1beba",
+        "node_modules/openai/package.json": "c9fccdc76efa16a6979dbeae4c991d2c0e3983e2d546aeafc1d37fbb1510b424",
+        "node_modules/undici/package.json": "d2fb5736b5adad6a74c3fba9345d756258e1e953a3a2a13c03fca1bd6c9f6c52",
+        "node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34"
+      }
+    }
+  },
+  "gateway": {
+    "endpoint": "https://sytokens.cn/v1",
+    "gatewayDeclaredModel": "deepseek-v4-1-flash",
+    "adapter": "openai_compatible",
+    "adapterModelLabel": "openai/deepseek-v4-1-flash",
+    "underlyingModelIdentity": "gateway_declaration_not_independently_verified",
+    "selectionAuthority": "assistant_default_with_user_provider_authorization",
+    "userSelectedModel": false
+  },
+  "integrity": {
+    "runtimeVerified": true,
+    "harnessVerified": true,
+    "sourcesVerified": true
+  },
+  "fairSameConfigurationComparison": false,
+  "independentlyInstalledDependencies": false,
+  "parentExitZeroIsNotAcceptance": true,
+  "arms": [
+    {
+      "caseId": "specific",
+      "status": "failed_not_accepted",
+      "stage": "analyzing",
+      "terminal": true,
+      "childClosed": true,
+      "childExitCode": 1,
+      "sourceVerified": true,
+      "sourceHashes": {
+        "database": "648cdb89a52c2d2b39fd2a18798d9a9559382a36e309acb00c668f431ed3ec87",
+        "metrics": "3b7e27a4976568f4fbdae719c4312418799b552eae2cf7d1cc5bd03348630337",
+        "finalCheckpoint": "a5cf3ff5dc1a78abd245b2617c3b20b423406e524dca49afc806d1a519fbc4f1",
+        "sourceManifest": "e3549d94e27e6638be3e4122c83c6e98f278c082bbc3bb701bd11beb2ed84be7",
+        "closedChildEntry": "3eca0edbbc8965a12431e1ac6e558405e8a3fea35ba50e55ba0695ab40e0ca61",
+        "ancestorDatabase": "6e578b462ddaf52f89a33f4037c8d279539b3f42109a5e80aa4cd822a7dfb60d"
+      },
+      "finalDatabaseVerified": true,
+      "finalDatabaseSha256": "02ff31292b22d22c00552e6836e28a72e33ebfbe3323d826e339572f9055e9e7",
+      "audit": {
+        "archivedReviewUnits": 86,
+        "pendingInvalidations": 0,
+        "writeOnceAuditFiles": 113,
+        "reviewVersions": 88,
+        "invalidationEvents": 2,
+        "redundantInvalidations": 0,
+        "dispatchEvents": 23,
+        "closureSha256": "4552b85cadb1537f05144b4ea3d45253a7105c801329ad874162081d5d9c25f9",
+        "allArchiveHashesVerified": true,
+        "lineageVerified": true,
+        "activeReviewsVerified": true,
+        "activeReviewCheckScope": "Stored database review hashes match archives; current cache fingerprints and semantic judgments are not re-evaluated by this accounting tool"
+      },
+      "accounting": {
+        "originalDeepSeek": {
+          "calls": 78,
+          "modelCalls": 46,
+          "toolCalls": 32,
+          "inputTokens": 232232,
+          "outputTokens": 25628,
+          "totalTokens": 257860,
+          "successCalls": 75,
+          "failedCalls": 3,
+          "unknownCostCalls": 78,
+          "estimatedCostUsd": null
+        },
+        "r5Additional": {
+          "calls": 1,
+          "modelCalls": 1,
+          "toolCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "successCalls": 0,
+          "failedCalls": 1,
+          "unknownCostCalls": 1,
+          "estimatedCostUsd": null
+        },
+        "r1Additional": {
+          "calls": 31,
+          "modelCalls": 30,
+          "toolCalls": 1,
+          "inputTokens": 372521,
+          "outputTokens": 169038,
+          "totalTokens": 541559,
+          "successCalls": 27,
+          "failedCalls": 4,
+          "unknownCostCalls": 31,
+          "estimatedCostUsd": null
+        },
+        "historicalCopiedTotal": {
+          "calls": 110,
+          "modelCalls": 77,
+          "toolCalls": 33,
+          "inputTokens": 604753,
+          "outputTokens": 194666,
+          "totalTokens": 799419,
+          "successCalls": 102,
+          "failedCalls": 8,
+          "unknownCostCalls": 110,
+          "estimatedCostUsd": null
+        },
+        "versionedAdditional": {
+          "calls": 23,
+          "modelCalls": 23,
+          "toolCalls": 0,
+          "inputTokens": 39287,
+          "outputTokens": 56289,
+          "totalTokens": 95576,
+          "successCalls": 21,
+          "failedCalls": 2,
+          "unknownCostCalls": 23,
+          "estimatedCostUsd": null
+        }
+      },
+      "progressReportedNewUsage": null,
+      "progressCounts": {
+        "ResearchPlan": 1,
+        "ResearchTask": 32,
+        "ResearchEvidence": 206,
+        "ResearchClaimV3": 120,
+        "ResearchProcessedEvidenceV3": 70,
+        "ResearchUsage": 133,
+        "ResearchSnapshot": 0,
+        "ResearchEvaluation": 1
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "elapsedMs": 388472,
+      "sufficiency": "partial",
+      "opportunity": "uncertain",
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-versioned-repair-20260929-specific-r1/specific-engine3/blind-d2c6b1103693.json",
+      "reportPresent": false,
+      "accepted": false,
+      "acceptanceStatus": "not_established_by_accounting_or_process_exit"
+    }
+  ],
+  "accountingScope": "All terminal selected arms; four immutable usage layers",
+  "accounting": {
+    "originalDeepSeek": {
+      "calls": 78,
+      "modelCalls": 46,
+      "toolCalls": 32,
+      "inputTokens": 232232,
+      "outputTokens": 25628,
+      "totalTokens": 257860,
+      "successCalls": 75,
+      "failedCalls": 3,
+      "unknownCostCalls": 78,
+      "estimatedCostUsd": null
+    },
+    "r5Additional": {
+      "calls": 1,
+      "modelCalls": 1,
+      "toolCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "successCalls": 0,
+      "failedCalls": 1,
+      "unknownCostCalls": 1,
+      "estimatedCostUsd": null
+    },
+    "r1Additional": {
+      "calls": 31,
+      "modelCalls": 30,
+      "toolCalls": 1,
+      "inputTokens": 372521,
+      "outputTokens": 169038,
+      "totalTokens": 541559,
+      "successCalls": 27,
+      "failedCalls": 4,
+      "unknownCostCalls": 31,
+      "estimatedCostUsd": null
+    },
+    "historicalCopiedTotal": {
+      "calls": 110,
+      "modelCalls": 77,
+      "toolCalls": 33,
+      "inputTokens": 604753,
+      "outputTokens": 194666,
+      "totalTokens": 799419,
+      "successCalls": 102,
+      "failedCalls": 8,
+      "unknownCostCalls": 110,
+      "estimatedCostUsd": null
+    },
+    "versionedAdditional": {
+      "calls": 23,
+      "modelCalls": 23,
+      "toolCalls": 0,
+      "inputTokens": 39287,
+      "outputTokens": 56289,
+      "totalTokens": 95576,
+      "successCalls": 21,
+      "failedCalls": 2,
+      "unknownCostCalls": 23,
+      "estimatedCostUsd": null
+    }
+  }
+}

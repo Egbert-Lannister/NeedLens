@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-10-04T18:21:35.950Z",
+  "status": "prepared_not_executed",
+  "batch": "current-production-20261004-r11",
+  "sourceSha256": "cd84a3daf4b4d6fe5b1529745c10cca7a8bbc3c2ddca2def3f6c4a989ec3bd18",
+  "manifestSha256": "1b09bd0522448d98737e511248ab84f101bbce93853307655f91708a017150be",
+  "identitySha256": "1cbfc72312daae28707715d4e9bbf1b953a21fe966ce48698e1c3e5364000001",
+  "checkpointSha256": "72f4d0c42dfd9777a9550faadd824a7c5e74dde451bd2a0c7872171a288dc035",
+  "databaseSha256": "af621129d71a57c57ba71bbadbe25ea4a06d16e5c6255912b988aee723745b28",
+  "parentDatabaseSha256": "af621129d71a57c57ba71bbadbe25ea4a06d16e5c6255912b988aee723745b28",
+  "originalSourceStillUnchanged": true,
+  "armFiles": [
+    "continuation-checkpoint.json",
+    "identity.json",
+    "research.db"
+  ],
+  "runStatus": "paused",
+  "revision": 1,
+  "protected18TablesUnchanged": true,
+  "preservedFailedSteps": 4,
+  "parentPauseAudit": {
+    "path": "operator-controls/pause-2026-10-04T18-20-12-619Z-a6e56c21/sparse/result.json",
+    "sha256": "8823cd26c616e0227d5f4823e24e6f81344544aadb1eea6b12a983eb9aed6aa9",
+    "beforeDatabaseSha256": "b26ae6f131c5de81e17d9267c6a26b974b258384c7aaf536f6c945bcb701035b",
+    "afterDatabaseSha256": "af621129d71a57c57ba71bbadbe25ea4a06d16e5c6255912b988aee723745b28",
+    "failurePreserved": true
+  },
+  "networkCalls": 0,
+  "runnerStarted": false,
+  "automaticResume": false,
+  "qualityAcceptance": false,
+  "fairThreeEngineComparison": false
+}
+

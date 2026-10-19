@@ -1,0 +1,657 @@
+{
+  "batchId": "developer-triad-r1",
+  "checkedAt": "2026-09-28T14:36:51.193Z",
+  "kind": "real_engine_execution_pending_blind_review",
+  "manifest": {
+    "createdAt": "2026-09-28T14:36:51.288Z",
+    "baselineCommit": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "workingHead": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "baselineLockSha256": "43167c7c0594c9d793d127e721e4bced745920206ad91846787b53d6a7a1b00a",
+    "lockHashNormalization": "CRLF normalized to LF for Git archive on Windows; parsed dependency versions are unchanged",
+    "currentLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "baselineDependencies": "npm ci from the baseline lockfile, separate node_modules; no shared application providers",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "configuration": {
+      "AI_PROVIDER": "deepseek",
+      "DEEPSEEK_MODEL": "deepseek-chat",
+      "OPENAI_MODEL": "gpt-4o-mini",
+      "WEB_SEARCH_PROVIDER": "default",
+      "WEB_SCRAPE_PROVIDER": "default",
+      "REDDIT_API_ACCESS_APPROVED": "default"
+    },
+    "credentialPresent": {
+      "DEEPSEEK_API_KEY": true,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": true,
+      "FIRECRAWL_API_KEY": true,
+      "GITHUB_TOKEN": true,
+      "STACKEXCHANGE_KEY": true,
+      "V2EX_TOKEN": false,
+      "REDDIT_ACCESS_TOKEN": false,
+      "BROWSER_SIDECAR_TOKEN": false
+    },
+    "environmentScope": "Same inherited process environment for all arms. Isolated fixture users have no business-database secrets. Browser profiles are the same fixture owner across databases; a real user session is not silently copied.",
+    "approvals": "Fixture test operator approvals permit continuing isolated measurement; not a real product or investment approval.",
+    "baselineLimitations": "Legacy fixed workflow preserves its own source/round/score limits. Legacy has no initial-plan approval capability and may not separate markets; those are measured differences, not silently repaired.",
+    "noResearchBudgetCap": true,
+    "benchmarkSafety": "Per-call engine protections remain; optional interruption leaves partial metrics, never counts as acceptance."
+  },
+  "results": [
+    {
+      "caseId": "developer",
+      "engine": 3,
+      "status": "failed_not_accepted",
+      "model": "unverified",
+      "sourceCode": "working-tree-v0.7",
+      "baselineRuntimeSeparate": false,
+      "elapsedMs": 2892,
+      "failure": "Maximum call stack size exceeded",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "citations": 0,
+        "missingEvidenceIds": 0,
+        "nonExactQuotes": 0,
+        "reportReferences": 0,
+        "missingReportReferences": 0
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "37864f294830",
+      "transitions": []
+    },
+    {
+      "caseId": "developer",
+      "engine": 2,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 199651,
+      "failure": "RESEARCH_STAGE_FAILED: Research evaluation failed semantic validation after one repair: Citation does not occur in original evidence: cmulcn6y3004xhv0kczofh55y",
+      "evidenceRecords": 49,
+      "exactTextUnique": 46,
+      "independentUpstreams": 5,
+      "nonSnippetRecords": 39,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 49,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "citations": 0,
+        "missingEvidenceIds": 0,
+        "nonExactQuotes": 0,
+        "reportReferences": 0,
+        "missingReportReferences": 0
+      },
+      "usage": {
+        "calls": 28,
+        "modelCalls": 5,
+        "toolCalls": 23,
+        "inputTokens": 136233,
+        "outputTokens": 16777,
+        "totalTokens": 153010,
+        "durationMs": 177450,
+        "elapsedMs": 186849,
+        "knownCostUsd": 0,
+        "estimatedCostUsd": null,
+        "unpricedCalls": 28
+      },
+      "fixtureInterventions": 1,
+      "approvals": [
+        {
+          "kind": "initial_plan",
+          "actor": "isolated_test_operator",
+          "planVersion": 1,
+          "scope": "approved fixture goal and markets; no real product decision"
+        }
+      ],
+      "sourceStatuses": [
+        {
+          "sourceId": "web",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.035Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "producthunt",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "appstore",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "googleplay",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "twitter",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "linkedin",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "xiaohongshu",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "g2",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+        },
+        {
+          "sourceId": "capterra",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+        },
+        {
+          "sourceId": "chromestore",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+        },
+        {
+          "sourceId": "indiehackers",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews."
+        },
+        {
+          "sourceId": "youtube",
+          "status": "needs_configuration",
+          "discovery": "needs_configuration",
+          "detail": "needs_configuration",
+          "replies": "needs_configuration",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Configure YOUTUBE_API_KEY for native discovery and comments."
+        },
+        {
+          "sourceId": "discourse",
+          "status": "partial",
+          "discovery": "needs_configuration",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Supply one actual public forum URL in the discovery task's urls field, or configure DISCOURSE_BASE_URL. A supplied URL satisfies this configuration requirement, not permission/login restrictions."
+        },
+        {
+          "sourceId": "rss",
+          "status": "partial",
+          "discovery": "needs_configuration",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Supply actual public feed URLs in the discovery task's urls field; that input satisfies this configuration requirement. Feed entries are articles, not comments."
+        },
+        {
+          "sourceId": "bilibili",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "weibo",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "douban",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "tieba",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified."
+        },
+        {
+          "sourceId": "juejin",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "csdn",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "wechat",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:23.036Z",
+          "message": "Connector implemented; live source access has not been verified in this run."
+        },
+        {
+          "sourceId": "hackernews",
+          "status": "empty",
+          "discovery": "empty",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:33:47.438Z",
+          "message": "empty"
+        },
+        {
+          "sourceId": "stackoverflow",
+          "status": "empty",
+          "discovery": "empty",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:33:51.003Z",
+          "message": "empty"
+        },
+        {
+          "sourceId": "v2ex",
+          "status": "blocked",
+          "discovery": "blocked",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:33:55.741Z",
+          "message": "Source request blocked; inspect source configuration or retry"
+        },
+        {
+          "sourceId": "zhihu",
+          "status": "rate_limited",
+          "discovery": "rate_limited",
+          "detail": "unverified",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:34:00.243Z",
+          "message": "Source request rate_limited; inspect source configuration or retry"
+        },
+        {
+          "sourceId": "reddit",
+          "status": "blocked",
+          "discovery": "blocked",
+          "detail": "unverified",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:34:06.772Z",
+          "message": "Source request blocked; inspect source configuration or retry"
+        },
+        {
+          "sourceId": "github",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "partial",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:35:36.909Z",
+          "message": "available"
+        }
+      ],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "8cc15441b716",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "running",
+          "stage": "planning",
+          "elapsedMs": 6822
+        },
+        {
+          "action": "foreground_advance",
+          "status": "awaiting_plan",
+          "stage": "planning",
+          "elapsedMs": 12881
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 13026
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 17704
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 26212
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 31476
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 35044
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 39797
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 40283
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 41960
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 43363
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 44277
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 50804
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 53507
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 62928
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 66466
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 69992
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 81759
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 89987
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 100609
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 106442
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 107614
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 111416
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 114585
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 121459
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 128654
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 131142
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 140986
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "evaluating",
+          "elapsedMs": 141136
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "evaluating",
+          "elapsedMs": 199644
+        }
+      ]
+    },
+    {
+      "caseId": "developer",
+      "engine": 1,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+      "baselineRuntimeSeparate": true,
+      "elapsedMs": 14199,
+      "failure": "LEGACY_STAGE_FAILED: DuckDuckGo returned no parseable results (page layout may have changed or request was blocked)",
+      "evidenceRecords": 0,
+      "exactTextUnique": 0,
+      "independentUpstreams": 0,
+      "nonSnippetRecords": 0,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 0,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "status": "legacy_not_supported",
+        "legacyQuoteReviewRequired": true
+      },
+      "usage": {
+        "calls": null,
+        "totalTokens": null,
+        "estimatedCostUsd": null,
+        "note": "Legacy does not persist equivalent research usage; unknown is not zero"
+      },
+      "fixtureInterventions": 0,
+      "approvals": [],
+      "sourceStatuses": [],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "1ba3c3ef0b77",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "pending",
+          "stage": "planning",
+          "elapsedMs": 4300
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "search_market",
+          "elapsedMs": 7345
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "search_market",
+          "elapsedMs": 14170
+        }
+      ]
+    }
+  ]
+}

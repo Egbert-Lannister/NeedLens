@@ -1,4 +1,17 @@
-import type { ResearchPlan } from "@/lib/research/types";
+import type { ResearchPlan, ResearchRunView } from "@/lib/research/types";
+
+export type CancellationIntent = { runId: string; revision: number };
+
+/** Consume the exact displayed confirmation against synchronous state, not a stale render. */
+export function consumeCancellationIntent<T extends Pick<ResearchRunView, "id" | "status"> & { research: { revision: number } }>(
+  intent: { current: CancellationIntent | null }, displayed: CancellationIntent | null, current: T | null,
+): T | null {
+  const confirmed = intent.current;
+  intent.current = null;
+  if (!confirmed || confirmed !== displayed || !current || confirmed.runId !== current.id
+    || confirmed.revision !== current.research.revision || ["completed", "cancelled"].includes(current.status)) return null;
+  return current;
+}
 
 export function waitForNext(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve) => {

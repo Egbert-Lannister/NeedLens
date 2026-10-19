@@ -1,0 +1,27 @@
+import {readFileSync,existsSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+import path from 'node:path';
+import {it,expect} from 'vitest';
+import {boundInputFingerprint,sealBoundWork,boundTextHash} from './bound-evaluation-identity';
+import {compileBoundEvaluation} from './bound-evaluation-compile';
+import {renderResearchReport,researchAuditBundle} from './artifacts';
+import type {BoundEvaluationInput,BoundEvaluationWork} from './bound-evaluation-types';
+const dir='prisma/backups/verification/bench-v07/same-material-bound-20261015-r4-sparse/executions/2026-10-15T15-19-39-476Z-a498ceb4/';
+it.skipIf(!existsSync(dir+'report.md'))('offline R4 display projection separates full audit without modifying original judgment or archive',async()=>{
+  const raw=readFileSync(dir+'report.md'),s=JSON.parse(readFileSync(dir+'session.json','utf8')),old=JSON.parse(readFileSync(dir+'evaluation.json','utf8')),checkpoint=JSON.parse(readFileSync(dir+'checkpoint.json','utf8'));
+  expect(boundTextHash(raw.toString())).toBe('8dd7a77b18fd3756134b9438a40031f7aaccbc4875cd5c56dbc150f98594e859');
+  const input:BoundEvaluationInput={...s.input,reportPresentationPolicy:'separate-audit-v1'},work:BoundEvaluationWork=sealBoundWork({...checkpoint,reportPresentationPolicy:'separate-audit-v1',inputFingerprint:boundInputFingerprint(input)});
+  const result=compileBoundEvaluation(input,work).evaluation,report=renderResearchReport(input.plan,result,input.evidence),bundle=researchAuditBundle(result);
+  expect(result.hypotheses).toEqual(old.hypotheses);expect(result.sufficiency).toBe(old.sufficiency);expect(result.opportunity).toBe(old.opportunity);
+  expect(bundle.boundEvaluation.statements).toEqual(old.boundEvaluation.statements);expect(bundle.boundEvaluation.reviews).toEqual(old.boundEvaluation.reviews);expect(bundle.semanticReviewSummary).toEqual(old.semanticReviewSummary);
+  expect(report).toContain('核验记录索引');expect(report).not.toContain('## AI 论断核验记录');expect(report).not.toContain('候选原稿（未经人工确认');expect(report.length).toBeLessThan(raw.toString().length/5);
+  expect(report.match(/来源原文 URL:.*nest-egg-inventory-lite/g)?.length).toBe(1);expect(boundTextHash(readFileSync(dir+'report.md','utf8'))).toBe(boundTextHash(raw.toString()));
+  const {buildResultReviewUnits,RESULT_BATCHED_UNIT_PROTOCOL}=await import(pathToFileURL(path.resolve('scripts/research-result-semantic-contract-v07.mjs')).href);
+  const packet={caseId:'sparse',objective:input.plan.objective,audience:input.plan.targetUsers,plan:input.plan,evidence:input.evidence,evaluation:result,report};
+  const built=buildResultReviewUnits(packet,{partitionProtocol:RESULT_BATCHED_UNIT_PROTOCOL});
+  expect(built.manifest.detachedAudits.includedInReview).toBe(true);expect(built.manifest.detachedAudits.parts.length).toBe(1363);
+  expect(built.units.some((u:{registry:Record<string,{reportRole:string;text:string}>})=>Object.values(u.registry).some(p=>p.reportRole==='bound_candidate_audit'&&p.text.includes('bs-2680017cba334adbcf5b880b9e5e16ad')))).toBe(true);
+  for(const p of built.manifest.detachedAudits.parts)for(const part of p.passages)expect(part.unitIds.length).toBeGreaterThan(0);
+  expect(()=>buildResultReviewUnits({...packet,report:report.replace('历史解释审核 603 条','历史解释审核 0 条')})).toThrow('RESULT_SEPARATE_AUDIT_INDEX_MISMATCH');
+  console.log(JSON.stringify({engineeringDisplayProjectionOnly:true,oldBytes:raw.length,newBytes:Buffer.byteLength(report),auditRecords:bundle.semanticReviewSummary?.audits.length,oldResearchNotRewritten:true,semanticAccepted:false}));
+});

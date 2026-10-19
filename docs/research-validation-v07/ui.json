@@ -1,0 +1,25 @@
+{
+  "checkedAt": "2026-09-28T15:01:53.962Z",
+  "environment": "isolated SQLite + localhost production browser, synthetic fixtures only",
+  "database": "prisma\\backups\\verification-v07-ui\\ui.db",
+  "reviewer": "Codex browser actions and engineering assertions; not human or market-effectiveness acceptance",
+  "passed": [
+    "correction draft applied to r2",
+    "r1 original evidence snapshot unchanged",
+    "r2 evidence excluded",
+    "experiment draft v1 and confirmed v2 both retained",
+    "self-report result creates r2",
+    "self-report not upgraded to independently verified, first-hand or paid evidence",
+    "experiment r1 snapshot retained"
+  ],
+  "browserObserved": [
+    "two actual tabs: stale r1 experiment write refused after r2 created",
+    "pause persisted after refresh",
+    "historical r1 report readable"
+  ],
+  "notAccepted": [
+    "real model reassessment after correction/result (provider balance unavailable)",
+    "platform manual login/expiry/relogin",
+    "real market validity of synthetic fixtures"
+  ]
+}

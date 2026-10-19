@@ -8,6 +8,7 @@ import {
   WebScrapeConfigError,
 } from "@/lib/discovery/web-scrape-provider";
 import { analyzeEvidenceSource } from "@/lib/signals/public-analysis";
+import { withCredentialUser } from "@/lib/credential-context";
 
 type Params = { params: Promise<{ projectId: string }> };
 
@@ -45,7 +46,7 @@ export async function POST(req: Request, { params }: Params) {
   }
 
   try {
-    const result = await extractDiscoveredSources(projectId, sourceIds);
+    const result = await withCredentialUser(session.user.id, () => extractDiscoveredSources(projectId, sourceIds));
 
     let analysis:
       | { status: "success"; insight_id: string }

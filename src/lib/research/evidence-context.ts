@@ -1,4 +1,5 @@
 import type { EvidenceRecord } from "./types";
+import { marketAttributionContext } from "./market-provenance";
 
 type Citation = { evidenceId: string; quote: string };
 export type EvidenceContextLimits = { maxRecords: number; maxTextChars: number; maxRecordChars: number };
@@ -76,6 +77,7 @@ export function buildEvidenceContext(evidence: EvidenceRecord[], requiredCitatio
     const metadata: Record<string, unknown> = {
       languageVerified: item.metadata?.languageVerified,
       marketVerified: item.metadata?.marketVerified,
+      ...marketAttributionContext(item.metadata),
       directFeedbackVerified: item.metadata?.directFeedbackVerified,
       originalSourceType: typeof item.metadata?.originalSourceType === "string" ? item.metadata.originalSourceType.slice(0, 120) : undefined,
       contextExcerpted: text !== item.text,

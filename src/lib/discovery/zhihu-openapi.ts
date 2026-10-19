@@ -12,6 +12,7 @@
 export type ZhihuOpenApiItem = {
   Title?: string;
   ContentType?: string;
+  ContentID?: string | number;
   Url?: string;
   VoteUpCount?: number;
   CommentCount?: number;
@@ -19,6 +20,8 @@ export type ZhihuOpenApiItem = {
   AuthorityLevel?: string;
   EditTime?: number;
   ContentText?: string;
+  /** Search may include excerpts without stable comment IDs; not a reply API. */
+  CommentInfoList?: unknown[];
 };
 
 export type ZhihuOpenApiSearchData = {
@@ -73,7 +76,7 @@ function clampQuery(query: string) {
 export async function searchZhihuOpenApi(
   query: string,
   count = 10,
-  opts?: { timeoutMs?: number }
+  opts?: { timeoutMs?: number; signal?: AbortSignal }
 ): Promise<ZhihuOpenApiSearchResult> {
   const secret = zhihuAccessSecret();
   if (!secret) {
@@ -97,7 +100,8 @@ export async function searchZhihuOpenApi(
   try {
     const res = await fetch(url.toString(), {
       method: "GET",
-      signal: controller.signal,
+      signal: opts?.signal ? AbortSignal.any([controller.signal, opts.signal]) : controller.signal,
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${secret}`,
         "X-Request-Timestamp": String(Math.floor(Date.now() / 1000)),

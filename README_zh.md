@@ -8,7 +8,9 @@
 
 ## 当前版本
 
-**`0.6.0-alpha.0` — 前台运行、单编排器的 Plan-and-Execute 研究 Agent。**
+**`0.7.0-alpha.0` — 可信研究、纠错、验证实验与受控研究记忆。**
+
+本版以 `1008d3a` 的 v0.6 为固定对照基线实施六模块升级。代码实现、fixture 回归、真实来源探针和人工语义验收分层记录，**不等同于所有来源或真实效果已经通过验收**。详见 [v0.7 实施与验收记录](docs/Need2Code_v0.7_Implementation_Record.md)。
 
 ```text
 想法或问题 → 对话澄清 → 编辑计划 → 用户确认
@@ -17,6 +19,8 @@
 ```
 
 新引擎使用 **LangGraph.js** 实际执行编排，**Prisma / SQLite 保存唯一持久执行状态**，复用现有模型设置和采集服务。不另建 LangGraph checkpoint 存储，不引入 LangSmith 服务、Worker、Redis 或后台研究调度。
+
+新建 v3 研究采用 `bound-statements-v1`：先把每条事实与原文绑定、独立核验，再从同一组通过核验的判断生成报告和开发交接。未标记新协议的历史研究保留原路径。[系统整改验收账本](docs/research-validation-v07/system-remediation-20261015.md)分别记录原始失败、工程检查和进行中的真实案例，不把代码完成说成整个版本验收通过。
 
 默认分别调查中英文内容；用户明确指定市场/优先级时遵循。语言和地域分别记录，不把中文等同于中国市场、英文等同于美国市场。整次研究不设固定费用、时长和轮次上限，但单次调用仍有超时、有限返回量和重试。问题已回答、可执行任务耗尽、连续两轮无有效新增证据，或仅能靠一手材料补足时停止补采。
 
@@ -36,6 +40,9 @@
 | GitHub 手动导入 | 公开仓库 Issues/评论，保留批量输入与去重 |
 | Evidence Board / 文档 | 保留多信号证据板、偏差提示、手动 PRD 和 Coding Prompt 生成 |
 | 自带 Key | 设置页的用户 LLM / 可选 GitHub Key；按需配置来源密钥和本地登录 |
+| v3 调查深度 | 缺口关联与反证任务、分页检查点、不可变内容版本、论断级有效信息增量 |
+| 纠错与实验 | 可追溯结论卡片、纠错草稿产生新版本、可编辑实验卡片、自述／观察结果回填 |
+| 受控研究记忆 | 主动加入项目组、私有材料逐份授权、先授权再中英文全文检索、偏好查看／修改／撤销、删除影响预览 |
 
 证据充分度与产品机会分开呈现。来源访问失败、空结果不等于“不值得做”；产品介绍和搜索摘要不是用户评论，公开表达不能直接证明真实付费意愿。现有 Worth Score 不再单独控制新引擎的停止或文档生成。
 
@@ -98,7 +105,8 @@ npm run dev
 | `DISCOURSE_BASE_URL` | 可选公开论坛地址 |
 | `BROWSER_SIDECAR_URL` / `BROWSER_SIDECAR_TOKEN` | 本地浏览器服务与相同随机令牌（至少 24 字符） |
 | `RESEARCH_MODEL_PRICES_JSON` | 可选每百万输入/输出 Token 单价；未知价格保持未知 |
-| `RESEARCH_AGENT_ENGINE` | 默认 `v2`；`legacy` 只影响之后新建的 Run |
+| `RESEARCH_MODEL_TIMEOUT_MS` | 单次模型调用（包括正文读取）超时，整数 1,000–600,000 毫秒，默认 120,000；无效配置会拒绝执行，不是整次研究时长上限 |
+| `RESEARCH_AGENT_ENGINE` | 默认 `v3`；`v2` 或 `legacy` 只影响之后新建的 Run |
 
 更多既有适配器配置见 `.env.example`。不要把来源密钥粘贴进研究输入或公开报告。
 
@@ -120,14 +128,18 @@ npm run dev
 src/lib/research/        # LangGraph 节点、控制器、规划、评估、产物、连接器
 src/lib/agent/           # v1 固定流程、租约与只服务 legacy 的 cron 队列
 src/lib/discovery/       # 既有搜索、抽取、适配器和 GitHub 服务
-src/components/agent/   # v2 界面与保留的 legacy 面板
+src/components/agent/   # v3 结论/实验/记忆、v2 与保留的 legacy 面板
 prisma/                 # 业务数据、持久 Run 状态、增量迁移
 sidecars/               # 可选按请求调用的浏览器服务，无调度器
 ```
 
 技术栈：Next.js 15 / React 19、TypeScript、Tailwind CSS 4、NextAuth、Prisma / SQLite、原 OpenAI-compatible 模型客户端、LangGraph.js。LangChain 组件按需使用，本轮不启用 LangSmith 服务。
 
-设置 `RESEARCH_AGENT_ENGINE=legacy` 并重启后，新建 Run 使用旧引擎。已有记录按 `engineVersion` 路由；切换默认值不删除 v2 证据。原可选 cron 只推进 v1。
+设置 `RESEARCH_AGENT_ENGINE=v2` 或 `legacy` 并重启，选择之后新建 Run 的引擎。已有记录仍按原 `engineVersion` 路由；回退不删除新证据。原可选 cron 只推进 v1。
+
+v3 重点深采九源：知乎、小红书、Reddit、App Store、Google Play、GitHub、V2EX、Stack Exchange、Hacker News。支持分页或可见页面读取不代表平台完整可用；[v0.7 带日期探针](docs/source-probes-v07/latest.json)分别记录配置、资格、会话、正文与回复情况。
+
+研究记忆默认限于当前项目，只有用户主动加入项目组才开始共享公开材料。访谈、问卷和私有导入逐份授权；撤销阻止后续复用，彻底删除会使相关应用内引用与产物失效。项目列表删除前展示影响，默认保留已共享公开资料。应用外导出文件、独立备份及第三方副本不会随本地操作自动删除。
 
 ## 验证与历史结果
 
@@ -136,6 +148,7 @@ sidecars/               # 可选按请求调用的浏览器服务，无调度器
 ```bash
 npm test
 node scripts/verify-research-db.mjs
+node scripts/verify-v07-db.mjs
 node --test sidecars/browser-scrape/security.test.mjs
 npm run build
 ```
@@ -150,7 +163,9 @@ Case 01 / Case 05 保留为 **v0.3-beta 历史验证**：Case 01 的对照分数
 |---|---|
 | [Validation Agent Spec](docs/Need2Code_Validation_Agent_Spec.md) | 当前架构、API、证据规则与 legacy 历史 |
 | [Research Decisions](docs/Need2Code_Research_Decisions.md) | 确认需求、迁移记录和验收状态 |
-| [本轮验收记录](docs/research-validation/README.md) | 自动化、真实模型/来源结果及尚未通过项目 |
+| [v0.7 实施记录](docs/Need2Code_v0.7_Implementation_Record.md) | 六模块、兼容边界、已验证检查及待完成真实验收 |
+| [v0.6 历史验收](docs/research-validation/README.md) | 保留的自动化及真实模型/来源结果，不作为 v0.7 通过证明 |
+| [v0.7 真实效果对照](docs/benchmark-v07/README.md) | 保留历史失败；新接口续跑与语义质量复测进行中，尚未完成验收 |
 | [SIDECARS.md](docs/SIDECARS.md) | 本地登录、凭证、探针与访问限制 |
 | [v0.3-beta 用户指南](docs/Need2Code_v0.3_beta_User_Guide.md) | 保留的手动工作流 |
 | [产品开发文档](docs/Need2Code_Product_Development_Doc.md) | 历史产品/数据/API 设计 |

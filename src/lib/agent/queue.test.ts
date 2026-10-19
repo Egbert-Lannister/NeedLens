@@ -33,6 +33,7 @@ describe("assertCronAuthorized", () => {
         new Request("http://localhost/api/cron/agent-advance")
       )
     ).toMatchObject({ ok: false, status: 401 });
+    expect(assertCronAuthorized(new Request("http://localhost/api/cron/agent-advance?secret=test-cron-secret"))).toMatchObject({ ok: false, status: 401 });
     if (prev === undefined) delete process.env.CRON_SECRET;
     else process.env.CRON_SECRET = prev;
   });

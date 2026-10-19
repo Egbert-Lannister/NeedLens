@@ -1,0 +1,72 @@
+import { describe, expect, it, vi } from "vitest";
+import { generateResearchArtifacts, renderResearchReport } from "./artifacts";
+import { researchJson } from "../model";
+import type { EvidenceRecord, ResearchEvaluation, ResearchPlan } from "../types";
+import { buildCollectionDisclosure } from "./collection-disclosure";
+vi.mock("../model", () => ({ researchJson: vi.fn() }));
+const plan: ResearchPlan = { objective: "Understand vendor inventory", targetUsers: "Weekend vendors", hypotheses: [{ id: "h", question: "Do vendors need help?", importance: "core", requiresDirectFeedback: true }], markets: [{ language: "en", priority: 1 }], sourceIds: ["web"], tasks: [], assumptions: [] };
+const source: EvidenceRecord = { id: "original", sourceId: "web", url: "https://example.org/marketing", text: "Vendor software provides stock forecasting.", kind: "product_description", language: "en", method: "api", completeness: "full", retrievedAt: "2026-09-29T00:00:00.000Z", independentKey: "vendor", contentHash: "vendor", hypothesisIds: ["h"] };
+const makeEvaluation = (): ResearchEvaluation => ({ hypotheses: [{ hypothesisId: "h", status: "insufficient", supportingEvidenceIds: [], opposingEvidenceIds: [], citations: [], contextCitations: [{ evidenceId: source.id, quote: source.text }], rationale: "No original target-user demand evidence", gaps: ["Interview target users"] }], sufficiency: "insufficient", opportunity: "uncertain", summary: "Demand is unverified", marketFindings: [{ language: "en", evidenceIds: [source.id], summary: "Background vendor listing only" }], conflicts: [], unknowns: ["Payment unknown"], nextActions: [], needsUserEvidence: true, suggestedTasks: [], semanticReviewSummary: { reviewer: "ai", protocolVersion: 1, totalCitationUnits: 1, reviewedCitationUnits: 1, pendingCitationUnits: 0, limitations: ["Not human review"], audits: [{ hypothesisId: "h", evidenceId: source.id, quote: source.text, originalStatement: "All weekend vendors want forecasting.", groundedStatement: "The vendor advertises forecasting software.", audienceFit: "uncertain", grounding: "qualified", role: "context", reason: "Marketing is not direct user testimony", limitations: ["Audience unknown"], model: "fixture-model", reviewedAt: "2026-09-29T00:00:00.000Z" }] } });
+describe("report background and AI review rendering", () => {
+  it("labels background separately rather than Supporting and preserves both AI interpretations as interpretations", () => {
+    const report = renderResearchReport(plan, makeEvaluation(), [source]);
+    expect(report).toContain("背景材料 / Context only");
+    expect(report).toContain("背景引用 / Background [evidence:original]");
+    expect(report).not.toContain("支持 / Supporting");
+    expect(report).toContain("原 AI 提取（不是原文）");
+    expect(report).toContain("原始 AI 审核改写（可能误读，不是原文）");
+    expect(report).toContain("数量表示处理进度，不是正确率");
+    expect(report).toContain("AI 理由（未经人工确认）");
+    expect(report).toContain("AI 所列限制（同样可能误读）");
+    expect(report).toContain("All weekend vendors want forecasting.");
+    expect(report).toContain("The vendor advertises forecasting software.");
+    expect(report).toContain(source.text);
+    expect(report).toContain("not human verification");
+  });
+  it("rejects invalid background or audit quotes instead of rendering them as verified", () => {
+    const value = makeEvaluation(); value.hypotheses[0].contextCitations![0].quote = "I paid for this";
+    expect(() => renderResearchReport(plan, value, [source])).toThrow("original evidence");
+    const other = makeEvaluation(); other.semanticReviewSummary!.audits[0].evidenceId = "unknown";
+    expect(() => renderResearchReport(plan, other, [source])).toThrow("audit references");
+  });
+  it("renders old evaluations without optional fields without inventing an AI-review pass", () => {
+    const value = makeEvaluation(); delete value.semanticReviewSummary; delete value.hypotheses[0].contextCitations; value.marketFindings = [];
+    const report = renderResearchReport(plan, value, []);
+    expect(report).not.toContain("AI interpretation review");
+    expect(report).not.toContain("背景引用");
+    expect(report).not.toContain("Collection disclosure");
+  });
+  it("renders server-owned lead disclosure before the audit appendix without granting citations", async () => {
+    const lead: EvidenceRecord = { ...source, id: "discovery-lead", text: "UNVERIFIED_DISCOVERY_QUESTION", kind: "search_snippet", completeness: "snippet", metadata: { languageVerified: false } };
+    const disclosure = buildCollectionDisclosure({ plan, evidence: [source, lead], tasks: [] });
+    const result = await generateResearchArtifacts({ userId: "fixture", plan, evaluation: makeEvaluation(), evidence: [source, lead], mode: "report", collectionDisclosure: disclosure });
+    expect(result.report).toContain("UNVERIFIED&#95;DISCOVERY&#95;QUESTION");
+    expect(result.report.indexOf("Collection disclosure")).toBeLessThan(result.report.indexOf("AI interpretation review"));
+    expect(result.report).not.toContain("[evidence:discovery-lead]");
+    expect(researchJson).not.toHaveBeenCalled();
+  });
+  it("keeps raw audit history and unselected originals out of model handoff while retaining them in the full report", async () => {
+    const evidence = Array.from({ length: 33 }, (_, i) => ({ ...source, id: `e${i}`, text: `Original relevant observation number ${i}.`, independentKey: `upstream-${i}`, contentHash: `hash-${i}`, kind: "user_statement" as const }));
+    const background = { ...source, id: "audit-only", text: "UNSELECTED_AUDIT_ORIGINAL", contentHash: "background-hash" };
+    const value = makeEvaluation();
+    value.hypotheses[0] = { ...value.hypotheses[0], status: "supported", supportingEvidenceIds: evidence.map(e => e.id), citations: evidence.map(e => ({ evidenceId: e.id, quote: e.text })), contextCitations: [{ evidenceId: background.id, quote: background.text }], rationale: "Accepted final interpretation" };
+    value.sufficiency = "sufficient"; value.opportunity = "promising";
+    value.marketFindings[0].evidenceIds = evidence.map(e => e.id);
+    value.semanticReviewSummary!.audits[0] = { ...value.semanticReviewSummary!.audits[0], evidenceId: background.id, quote: background.text, originalStatement: "WRONG_ORIGINAL_EXTRACTION", groundedStatement: "AUDIT_ONLY_REPHRASING" };
+    vi.mocked(researchJson).mockResolvedValueOnce({ data: { prd: "# Scoped handoff", prompt: "Implement the explicitly scoped experiment", citations: [] }, usage: { purpose: "fixture", model: "fixture-model", inputTokens: 0, outputTokens: 0, totalTokens: 0, durationMs: 0, estimatedCostUsd: null, status: "success", createdAt: "2026-09-29T00:00:00.000Z" } });
+    const lead: EvidenceRecord = { ...source, id: "handoff-lead", text: "REPORT_ONLY_UNVERIFIED_LEAD", kind: "search_snippet", completeness: "snippet", metadata: { languageVerified: false } };
+    const collectionDisclosure = buildCollectionDisclosure({ plan, evidence: [...evidence, background, lead], tasks: [] });
+    const result = await generateResearchArtifacts({ userId: "fixture", plan, evaluation: value, evidence: [...evidence, background, lead], mode: "mvp", collectionDisclosure });
+    const payload = vi.mocked(researchJson).mock.calls.at(-1)![3] as { evaluation: { semanticReviewSummary: Record<string, unknown> }; evidence: EvidenceRecord[] };
+    expect(payload.evaluation.semanticReviewSummary).not.toHaveProperty("audits");
+    expect(payload.evaluation.semanticReviewSummary).toMatchObject({ reviewer: "ai", reviewedCitationUnits: 1, limitations: ["Not human review"] });
+    const sent = JSON.stringify(payload);
+    for (const text of ["UNSELECTED_AUDIT_ORIGINAL", "WRONG_ORIGINAL_EXTRACTION", "AUDIT_ONLY_REPHRASING", evidence[32].text]) expect(sent).not.toContain(text);
+    expect(sent).toContain("Accepted final interpretation");
+    expect(sent).not.toContain("REPORT_ONLY_UNVERIFIED_LEAD");
+    expect(sent).not.toContain("server_collection_disclosure_v1");
+    expect(result.report).toContain("REPORT&#95;ONLY&#95;UNVERIFIED&#95;LEAD");
+    expect(payload.evidence).toHaveLength(32);
+    for (const text of [background.text, "WRONG_ORIGINAL_EXTRACTION", "AUDIT_ONLY_REPHRASING", evidence[32].text]) expect(result.report).toContain(text);
+  });
+});

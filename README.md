@@ -8,7 +8,9 @@ Need2Code is a local research workspace for product ideas and concrete demand qu
 
 ## Current version
 
-**`0.6.0-alpha.0` — foreground, single-orchestrator Plan-and-Execute Agent.**
+**`0.7.0-alpha.0` — traceable research, corrections, validation experiments and scoped memory.**
+
+This release implements the six-module upgrade on the fixed `1008d3a` v0.6 baseline. Implementation, fixture regression, live source checks and human semantic acceptance are separate evidence levels; **the release is not an all-source or completed real-outcome acceptance claim**. See the [v0.7 implementation and acceptance record](docs/Need2Code_v0.7_Implementation_Record.md) for verified checks and outstanding user/credential-dependent work.
 
 ```text
 Idea or question → clarification → editable plan → your approval
@@ -17,6 +19,8 @@ Idea or question → clarification → editable plan → your approval
 ```
 
 The new engine uses **LangGraph.js** for execution and **Prisma / SQLite as its single durable checkpoint**. It reuses existing model settings and collection services. There is no separate LangGraph checkpoint store, LangSmith service, Worker, Redis or research scheduler.
+
+New v3 runs now use `bound-statements-v1`: bind each factual statement to its original evidence, independently review it, then derive the report and development handoff from those reviewed objects. Historical unmarked runs retain their original path. See the [system-remediation acceptance ledger](docs/research-validation-v07/system-remediation-20261015.md) for the preserved failures, engineering checks and ongoing real-case validation; this is not a release-wide acceptance claim.
 
 Research defaults to separate Chinese- and English-language investigation; explicit user scope takes priority. Language is not assumed to establish geography. Research has no fixed whole-run cost, time or round cap, but each call has bounded execution and retries. The Agent stops when questions are answered, useful collection is exhausted, two rounds add no useful evidence, or only first-hand materials can close the remaining gaps.
 
@@ -36,6 +40,9 @@ Closing or hiding the page stops new advance requests; an already running reques
 | GitHub manual import | Public repository Issues/comments; batch repository input and deduplication retained |
 | Evidence Board / documents | Existing multi-signal board, bias warnings, manual PRD and coding-prompt generation retained |
 | Bring your own keys | User LLM / optional GitHub key in Settings; optional source keys and local-browser sessions |
+| v3 research depth | Gap-linked challenge tasks, paged collection checkpoints, immutable content versions and claim-level information gain |
+| Corrections and experiments | Traceable conclusion cards, draft corrections followed by a new revision, editable experiment cards and self-reported/observed results |
+| Scoped research memory | Explicit project groups, per-item private sharing, authorization-first Chinese/English FTS retrieval, inspect/edit/revoke preferences and deletion impact preview |
 
 Evidence sufficiency and opportunity judgment are separate. A blocked source or empty result is not a “do not build” verdict. Product descriptions and search snippets are not customer reviews; public statements alone do not prove willingness to pay. Existing Worth Score is not the new engine's sole stopping or document-generation rule.
 
@@ -98,7 +105,8 @@ For an existing database, stop the dev server / Prisma Studio before migration. 
 | `DISCOURSE_BASE_URL` | Optional public forum base for discovery |
 | `BROWSER_SIDECAR_URL` / `BROWSER_SIDECAR_TOKEN` | Local isolated-browser helper and shared random token (24+ characters) |
 | `RESEARCH_MODEL_PRICES_JSON` | Optional per-million-token input/output rates; unknown prices stay unknown |
-| `RESEARCH_AGENT_ENGINE` | `v2` by default; `legacy` only changes newly created runs |
+| `RESEARCH_MODEL_TIMEOUT_MS` | Whole model-call timeout including response-body reading; integer 1,000–600,000 ms, default 120,000. Invalid configuration is rejected; no whole-research time cap. |
+| `RESEARCH_AGENT_ENGINE` | `v3` by default; `v2` or `legacy` only changes newly created runs |
 
 The `.env.example` lists additional legacy adapter options. No new source keys should be pasted into research text or published reports.
 
@@ -120,14 +128,18 @@ Header **EN / 中文** toggles the interface language independently of research 
 src/lib/research/        # LangGraph nodes, controller, planner, evaluator, artifacts, connectors
 src/lib/agent/           # Legacy v1 fixed workflow, leases and legacy-only cron queue
 src/lib/discovery/       # Existing search, extraction, adapters and GitHub services
-src/components/agent/   # Research v2 + preserved legacy panels
+src/components/agent/   # v3 insights/memory, v2 + preserved legacy panels
 prisma/                 # Business data, durable run state and incremental migrations
 sidecars/               # Optional request-driven browser helpers, no scheduler
 ```
 
 Stack: Next.js 15 / React 19, TypeScript, Tailwind CSS 4, NextAuth, Prisma / SQLite, existing OpenAI-compatible model client, LangGraph.js. LangChain components are used only as needed. LangSmith is not enabled as a service.
 
-Set `RESEARCH_AGENT_ENGINE=legacy` and restart to create legacy runs. Existing runs route by `engineVersion`; reverting the creation default does not delete v2 evidence. The old optional cron endpoint only advances engine v1.
+Set `RESEARCH_AGENT_ENGINE=v2` or `legacy` and restart to select the engine for new runs. Existing runs retain their original engine version; rollback never deletes new evidence. The old optional cron endpoint only advances engine v1.
+
+Nine sources receive deeper collection in v3: Zhihu, Xiaohongshu, Reddit, App Store, Google Play, GitHub, V2EX, Stack Exchange and Hacker News. Pagination or a visible-page reader is not proof of complete platform access. [Dated v0.7 probes](docs/source-probes-v07/latest.json) retain configuration, qualification, session, detail and replies outcomes separately.
+
+Research memory stays within the current project unless you explicitly join a project group. Public materials are shared after joining; interviews, surveys and private imports require per-item authorization. Revocation stops new reuse; permanent purge invalidates dependent application records. Deleting a project previews impact and retains already shared public materials by default. Independently exported files, backups and external provider copies are outside application deletion.
 
 ## Verification and historical results
 
@@ -136,6 +148,7 @@ Run regression tests and database-contract checks:
 ```bash
 npm test
 node scripts/verify-research-db.mjs
+node scripts/verify-v07-db.mjs
 node --test sidecars/browser-scrape/security.test.mjs
 npm run build
 ```
@@ -150,7 +163,9 @@ Case 01 and Case 05 remain historical **v0.3-beta** validation records: Case 01 
 |---|---|
 | [Validation Agent Spec](docs/Need2Code_Validation_Agent_Spec.md) | Current architecture, API, evidence rules and legacy history |
 | [Research Decisions](docs/Need2Code_Research_Decisions.md) | Confirmed requirements, migration record and acceptance status |
-| [Research Validation](docs/research-validation/README.md) | Actual regression, live-model/source checks and outstanding limitations |
+| [v0.7 implementation record](docs/Need2Code_v0.7_Implementation_Record.md) | Six-module scope, compatibility, actual checks and pending real acceptance |
+| [v0.6 validation archive](docs/research-validation/README.md) | Historical regression and live-model/source checks; not v0.7 acceptance |
+| [v0.7 live comparison](docs/benchmark-v07/README.md) | Historical failures retained; gateway continuations and semantic-quality retests remain in progress, not yet accepted |
 | [SIDECARS.md](docs/SIDECARS.md) | Local login, credentials, probes and access limitations |
 | [v0.3-beta User Guide](docs/Need2Code_v0.3_beta_User_Guide.md) | Retained manual workflow |
 | [Product Development Doc](docs/Need2Code_Product_Development_Doc.md) | Historical product/data/API design |

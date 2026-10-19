@@ -1,0 +1,37 @@
+{
+  "kind": "explicit_public_source_configuration_v1",
+  "searchProvider": "tavily",
+  "scrapeProvider": "firecrawl",
+  "services": [
+    {
+      "id": "tavily",
+      "credentialRef": "TAVILY_API_KEY",
+      "endpoint": "https://api.tavily.com",
+      "qualification": "operator_declared_public_api_access_not_network_verified"
+    },
+    {
+      "id": "firecrawl",
+      "credentialRef": "FIRECRAWL_API_KEY",
+      "endpoint": "https://api.firecrawl.dev",
+      "qualification": "operator_declared_public_api_access_not_network_verified"
+    },
+    {
+      "id": "github",
+      "credentialRef": "GITHUB_TOKEN",
+      "endpoint": "https://api.github.com",
+      "qualification": "operator_declared_public_api_access_not_network_verified"
+    },
+    {
+      "id": "stackexchange",
+      "credentialRef": "STACKEXCHANGE_KEY",
+      "endpoint": "https://api.stackexchange.com",
+      "qualification": "operator_declared_public_api_access_not_network_verified"
+    },
+    {
+      "id": "zhihu",
+      "credentialRef": "ZHIHU_ACCESS_SECRET",
+      "endpoint": "https://developer.zhihu.com",
+      "qualification": "operator_declared_public_api_access_not_network_verified"
+    }
+  ]
+}

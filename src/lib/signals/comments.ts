@@ -1,5 +1,4 @@
-import Papa from "papaparse";
-import * as XLSX from "xlsx";
+import { parseImportTable } from "@/lib/imports/safe-table";
 import {
   SIGNAL_SOURCE_TYPES,
   type NormalizedComment,
@@ -137,29 +136,7 @@ export function rowsToCommentsWithMapping(
 }
 
 export async function parseCommentImportRows(file: File) {
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const name = file.name.toLowerCase();
-
-  if (name.endsWith(".csv")) {
-    const text = buffer.toString("utf-8");
-    const parsed = Papa.parse<Record<string, unknown>>(text, {
-      header: true,
-      skipEmptyLines: true,
-    });
-    const rows = parsed.data;
-    const headers = parsed.meta.fields ?? Object.keys(rows[0] ?? {});
-    return { headers, rows };
-  }
-
-  if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
-    const wb = XLSX.read(buffer, { type: "buffer" });
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet);
-    const headers = Object.keys(rows[0] ?? {});
-    return { headers, rows };
-  }
-
-  throw new Error("Only CSV and Excel files are supported");
+  return parseImportTable(file);
 }
 
 export async function parseCommentImportFile(file: File): Promise<NormalizedComment[]> {

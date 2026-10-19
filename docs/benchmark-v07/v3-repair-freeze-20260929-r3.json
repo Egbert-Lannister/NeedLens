@@ -1,0 +1,66 @@
+{
+  "batchId": "v3-repair-freeze-20260929-r3",
+  "status": "frozen_not_executed",
+  "reason": "Snapshot only; no model or source requests executed. A later explicit --run may reuse this --snapshot batch.",
+  "pendingArms": [
+    {
+      "caseId": "consumer",
+      "engine": 3
+    },
+    {
+      "caseId": "developer",
+      "engine": 3
+    },
+    {
+      "caseId": "specific",
+      "engine": 3
+    },
+    {
+      "caseId": "sparse",
+      "engine": 3
+    }
+  ],
+  "manifest": {
+    "createdAt": "2026-09-29T12:55:28.003Z",
+    "baselineCommit": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "workingHead": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "baselineLockSha256": "43167c7c0594c9d793d127e721e4bced745920206ad91846787b53d6a7a1b00a",
+    "lockHashNormalization": "CRLF normalized to LF for Git archive on Windows; parsed dependency versions are unchanged",
+    "currentLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "baselineDependencies": "npm ci from the baseline lockfile, separate node_modules; no shared application providers",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "configuration": {
+      "AI_PROVIDER": "deepseek",
+      "DEEPSEEK_MODEL": "deepseek-chat",
+      "OPENAI_MODEL": "gpt-4o-mini",
+      "WEB_SEARCH_PROVIDER": "tavily",
+      "WEB_SCRAPE_PROVIDER": "default",
+      "REDDIT_API_ACCESS_APPROVED": "default"
+    },
+    "credentialPresent": {
+      "DEEPSEEK_API_KEY": true,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": true,
+      "FIRECRAWL_API_KEY": true,
+      "GITHUB_TOKEN": true,
+      "STACKEXCHANGE_KEY": true,
+      "V2EX_TOKEN": false,
+      "REDDIT_ACCESS_TOKEN": false,
+      "BROWSER_SIDECAR_TOKEN": false
+    },
+    "environmentScope": "Same inherited process environment for all arms. Isolated fixture users have no business-database secrets. Browser profiles are the same fixture owner across databases; a real user session is not silently copied.",
+    "approvals": "Fixture test operator approvals permit continuing isolated measurement; not a real product or investment approval.",
+    "baselineLimitations": "Legacy fixed workflow preserves its own source/round/score limits. Legacy has no initial-plan approval capability and may not separate markets; those are measured differences, not silently repaired.",
+    "noResearchBudgetCap": true,
+    "benchmarkSafety": "Per-call engine protections remain; optional interruption leaves partial metrics, never counts as acceptance.",
+    "kind": "code_freeze_no_research",
+    "parallelArms": 1,
+    "armIsolation": "One Vitest child process and separate SQLite/result directory per unique case/engine; at most parallelArms active children, all awaited through close",
+    "currentSourceSha256": "06bf58e367435dc31c62cf25107b9c0c3e8165c6c84ee5638b534c926b59dc50",
+    "frozenLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "sourceSnapshotBatch": "v3-repair-freeze-20260929-r3",
+    "currentCodeSnapshot": "Immutable batch copy of src, migrations, schema and lockfile, with separate npm ci; no .env/.git/user database/browser profile"
+  }
+}

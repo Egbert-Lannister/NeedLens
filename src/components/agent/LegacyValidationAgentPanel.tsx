@@ -1,60 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { friendlyLabel } from "@/lib/ui/labels";
-
-type AgentStep = {
-  id: string;
-  sequence: number;
-  stage: string;
-  tool: string;
-  status: string;
-  error: string | null;
-  retry_count: number;
-};
-
-type AgentRun = {
-  id: string;
-  engine_version?: number;
-  status: string;
-  current_stage: string;
-  objective: string;
-  server_advance?: boolean;
-  last_server_tick_at?: string | null;
-    result: {
-      summary?: { summary?: string; demand_strength?: string };
-      worth_score?: {
-        score: number;
-        grade: "STRONG_GO" | "WEAK_GO" | "WAIT" | "NO_GO";
-        one_liner?: string;
-        breakdown?: Array<{
-          key: string;
-          points: number;
-          max: number;
-          note: string;
-        }>;
-      };
-      action_plan?: {
-        markdown?: string;
-        grade?: string;
-        score?: number;
-        allows_prd?: boolean;
-        allows_prompt?: boolean;
-      };
-      recommendation?: {
-        decision?: string;
-        rationale?: string;
-        worth_score?: {
-          score: number;
-          grade: "STRONG_GO" | "WEAK_GO" | "WAIT" | "NO_GO";
-          one_liner?: string;
-        };
-      };
-    } | null;
-  error: string | null;
-  steps: AgentStep[];
-};
+import { asLegacyRun, selectedLegacyRun, createLegacySelection, type LegacyRun, type RunSummary } from "./legacy-panel-state";
 
 export function LegacyValidationAgentPanel({
   projectId,
@@ -62,15 +11,19 @@ export function LegacyValidationAgentPanel({
   defaultDevelopmentMode = "greenfield",
   selectedRunId,
   readOnly = true,
+  onRunChange,
 }: {
   projectId: string;
   projectTitle: string;
   defaultDevelopmentMode?: "greenfield" | "patch_existing";
   selectedRunId?: string;
   readOnly?: boolean;
+  onRunChange?: (run: RunSummary) => void;
 }) {
   const { t } = useLocale();
-  const [run, setRun] = useState<AgentRun | null>(null);
+  const [run, setRun] = useState<LegacyRun | null>(null);
+  const selection = useRef(createLegacySelection(selectedRunId));
+  const alive = useRef(true);
   const [objective, setObjective] = useState(
     t("agent.defaultObjective", { title: projectTitle })
   );
@@ -84,21 +37,34 @@ export function LegacyValidationAgentPanel({
   const [message, setMessage] = useState("");
 
   const loadRuns = useCallback(async () => {
-    const res = await fetch(`/api/projects/${projectId}/agent/runs`, {
-      cache: "no-store",
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setMessage(data.error ?? t("agent.loadFailed"));
-      return;
+    if (!alive.current) return;
+    const request = selection.current.beginRead();
+    if (!request.id) { setRun(null); return; }
+    try {
+      const res = await fetch(`/api/projects/${projectId}/agent/runs`, { cache: "no-store" });
+      const data = await res.json();
+      if (!alive.current || !selection.current.accepts(request)) return;
+      if (!res.ok) { setMessage(data.error ?? t("agent.loadFailed")); return; }
+      const selected = selectedLegacyRun(data.runs, request.id);
+      setRun(selected);
+      if (!selected) setMessage("所选旧版研究不存在或不属于 legacy / Selected legacy research is unavailable.");
+    } catch (error) {
+      if (alive.current && selection.current.accepts(request)) setMessage(error instanceof Error ? error.message : t("agent.loadFailed"));
     }
-    const legacyRuns: AgentRun[] = Array.isArray(data.runs) ? data.runs.filter((item: AgentRun) => item.engine_version !== 2) : [];
-    setRun(legacyRuns.find(item => item.id === selectedRunId) ?? legacyRuns[0] ?? null);
-  }, [projectId, selectedRunId, t]);
+  }, [projectId, t]);
 
   useEffect(() => {
-    loadRuns();
-  }, [loadRuns]);
+    alive.current = true;
+    const currentSelection = selection.current;
+    return () => { alive.current = false; currentSelection.invalidate(); };
+  }, []);
+
+  useEffect(() => {
+    selection.current.select(selectedRunId);
+    setRun(current => current?.id === selectedRunId ? current : null);
+    setMessage("");
+    void loadRuns();
+  }, [selectedRunId, loadRuns]);
 
   useEffect(() => {
     setDevelopmentMode(defaultDevelopmentMode);
@@ -115,15 +81,30 @@ export function LegacyValidationAgentPanel({
     return () => clearInterval(timer);
   }, [runId, runStatus, loadRuns, readOnly]);
 
+  function publishRun(value: unknown, expectedId?: string) {
+    const next = asLegacyRun(value, expectedId);
+    if (!next) throw Error("响应不是所选 legacy 研究 / Response does not match the selected legacy run.");
+    selection.current.select(next.id);
+    selection.current.invalidateReads();
+    setRun(next);
+    onRunChange?.(next);
+    return next;
+  }
+
   async function runUntilCheckpoint(runId: string) {
+    const operation = selection.current.capture();
+    if (readOnly || operation.id !== runId) return;
     setBusy(true);
     setMessage(t("agent.serverAdvanceHint"));
+    try {
     for (let index = 0; index < 24; index += 1) {
+      if (!alive.current || !selection.current.accepts(operation)) break;
       const res = await fetch(
         `/api/projects/${projectId}/agent/runs/${runId}/advance`,
         { method: "POST" }
       );
       const data = await res.json();
+      if (!alive.current || !selection.current.accepts(operation)) break;
       if (!res.ok) {
         const err = String(data.error ?? "");
         // Another worker (cron) holds the lease — wait and poll instead of failing.
@@ -135,8 +116,7 @@ export function LegacyValidationAgentPanel({
         setMessage(data.error ?? t("agent.advanceFailed"));
         break;
       }
-      const next = data.run as AgentRun;
-      setRun(next);
+      const next = publishRun(data.run, runId);
       if (
         ["failed", "awaiting_approval", "completed", "paused"].includes(
           next.status
@@ -145,12 +125,17 @@ export function LegacyValidationAgentPanel({
         break;
       }
     }
-    setBusy(false);
+    } catch (error) {
+      if (alive.current && selection.current.accepts(operation)) setMessage(error instanceof Error ? error.message : t("agent.advanceFailed"));
+    } finally { if (alive.current && selection.current.accepts(operation)) setBusy(false); }
   }
 
   async function startRun() {
+    if (readOnly) return;
+    const operation = selection.current.capture();
     setBusy(true);
     setMessage("");
+    try {
     const res = await fetch(`/api/projects/${projectId}/agent/runs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -164,22 +149,27 @@ export function LegacyValidationAgentPanel({
       }),
     });
     const data = await res.json();
+    if (!alive.current || !selection.current.accepts(operation)) return;
     if (!res.ok) {
       setBusy(false);
       setMessage(data.error ?? t("agent.startFailed"));
       if (data.run_id) await loadRuns();
       return;
     }
-    const created = data.run as AgentRun;
-    setRun(created);
+    const created = publishRun(data.run);
     setBusy(false);
     await runUntilCheckpoint(created.id);
+    } catch (error) {
+      if (alive.current && selection.current.accepts(operation)) { setBusy(false); setMessage(error instanceof Error ? error.message : t("agent.startFailed")); }
+    }
   }
 
   async function decide(approved: boolean) {
-    if (!run) return;
+    if (readOnly || !run) return;
+    const operation = selection.current.capture();
     setBusy(true);
     setMessage("");
+    try {
     const res = await fetch(
       `/api/projects/${projectId}/agent/runs/${run.id}/approve`,
       {
@@ -192,14 +182,18 @@ export function LegacyValidationAgentPanel({
       }
     );
     const data = await res.json();
+    if (!alive.current || !selection.current.accepts(operation)) return;
     if (!res.ok) {
       setBusy(false);
       setMessage(data.error ?? t("agent.approvalFailed"));
       return;
     }
-    setRun(data.run);
+    publishRun(data.run, run.id);
     setBusy(false);
     if (approved) await runUntilCheckpoint(run.id);
+    } catch (error) {
+      if (alive.current && selection.current.accepts(operation)) { setBusy(false); setMessage(error instanceof Error ? error.message : t("agent.approvalFailed")); }
+    }
   }
 
   const recommendation = run?.result?.recommendation;
@@ -207,7 +201,7 @@ export function LegacyValidationAgentPanel({
   const worth =
     run?.result?.worth_score ?? run?.result?.recommendation?.worth_score ?? null;
   const actionPlan = run?.result?.action_plan;
-  const canStartNew = !readOnly && (!run || ["completed", "paused"].includes(run.status));
+  const canStartNew = !readOnly && ((!run && !selectedRunId) || (!!run && ["completed", "paused"].includes(run.status)));
 
   function approveLabel() {
     if (recommendation?.decision === "COLLECT_MORE_EVIDENCE") {

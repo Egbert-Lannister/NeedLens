@@ -1,0 +1,135 @@
+{
+  "recordedAt": "2026-10-04T17:52:09.084Z",
+  "kind": "readonly_specific_formal_pause_verification_v1",
+  "pauseAudit": "operator-controls/pause-2026-10-04T17-50-18-234Z-e7c4cc20/specific/result.json",
+  "pauseAuditSha256": "d57adc3b3f7ee183f5499e5f80f9ca0791684199125fb2f8d197b742f608dfc2",
+  "postDatabaseSha256": "8c61a2e9addb42cb917624533c6b6f93683334798ec76e5a9f3f0630d7a350bc",
+  "beforeDatabaseSha256": "c16cb71903eae6eb76123ee25ba3c4ea02ae57a92a0b4747f1a947154d87a715",
+  "runId": "cmutnfwuj0003hvy0uo8ibigv",
+  "status": "verified_paused_specific_inventory",
+  "currentStage": "evaluating",
+  "contentTableDigestsUnchanged": true,
+  "contentTableDigests": {
+    "ResearchEvidence": {
+      "rows": 108,
+      "sha256": "54be8d6bc49bb729e90c587b06fcc676ee68bf017da50f067cfb4c1de0d48bdf"
+    },
+    "ResearchClaimV3": {
+      "rows": 560,
+      "sha256": "a1eebdbbe51ed7f4cac8c9c7209578c386cdb3555dccb02ef9a24dceb5ce442b"
+    },
+    "ResearchPlan": {
+      "rows": 1,
+      "sha256": "bc42167589faf96e968af9fe98e15f435f16c41abc3801ae1f715662e6d86b49"
+    },
+    "ResearchEvaluation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchSnapshot": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchTask": {
+      "rows": 84,
+      "sha256": "77930d63744aef40df82bb279877ab53f4e9a7157ed46278d57141567a83cd7d"
+    },
+    "CollectionCheckpointV3": {
+      "rows": 45,
+      "sha256": "cf02b0ef84e5b6af19bc2125801db38993039b6d8a23efbc0f235c5d11bec71a"
+    },
+    "ResearchUsage": {
+      "rows": 457,
+      "sha256": "c0769f100071621e27963f2030f959ad014077806005e1fee9b75d1566a76ec9"
+    }
+  },
+  "historiesUnchanged": true,
+  "failedStepUnchanged": true,
+  "failedStepSha256": "d5c3ccd58e473e9ec0cef51bc796427f5fc549082d7b3cb3a9f0ff30cc0e6fea",
+  "orphanTransitions": [
+    {
+      "sequence": 252,
+      "id": "cmuttomo100v7hv649fxa9iv6",
+      "beforeStatus": "running",
+      "afterStatus": "interrupted",
+      "afterError": "Paused by user",
+      "completedAt": 1791136221496,
+      "originalUpdatedAt": 1791118457281,
+      "updatedAt": 1791136221498,
+      "onlyAllowedFieldsChanged": [
+        "status",
+        "error",
+        "completedAt",
+        "updatedAt"
+      ],
+      "originalRowSha256": "9bf1bfa5cdeb693eb84025effa808db35785f32af1627a809af741c8e27b6dbb",
+      "reconstructedOriginalHashMatches": true
+    },
+    {
+      "sequence": 286,
+      "id": "cmutwrcem004phvskxcti7rnm",
+      "beforeStatus": "running",
+      "afterStatus": "interrupted",
+      "afterError": "Paused by user",
+      "completedAt": 1791136221496,
+      "originalUpdatedAt": 1791123622798,
+      "updatedAt": 1791136221498,
+      "onlyAllowedFieldsChanged": [
+        "status",
+        "error",
+        "completedAt",
+        "updatedAt"
+      ],
+      "originalRowSha256": "a1b975f7386c8b22f4cc1a7c0bfa51ffe2f55cf576ec06b924d58b8463b1cf03",
+      "reconstructedOriginalHashMatches": true
+    },
+    {
+      "sequence": 349,
+      "id": "cmutzxk6o008qhvqo04h1mpet",
+      "beforeStatus": "running",
+      "afterStatus": "interrupted",
+      "afterError": "Paused by user",
+      "completedAt": 1791136221496,
+      "originalUpdatedAt": 1791128951664,
+      "updatedAt": 1791136221498,
+      "onlyAllowedFieldsChanged": [
+        "status",
+        "error",
+        "completedAt",
+        "updatedAt"
+      ],
+      "originalRowSha256": "0732ebf7e38900c3f2a447bf2701377b50ae5867ae7f3c8cb702d1f792f80510",
+      "reconstructedOriginalHashMatches": true
+    }
+  ],
+  "inventorySha256": "20a0dae30ccaa202b15a1fe950941db4615eb597a3a7bd9e9b66643f791ebe4a",
+  "repositoryCount": 17,
+  "repositories": [
+    "dataGriff/api-caller",
+    "devbydace/belajar-vibe-coding",
+    "efficience-it/website",
+    "Fergusware/lorexicon-support",
+    "foss42/apidash",
+    "hoangsonww/Library-Management-Backend",
+    "hoppscotch/hoppscotch",
+    "Kuestenlogik/Bowire",
+    "moebiuss1/bbdd-it-tools",
+    "postmanlabs/postman-app-support",
+    "rizalwidiatmaj/belajar-vibe-coding",
+    "SaaSy-Solutions/mockforge",
+    "SipalingBelajar/vibe-coding",
+    "tazama-lf/postman",
+    "tejas-warake/rpcraft",
+    "triagung128/coba-vibe-coding",
+    "usebruno/bruno"
+  ],
+  "pauseProof": {
+    "path": "operator-controls/pause-2026-10-04T17-50-18-234Z-e7c4cc20/specific/result.json",
+    "sha256": "d57adc3b3f7ee183f5499e5f80f9ca0791684199125fb2f8d197b742f608dfc2",
+    "beforeDatabaseSha256": "c16cb71903eae6eb76123ee25ba3c4ea02ae57a92a0b4747f1a947154d87a715",
+    "afterDatabaseSha256": "8c61a2e9addb42cb917624533c6b6f93683334798ec76e5a9f3f0630d7a350bc",
+    "pausedAt": "2026-10-04T17:50:21.570Z"
+  },
+  "networkCalls": 0,
+  "databaseWrites": 0
+}

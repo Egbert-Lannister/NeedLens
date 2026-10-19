@@ -1,6 +1,6 @@
 # 本地来源配置、浏览器会话与实测
 
-适用版本：`0.6.0-alpha.0`。Sidecar 是用户按需启动的本地辅助进程，只响应页面抓取/会话请求，不是研究 Worker，不做定时采集。无需安装系统服务。
+适用版本：`0.7.0-alpha.0`。Sidecar 是用户按需启动的本地辅助进程，只响应页面抓取/会话请求，不是研究 Worker，不做定时采集。无需安装系统服务。
 
 ## 1. 先完成主应用迁移与模型配置
 
@@ -37,7 +37,17 @@ npm run sidecar:browser
 
 在 Agent 的来源配置区域，用户主动选择“登录”，在弹出的**独立**浏览器窗口完成手动登录。不会附着或复制日常浏览器 profile，不自动输入账号密码或处理验证码。
 
-状态只描述 profile/会话是否存在、登录窗口是否打开；它不保证平台授权仍有效。具体页面仍需独立访问验证。退出操作只关闭并删除当前用户/来源的隔离 profile，不修改用户日常浏览器。
+状态分别描述服务可达、可见 DOM 的登录检查、API 资格与目标访问。存在 profile 不代表已登录；控件无法识别、风控或检查失败时保留未验证状态。具体页面仍需独立访问验证。退出操作只关闭并删除当前用户/来源的隔离 profile，不修改用户日常浏览器。
+
+### 显式复用小红书旧 Cookie
+
+已有根 `.env` 的 `XHS_COOKIE`（兼容 `XIAOHONGSHU_COOKIE`）不必重新粘贴到网页或聊天。先配置主应用与侧车匹配的本地令牌，并在侧车本地环境设置 `BROWSER_COOKIE_OWNER_ID=<允许复用的 Need2Code 账号 ID>` 后按需启动/重启。这是 Need2Code 的账号 ID，不是小红书 ID；当前账号可从自己的 `/api/auth/session` 查看，不要公开粘贴响应或凭证。全局 Cookie 未绑定或绑定其他账号时拒绝复用，但仍可手动登录；网页不能自行认领或修改归属。
+
+检查会话后，在来源连接中点击“复用已配置的小红书 Cookie”，明确确认该凭证属于自己且仅导入**当前登录账号、当前小红书来源**的独立 profile。此操作可能替换该 profile 中同名 Cookie；不会复制日常浏览器、影响其他账号/来源，也不写入研究结论。隔离目录本身不等于使用全局凭证的授权；授权链是 Next 当前登录身份、服务端持有的侧车令牌、本地固定 owner 绑定以及 owner/source profile，不允许前端自行指定身份。
+
+只有侧车读取本地配置；网页不接收 Cookie 正文。服务启动、检查会话、正常采集均不会自动导入。导入与随后实际可见 DOM 登录检查使用同一会话锁。界面将“配置存在”“导入成功”“登录有效”分开：导入后仍可能需登录、受阻或无法核实。验证码/权限/风控仍停止；V3 只沿原笔记身份读取可见 DOM，不回退私有签名客户端。会话材料仍遵循现有私有性标记，不隐式进入冻结的公共对照批次。
+
+Cookie 请求头不含可信到期时间；不人为延长有效期，也不保证浏览器重启后仍存活。清除独立会话不会删除 `.env` 配置，但不会自动重新导入；需要再次由用户明确选择复用或手动登录。本轮仅完成离线合成测试，**真实 Cookie 登录、失效、重新登录和重启恢复尚未实测通过**。
 
 ### 调用接口
 
@@ -47,9 +57,10 @@ npm run sidecar:browser
 GET  /api/research/sources/{sourceId}/session
 POST /api/research/sources/{sourceId}/session  {"action":"login"}
 POST /api/research/sources/{sourceId}/session  {"action":"logout"}
+POST /api/research/sources/xiaohongshu/session  {"action":"reuse_cookie","confirmed":true}
 ```
 
-主应用从登录会话补上用户 ID，不相信前端传入的用户身份，也不把令牌、Cookie 或 profile 路径返回客户端。仅对登记支持浏览器登录的来源开放此入口。
+主应用从登录会话补上用户 ID，不相信前端传入的用户身份，也不把令牌、Cookie 或 profile 路径返回客户端。复用 Cookie 额外要求同源 JSON、明确确认，拒绝前端携带身份覆盖、Cookie 或其他额外字段。小红书状态额外返回“是否配置、是否已绑定、当前账号是否获准复用”的布尔值，不暴露绑定账号 ID，也不能视为登录有效。仅对登记支持浏览器登录的来源开放此入口。
 
 Sidecar 内部接口全部要求 `Authorization: Bearer <BROWSER_SIDECAR_TOKEN>`：
 
@@ -58,6 +69,7 @@ GET  /health
 GET  /session/status?sourceId=...&userId=...
 POST /session/login   {sourceId,userId}
 POST /session/logout  {sourceId,userId}
+POST /session/reuse_cookie {sourceId:"xiaohongshu",userId,confirmed:true}
 POST /fetch           {url,sourceId,userId,waitMs?}
 ```
 
@@ -66,7 +78,7 @@ POST /fetch           {url,sourceId,userId,waitMs?}
 本地认证/边界回归（不打开登录窗口）：
 
 ```bash
-node --test sidecars/browser-scrape/security.test.mjs
+node --test sidecars/browser-scrape/security.test.mjs sidecars/browser-scrape/dom-policy.test.mjs sidecars/browser-scrape/configured-cookie.test.mjs
 ```
 
 ## 3. 小红书旧专业 Sidecar（保留的手动兼容路径）

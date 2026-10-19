@@ -1,0 +1,863 @@
+{
+  "checkedAt": "2026-09-28T14:25:16.328Z",
+  "searchProvider": "tavily",
+  "note": "Actual public requests; at most 2 search pages and 4 body/reply batches per source (probe bound, not product run limit). Each source has its own actual checkedAt; filtered reruns preserve prior observations with their original dates. Restricted/empty/unattempted operations are not capabilities passed. No model/research conclusions were generated. Stable IDs/parents checked structurally, not full semantic quality. Raw content, cookies, keys and opaque cursors are not saved. Manual login/expiry/recovery needs user participation and is not claimed verified.",
+  "sources": [
+    {
+      "sourceId": "appstore",
+      "checkedAt": "2026-09-28T14:24:57.319Z",
+      "readiness": {
+        "sourceId": "appstore",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 26,
+        "method": [
+          "native_api"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "Connector discovery result window; unexposed pages are not claimed complete"
+        },
+        "secondPage": null
+      },
+      "url": "https://apps.apple.com/us/app/notion-notes-tasks-ai/id1232780281",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "partial",
+          "evidence": 1,
+          "body": 1,
+          "replies": 0,
+          "methods": [
+            "itunes_public_lookup"
+          ],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "unknown",
+            "scope": "Public competitor storefront us; not App Store Connect owner data"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "empty",
+          "evidence": 0,
+          "body": 0,
+          "replies": 0,
+          "methods": [],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "unknown",
+            "replies": "unknown",
+            "scope": "Public RSS-visible customer reviews for storefront us; not all historical reviews or developer responses",
+            "reason": "Empty public RSS does not prove the app has no reviews"
+          },
+          "continuationAvailable": false,
+          "changes": 0,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 1,
+      "uniqueReplies": 0,
+      "remainingUncollected": false,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 593
+    },
+    {
+      "sourceId": "github",
+      "checkedAt": "2026-09-28T14:24:57.577Z",
+      "readiness": {
+        "sourceId": "github",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 30,
+        "method": [
+          "github_search_api"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "GitHub search API page; API result window may be capped"
+        },
+        "secondPage": {
+          "status": "available",
+          "candidates": 30
+        }
+      },
+      "url": "https://github.com/microsoft/TypeScript/issues/9998",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "partial",
+          "evidence": 1,
+          "body": 1,
+          "replies": 0,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Issue body and REST issue comments (not PR review threads)"
+          },
+          "continuationAvailable": true,
+          "changes": 1,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "partial",
+          "evidence": 50,
+          "body": 0,
+          "replies": 50,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "167984634",
+            "167984634",
+            "167984634"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "All issue-comment pages exposed by GitHub for this thread"
+          },
+          "continuationAvailable": true,
+          "changes": 50,
+          "warnings": []
+        },
+        {
+          "page": 3,
+          "status": "partial",
+          "evidence": 50,
+          "body": 0,
+          "replies": 50,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "167984634",
+            "167984634",
+            "167984634"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "All issue-comment pages exposed by GitHub for this thread"
+          },
+          "continuationAvailable": true,
+          "changes": 50,
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "status": "available",
+          "evidence": 10,
+          "body": 0,
+          "replies": 10,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "167984634",
+            "167984634",
+            "167984634"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "complete_for_requested_scope",
+            "scope": "All issue-comment pages exposed by GitHub for this thread"
+          },
+          "continuationAvailable": false,
+          "changes": 10,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 1,
+      "uniqueReplies": 110,
+      "remainingUncollected": false,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 14232
+    },
+    {
+      "sourceId": "googleplay",
+      "checkedAt": "2026-09-28T14:24:57.320Z",
+      "readiness": {
+        "sourceId": "googleplay",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 12,
+        "method": [
+          "site_search:tavily"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "One site-search result window; no native paging cursor available"
+        },
+        "secondPage": null
+      },
+      "url": "https://play.google.com/store/apps/details?id=notion.id",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "partial",
+          "evidence": 1,
+          "body": 1,
+          "replies": 0,
+          "methods": [
+            "public_googleplay_scraper"
+          ],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "unknown",
+            "scope": "Public competitor listing us/en; not Android Publisher owner API"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "partial",
+          "evidence": 150,
+          "body": 0,
+          "replies": 150,
+          "methods": [
+            "public_googleplay_scraper"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "app:notion.id:us",
+            "app:notion.id:us",
+            "app:notion.id:us"
+          ],
+          "coverage": {
+            "body": "unknown",
+            "replies": "partial",
+            "scope": "Reviews exposed by public us/en endpoint; no locale substitution"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 3,
+          "status": "partial",
+          "evidence": 150,
+          "body": 0,
+          "replies": 150,
+          "methods": [
+            "public_googleplay_scraper"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "app:notion.id:us",
+            "app:notion.id:us",
+            "app:notion.id:us"
+          ],
+          "coverage": {
+            "body": "unknown",
+            "replies": "partial",
+            "scope": "Reviews exposed by public us/en endpoint; no locale substitution"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "status": "partial",
+          "evidence": 150,
+          "body": 0,
+          "replies": 150,
+          "methods": [
+            "public_googleplay_scraper"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "app:notion.id:us",
+            "app:notion.id:us",
+            "app:notion.id:us"
+          ],
+          "coverage": {
+            "body": "unknown",
+            "replies": "partial",
+            "scope": "Reviews exposed by public us/en endpoint; no locale substitution"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 1,
+      "uniqueReplies": 450,
+      "remainingUncollected": true,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 19003
+    },
+    {
+      "sourceId": "hackernews",
+      "checkedAt": "2026-09-28T14:25:00.417Z",
+      "readiness": {
+        "sourceId": "hackernews",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 30,
+        "method": [
+          "algolia_hn_search"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "Algolia returned search window"
+        },
+        "secondPage": {
+          "status": "available",
+          "candidates": 30
+        }
+      },
+      "url": "https://news.ycombinator.com/item?id=43378239",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "empty",
+          "evidence": 0,
+          "body": 0,
+          "replies": 0,
+          "methods": [],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Reachable Firebase item tree; deleted/dead item bodies are not recovered"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "partial",
+          "evidence": 19,
+          "body": 0,
+          "replies": 19,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "43378239",
+            "43378239",
+            "43378239"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Reachable Firebase item tree; deleted/dead item bodies are not recovered"
+          },
+          "continuationAvailable": true,
+          "changes": 1,
+          "warnings": []
+        },
+        {
+          "page": 3,
+          "status": "partial",
+          "evidence": 19,
+          "body": 0,
+          "replies": 19,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "43378239",
+            "43378239",
+            "43378239"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Reachable Firebase item tree; deleted/dead item bodies are not recovered"
+          },
+          "continuationAvailable": true,
+          "changes": 1,
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "status": "partial",
+          "evidence": 18,
+          "body": 0,
+          "replies": 18,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "43378239",
+            "43378239",
+            "43378239"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Reachable Firebase item tree; deleted/dead item bodies are not recovered"
+          },
+          "continuationAvailable": true,
+          "changes": 2,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 0,
+      "uniqueReplies": 56,
+      "remainingUncollected": true,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 15353
+    },
+    {
+      "sourceId": "reddit",
+      "checkedAt": "2026-09-28T14:24:57.319Z",
+      "readiness": {
+        "sourceId": "reddit",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "access_denied",
+        "replies": "access_denied",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Reddit Data API access qualification must be confirmed before API use. Site-restricted search may discover public links, but cannot verify comment access.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "needs_configuration",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 13,
+        "method": [
+          "site_search:tavily"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unavailable",
+          "scope": "Site-restricted web discovery only; Reddit API access is not verified"
+        },
+        "secondPage": null
+      },
+      "url": "https://www.reddit.com/r/Notion/comments/1el8prg/what_exactly_is_notion_used_for",
+      "fixtureScope": "Actual discovered content URL when available",
+      "pages": [
+        {
+          "page": 1,
+          "status": "access_denied",
+          "evidence": 0,
+          "body": 0,
+          "replies": 0,
+          "methods": [],
+          "stableIds": null,
+          "coverage": {
+            "body": "unavailable",
+            "replies": "unavailable",
+            "scope": "Not yet collected",
+            "reason": "Access or collection failure is not evidence that demand or comments are absent"
+          },
+          "continuationAvailable": false,
+          "changes": 0,
+          "reason": "Reddit Data API access qualification must be confirmed before API use",
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 0,
+      "uniqueReplies": 0,
+      "remainingUncollected": false,
+      "targetAccess": "unverified_or_failed",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 2810
+    },
+    {
+      "sourceId": "stackoverflow",
+      "checkedAt": "2026-09-28T14:25:00.132Z",
+      "readiness": {
+        "sourceId": "stackoverflow",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 50,
+        "method": [
+          "stackexchange_search_api"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "Stack Exchange site=stackoverflow search"
+        },
+        "secondPage": {
+          "status": "available",
+          "candidates": 50
+        }
+      },
+      "url": "https://stackoverflow.com/questions/2307283/what-does-olog-n-mean-exactly",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "partial",
+          "evidence": 1,
+          "body": 1,
+          "replies": 0,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Question, answers and comments visible to Stack Exchange site=stackoverflow; deleted posts unavailable"
+          },
+          "continuationAvailable": true,
+          "changes": 1,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "partial",
+          "evidence": 17,
+          "body": 0,
+          "replies": 17,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "2307283",
+            "2307283",
+            "2307283"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Question, answers and comments visible to Stack Exchange site=stackoverflow; deleted posts unavailable"
+          },
+          "continuationAvailable": true,
+          "changes": 17,
+          "warnings": []
+        },
+        {
+          "page": 3,
+          "status": "partial",
+          "evidence": 32,
+          "body": 0,
+          "replies": 32,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "2307283",
+            "2307283",
+            "2307283"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Question, answers and comments visible to Stack Exchange site=stackoverflow; deleted posts unavailable"
+          },
+          "continuationAvailable": true,
+          "changes": 32,
+          "warnings": []
+        },
+        {
+          "page": 4,
+          "status": "empty",
+          "evidence": 0,
+          "body": 0,
+          "replies": 0,
+          "methods": [],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "Question, answers and comments visible to Stack Exchange site=stackoverflow; deleted posts unavailable"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 1,
+      "uniqueReplies": 49,
+      "remainingUncollected": true,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 12739
+    },
+    {
+      "sourceId": "v2ex",
+      "checkedAt": "2026-09-28T14:24:57.913Z",
+      "readiness": {
+        "sourceId": "v2ex",
+        "status": "available",
+        "discovery": "available",
+        "detail": "available",
+        "replies": "unverified",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Connector implemented; live source access has not been verified in this run.",
+        "service": "not_required",
+        "session": "not_required",
+        "qualification": "not_required",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 20,
+        "method": [
+          "site_search:tavily"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "One site-search result window; no native paging cursor available"
+        },
+        "secondPage": null
+      },
+      "url": "https://www.v2ex.com/t/1106847",
+      "fixtureScope": "Fixed public connector fixture, not selected evidence for a business research run",
+      "pages": [
+        {
+          "page": 1,
+          "status": "partial",
+          "evidence": 1,
+          "body": 1,
+          "replies": 0,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [],
+          "coverage": {
+            "body": "complete",
+            "replies": "partial",
+            "scope": "V2EX visible topic/reply pages; flat replies preserve topic parent only"
+          },
+          "continuationAvailable": true,
+          "changes": 0,
+          "warnings": []
+        },
+        {
+          "page": 2,
+          "status": "available",
+          "evidence": 137,
+          "body": 0,
+          "replies": 137,
+          "methods": [
+            "public_native_api"
+          ],
+          "stableIds": true,
+          "parentIds": [
+            "1106847",
+            "1106847",
+            "1106847"
+          ],
+          "coverage": {
+            "body": "complete",
+            "replies": "complete_for_requested_scope",
+            "scope": "Returned V2EX reply pages; mentions are not structural parent links"
+          },
+          "continuationAvailable": false,
+          "changes": 0,
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 1,
+      "uniqueReplies": 137,
+      "remainingUncollected": false,
+      "targetAccess": "material_returned",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 9404
+    },
+    {
+      "sourceId": "xiaohongshu",
+      "checkedAt": "2026-09-28T14:24:57.319Z",
+      "readiness": {
+        "sourceId": "xiaohongshu",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_configuration",
+        "replies": "needs_configuration",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Deep visible-page collection requires the local browser sidecar. Discovery can still use authorized search; no login was verified.",
+        "service": "unavailable",
+        "session": "unverified",
+        "qualification": "unverified",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "available",
+        "candidates": 20,
+        "method": [
+          "site_search:tavily"
+        ],
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "One site-search result window; no native paging cursor available"
+        },
+        "secondPage": null
+      },
+      "url": "https://www.xiaohongshu.com/discovery/item/5a8f9abe91c72c4a6e3f3b48",
+      "fixtureScope": "Actual discovered content URL when available",
+      "pages": [
+        {
+          "page": 1,
+          "status": "needs_configuration",
+          "evidence": 0,
+          "body": 0,
+          "replies": 0,
+          "methods": [],
+          "stableIds": null,
+          "coverage": {
+            "body": "unavailable",
+            "replies": "unavailable",
+            "scope": "Not yet collected",
+            "reason": "Access or collection failure is not evidence that demand or comments are absent"
+          },
+          "continuationAvailable": false,
+          "changes": 0,
+          "reason": "Configure the local browser sidecar and a matching token of at least 24 characters",
+          "warnings": []
+        }
+      ],
+      "uniqueBodies": 0,
+      "uniqueReplies": 0,
+      "remainingUncollected": false,
+      "targetAccess": "unverified_or_failed",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 3096
+    },
+    {
+      "sourceId": "zhihu",
+      "checkedAt": "2026-09-28T14:24:57.304Z",
+      "readiness": {
+        "sourceId": "zhihu",
+        "status": "partial",
+        "discovery": "available",
+        "detail": "needs_configuration",
+        "replies": "needs_configuration",
+        "verified": false,
+        "checkedAt": "2026-09-28T14:24:57.302Z",
+        "message": "Deep visible-page collection requires the local browser sidecar. Discovery can still use authorized search; no login was verified.",
+        "service": "unavailable",
+        "session": "unverified",
+        "qualification": "unverified",
+        "target": "unverified"
+      },
+      "discover": {
+        "status": "rate_limited",
+        "candidates": 0,
+        "method": [],
+        "reason": "Source request rate_limited; inspect source configuration or retry",
+        "coverage": {
+          "body": "unknown",
+          "replies": "unknown",
+          "scope": "Connector discovery result window; unexposed pages are not claimed complete"
+        },
+        "secondPage": null
+      },
+      "fixtureScope": "Actual discovered content URL when available",
+      "pages": [],
+      "uniqueBodies": 0,
+      "uniqueReplies": 0,
+      "remainingUncollected": false,
+      "targetAccess": "not_attempted",
+      "sessionLifecycle": "not_manually_verified",
+      "elapsedMs": 272
+    }
+  ]
+}

@@ -6,8 +6,10 @@ import ReactMarkdown from "react-markdown";
 import { useLocale } from "@/components/locale-provider";
 import { downloadTextFile } from "@/lib/client-download";
 import type { ResearchArtifacts, ResearchPlan, ResearchRunView, SourceDefinition, SourceStatus } from "@/lib/research/types";
-import { isEditablePlan, isLeaseConflict, retryDelay, waitForNext } from "./research-panel-utils";
+import { consumeCancellationIntent, isEditablePlan, isLeaseConflict, retryDelay, waitForNext, type CancellationIntent } from "./research-panel-utils";
 import { ResearchSourceConnections } from "./ResearchSourceConnections";
+import { ResearchWorkbenchV3 } from "./ResearchWorkbenchV3";
+import { ResearchMemoryPanel } from "./ResearchMemoryPanel";
 
 type View = "clarify" | "plan" | "progress" | "approval" | "outputs";
 type Mode = "report" | "mvp" | "experiment";
@@ -31,6 +33,8 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
   const [looping, setLooping] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [cancelIntent, setCancelIntent] = useState<CancellationIntent | null>(null);
+  const currentCancelIntent = useRef<CancellationIntent | null>(null);
   const [view, setView] = useState<View>("clarify");
   const [objective, setObjective] = useState(projectTitle);
   const [inputKind, setInputKind] = useState<"idea" | "question">("idea");
@@ -59,6 +63,11 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     const previous = currentRun.current;
     currentRun.current = next;
     setRun(next);
+    if (!previous || previous.id !== next.id || previous.research.revision !== next.research.revision || ["completed", "cancelled"].includes(next.status)) {
+      currentCancelIntent.current = null;
+      setCancelIntent(null);
+    }
+    if (next.status !== "running") setNotice("");
     if (!previous || previous.status !== next.status || previous.research.revision !== next.research.revision) setView(viewFor(next));
     if (!previous || previous.research.revision !== next.research.revision) {
       setArtifact("report");
@@ -86,11 +95,11 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     const hidden = () => {
       if (document.visibilityState !== "visible") {
         stopLoop();
-        setNotice(t("research.foregroundStopped"));
+        if (currentRun.current?.status === "running") setNotice(t("research.foregroundStopped"));
       }
     };
     document.addEventListener("visibilitychange", hidden);
-    return () => { mounted.current = false; stopLoop(); document.removeEventListener("visibilitychange", hidden); };
+    return () => { mounted.current = false; currentCancelIntent.current = null; stopLoop(); document.removeEventListener("visibilitychange", hidden); };
   }, [stopLoop, t]);
 
   useEffect(() => {
@@ -101,7 +110,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || t("research.requestFailed"));
-        if (data.run?.engine_version !== 2 || !data.run?.research) throw new Error(t("research.invalidRun"));
+        if (![2, 3].includes(data.run?.engine_version) || !data.run?.research) throw new Error(t("research.invalidRun"));
         if (!controller.signal.aborted) accept(data.run);
       })
       .catch((cause: unknown) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : t("research.requestFailed")); })
@@ -124,6 +133,8 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
 
   async function advance(runToAdvance: ResearchRunView) {
     if (operation.current || loop.current || document.visibilityState !== "visible") return;
+    currentCancelIntent.current = null;
+    setCancelIntent(null);
     const controller = new AbortController();
     loop.current = controller;
     setLooping(true);
@@ -143,7 +154,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
       while (!controller.signal.aborted && mounted.current && document.visibilityState === "visible" && next.status === "running") {
         // Do not abort an in-flight advance: the server may already be executing it.
         // Aborting this controller only stops the next request and interruptible waits.
-        const res = await fetch(`${endpoint}/${next.id}/advance`, { method: "POST" });
+        const res = await fetch(`${endpoint}/${next.id}/advance`, { method: "POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(next.engine_version===3?{expectedRevision:next.research.revision,expectedUpdatedAt:next.updated_at,idempotencyKey:crypto.randomUUID()}:{}) });
         const data = await res.json();
         if (!mounted.current || controller.signal.aborted) break;
         if (!res.ok) {
@@ -180,11 +191,13 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     }
   }
 
-  async function request(path: string, body?: unknown, method = "POST"): Promise<ResearchRunView> {
-    const res = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
+  async function request(path: string, body?: unknown, method = "POST", confirmedRun?: ResearchRunView): Promise<ResearchRunView> {
+    const current=confirmedRun ?? currentRun.current;
+    const payload=current?.engine_version===3&&path!==endpoint?{...(body as object||{}),expectedRevision:current.research.revision,expectedUpdatedAt:current.updated_at,idempotencyKey:crypto.randomUUID()}:body;
+    const res = await fetch(path, { method, headers: { "Content-Type": "application/json" }, body: payload === undefined ? undefined : JSON.stringify(payload) });
     const data = await res.json();
     if (!res.ok) {
-      if (["STALE_PLAN", "STALE_SNAPSHOT", "STATE_CONFLICT"].includes(String(data.code)) && currentRun.current) {
+      if (["STALE_PLAN", "STALE_SNAPSHOT", "STATE_CONFLICT", "STALE_RESEARCH"].includes(String(data.code)) && currentRun.current) {
         const refreshed = await fetch(`${endpoint}/${currentRun.current.id}`, { cache: "no-store" });
         const latest = await refreshed.json();
         if (refreshed.ok && latest.run?.research) accept(latest.run);
@@ -196,14 +209,17 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     return data.run;
   }
 
-  async function act(action: string, body?: unknown, continueAfter = false, method = "POST") {
-    if (!run || operation.current) return;
+  async function act(action: string, body?: unknown, continueAfter = false, method = "POST", confirmedRun?: ResearchRunView) {
+    const target = confirmedRun ?? run;
+    if (!target || operation.current || (action === "cancel" && !confirmedRun)) return;
+    currentCancelIntent.current = null;
+    setCancelIntent(null);
     stopLoop();
     operation.current = true;
     setBusy(true);
     setError("");
     let next: ResearchRunView | null = null;
-    try { next = await request(`${endpoint}/${run.id}/${action}`, body, method); }
+    try { next = await request(`${endpoint}/${target.id}/${action}`, body, method, confirmedRun); }
     catch (cause) { if (mounted.current) setError(cause instanceof Error ? cause.message : t("research.requestFailed")); }
     finally { operation.current = false; if (mounted.current) setBusy(false); }
     if (next && continueAfter && mounted.current) {
@@ -213,6 +229,15 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     }
   }
 
+  function confirmCancellation() {
+    if (operation.current) return;
+    // accept() can update the ref before React commits a new render. Never let
+    // an old confirmation adopt a newer revision or a dismissed/reopened intent.
+    const confirmedRun = consumeCancellationIntent(currentCancelIntent, cancelIntent, currentRun.current);
+    setCancelIntent(null);
+    if (confirmedRun) void act("cancel", undefined, false, "POST", confirmedRun);
+  }
+
   async function createRun() {
     if (operation.current || !objective.trim()) return;
     operation.current = true;
@@ -220,7 +245,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     setError("");
     let created: ResearchRunView | null = null;
     try {
-      created = await request(endpoint, { objective: objective.trim(), input_kind: inputKind,
+      created = await request(endpoint, { objective: objective.trim(), input_kind: inputKind,idempotencyKey:crypto.randomUUID(),
         ...(marketsEdited ? { markets: languages.map((language) => ({ language, priority: 1 })) } : {}),
         ...(sourceIds.length ? { source_ids: sourceIds } : {}) });
     } catch (cause) { if (mounted.current) setError(cause instanceof Error ? cause.message : t("research.requestFailed")); }
@@ -228,6 +253,15 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     if (created && mounted.current) await advance(created);
   }
 
+  async function downloadSnapshot(snapshotId:string,revision:number){
+    if(!run)return;
+    try{
+      const response=await fetch(`${endpoint}/${run.id}/snapshots/${encodeURIComponent(snapshotId)}`,{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok)throw Error(data.error||t("research.requestFailed"));
+      downloadTextFile(`research-${run.id}-r${revision}-audit.json`,JSON.stringify(data,null,2),"application/json");
+    }catch(cause){if(mounted.current)setError(cause instanceof Error?cause.message:t("research.requestFailed"));}
+  }
   function updatePlan(next: ResearchPlan) { setPlan(next); setPlanJson(JSON.stringify(next, null, 2)); }
   const dirtyPlan = Boolean(plan && JSON.stringify(plan) !== JSON.stringify(run?.research.plan));
   const pendingJson = Boolean(plan && planJson !== JSON.stringify(plan, null, 2));
@@ -265,17 +299,39 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
           <span>{t("research.revision", { revision: research!.revision, round: research!.round })}</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {run.status === "running" && !looping && <button type="button" disabled={busy || Boolean(loop.current)} className="btn btn-primary" onClick={() => void advance(run)}>{t("research.continue")}</button>}
-          {run.status === "running" && <button type="button" disabled={busy} className="btn btn-secondary" onClick={() => void act("pause")}>{t("research.pause")}</button>}
-          {["paused", "failed"].includes(run.status) && <button type="button" disabled={busy} className="btn btn-primary" onClick={() => void act("resume", {}, true)}>{t("research.resume")}</button>}
-          {run.status !== "cancelled" && research?.tasks.some((task) => task.status === "failed") && <button type="button" disabled={busy || looping} className="btn btn-secondary" onClick={() => void act("resume", { retry_failed: true }, true)}>{t("research.retryFailed")}</button>}
-          {!["completed", "cancelled"].includes(run.status) && <button type="button" disabled={busy} className="btn btn-secondary" onClick={() => { if (window.confirm(t("research.cancelConfirm"))) void act("cancel"); }}>{t("research.cancel")}</button>}
+          {run.status === "running" && !looping && <button type="button" disabled={busy || Boolean(cancelIntent) || Boolean(loop.current)} className="btn btn-primary" onClick={() => void advance(run)}>{t("research.continue")}</button>}
+          {run.status === "running" && <button type="button" disabled={busy || Boolean(cancelIntent)} className="btn btn-secondary" onClick={() => void act("pause")}>{t("research.pause")}</button>}
+          {["paused", "failed"].includes(run.status) && <button type="button" disabled={busy || Boolean(cancelIntent)} className="btn btn-primary" onClick={() => void act("resume", research?.evaluationProgress?.status==="blocked" ? {research_again:true} : {}, true)}>{t(research?.evaluationProgress?.status==="blocked" ? "research.researchAgain" : "research.resume")}</button>}
+          {run.status !== "cancelled" && research?.tasks.some((task) => task.status === "failed") && <button type="button" disabled={busy || looping || Boolean(cancelIntent)} className="btn btn-secondary" onClick={() => void act("resume", { retry_failed: true }, true)}>{t("research.retryFailed")}</button>}
+          {!["completed", "cancelled"].includes(run.status) && <button type="button" disabled={busy || Boolean(cancelIntent)} className="btn btn-secondary" onClick={() => {
+            const current = currentRun.current;
+            if (!current || operation.current || ["completed", "cancelled"].includes(current.status)) return;
+            stopLoop(); setNotice(current.status === "running" ? t("research.foregroundStopped") : "");
+            const intent = { runId: current.id, revision: current.research.revision };
+            currentCancelIntent.current = intent; setCancelIntent(intent);
+          }}>{t("research.cancel")}</button>}
           {looping && <span role="status" className="self-center text-sm text-teal-700">{t("research.advancing")}</span>}
         </div>
+        {cancelIntent?.runId === run.id && cancelIntent.revision === run.research.revision && !["completed", "cancelled"].includes(run.status) && <section aria-label={t("research.cancelConfirmationTitle")} className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-stone-900">
+          <p>{t("research.cancelConfirm")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={busy} className="btn btn-secondary" onClick={confirmCancellation}>{t("research.cancelConfirmAction")}</button>
+            <button type="button" disabled={busy} className="btn btn-secondary" onClick={() => { currentCancelIntent.current = null; setCancelIntent(null); }}>{t("research.cancelDismiss")}</button>
+          </div>
+        </section>}
+        {research?.evaluationProgress && research.evaluationProgress.stage!=="not_started" && <section aria-label={t("research.boundEvaluation.title")} className="rounded-lg border border-teal-100 bg-teal-50 p-3 text-sm">
+          <p>{t("research.boundEvaluation.title")} · {t(research.evaluationProgress.stage==="artifacts"?"research.stages.artifacts":`research.boundEvaluation.${research.evaluationProgress.stage}`)}</p>
+          <p className="mt-1 text-xs">{t("research.boundEvaluation.progress",{completed:research.evaluationProgress.completedTasks,total:research.evaluationProgress.totalTasks,reviewed:research.evaluationProgress.reviewedStatements,statements:research.evaluationProgress.statements})}</p>
+          <p className="mt-1 text-xs">{t(research.evaluationProgress.status==="blocked" ? "research.boundEvaluation.blocked" : "research.boundEvaluation.disclaimer")}</p>
+          {research.evaluationProgress.errorCode && <code className="mt-1 block text-xs">{research.evaluationProgress.errorCode}</code>}
+        </section>}
         {research && <div className="flex flex-wrap gap-x-5 gap-y-1 rounded-lg bg-stone-50 p-3 text-xs text-stone-600">
-          <span>{t("research.usage.calls", { count: research.usage.modelCalls ?? research.usage.calls })}</span>
+          <span>{t(research.usage.modelAttemptLedger ? "research.usage.registeredAttempts" : "research.usage.calls", { count: research.usage.modelCalls ?? research.usage.calls })}</span>
+          {research.usage.modelAttemptLedger && <span>{t("research.usage.confirmedLowerBound", { count: research.usage.actualModelCallsLowerBound ?? 0 })}</span>}
+          {(research.usage.unknownOutcomeModelCalls ?? 0) > 0 && <span>{t("research.usage.unsettledAttempts", { count: research.usage.unknownOutcomeModelCalls! })}</span>}
           {research.usage.toolCalls !== undefined && <span>{t("research.usage.toolCalls", { count: research.usage.toolCalls })}</span>}
           <span>{t("research.usage.tokens", { count: research.usage.totalTokens.toLocaleString(locale) })}</span>
+          {(research.usage.zeroRecordedTokenModelCalls ?? 0) > 0 && <span>{t("research.usage.zeroRecordedTokens", { count: research.usage.zeroRecordedTokenModelCalls! })}</span>}
           <span>{t("research.usage.time", { seconds: Math.round(research.usage.durationMs / 1000) })}</span>
           {research.usage.elapsedMs !== undefined && <span>{t("research.usage.elapsed", { seconds: Math.round(research.usage.elapsedMs / 1000) })}</span>}
           <span>{research.usage.knownCostUsd === undefined && research.usage.estimatedCostUsd === null ? t("research.usage.unknownCost") : t("research.usage.knownCost", { cost: (research.usage.knownCostUsd ?? research.usage.estimatedCostUsd ?? 0).toFixed(4) })}</span>
@@ -325,6 +381,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
         {research.evaluation ? <>
           <div className="flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-stone-100 px-3 py-1">{t("research.sufficiencyLabel")}: {stateLabel("sufficiency", research.evaluation.sufficiency)}</span><span className="rounded-full bg-stone-100 px-3 py-1">{t("research.opportunityLabel")}: {stateLabel("opportunity", research.evaluation.opportunity)}</span></div>
           <p className="whitespace-pre-wrap text-sm text-stone-700">{research.evaluation.summary}</p>
+          {research.evaluation.informationGainAudit && <div className="rounded bg-blue-50 p-3 text-xs text-blue-900">信息增量 / Information gain: {research.evaluation.informationGainAudit.newInformationCount === null ? "未知（兼容基线；数据库 0 不是观测值）/ unknown baseline" : research.evaluation.informationGainAudit.newInformationCount}；新协议连续无新增 / measured zero-gain rounds: {research.evaluation.informationGainAudit.observedNoProgressRounds}。<p>{research.evaluation.informationGainAudit.limitation}</p></div>}
           {research.evaluation.hypotheses.map((item) => <div key={item.hypothesisId} className="space-y-2 rounded-lg border border-stone-200 p-3 text-sm"><div className="flex justify-between gap-3"><h4 className="font-medium">{research.plan?.hypotheses.find((hypothesis) => hypothesis.id === item.hypothesisId)?.question ?? item.hypothesisId}</h4><span className="shrink-0 text-xs">{stateLabel("hypothesisStatuses", item.status)}</span></div><p className="text-stone-600">{item.rationale}</p>{item.citations?.map((citation, index) => <blockquote key={index} className="border-l-2 border-teal-300 pl-3 text-xs text-stone-600">{citation.quote} <button type="button" className="text-teal-700 underline" onClick={() => setView("progress")}>{citation.evidenceId}</button></blockquote>)}{item.gaps.length > 0 && <p className="text-xs text-amber-800">{t("research.gaps")}: {item.gaps.join("; ")}</p>}</div>)}
           {research.evaluation.marketFindings.map((finding, index) => <div key={`${finding.language}-${index}`} className="rounded-lg bg-stone-50 p-3 text-sm"><h4 className="font-medium">{t(`research.languages.${finding.language}`)}</h4><p className="mt-1 text-stone-600">{finding.summary}</p></div>)}
           {(["conflicts", "unknowns", "nextActions"] as const).map((key) => research.evaluation![key].length > 0 && <div key={key}><h4 className="text-sm font-semibold">{t(`research.${key}`)}</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600">{research.evaluation![key].map((item, index) => <li key={index}>{item}</li>)}</ul></div>)}
@@ -339,6 +396,13 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
       </section>}
 
       {["completed", "awaiting_approval", "paused", "failed"].includes(run.status) && <section className="card space-y-3"><h3 className="font-semibold">{t("research.supplementTitle")}</h3><p className="text-sm text-stone-600">{t("research.supplementHint")}</p><textarea className="input min-h-24" aria-label={t("research.supplementTitle")} value={supplement} onChange={(event) => setSupplement(event.target.value)} disabled={busy} /><label className="flex items-start gap-2 text-sm text-stone-600"><input type="checkbox" className="mt-1" checked={directFeedbackConfirmed} onChange={(event) => setDirectFeedbackConfirmed(event.target.checked)} disabled={busy} />{t("research.directFeedbackConfirmation")}</label><p className="text-xs text-stone-500">{t("research.directFeedbackDisclaimer")}</p><button type="button" className="btn btn-secondary" disabled={busy || !supplement.trim()} onClick={() => void act("resume", { supplement: supplement.trim(), direct_feedback_confirmed: directFeedbackConfirmed, research_again: true }, true)}>{t("research.researchAgain")}</button></section>}
+      {run.engine_version===3&&research.stopReason!=="source_purged"&&research.history.length>0&&<details className="card space-y-3">
+        <summary className="cursor-pointer text-sm font-medium">{locale==="zh"?"完整研究快照与审核记录":"Research snapshots and full audit records"}</summary>
+        <p className="text-xs text-stone-500">{locale==="zh"?"包含原文、被保留或拦截的候选判断及模型审核，不代表人工验收。下载时重新检查访问权限；已导出的文件不会随应用内撤销或删除自动消失。":"Includes source material, accepted and withheld candidates, and model reviews—not human acceptance. Access is rechecked at download. Exported copies are not automatically removed by later local revocation or deletion."}</p>
+        <div className="flex flex-wrap gap-2">{research.history.map(snapshot=><button key={snapshot.snapshotId} type="button" className="btn btn-secondary" onClick={()=>void downloadSnapshot(snapshot.snapshotId,snapshot.revision)}>{locale==="zh"?"下载":"Download"} r{snapshot.revision} JSON</button>)}</div>
+      </details>}
+      {run.engine_version===3&&research.stopReason!=="source_purged"&&<ResearchWorkbenchV3 run={run} onRunChange={accept}/>}
     </>}
+    <ResearchMemoryPanel projectId={projectId}/>
   </div>;
 }

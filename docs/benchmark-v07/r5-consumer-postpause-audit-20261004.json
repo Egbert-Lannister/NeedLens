@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-10-04T18:09:14.400Z",
+  "classification": "independent_readonly_engineering_check_not_human_acceptance",
+  "auditPath": "operator-controls/pause-2026-10-04T18-07-23-322Z-ca53bd53/consumer/result.json",
+  "auditSha256": "f6a0131be4e6f4d8bad11572fc8d0e0ef54f93846a09e14bff625ddc212ad7cd",
+  "beforeDatabaseSha256": "5e497303f84778b1325943d6f038614f95a710a45b83fae6505e694cfe19ff8a",
+  "afterDatabaseSha256": "be419f040c6e6ad896561ef06690f002acdff616e0a19ed24976352e599dbf38",
+  "status": "paused",
+  "stage": "analyzing",
+  "revision": 1,
+  "protected8TablesUnchanged": {
+    "ResearchEvidence": {
+      "rows": 100,
+      "sha256": "da10340636620b62034b47569cd27478a5e88594fdea3d66c8803c7e9a08cff5"
+    },
+    "ResearchClaimV3": {
+      "rows": 738,
+      "sha256": "85757a9ca17275e470e39c8d77b4330ac39678be9d663ee023cc163fddcaa3c9"
+    },
+    "ResearchPlan": {
+      "rows": 1,
+      "sha256": "45158616a62e14a3ac92f2823c8f2a1fcc8ffbd967ba9e079ad3e07b32e9ad09"
+    },
+    "ResearchEvaluation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchSnapshot": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchTask": {
+      "rows": 64,
+      "sha256": "a173aa0b1d8fad994630ac074770c028c6284a578269b4b7d16c994f3afdaca6"
+    },
+    "CollectionCheckpointV3": {
+      "rows": 40,
+      "sha256": "30f4dfa16d610746f12ac2d22bed6bf7efebce412362407963a396ded892a562"
+    },
+    "ResearchUsage": {
+      "rows": 388,
+      "sha256": "dbc76adc01ee6f75c972fe1985b6d179b89da33f9d55bedc706eab42fe8a50b8"
+    }
+  },
+  "all4HistoricalExecutionTreesUnchanged": true,
+  "failed387Unchanged": true,
+  "onlyAgentStepChanges": [
+    {
+      "id": "cmuttomgu00quhv3o99pmild2",
+      "sequence": 224,
+      "status": "interrupted",
+      "error": "Paused by user",
+      "completedAt": 1791137246910,
+      "updatedAt": 1791137246911,
+      "rowSha256": "f19f6022eb6dc4ee99a769e164ce751cb846bd02fe5a01cada6c6563f5e90e8e"
+    },
+    {
+      "id": "cmutwrfgo0039hve062lz6pau",
+      "sequence": 248,
+      "status": "interrupted",
+      "error": "Paused by user",
+      "completedAt": 1791137246910,
+      "updatedAt": 1791137246911,
+      "rowSha256": "57f53652580ff456d44f9db373e88a82a3b682e1f20509b35d18841f3ee29ff4"
+    },
+    {
+      "id": "cmutzxelb005vhv4wga3czc9d",
+      "sequence": 290,
+      "status": "interrupted",
+      "error": "Paused by user",
+      "completedAt": 1791137246910,
+      "updatedAt": 1791137246911,
+      "rowSha256": "f22c9d145480daea1c85769a6f164a88945f33ac990531d9ebdd5a8a73da14bb"
+    }
+  ],
+  "oldAgentStepWholeTableReconstructionSha256": "7fed0a0c66062c19712ab60f00f949fe7fd81ba37517d02cb3d6447c9846e296",
+  "method": "Undo only production pause fields status,error,completedAt,updatedAt in memory; each original row hash and complete original AgentStep table digest match. Never write reconstruction to database.",
+  "networkCalls": 0,
+  "databaseWrites": 0
+}
+

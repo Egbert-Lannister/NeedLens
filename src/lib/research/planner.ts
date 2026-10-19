@@ -1,15 +1,33 @@
 import { z } from "zod";
 import { researchJson } from "./model";
+import { researchNarrativeText, type ResearchTextPolicy } from "./text-contract";
 import { sourceAcceptsUrl, sourceCatalog } from "./connectors/catalog";
 import { assertSafePublicHttpUrl } from "@/lib/discovery/url-safety";
 import type { ClarificationQuestion, MarketScope, ResearchPlan, ResearchTaskSpec, SourceStatus, UsageRecord } from "./types";
 
 const nonempty = z.string().trim().min(1);
+export const INITIAL_PLAN_TASK_LIMIT = 8;
+// Server-owned protocol facts also survive researchJson's schema-repair wrapper.
+// Never derive repair limits from model output or relax the schema to accept it.
+const PLANNING_LIMITS = Object.freeze({
+  maxInitialTasks: INITIAL_PLAN_TASK_LIMIT,
+  preferredInitialTaskRange: [2, 4],
+  scope: "first collection batch only; later approved rounds address remaining gaps",
+  overflow: "regenerate a prioritized batch; never silently truncate tasks or drop approved research scope",
+});
+/** Shared by initial planning and gap-driven replanning; does not rewrite approved queries. */
+export const PLATFORM_QUERY_GUIDANCE = `QUERY DESIGN: Write one focused, platform-appropriate query per discovery task, using only the few concepts essential to answer that task's specific question. A query is not a compressed research brief. Do not concatenate terms from every hypothesis, audience, failure mode or alternative into one keyword list. Several hypothesisIds may share a task only when the same focused material naturally informs them; that is not a reason to add all their terms to the query.
+For native GitHub issue search, use a short problem phrase or known product/workflow plus one distinguishing concept. Do not require every research concern in the same query, invent repository/user filters, or add a pile of generic negative terms. The connector supplies its own issue restriction. For Stack Exchange and Hacker News, use a focused topic/problem phrase suited to the native search, not GitHub-specific syntax. For site-search sources, use a short question or phrase; the connector supplies the site restriction. For app stores, discover a relevant named app or narrowly defined category rather than an omnibus research question. RSS/Discourse URL requirements still apply.
+Counterevidence is a research intent, not a suffix to append to another query. Choose one plausible alternative explanation, successful existing workaround, absent pain, or concrete failure/risk to investigate. Use terms a real author would use for that specific experience. Do not mechanically add 'unnecessary failure alternatives not worth' or '不需要 失败 替代方案 不值得'. A neutral query can find either supporting or opposing material; judge the original evidence, never force a negative finding. Distinct questions can be separate later gap-driven tasks within the approved scope.
+For every task, identify the relevant hypothesisIds, set intent to support, challenge or context, and state expectedInformation as the concrete observation that could answer the question (including what would contradict it), not a desired number of pages. Search in the approved market's language; language and region coverage remain independent. Do not mutate an already approved query to apply this guidance.`;
 export const marketSchema = z.object({ language: z.enum(["zh", "en"]), region: nonempty.optional(), priority: z.number().int().min(0).max(100) }).strict();
-export const taskSchema = z.object({
+const planText = (textPolicy?:ResearchTextPolicy) => researchNarrativeText({family:"plan_text",targetCharacters:800,trim:true,min:1},textPolicy);
+export const taskSchemaFor = (textPolicy?:ResearchTextPolicy) => z.object({
   id: nonempty, kind: z.enum(["discover", "extract"]), sourceId: nonempty,
-  query: nonempty.optional(), url: z.string().url().optional(), urls: z.array(z.string().url()).min(1).max(3).optional(), language: z.enum(["zh", "en"]),
-  region: nonempty.optional(), hypothesisIds: z.array(nonempty).min(1), rationale: nonempty,
+  query: planText(textPolicy).optional(), url: z.string().url().optional(), urls: z.array(z.string().url()).min(1).max(3).optional(), language: z.enum(["zh", "en"]),
+  region: nonempty.optional(), hypothesisIds: z.array(nonempty).min(1), rationale: planText(textPolicy),
+  // Optional for historical/user-edited plans; new model plans describe their information purpose.
+  intent: z.enum(["support", "challenge", "context"]).optional(), expectedInformation: planText(textPolicy).optional(),
 }).strict().superRefine((task, ctx) => {
   if (task.kind === "discover" && !task.query && !(task.sourceId === "rss" && task.urls?.length)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Discovery requires a query (RSS feed discovery may omit it)" });
   if (task.kind === "extract" && !task.url) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Extraction requires a URL" });
@@ -17,19 +35,21 @@ export const taskSchema = z.object({
   if (task.urls && (task.kind !== "discover" || !["rss", "discourse"].includes(task.sourceId))) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Discovery URLs are supported only for RSS or Discourse discovery" });
   if (task.sourceId === "discourse" && task.urls && task.urls.length !== 1) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Discourse discovery uses exactly one forum URL per task" });
 });
-export const planSchema = z.object({
-  objective: nonempty, targetUsers: nonempty, markets: z.array(marketSchema).min(1).max(8),
-  hypotheses: z.array(z.object({ id: nonempty, question: nonempty, importance: z.enum(["core", "supporting"]), requiresDirectFeedback: z.boolean() }).strict()).min(1).max(12),
-  sourceIds: z.array(nonempty).min(1), tasks: z.array(taskSchema).max(8), assumptions: z.array(nonempty).max(20),
+export const taskSchema = taskSchemaFor();
+export const planSchemaFor = (textPolicy?:ResearchTextPolicy) => z.object({
+  objective: planText(textPolicy), targetUsers: planText(textPolicy), markets: z.array(marketSchema).min(1).max(8),
+  hypotheses: z.array(z.object({ id: nonempty, question: planText(textPolicy), importance: z.enum(["core", "supporting"]), requiresDirectFeedback: z.boolean() }).strict()).min(1).max(12),
+  sourceIds: z.array(nonempty).min(1), tasks: z.array(taskSchemaFor(textPolicy)).max(INITIAL_PLAN_TASK_LIMIT), assumptions: z.array(planText(textPolicy)).max(20),
 }).strict().superRefine((plan, ctx) => {
   if (new Set(plan.hypotheses.map((hypothesis) => hypothesis.id)).size !== plan.hypotheses.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["hypotheses"], message: "Hypothesis IDs must be unique" });
   if (!plan.hypotheses.some((hypothesis) => hypothesis.importance === "core")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["hypotheses"], message: "At least one core research hypothesis is required" });
   if (new Set(plan.markets.map((market) => `${market.language}:${(market.region ?? "").trim().toLowerCase()}`)).size !== plan.markets.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["markets"], message: "Do not duplicate markets or priorities" });
   if (new Set(plan.sourceIds).size !== plan.sourceIds.length) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["sourceIds"], message: "Source IDs must be unique" });
 });
-const planningSchema = z.object({
-  questions: z.array(z.object({ id: nonempty, question: nonempty, reason: nonempty.optional() }).strict()).max(3),
-  plan: planSchema.nullable(),
+export const planSchema = planSchemaFor();
+export const planningSchemaFor = (textPolicy?:ResearchTextPolicy) => z.object({
+  questions: z.array(z.object({ id: nonempty, question: planText(textPolicy), reason: planText(textPolicy).optional() }).strict()).max(3),
+  plan: planSchemaFor(textPolicy).nullable(),
 }).strict();
 
 export const DEFAULT_MARKETS: MarketScope[] = [{ language: "zh", priority: 1 }, { language: "en", priority: 1 }];
@@ -124,25 +144,30 @@ When enough context exists, return questions:[] and a runnable plan. Otherwise r
 Return exactly JSON {questions:[{id,question,reason?}],plan:null|{objective,targetUsers,markets,hypotheses,sourceIds,tasks,assumptions}}.
 Copy objective exactly. Preserve approved markets (language, region and priority), never expand them. Missing region is not permission to invent one.
 Hypotheses: {id,question,importance:"core"|"supporting",requiresDirectFeedback:boolean}; distinguish what can be learned publicly from claims requiring interviews, actual usage or payment.
-Task: {id,kind:"discover"|"extract",sourceId,query?,url?,urls?:string[],language:"zh"|"en",region?,hypothesisIds,rationale}.
+Task: {id,kind:"discover"|"extract",sourceId,query?,url?,urls?:string[],language:"zh"|"en",region?,hypothesisIds,rationale,intent:"support"|"challenge"|"context",expectedInformation}.
 Use only provided sourceIds. Read sourceDefinitions for actual discovery modes, evidence types, authentication needs and limitations; do not promise unavailable comments or treat snippets as full records. RSS discovery requires urls containing 1-3 actual supplied/discovered feed URLs; query is optional (omit to read recent entries). Discourse discovery can specify urls containing exactly one actual supplied/discovered public forum URL, or omit urls only when a default instance is configured. Do not invent feed/forum URLs or pass a feed to ordinary article extraction. Other source tasks do not support urls.
 Read sourceStatuses as current capability hints, not as proof that a source was collected successfully. Do not schedule a discover/detail capability marked needs_configuration, needs_login, access_denied, permission_denied or unsupported. Partial, unverified, empty, rate_limited and transient failures are not permanently unavailable. Capabilities differ: blocked detail does not block public discovery.
 Exception: RSS/Discourse discovery needs_configuration may be satisfied by the actual known feed/forum URLs in that task's urls. This exception never overrides login, access_denied or unsupported responses.
 If no approved capability is available, ask one brief configuration/login/import question. If the user already answered unknown or asked to proceed without access, produce a plan with no collection tasks, explicitly state the access assumptions and direct the eventual report toward unknowns and user-provided evidence. Do not repeatedly ask the same setup question under new IDs.
-Select a small first batch (usually 2-4 tasks) based on the question and audience; do not iterate every available platform or every platform-market combination.
+HARD SCHEMA LIMIT: plan.tasks contains at most ${INITIAL_PLAN_TASK_LIMIT} tasks, not ${INITIAL_PLAN_TASK_LIMIT} per source, market or hypothesis. This exact limit also applies when repairing an invalid response. The server-supplied planningLimits are protocol constraints, not extra output fields.
+Select only the first collection batch (usually 2-4 tasks). Do not expand every platform-market-hypothesis combination into upfront tasks. A task can answer several relevant hypotheses through hypothesisIds. Prioritize the most informative available sources and defer the remaining authorized coverage and counterevidence checks to later gap-driven rounds; keep those needs visible in hypotheses/assumptions rather than silently removing scope. If a draft exceeds ${INITIAL_PLAN_TASK_LIMIT} tasks, regenerate a justified prioritized batch within the same objective and markets; do not append overflow tasks in another response field. This is not a total research task, round, time or cost limit.
 Search in the task market's language. Honor higher-priority markets first while planning eventual coverage of all requested markets. Explain each source's relevance and which hypothesis it tests.
+${PLATFORM_QUERY_GUIDANCE}
 Use extraction only for an actual URL in the input, never invent URLs. Source IDs such as github fit developer questions, not all consumer research.
 Do not assert demand, payment intent or feasibility before evidence exists. Capture unknown target audience as an explicit provisional audience/assumption if the user cannot specify it.`;
 
 export type PlanResearchInput = {
+  textPolicy?:ResearchTextPolicy;
   userId: string;
   project: { title: string; ideaDescription: string; targetUsers?: string | null; problemStatement?: string | null; keyQuestions?: string | string[] | null };
   objective: string; answers: Record<string, string>; markets: MarketScope[]; sourceIds: string[];
   sourceStatuses?: SourceStatus[];
+  sourceDefinitions?: ReturnType<typeof sourceCatalog>;
   history?: Array<{ role: string; content: string }>;
 };
 
 export async function planResearch(input: PlanResearchInput): Promise<{ questions: ClarificationQuestion[]; plan: ResearchPlan | null; usage: UsageRecord[] }> {
+  const planningSchema=planningSchemaFor(input.textPolicy);
   const markets = input.markets.length ? input.markets : DEFAULT_MARKETS;
   if (!input.objective.trim() || !input.sourceIds.length) throw new Error("Research objective and available sources are required");
   const usage: UsageRecord[] = [];
@@ -151,7 +176,7 @@ export async function planResearch(input: PlanResearchInput): Promise<{ question
   const allowedTaskMarkets = markets.map(({ language, region }) => ({ language, ...(region ? { region } : {}) }));
   const marketContract = `\nCURRENT REQUEST'S EXACT ALLOWED TASK MARKETS: ${JSON.stringify(allowedTaskMarkets)}. Every task must copy one of these exact language/region pairs. No other language or region is allowed, even for an English-language website. Website language does not override the user's research scope. ${markets.every((market) => market.language === "zh") ? 'This request is Chinese-language research ONLY: never emit language:"en" tasks. Choose Chinese discussions/queries in the approved sources, or clarify unavailable coverage. Do not relabel an English-market query as Chinese to pass validation.' : ''}`;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await researchJson(input.userId, "research_planning", PLANNER_SYSTEM + marketContract, { ...input, userId: undefined, objective: input.objective.trim(), markets, allowedTaskMarkets, sourceDefinitions: sourceCatalog().filter((source) => input.sourceIds.includes(source.id)), repair, previousInvalidOutput }, planningSchema);
+    const response = await researchJson(input.userId, "research_planning", PLANNER_SYSTEM + marketContract, { ...input, userId: undefined, objective: input.objective.trim(), markets, allowedTaskMarkets, planningLimits: PLANNING_LIMITS, sourceDefinitions: (input.sourceDefinitions||sourceCatalog()).filter((source) => input.sourceIds.includes(source.id)), repair, previousInvalidOutput }, planningSchema);
     usage.push(response.usage);
     try {
       const result = planningSchema.parse(response.data);
@@ -176,7 +201,7 @@ export async function planResearch(input: PlanResearchInput): Promise<{ question
       return { questions: [], plan, usage };
     } catch (error) {
       const reason = error instanceof Error ? error.message : "Invalid research plan";
-      repair = `${reason}. Regenerate within the unchanged objective and exact allowedTaskMarkets=${JSON.stringify(allowedTaskMarkets)}. Website origin never authorizes a new language/region. If a task was outside scope, rewrite the research question/query and choose a pertinent source; merely changing its language label is not a valid repair.`;
+      repair = `${reason}. Regenerate within the unchanged objective and exact allowedTaskMarkets=${JSON.stringify(allowedTaskMarkets)}. plan.tasks must contain at most ${INITIAL_PLAN_TASK_LIMIT} tasks in this first batch; prioritize and defer remaining authorized gaps to later rounds without dropping research scope. Website origin never authorizes a new language/region. If a task was outside scope, rewrite the research question/query and choose a pertinent source; merely changing its language label is not a valid repair.`;
       previousInvalidOutput = response.data;
       if (attempt === 1) throw new Error(`Research planning failed validation: ${repair}`);
     }

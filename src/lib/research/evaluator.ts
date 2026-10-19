@@ -1,26 +1,54 @@
 import { z } from "zod";
+import { createHash } from "node:crypto";
 import { researchJson } from "./model";
 import { sourceCatalog } from "./connectors/catalog";
 import { buildEvidenceContext } from "./evidence-context";
+import { productDescriptionGroup } from "./evidence";
+import { isDiscoveryOnlyEvidence } from "./source-material-profile";
+import { quoteFidelityCheckSchema, fidelityVerdict, validFidelityFields } from "./v3/quote-fidelity-policy";
+import { quoteFidelityFailureSchema } from "./v3/quote-fidelity-failure";
+import { semanticReviewFailureSummarySchema } from "./v3/semantic-review-failure";
+import { boundRoleCitations } from "./v3/bound-citations";
 import { taskSchema, validateExtractionUrls, validateResearchTasks, validateTaskReadiness } from "./planner";
 import type { EvidenceRecord, ResearchEvaluation, ResearchPlan, ResearchTaskSpec, SourceStatus, UsageRecord } from "./types";
 
 const nonempty = z.string().trim().min(1);
+// Original quotations are identity-bearing bytes. Validate nonblank content
+// without transforming whitespace used by fidelity hashes and exact matching.
+export const exactOriginalQuoteSchema = z.string().min(1).refine(value => Boolean(value.trim()), "An original quote must contain non-whitespace text");
+const exactQuote = exactOriginalQuoteSchema;
+const originalCitationSchema = z.object({ evidenceId: nonempty, quote: exactQuote }).strict();
+const semanticReviewSummarySchema = z.object({
+  reviewer: z.literal("ai"), protocolVersion: z.literal(1),
+  totalCitationUnits: z.number().int().nonnegative(), reviewedCitationUnits: z.number().int().nonnegative(), pendingCitationUnits: z.number().int().nonnegative(),
+  limitations: z.array(nonempty),
+  quoteFidelity: z.object({policyRevision: nonempty, total:z.number().int().nonnegative(),pending:z.number().int().nonnegative(),passed:z.number().int().nonnegative(),rejected:z.number().int().nonnegative(),uncertain:z.number().int().nonnegative(),technicalFailed:z.number().int().nonnegative().optional()}).strict().optional(),
+  semanticReviewFailures: semanticReviewFailureSummarySchema.optional(),
+  audits: z.array(z.object({
+    hypothesisId: nonempty, evidenceId: nonempty, quote: exactQuote, originalStatement: nonempty, groundedStatement: nonempty.optional(),
+    audienceFit: z.enum(["match", "mismatch", "uncertain", "not_required"]), grounding: z.enum(["explicit", "qualified", "unsupported"]),
+    role: z.enum(["support", "oppose", "context", "irrelevant"]), reason: nonempty, limitations: z.array(nonempty), model: nonempty, reviewedAt: z.string().datetime(),
+    textPolicy: z.literal("bounded-narrative-v1").optional(),
+    quoteFidelity: quoteFidelityCheckSchema.optional(),
+    quoteFidelityFailure: quoteFidelityFailureSchema.optional(),
+  }).strict()),
+}).strict();
 export const evaluationSchema = z.object({
   hypotheses: z.array(z.object({
     hypothesisId: nonempty, status: z.enum(["supported", "refuted", "conflicted", "insufficient"]),
     supportingEvidenceIds: z.array(nonempty), opposingEvidenceIds: z.array(nonempty), rationale: nonempty, gaps: z.array(nonempty),
-    citations: z.array(z.object({ evidenceId: nonempty, quote: nonempty }).strict()).default([]),
+    citations: z.array(originalCitationSchema).default([]), contextCitations: z.array(originalCitationSchema).optional(),
   }).strict()),
   sufficiency: z.enum(["sufficient", "partial", "insufficient"]), opportunity: z.enum(["promising", "uncertain", "unpromising"]), summary: nonempty,
   marketFindings: z.array(z.object({ language: z.enum(["zh", "en"]), summary: nonempty, evidenceIds: z.array(nonempty) }).strict()),
   conflicts: z.array(nonempty), unknowns: z.array(nonempty), nextActions: z.array(nonempty),
   needsUserEvidence: z.boolean(), suggestedTasks: z.array(taskSchema).max(6),
+  semanticReviewSummary: semanticReviewSummarySchema.optional(),
 }).strict();
 const responseSchema = z.object({ evaluation: evaluationSchema, paymentEvidenceIds: z.array(nonempty).default([]) }).strict();
 const DIRECT_KINDS = new Set(["user_statement", "survey", "review", "discussion"]);
 function clean(value: string) { return value.normalize("NFKC").replace(/\s+/g, " ").trim(); }
-function direct(evidence: EvidenceRecord) { return (DIRECT_KINDS.has(evidence.kind) || (evidence.kind === "manual" && evidence.metadata?.directFeedbackVerified === true)) && evidence.completeness !== "snippet"; }
+function direct(evidence: EvidenceRecord) { return !isDiscoveryOnlyEvidence(evidence) && (DIRECT_KINDS.has(evidence.kind) || (evidence.kind === "manual" && evidence.metadata?.directFeedbackVerified === true)) && evidence.completeness !== "snippet"; }
 function add(items: string[], value: string) { if (!items.includes(value)) items.push(value); }
 
 /** Count upstream groups, joining identical content even when cross-posted under different URLs/platforms. */
@@ -30,7 +58,7 @@ export function independentEvidenceCount(evidence: EvidenceRecord[]): number {
   const upstream = new Map<string, number>();
   const content = new Map<string, number>();
   evidence.forEach((item, index) => {
-    for (const [key, map] of [[item.independentKey || "unknown-upstream", upstream], [item.contentHash, content]] as const) {
+    for (const [key, map] of [[productDescriptionGroup(item) || item.independentKey || "unknown-upstream", upstream], [item.contentHash, content]] as const) {
       if (!key) continue;
       const previous = map.get(key);
       if (previous !== undefined) parent[root(index)] = root(previous);
@@ -45,11 +73,12 @@ export function validateEvaluationReferences(evaluation: ResearchEvaluation, pla
   const byId = new Map(evidence.map((item) => [item.id, item]));
   if (byId.size !== evidence.length) throw new Error("Duplicate evidence IDs");
   const hypotheses = new Set(plan.hypotheses.map((hypothesis) => hypothesis.id));
+  const boundCitations = boundRoleCitations(evaluation,plan,evidence);
   if (evaluation.hypotheses.length !== hypotheses.size || new Set(evaluation.hypotheses.map((item) => item.hypothesisId)).size !== hypotheses.size) throw new Error("Evaluation must cover each approved hypothesis exactly once");
   for (const finding of evaluation.hypotheses) {
     if (!hypotheses.has(finding.hypothesisId)) throw new Error("Evaluation references an unknown hypothesis");
     const referenced = new Set([...finding.supportingEvidenceIds, ...finding.opposingEvidenceIds]);
-    if (finding.supportingEvidenceIds.some((id) => finding.opposingEvidenceIds.includes(id))) throw new Error("The same evidence cannot both support and oppose one hypothesis");
+    if (!boundCitations && finding.supportingEvidenceIds.some((id) => finding.opposingEvidenceIds.includes(id))) throw new Error("The same evidence cannot both support and oppose one hypothesis");
     for (const id of referenced) {
       const record = byId.get(id);
       if (!record) throw new Error(`Unknown evidence reference: ${id}`);
@@ -61,6 +90,63 @@ export function validateEvaluationReferences(evaluation: ResearchEvaluation, pla
       if (!record || !referenced.has(citation.evidenceId)) throw new Error("Citation must refer to evidence used by this hypothesis");
       if (!citation.quote.trim() || !record.text.includes(citation.quote)) throw new Error(`Citation does not occur in original evidence: ${citation.evidenceId}`);
     }
+    if (finding.contextCitations !== undefined && !z.array(originalCitationSchema).safeParse(finding.contextCitations).success) throw new Error("Invalid background citation contract");
+    for (const citation of finding.contextCitations ?? []) {
+      const record = byId.get(citation.evidenceId);
+      if (!record) throw new Error(`Unknown background evidence reference: ${citation.evidenceId}`);
+      if (!record.hypothesisIds.includes(finding.hypothesisId)) throw new Error(`Background evidence ${citation.evidenceId} is not linked to hypothesis ${finding.hypothesisId}`);
+      if (!record.text.includes(citation.quote)) throw new Error(`Background citation does not occur in original evidence: ${citation.evidenceId}`);
+    }
+  }
+  if (evaluation.semanticReviewSummary !== undefined) {
+    const parsed = semanticReviewSummarySchema.safeParse(evaluation.semanticReviewSummary);
+    if (!parsed.success) throw new Error("Invalid AI semantic-review audit contract");
+    const summary = parsed.data;
+    if (summary.totalCitationUnits !== summary.reviewedCitationUnits + summary.pendingCitationUnits || summary.audits.length !== summary.reviewedCitationUnits) throw new Error("AI semantic-review audit counts are inconsistent");
+    const fidelity=summary.quoteFidelity;
+    if(fidelity&&(fidelity.total!==summary.totalCitationUnits||fidelity.total!==fidelity.pending+fidelity.passed+fidelity.rejected+fidelity.uncertain+(fidelity.technicalFailed||0)||(fidelity.technicalFailed||0)!==summary.audits.filter(a=>a.quoteFidelityFailure).length||(["passed","rejected","uncertain"] as const).some(v=>fidelity[v]!==summary.audits.filter(a=>a.quoteFidelity?.verdict===v).length)))throw new Error("Quote-fidelity audit counts are inconsistent");
+    for (const audit of evaluation.semanticReviewSummary.audits) {
+      const record = byId.get(audit.evidenceId);
+      if (!hypotheses.has(audit.hypothesisId) || !record || !record.hypothesisIds.includes(audit.hypothesisId)) throw new Error("AI semantic-review audit references unknown or mismatched original evidence/hypothesis");
+      if (!record.text.includes(audit.quote)) throw new Error("AI semantic-review audit quotation does not occur in original evidence");
+      if(audit.quoteFidelity){
+        if(!fidelity||audit.quoteFidelity.policyRevision!==fidelity.policyRevision||audit.quoteFidelity.verdict!==fidelityVerdict(audit.quoteFidelity.fields,audit.quoteFidelity.candidateRelation,audit.role)||!validFidelityFields({...audit,citationIndex:audit.quoteFidelity.citationIndex},audit.quote,audit.quoteFidelity.fields))throw new Error("Invalid quote-fidelity field/anchor audit contract");
+      }
+      if(audit.quoteFidelityFailure){
+        if(!fidelity||audit.quoteFidelity||audit.quoteFidelityFailure.policyRevision!==fidelity.policyRevision)throw new Error("Technical failure cannot also be a semantic quote verdict");
+        const finding=evaluation.hypotheses.find(h=>h.hypothesisId===audit.hypothesisId)!;
+        if(finding.status!=="insufficient"||evaluation.sufficiency==="sufficient"||evaluation.opportunity!=="uncertain")throw new Error("Technical quote-check failure scope must remain explicitly unresolved");
+        // A separate successful interpretation of the same exact quote may
+        // retain its own permission; the failed interpretation grants none.
+        for(const [role,citations] of [["context",boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="context")||finding.contextCitations||[]],["support",boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="support")||(finding.citations||[]).filter(c=>finding.supportingEvidenceIds.includes(c.evidenceId))],["oppose",boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="oppose")||(finding.citations||[]).filter(c=>finding.opposingEvidenceIds.includes(c.evidenceId))]] as const){
+          if(citations.some(c=>c.evidenceId===audit.evidenceId&&c.quote===audit.quote)&&!summary.audits.some(a=>a.hypothesisId===audit.hypothesisId&&a.evidenceId===audit.evidenceId&&a.quote===audit.quote&&a.quoteFidelity?.verdict==="passed"&&a.quoteFidelity.effectiveRole===role))throw new Error("A technically failed quote interpretation cannot become evidence or background");
+        }
+      }
+    }
+    const failedChecks = summary.semanticReviewFailures;
+    if (failedChecks) {
+      const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+      if (failedChecks.failedCitationUnits > summary.pendingCitationUnits ||
+          new Set(failedChecks.audits.map(a => `${a.runId}:${a.revision}`)).size > 1 ||
+          new Set(failedChecks.audits.map(a => `${a.claimId}:${a.citationIndex}`)).size !== failedChecks.audits.length)
+        throw Error("Failed semantic-review check accounting is inconsistent");
+      for (const failure of failedChecks.audits) {
+        const record = byId.get(failure.evidenceId), finding = evaluation.hypotheses.find(h => h.hypothesisId === failure.hypothesisId);
+        if (!record || !finding || !record.hypothesisIds.includes(failure.hypothesisId) || !record.text.includes(failure.quote) || hash(failure.quote) !== failure.exactQuoteHash)
+          throw Error("Failed semantic-review check does not match its exact original");
+        const { policyRevision, runId, revision, claimId, citationIndex, evidenceId, hypothesisId, semanticFingerprint, exactQuoteHash } = failure;
+        if (failure.fingerprint !== hash({ policyRevision, runId, revision, claimId, citationIndex, evidenceId, hypothesisId, semanticFingerprint, exactQuoteHash }) ||
+            failure.batchUnitFingerprints[Number(failure.unitRef.slice(1))] !== failure.fingerprint || new Set(failure.batchUnitFingerprints).size !== failure.batchUnitFingerprints.length ||
+            failure.batchFingerprint !== hash({ policyRevision, runId, revision, requestPayloadSha256: failure.requestPayloadSha256, batchUnitFingerprints: failure.batchUnitFingerprints }))
+          throw Error("Failed semantic-review check binding changed");
+        if (finding.status !== "insufficient" || evaluation.sufficiency === "sufficient" || evaluation.opportunity !== "uncertain")
+          throw Error("Failed semantic-review check scope must remain explicitly unresolved");
+        for (const [role, citations] of [["context", boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="context")||finding.contextCitations || []], ["support", boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="support")||(finding.citations || []).filter(c => finding.supportingEvidenceIds.includes(c.evidenceId))], ["oppose", boundCitations?.filter(c=>c.hypothesisId===finding.hypothesisId&&c.role==="oppose")||(finding.citations || []).filter(c => finding.opposingEvidenceIds.includes(c.evidenceId))]] as const) {
+          if (citations.some(c => c.evidenceId === failure.evidenceId && c.quote === failure.quote) && !summary.audits.some(a => a.hypothesisId === failure.hypothesisId && a.evidenceId === failure.evidenceId && a.quote === failure.quote && a.quoteFidelity?.verdict === "passed" && a.quoteFidelity.effectiveRole === role))
+            throw Error("A failed semantic interpretation cannot become evidence or background");
+        }
+      }
+    }
   }
   for (const finding of evaluation.marketFindings) {
     if (!plan.markets.some((market) => market.language === finding.language)) throw new Error("Evaluation expanded the approved market scope");
@@ -68,7 +154,7 @@ export function validateEvaluationReferences(evaluation: ResearchEvaluation, pla
       const record = byId.get(id);
       if (!record) throw new Error(`Unknown market evidence reference: ${id}`);
       if (record.language !== finding.language) throw new Error(`Market evidence language mismatch: ${id}`);
-      if (!evaluation.hypotheses.some((hypothesis) => hypothesis.citations?.some((citation) => citation.evidenceId === id))) throw new Error(`Market evidence ${id} needs an original-text citation in the hypothesis evaluation`);
+      if (!evaluation.hypotheses.some((hypothesis) => [...(hypothesis.citations || []), ...(hypothesis.contextCitations || [])].some((citation) => citation.evidenceId === id))) throw new Error(`Market evidence ${id} needs an original-text citation in the hypothesis evaluation`);
     }
   }
   validateResearchTasks(evaluation.suggestedTasks, plan);
@@ -107,17 +193,17 @@ export function enforceEvidenceGuardrails(evaluation: ResearchEvaluation, plan: 
     result.opportunity = "uncertain";
     add(result.unknowns, "Absence of evidence is not evidence that the opportunity should be rejected.");
   }
+  const citedIds = new Set(result.hypotheses.flatMap((finding) => (finding.citations ?? []).map((citation) => citation.evidenceId)));
   for (const market of plan.markets) {
     const hasEvidence = result.marketFindings.some((finding) => finding.language === market.language && finding.evidenceIds.some((id) => {
       const record = byId.get(id)!;
-      return record.text.trim() && record.metadata?.languageVerified !== false && (!market.region || (record.metadata?.marketVerified !== false && clean(record.market ?? "").toLowerCase() === clean(market.region).toLowerCase()));
+      return citedIds.has(id) && record.text.trim() && record.metadata?.languageVerified !== false && (!market.region || (record.metadata?.marketVerified !== false && clean(record.market ?? "").toLowerCase() === clean(market.region).toLowerCase()));
     }));
     if (!hasEvidence) {
       add(result.unknowns, `Market coverage is incomplete: ${market.language}${market.region ? ` / ${market.region}` : ""}. Do not transfer conclusions from another market.`);
       if (result.sufficiency === "sufficient") result.sufficiency = usable.length ? "partial" : "insufficient";
     }
   }
-  const citedIds = new Set(result.hypotheses.flatMap((finding) => (finding.citations ?? []).map((citation) => citation.evidenceId)));
   for (const id of paymentEvidenceIds ?? []) if (!byId.has(id) || !citedIds.has(id)) throw new Error(`Payment claim lacks cited evidence: ${id}`);
   if (paymentEvidenceIds !== null && !paymentEvidenceIds.some((id) => direct(byId.get(id)!))) add(result.unknowns, "Willingness to pay / actual payment remains unknown; public interest, prices and competitor existence are not payment proof.");
   else if (paymentEvidenceIds !== null) add(result.unknowns, "Actual willingness to pay and conversion remain unverified. Cited payment-related statements, including public posts and user-provided self-reports, are signals rather than independently verified purchases or proof that the wider target audience will pay; confirming direct feedback does not verify payment. Confirm through first-hand behavioral validation.");

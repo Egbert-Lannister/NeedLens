@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { timingSafeEqual } from "node:crypto";
 import { getProjectForUser } from "@/lib/project-access";
 import { advanceValidationRun } from "@/lib/agent/orchestrator";
 import {
@@ -131,8 +132,9 @@ export function assertCronAuthorized(req: Request) {
   const bearer = header.toLowerCase().startsWith("bearer ")
     ? header.slice(7).trim()
     : header;
-  const query = new URL(req.url).searchParams.get("secret")?.trim() || "";
-  if (bearer !== secret && query !== secret) {
+  // URL credentials leak through browser history, access logs and referrers.
+  const provided = Buffer.from(bearer), expected = Buffer.from(secret);
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
     return { ok: false as const, status: 401, error: "Unauthorized cron call" };
   }
   return { ok: true as const };

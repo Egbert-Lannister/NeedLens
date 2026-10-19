@@ -48,6 +48,7 @@ describe("zhihu-openapi searchZhihuOpenApi", () => {
     >;
     expect(headers.Authorization).toBe("Bearer test-secret");
     expect(headers["X-Request-Timestamp"]).toMatch(/^\d+$/);
+    expect(fetchMock.mock.calls[0]?.[1]?.redirect).toBe("error");
   });
 
   it("surfaces business Code errors", async () => {
@@ -63,5 +64,14 @@ describe("zhihu-openapi searchZhihuOpenApi", () => {
     );
     const { searchZhihuOpenApi } = await import("./zhihu-openapi");
     await expect(searchZhihuOpenApi("RAG")).rejects.toThrow(/30002/);
+  });
+
+  it("honors an already cancelled caller without accepting a redirect with credentials", async () => {
+    process.env.ZHIHU_ACCESS_SECRET = "test-secret";
+    const cancelled = new AbortController(); cancelled.abort();
+    const mock = vi.fn(async (_url: unknown, init: RequestInit) => { expect(init.redirect).toBe("error"); init.signal!.throwIfAborted(); return new Response("{}"); });
+    vi.stubGlobal("fetch", mock);
+    const { searchZhihuOpenApi } = await import("./zhihu-openapi");
+    await expect(searchZhihuOpenApi("收藏", 1, { signal: cancelled.signal })).rejects.toThrow();
   });
 });

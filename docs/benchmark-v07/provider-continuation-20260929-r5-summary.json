@@ -1,0 +1,367 @@
+{
+  "batch": "provider-continuation-20260929-r5",
+  "kind": "provider_changed_continuation",
+  "generatedAt": "2026-09-29T16:26:08.033Z",
+  "terminal": true,
+  "fairSameConfigurationComparison": false,
+  "runtime": {
+    "sourceSha256": "52fed00035b4e18849eb96fc1088f7a6583343cb230ed64bd252886578ee718d",
+    "unchanged": true
+  },
+  "gateway": {
+    "endpoint": "https://sytokens.cn/v1",
+    "gatewayDeclaredModel": "deepseek-v4-1-flash",
+    "adapter": "openai_compatible",
+    "adapterModelLabel": "openai/deepseek-v4-1-flash",
+    "underlyingModelIdentity": "gateway_declaration_not_independently_verified",
+    "selectionAuthority": "assistant_default_with_user_provider_authorization",
+    "userSelectedModel": false
+  },
+  "timings": {
+    "executionStartedAt": "2026-09-29T16:08:25.224Z",
+    "finalChildResultsSavedAt": "2026-09-29T16:24:33.524Z",
+    "note": "Arm elapsed sums are not wall-clock time; artifact timestamp is not process exit proof"
+  },
+  "parentExitZeroIsNotAcceptance": true,
+  "arms": [
+    {
+      "caseId": "sparse",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childExitCode": 1,
+      "accepted": false,
+      "acceptanceStatus": "requires_independent_semantic_review_and_user_acceptance",
+      "stage": "evaluating",
+      "round": 1,
+      "originalFailure": "model_http_402",
+      "historicalModel": "deepseek/deepseek-chat",
+      "continuedAdapterModel": "openai/deepseek-v4-1-flash",
+      "gatewayDeclaredModel": "deepseek-v4-1-flash",
+      "evidenceRecords": 114,
+      "claims": 129,
+      "processedBodyChunks": 42,
+      "retainedSemanticUnitsAtStart": 226,
+      "savedSemanticUnits": 299,
+      "tasks": {
+        "failed": 34,
+        "completed": 44
+      },
+      "elapsedMs": 487933,
+      "newUsage": {
+        "calls": 24,
+        "modelCalls": 24,
+        "toolCalls": 0,
+        "inputTokens": 283691,
+        "outputTokens": 79010,
+        "totalTokens": 362701,
+        "successCalls": 19,
+        "failedCalls": 5,
+        "unknownCostCalls": 24,
+        "estimatedCostUsd": null
+      },
+      "historicalUsage": {
+        "calls": 169,
+        "modelCalls": 87,
+        "toolCalls": 82,
+        "inputTokens": 439811,
+        "outputTokens": 52635,
+        "totalTokens": 492446,
+        "successCalls": 130,
+        "failedCalls": 39,
+        "unknownCostCalls": 169,
+        "estimatedCostUsd": null
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "httpResponses": {
+        "200": 24
+      },
+      "localTransportFailures": 0,
+      "blindId": "4031f23ffad1",
+      "sufficiency": null,
+      "opportunity": null,
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-continuation-20260929-r5/sparse-engine3/blind-4031f23ffad1.json",
+      "sourceDatabaseSha256": "d4be7e5132ddc5cadc1a635a5b1cfad1534a32a59a223e1732b260b55aa91315",
+      "originalUnchanged": true
+    },
+    {
+      "caseId": "consumer",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childExitCode": 1,
+      "accepted": false,
+      "acceptanceStatus": "requires_independent_semantic_review_and_user_acceptance",
+      "stage": "evaluating",
+      "round": 1,
+      "originalFailure": "model_protocol_citation_hypothesis",
+      "historicalModel": "deepseek/deepseek-chat",
+      "continuedAdapterModel": "openai/deepseek-v4-1-flash",
+      "gatewayDeclaredModel": "deepseek-v4-1-flash",
+      "evidenceRecords": 60,
+      "claims": 51,
+      "processedBodyChunks": 16,
+      "retainedSemanticUnitsAtStart": 53,
+      "savedSemanticUnits": 53,
+      "tasks": {
+        "failed": 29,
+        "completed": 21
+      },
+      "elapsedMs": 204006,
+      "newUsage": {
+        "calls": 2,
+        "modelCalls": 2,
+        "toolCalls": 0,
+        "inputTokens": 94096,
+        "outputTokens": 35625,
+        "totalTokens": 129721,
+        "successCalls": 0,
+        "failedCalls": 2,
+        "unknownCostCalls": 2,
+        "estimatedCostUsd": null
+      },
+      "historicalUsage": {
+        "calls": 105,
+        "modelCalls": 49,
+        "toolCalls": 56,
+        "inputTokens": 240404,
+        "outputTokens": 24120,
+        "totalTokens": 264524,
+        "successCalls": 69,
+        "failedCalls": 36,
+        "unknownCostCalls": 105,
+        "estimatedCostUsd": null
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "httpResponses": {
+        "200": 2
+      },
+      "localTransportFailures": 0,
+      "blindId": "129f8afc5eeb",
+      "sufficiency": null,
+      "opportunity": null,
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-continuation-20260929-r5/consumer-engine3/blind-129f8afc5eeb.json",
+      "sourceDatabaseSha256": "9139b3c36a699af0a0c94daed61a53c40af685e3313e9aef28daa8bd1612c3b9",
+      "originalUnchanged": true
+    },
+    {
+      "caseId": "specific",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childExitCode": 1,
+      "accepted": false,
+      "acceptanceStatus": "requires_independent_semantic_review_and_user_acceptance",
+      "stage": "evaluating",
+      "round": 1,
+      "originalFailure": "model_protocol_gap_reference",
+      "historicalModel": "deepseek/deepseek-chat",
+      "continuedAdapterModel": "openai/deepseek-v4-1-flash",
+      "gatewayDeclaredModel": "deepseek-v4-1-flash",
+      "evidenceRecords": 54,
+      "claims": 52,
+      "processedBodyChunks": 22,
+      "retainedSemanticUnitsAtStart": 63,
+      "savedSemanticUnits": 63,
+      "tasks": {
+        "completed": 31
+      },
+      "elapsedMs": 121926,
+      "newUsage": {
+        "calls": 1,
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "successCalls": 0,
+        "failedCalls": 1,
+        "unknownCostCalls": 1,
+        "estimatedCostUsd": null
+      },
+      "historicalUsage": {
+        "calls": 78,
+        "modelCalls": 46,
+        "toolCalls": 32,
+        "inputTokens": 232232,
+        "outputTokens": 25628,
+        "totalTokens": 257860,
+        "successCalls": 75,
+        "failedCalls": 3,
+        "unknownCostCalls": 78,
+        "estimatedCostUsd": null
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "httpResponses": {},
+      "localTransportFailures": 1,
+      "blindId": "ce337798aabe",
+      "sufficiency": null,
+      "opportunity": null,
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-continuation-20260929-r5/specific-engine3/blind-ce337798aabe.json",
+      "sourceDatabaseSha256": "6a655242caef0ea4f94f0b210e272ed8ded5bca0d8534d7f3efa3987955ce870",
+      "originalUnchanged": true
+    },
+    {
+      "caseId": "developer",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childExitCode": 1,
+      "accepted": false,
+      "acceptanceStatus": "requires_independent_semantic_review_and_user_acceptance",
+      "stage": "analyzing",
+      "round": 1,
+      "originalFailure": "model_http_402",
+      "historicalModel": "deepseek/deepseek-chat",
+      "continuedAdapterModel": "openai/deepseek-v4-1-flash",
+      "gatewayDeclaredModel": "deepseek-v4-1-flash",
+      "evidenceRecords": 189,
+      "claims": 487,
+      "processedBodyChunks": 272,
+      "retainedSemanticUnitsAtStart": 0,
+      "savedSemanticUnits": 0,
+      "tasks": {
+        "completed": 98,
+        "failed": 1
+      },
+      "elapsedMs": 148975,
+      "newUsage": {
+        "calls": 3,
+        "modelCalls": 3,
+        "toolCalls": 0,
+        "inputTokens": 129847,
+        "outputTokens": 25065,
+        "totalTokens": 154912,
+        "successCalls": 1,
+        "failedCalls": 2,
+        "unknownCostCalls": 3,
+        "estimatedCostUsd": null
+      },
+      "historicalUsage": {
+        "calls": 252,
+        "modelCalls": 147,
+        "toolCalls": 105,
+        "inputTokens": 3035634,
+        "outputTokens": 95068,
+        "totalTokens": 3130702,
+        "successCalls": 234,
+        "failedCalls": 18,
+        "unknownCostCalls": 252,
+        "estimatedCostUsd": null
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "httpResponses": {
+        "200": 3
+      },
+      "localTransportFailures": 0,
+      "blindId": "55c6a306b220",
+      "sufficiency": null,
+      "opportunity": null,
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-continuation-20260929-r5/developer-engine3/blind-55c6a306b220.json",
+      "sourceDatabaseSha256": "8d6a0f3986ac1c0f56611fd17031f49a4f7f95653cd97c1a1dfbb47ce75620f8",
+      "originalUnchanged": true
+    }
+  ],
+  "newUsage": {
+    "calls": 30,
+    "modelCalls": 30,
+    "toolCalls": 0,
+    "inputTokens": 507634,
+    "outputTokens": 139700,
+    "totalTokens": 647334,
+    "successCalls": 20,
+    "failedCalls": 10,
+    "unknownCostCalls": 30,
+    "estimatedCostUsd": null
+  },
+  "historicalUsageOncePerArm": {
+    "calls": 604,
+    "modelCalls": 329,
+    "toolCalls": 275,
+    "inputTokens": 3948081,
+    "outputTokens": 197451,
+    "totalTokens": 4145532,
+    "successCalls": 508,
+    "failedCalls": 96,
+    "unknownCostCalls": 604,
+    "estimatedCostUsd": null
+  },
+  "priorHarnessAttempts": [
+    {
+      "batch": "provider-continuation-20260929-r1",
+      "closedArms": 4,
+      "newUsage": {
+        "calls": 4,
+        "modelCalls": 4,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "successCalls": 0,
+        "failedCalls": 4,
+        "unknownCostCalls": 4,
+        "estimatedCostUsd": null
+      },
+      "status": "all_failed_retained_not_accepted"
+    },
+    {
+      "batch": "provider-continuation-20260929-r2",
+      "closedArms": 4,
+      "newUsage": {
+        "calls": 4,
+        "modelCalls": 4,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "successCalls": 0,
+        "failedCalls": 4,
+        "unknownCostCalls": 4,
+        "estimatedCostUsd": null
+      },
+      "status": "all_failed_retained_not_accepted"
+    },
+    {
+      "batch": "provider-continuation-20260929-r3",
+      "closedArms": 1,
+      "newUsage": {
+        "calls": 1,
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "successCalls": 0,
+        "failedCalls": 1,
+        "unknownCostCalls": 1,
+        "estimatedCostUsd": null
+      },
+      "status": "all_failed_retained_not_accepted"
+    },
+    {
+      "batch": "provider-continuation-20260929-r4",
+      "closedArms": 1,
+      "newUsage": {
+        "calls": 1,
+        "modelCalls": 1,
+        "toolCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "successCalls": 0,
+        "failedCalls": 1,
+        "unknownCostCalls": 1,
+        "estimatedCostUsd": null
+      },
+      "status": "all_failed_retained_not_accepted"
+    }
+  ]
+}

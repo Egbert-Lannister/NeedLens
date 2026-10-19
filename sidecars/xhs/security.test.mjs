@@ -11,7 +11,7 @@ const base = `http://127.0.0.1:${port}`;
 let child;
 before(async () => {
   child = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], {
-    env: { ...process.env, PORT: String(port), XHS_SIDECAR_TOKEN: token, XHS_COOKIE: "", XIAOHONGSHU_COOKIE: "", XHS_EXTRACT_CMD: "" },
+    env: { ...process.env, PORT: String(port), XHS_SIDECAR_TOKEN: token, XHS_COOKIE: "", XIAOHONGSHU_COOKIE: "", XHS_EXTRACT_CMD: "", BROWSER_COOKIE_OWNER_ID: "synthetic-owner" },
     stdio: ["ignore", "pipe", "pipe"], windowsHide: true,
   });
   await new Promise((resolve, reject) => {
@@ -37,15 +37,22 @@ test("XHS health exposes readiness booleans, never a cookie or bearer token", as
 });
 test("rejects unrelated, private, and feed-only URLs before launching a browser", async () => {
   for (const url of ["http://127.0.0.1:1/", "https://evilxiaohongshu.com/explore/0123456789abcdef01234567", "https://www.xiaohongshu.com/explore"]) {
-    const response = await request("/extract", { method: "POST", body: JSON.stringify({ url }) });
+    const response = await request("/extract", { method: "POST", body: JSON.stringify({ url, userId: "synthetic-owner" }) });
     assert.equal(response.status, 500);
     assert.equal((await response.json()).ok, false);
   }
 });
 test("a missing login/configuration fails instead of substituting another note", async () => {
-  const response = await request("/extract", { method: "POST", body: JSON.stringify({ url: "https://www.xiaohongshu.com/explore/0123456789abcdef01234567" }) });
+  const response = await request("/extract", { method: "POST", body: JSON.stringify({ url: "https://www.xiaohongshu.com/explore/0123456789abcdef01234567", userId: "synthetic-owner" }) });
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { ok: false, error: "XHS extraction failed; verify the original note URL, local login and extractor configuration" });
+});
+test("legacy extractor rejects absent or different owners before collection", async () => {
+  for (const userId of [undefined, "other-owner"]) {
+    const response = await request("/extract", { method: "POST", body: JSON.stringify({ url: "https://www.xiaohongshu.com/explore/0123456789abcdef01234567", userId }) });
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), { ok: false, error: "Configured Xiaohongshu credentials are not authorized for this account" });
+  }
 });
 test("shared browser target guard rejects local/metadata/benchmark destinations", async () => {
   for (const url of ["http://localhost/", "http://127.0.0.1/", "http://169.254.169.254/", "http://198.18.0.1/", "file:///secret"]) await assert.rejects(() => safeTarget(url));

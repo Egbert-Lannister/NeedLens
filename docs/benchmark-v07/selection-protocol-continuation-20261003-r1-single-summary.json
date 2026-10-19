@@ -1,0 +1,129 @@
+{
+  "batch": "selection-protocol-continuation-20261003-r1",
+  "kind": "field_repair_snapshot_continuation",
+  "caseId": "consumer",
+  "sourceBatch": "probe-full-continuation-20261003-r1",
+  "generatedAt": "2026-10-03T10:14:21.803Z",
+  "status": "terminal_verified_accounting",
+  "outcome": "failed_not_accepted",
+  "terminal": true,
+  "accepted": false,
+  "childExitCode": 1,
+  "stage": "evaluating",
+  "round": 5,
+  "failure": {
+    "code": "RESEARCH_STAGE_FAILED"
+  },
+  "gateway": {
+    "endpoint": "https://sytokens.cn/v1",
+    "adapterModelLabel": "openai/gpt-5.5",
+    "gatewayDeclaredModel": "gpt-5.5",
+    "identity": "gateway_declaration_not_independently_verified"
+  },
+  "runtime": {
+    "sourceSha256": "b4c166cf3370ed226b15a8ee3a564c332cfe8788035b4b357ccb972f07b8f381",
+    "semanticModuleSha256": "4d7f02c84635b73c5aa596b6df39af0824901d39a640f13a55865456634f3325",
+    "timeoutMs": 300000
+  },
+  "integrity": {
+    "manifestVerified": true,
+    "closedChildVerified": true,
+    "runtimeAndParentsVerified": true,
+    "originalAndFinalHistoryVerified": true,
+    "finalDatabaseVerified": true,
+    "retainedReviewProofVerified": true,
+    "usageIdPartitionVerified": true,
+    "artifactHashesVerified": true
+  },
+  "finalDatabaseSha256": "fdf23375c84d1501b8cdbbd10afe0ff4e17d9ba0de3366dfeea6831c5a683bd1",
+  "closedChildEntrySha256": "e55e6f2108b8b3cfa9871f840f85e3a53bff77c2a91007879e5971afa652c06f",
+  "sourceHashesSha256": "e464a128e6126ac4a1eb48dee9ea631f9b5139efaad38d5583687c5223523727",
+  "audit": {
+    "archivedReviewUnits": 127,
+    "pendingInvalidations": 0,
+    "writeOnceAuditFiles": 127,
+    "reviewVersions": 127,
+    "invalidationEvents": 0,
+    "redundantInvalidations": 0,
+    "dispatchEvents": 0,
+    "closureSha256": "0476d98b818ce3a412a593207e39d23b0333f40377c8268bbd8a95f8ea944825",
+    "allArchiveHashesVerified": true,
+    "lineageVerified": true,
+    "activeReviewsVerified": true,
+    "activeReviewCheckScope": "Stored database review hashes match archives; current cache fingerprints and semantic judgments are not re-evaluated by this accounting tool",
+    "historicalSeedApiCalls": 0,
+    "newLedgerDoesNotReplaceParent": true
+  },
+  "accounting": {
+    "historicalCopiedTotal": {
+      "calls": 219,
+      "modelCalls": 159,
+      "toolCalls": 60,
+      "inputTokens": 1484191,
+      "outputTokens": 403227,
+      "totalTokens": 1887418,
+      "successCalls": 169,
+      "failedCalls": 50,
+      "unknownCostCalls": 219,
+      "estimatedCostUsd": null,
+      "durationMs": 4134768,
+      "costStatus": "unknown_not_zero",
+      "usageIdsSha256": "d08f3fa10038b0e39720764fbb0c0fba66a717ca8f026eb8158da4729a0e5eed"
+    },
+    "continuationAdditional": {
+      "calls": 2,
+      "modelCalls": 2,
+      "toolCalls": 0,
+      "inputTokens": 200762,
+      "outputTokens": 4891,
+      "totalTokens": 205653,
+      "successCalls": 1,
+      "failedCalls": 1,
+      "unknownCostCalls": 2,
+      "estimatedCostUsd": null,
+      "durationMs": 311698,
+      "costStatus": "unknown_not_zero",
+      "usageIdsSha256": "086e1245f27f0e855978d6a5e427caa082e035abd9b27941debdd8523bc8c0ed"
+    },
+    "seedApiCalls": 0,
+    "boundary": "Immutable usage row IDs; copied history is a non-additive subtotal, not new consumption"
+  },
+  "retainedReviewProof": {
+    "initialStoredUnits": 127,
+    "finalStoredUnits": 127,
+    "initialProofSha256": "e0b6417e5209c312a7f68e806f06bac54af057240f7db44b3c51c42c1810901e",
+    "seedApiCalls": 0,
+    "scope": "Worker proof and archived historical bytes verified; this tool does not re-evaluate semantic judgments or recompute current cache validity"
+  },
+  "counts": {
+    "ResearchPlan": 1,
+    "ResearchTask": 54,
+    "ResearchEvidence": 118,
+    "ResearchClaimV3": 118,
+    "ResearchProcessedEvidenceV3": 63,
+    "ResearchUsage": 221,
+    "ResearchSnapshot": 0,
+    "ResearchEvaluation": 4
+  },
+  "elapsedMs": 418129,
+  "guardedCalls": 2,
+  "sufficiency": "insufficient",
+  "opportunity": "uncertain",
+  "report": {
+    "reportPresent": false,
+    "reportSha256": null,
+    "semanticQualityReviewed": false,
+    "packet": "prisma/backups/verification/bench-v07/selection-protocol-continuation-20261003-r1/consumer-engine3/blind-994cbf43e96a.json"
+  },
+  "artifactHashes": {
+    "original-checkpoint.json": "2a1700318fa2fb9c6b739afca4d7f67948d3f82436f89ac0379f8b8157ba1588",
+    "final-checkpoint.json": "b269cd68cf7b9641babd43dee75070e3f48c410f51d12e9efdd2c0e25f6e453a",
+    "metrics.json": "16c6027397e3d10f6460b4b2395bf887bc6c459d40de292196f91447034fe176",
+    "new-usage.json": "737b19cdc9aef3d4c113b26329fc67e3827713d240b27f04115b02ee9194064e",
+    "retained-review-validation.json": "e0b6417e5209c312a7f68e806f06bac54af057240f7db44b3c51c42c1810901e"
+  },
+  "fairSameConfigurationComparison": false,
+  "independentlyInstalledDependencies": false,
+  "qualityAcceptance": "not_established_by_completion_integrity_or_accounting",
+  "priorFailuresRetained": true
+}

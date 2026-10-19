@@ -1,0 +1,1385 @@
+{
+  "body": {
+    "protocol": "frozen-r5-statement-semantic-failure-v1",
+    "source": "prisma/backups/verification/bench-v07/same-material-bound-20261016-r5-sparse/executions/2026-10-16T03-36-53-835Z-cadcb2d5/",
+    "sourceCheckpointSha256": "933989465ddfff3de67fa9d6c0d27b051e6096ce4aeb3039e992856dde89bd4c",
+    "sourceRequest8Sha256": "7af7e63dcf2efef306dec5f664d3b73e2ea4c193e6e57174db367b4082b50697",
+    "call7": {
+      "sha256": "999b5be1f6da79e5da469caeb5cfc7e3e08badcc5f118b14096f3c0c6b2fce1c",
+      "rawBase64": "eyJpZCI6InJlc3BfMGZhOGE1ZDJiZDM1OTgyNTAxNmFkMTlmM2IwYTI0ODE5MzgxMDViYzQwYTJmNzBkNjQiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24iLCJjcmVhdGVkIjoxNzkyMTIyNzA5LCJtb2RlbCI6ImdwdC02LWx1bmEiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwibWVzc2FnZSI6eyJyb2xlIjoiYXNzaXN0YW50IiwiY29udGVudCI6IntcInN0YXRlbWVudHNcIjpbe1wia2luZFwiOlwiZmFjdFwiLFwicm9sZVwiOlwiY29udGV4dFwiLFwidGV4dFwiOlwiSW4gYSBwcm9kdWN0IGRlc2NyaXB0aW9uIHJldHJpZXZlZCBvbiAyMDI2LTEwLTA0LCBOZXN0IEVnZyBMYWJzIHNheXMgaXRzIGFwcCBnZW5lcmF0ZXMgZXhwaXJ5IGFsZXJ0cyBhbmQgY2xhaW1zIHRoZXNlIGNhbiByZWR1Y2UgcGFudHJ5IHdhc3RlOyB0aGUgZGVzY3JpcHRpb24gZG9lcyBub3QgaWRlbnRpZnkgd2Vla2VuZCBtYXJrZXQgc3RhbGwgdmVuZG9ycy5cIixcInNlbGVjdGlvblJlZnNcIjpbXCJiMjRcIl19LHtcImtpbmRcIjpcImZhY3RcIixcInJvbGVcIjpcImNvbnRleHRcIixcInRleHRcIjpcIkluIGEgcHJvZHVjdCBkZXNjcmlwdGlvbiByZXRyaWV2ZWQgb24gMjAyNi0xMC0wNCwgUGFydGVuZGVyLCBMTEMgc2F5cyBpdHMgYXBwIGNhbiBpZGVudGlmeSBkZWFkIHN0b2NrIGFuZCBpdGVtcyB0aGF0IGFyZSBhYm91dCB0byBydW4gb3V0LCBhbmQgY2xhaW1zIHRoaXMgY2FuIGhlbHAgcHJldmVudCBtaXNzZWQgc2FsZXM7IHRoZXNlIGFyZSBzdXBwbGllciBjbGFpbXMsIG5vdCBvYnNlcnZhdGlvbnMgb2Ygd2Vla2VuZCBtYXJrZXQgc3RhbGwgdmVuZG9ycy5cIixcInNlbGVjdGlvblJlZnNcIjpbXCJiMjdcIl19LHtcImtpbmRcIjpcImZhY3RcIixcInJvbGVcIjpcImNvbnRleHRcIixcInRleHRcIjpcIkluIGEgcHJvZHVjdCBkZXNjcmlwdGlvbiByZXRyaWV2ZWQgb24gMjAyNi0xMC0wNCwgVG9va3N0b2NrLCBJbmMgc2F5cyBpdHMgYXBwIHByb3ZpZGVzIG1pbmltdW0gYW5kIG1heGltdW0gdGhyZXNob2xkcyBpbnRlbmRlZCB0byBwcmV2ZW50IHN0b2Nrb3V0cyBvciBvdmVyLW9yZGVyaW5nOyB0aGlzIGRvZXMgbm90IGVzdGFibGlzaCB0aGF0IHdlZWtlbmQgbWFya2V0IHN0YWxsIHZlbmRvcnMgZXhwZXJpZW5jZSBlaXRoZXIgcHJvYmxlbS5cIixcInNlbGVjdGlvblJlZnNcIjpbXCJiMzJcIl19LHtcImtpbmRcIjpcImZhY3RcIixcInJvbGVcIjpcImNvbnRleHRcIixcInRleHRcIjpcIkluIGEgcHJvZHVjdCBkZXNjcmlwdGlvbiByZXRyaWV2ZWQgb24gMjAyNi0xMC0wNCwgdGhlIEludmVudG9yeTogUHJvZHVjdCBUcmFja2VyIEFwcCBjbGFpbXMgdGhhdCBsb3ctc3RvY2sgYWxlcnRzIGNhbiBoZWxwIHVzZXJzIGF2b2lkIHJ1bm5pbmcgb3V0IG9mIGVzc2VudGlhbCBpdGVtczsgdGhlIGRlc2NyaXB0aW9uIGRvZXMgbm90IGlkZW50aWZ5IHdlZWtlbmQgbWFya2V0IHN0YWxsIHZlbmRvcnMgb3IgcmVwb3J0IHRoZWlyIGJlaGF2aW9yLlwiLFwic2VsZWN0aW9uUmVmc1wiOltcImIzNFwiXX1dfSJ9LCJmaW5pc2hfcmVhc29uIjoic3RvcCJ9XSwidXNhZ2UiOnsicHJvbXB0X3Rva2VucyI6Nzg0MywiY29tcGxldGlvbl90b2tlbnMiOjcxNiwidG90YWxfdG9rZW5zIjo4NTU5LCJjb21wbGV0aW9uX3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjQzOH19LCJzZXJ2aWNlX3RpZXIiOiJkZWZhdWx0In0="
+    },
+    "call8": {
+      "sha256": "17bc49a09b6ff42c97c202a80178f341d03e53a11af15cddef5c93b6c6fbef32",
+      "rawBase64": "eyJpZCI6InJlc3BfMDNhMWJiMjE3NWMxODI4MjAxNmFkMTlmODhjNzcwODE5OTgwOTkxMzg5ZTNjZmRlNmEiLCJvYmplY3QiOiJjaGF0LmNvbXBsZXRpb24iLCJjcmVhdGVkIjoxNzkyMTIyODQ3LCJtb2RlbCI6ImdwdC02LWx1bmEiLCJjaG9pY2VzIjpbeyJpbmRleCI6MCwibWVzc2FnZSI6eyJyb2xlIjoiYXNzaXN0YW50IiwiY29udGVudCI6IntcImNoZWNrc1wiOlt7XCJzdGF0ZW1lbnRSZWZcIjpcInMwXCIsXCJhdG9taWNcIjpmYWxzZSxcImFzc2VydGlvbnNcIjpbe1wiZnJhZ21lbnRSZWZcIjpcInMwOmYwXCIsXCJhc3Nlc3NtZW50XCI6XCJzdXBwb3J0ZWRcIixcInF1b3RlUmVmc1wiOltcInMwOmIwOnEzXCIsXCJzMDpiMDpxNFwiXX0se1wiZnJhZ21lbnRSZWZcIjpcInMwOmYxXCIsXCJhc3Nlc3NtZW50XCI6XCJ1bmNlcnRhaW5cIixcInF1b3RlUmVmc1wiOltdfV0sXCJhcHBsaWNhYmlsaXR5XCI6e1wiaHlwb3RoZXNpc0ZpdFwiOlwiY29udGV4dHVhbFwiLFwiYXVkaWVuY2VGaXRcIjpcIm5vdF9yZXF1aXJlZFwiLFwiYWN0b3JcIjpcInByZXNlcnZlZFwiLFwibWFya2V0XCI6XCJ1bmNlcnRhaW5cIixcInJvbGVcIjpcInByZXNlcnZlZFwiLFwibW9kYWxpdHlcIjpcInByZXNlcnZlZFwiLFwiY291bnRlcmV2aWRlbmNlXCI6XCJub3RfYXBwbGljYWJsZVwifSxcInJlYXNvblwiOlwiVGhlIHNlbGVjdGVkIHByb2R1Y3QgZGVzY3JpcHRpb24gc3VwcG9ydHMgZXhwaXJ5IGFsZXJ0cyBhbmQgYSBzdXBwbGllciBjbGFpbSBhYm91dCByZWR1Y2luZyBwYW50cnkgd2FzdGUuIFRoZSBxdWFsaWZpY2F0aW9uIGFib3V0IG5vdCBpZGVudGlmeWluZyB3ZWVrZW5kIG1hcmtldCBzdGFsbCB2ZW5kb3JzIGlzIHBsYXVzaWJsZSBmcm9tIHRoZSBib3VuZGVkIG1hdGVyaWFsIGJ1dCBpcyBub3QgZXhwbGljaXRseSBzdGF0ZWQgYnkgYSBjaG9zZW4gcXVvdGUuXCIsXCJsaW1pdGF0aW9uc1wiOltcIlRoZSBldmlkZW5jZSBpcyBhIHN1cHBsaWVyIHByb2R1Y3QgZGVzY3JpcHRpb24sIG5vdCBkaXJlY3QgZXZpZGVuY2UgZnJvbSB3ZWVrZW5kIG1hcmtldCBzdGFsbCB2ZW5kb3JzLlwiLFwiVGhlIHNlbGVjdGVkIHF1b3RlcyBkbyBub3QgZXhwbGljaXRseSBlc3RhYmxpc2ggdGhlIGFic2VuY2Ugb2YgdmVuZG9yIGlkZW50aWZpY2F0aW9uLlwiXSAsXCJvbWlzc2lvbldpdG5lc3Nlc1wiOltdfSx7XCJzdGF0ZW1lbnRSZWZcIjpcInMxXCIsXCJhdG9taWNcIjpmYWxzZSxcImFzc2VydGlvbnNcIjpbe1wiZnJhZ21lbnRSZWZcIjpcInMxOmYwXCIsXCJhc3Nlc3NtZW50XCI6XCJzdXBwb3J0ZWRcIixcInF1b3RlUmVmc1wiOltcInMxOmIwOnE1XCJdfSx7XCJmcmFnbWVudFJlZlwiOlwiczE6ZjFcIixcImFzc2Vzc21lbnRcIjpcInVuY2VydGFpblwiLFwicXVvdGVSZWZzXCI6W119XSxcImFwcGxpY2FiaWxpdHlcIjp7XCJoeXBvdGhlc2lzRml0XCI6XCJjb250ZXh0dWFsXCIsXCJhdWRpZW5jZUZpdFwiOlwibm90X3JlcXVpcmVkXCIsXCJhY3RvclwiOlwicHJlc2VydmVkXCIsXCJtYXJrZXRcIjpcInVuY2VydGFpblwiLFwicm9sZVwiOlwicHJlc2VydmVkXCIsXCJtb2RhbGl0eVwiOlwicHJlc2VydmVkXCIsXCJjb3VudGVyZXZpZGVuY2VcIjpcIm5vdF9hcHBsaWNhYmxlXCJ9LFwicmVhc29uXCI6XCJUaGUgY2hvc2VuIHByb2R1Y3QtZGVzY3JpcHRpb24gcXVvdGUgc3VwcG9ydHMgc3VwcGxpZXIgY2xhaW1zIGFib3V0IGRlYWQgc3RvY2ssIGl0ZW1zIG5lYXJpbmcgcnVub3V0LCBhbmQgYXZvaWRpbmcgbWlzc2VkIHNhbGVzLiBUaGUgcXVhbGlmaWNhdGlvbiBjb3JyZWN0bHkgZGlzdGluZ3Vpc2hlcyBzdXBwbGllciBtYXJrZXRpbmcgZnJvbSBvYnNlcnZlZCB3ZWVrZW5kLXZlbmRvciBiZWhhdmlvciwgYnV0IHRoYXQgZnVsbCBkaXN0aW5jdGlvbiBpcyBub3QgZXhwbGljaXRseSBzdGF0ZWQgaW4gYSBzZWxlY3RlZCBxdW90ZS5cIixcImxpbWl0YXRpb25zXCI6W1wiVGhlIHF1b3RlIGRlc2NyaWJlcyB0aGUgcHJvZHVjdCdzIGNsYWltZWQgY2FwYWJpbGl0aWVzIGFuZCBvdXRjb21lcywgbm90IHZlcmlmaWVkIHZlbmRvciBleHBlcmllbmNlLlwiLFwiTm8gY2hvc2VuIHF1b3RlIGlkZW50aWZpZXMgd2Vla2VuZCBtYXJrZXQgc3RhbGwgdmVuZG9ycyBvciBkb2N1bWVudHMgdGhlaXIgYmVoYXZpb3IuXCJdICxcIm9taXNzaW9uV2l0bmVzc2VzXCI6W119LHtcInN0YXRlbWVudFJlZlwiOlwiczJcIixcImF0b21pY1wiOmZhbHNlLFwiYXNzZXJ0aW9uc1wiOlt7XCJmcmFnbWVudFJlZlwiOlwiczI6ZjBcIixcImFzc2Vzc21lbnRcIjpcInN1cHBvcnRlZFwiLFwicXVvdGVSZWZzXCI6W1wiczI6YjA6cTNcIl19LHtcImZyYWdtZW50UmVmXCI6XCJzMjpmMVwiLFwiYXNzZXNzbWVudFwiOlwidW5jZXJ0YWluXCIsXCJxdW90ZVJlZnNcIjpbXX1dLFwiYXBwbGljYWJpbGl0eVwiOntcImh5cG90aGVzaXNGaXRcIjpcImNvbnRleHR1YWxcIixcImF1ZGllbmNlRml0XCI6XCJub3RfcmVxdWlyZWRcIixcImFjdG9yXCI6XCJwcmVzZXJ2ZWRcIixcIm1hcmtldFwiOlwidW5jZXJ0YWluXCIsXCJyb2xlXCI6XCJwcmVzZXJ2ZWRcIixcIm1vZGFsaXR5XCI6XCJwcmVzZXJ2ZWRcIixcImNvdW50ZXJldmlkZW5jZVwiOlwibm90X2FwcGxpY2FibGVcIn0sXCJyZWFzb25cIjpcIlRoZSBzZWxlY3RlZCBkZXNjcmlwdGlvbiBleHBsaWNpdGx5IHByZXNlbnRzIG1pbmltdW0gYW5kIG1heGltdW0gdGhyZXNob2xkcyBhcyBpbnRlbmRlZCB0byBwcmV2ZW50IHN0b2Nrb3V0cyBvciBvdmVyLW9yZGVyaW5nLiBUaGUgcXVhbGlmaWNhdGlvbiBhYm91dCB3ZWVrZW5kIG1hcmtldCBzdGFsbCB2ZW5kb3JzIGlzIG5vdCBkaXJlY3RseSBzdGF0ZWQgaW4gYSBjaG9zZW4gcXVvdGUsIHNvIHRoZSBhYnNlbmNlIGNsYWltIHJlbWFpbnMgdW5jZXJ0YWluLlwiLFwibGltaXRhdGlvbnNcIjpbXCJUaGUgc291cmNlIGlzIGEgc3VwcGxpZXIgZGVzY3JpcHRpb24gcmF0aGVyIHRoYW4gZXZpZGVuY2UgdGhhdCB2ZW5kb3JzIGV4cGVyaWVuY2Ugc3RvY2tvdXRzIG9yIG92ZXItb3JkZXJpbmcuXCIsXCJUaGUgc2VsZWN0ZWQgcXVvdGUgZG9lcyBub3QgaWRlbnRpZnkgdGhlIHRhcmdldCB2ZW5kb3IgcG9wdWxhdGlvbi5cIl0gLFwib21pc3Npb25XaXRuZXNzZXNcIjpbXX0se1wic3RhdGVtZW50UmVmXCI6XCJzM1wiLFwiYXRvbWljXCI6ZmFsc2UsXCJhc3NlcnRpb25zXCI6W3tcImZyYWdtZW50UmVmXCI6XCJzMzpmMFwiLFwiYXNzZXNzbWVudFwiOlwic3VwcG9ydGVkXCIsXCJxdW90ZVJlZnNcIjpbXCJzMzpiMDpxN1wiXX0se1wiZnJhZ21lbnRSZWZcIjpcInMzOmYxXCIsXCJhc3Nlc3NtZW50XCI6XCJ1bmNlcnRhaW5cIixcInF1b3RlUmVmc1wiOltdfV0sXCJhcHBsaWNhYmlsaXR5XCI6e1wiaHlwb3RoZXNpc0ZpdFwiOlwiY29udGV4dHVhbFwiLFwiYXVkaWVuY2VGaXRcIjpcIm5vdF9yZXF1aXJlZFwiLFwiYWN0b3JcIjpcInByZXNlcnZlZFwiLFwibWFya2V0XCI6XCJ1bmNlcnRhaW5cIixcInJvbGVcIjpcInByZXNlcnZlZFwiLFwibW9kYWxpdHlcIjpcInByZXNlcnZlZFwiLFwiY291bnRlcmV2aWRlbmNlXCI6XCJub3RfYXBwbGljYWJsZVwifSxcInJlYXNvblwiOlwiVGhlIHByb2R1Y3QgZGVzY3JpcHRpb24gc3VwcG9ydHMgYSBzdXBwbGllciBjbGFpbSB0aGF0IGxvdy1zdG9jayBhbGVydHMgY2FuIGhlbHAgYXZvaWQgcnVubmluZyBvdXQgb2YgZXNzZW50aWFsIGl0ZW1zLiBUaGUgcXVhbGlmaWNhdGlvbiBhYm91dCB2ZW5kb3IgaWRlbnRpZmljYXRpb24gYW5kIGJlaGF2aW9yIGlzIG5vdCBleHBsaWNpdGx5IGVzdGFibGlzaGVkIGJ5IGEgY2hvc2VuIHF1b3RlLlwiLFwibGltaXRhdGlvbnNcIjpbXCJUaGlzIGlzIHByb2R1Y3QgbWFya2V0aW5nLCBub3Qgb2JzZXJ2ZWQgYmVoYXZpb3IsIGFkb3B0aW9uLCBvdXRjb21lcywgb3IgcGF5bWVudCBieSB3ZWVrZW5kIG1hcmtldCBzdGFsbCB2ZW5kb3JzLlwiLFwiTm8gY2hvc2VuIHF1b3RlIGlkZW50aWZpZXMgd2Vla2VuZCBtYXJrZXQgc3RhbGwgdmVuZG9ycyBvciByZXBvcnRzIHRoZWlyIGJlaGF2aW9yLlwiXSAsXCJvbWlzc2lvbldpdG5lc3Nlc1wiOltdfV19In0sImZpbmlzaF9yZWFzb24iOiJzdG9wIn1dLCJ1c2FnZSI6eyJwcm9tcHRfdG9rZW5zIjo0MjM3LCJjb21wbGV0aW9uX3Rva2VucyI6MjE3MSwidG90YWxfdG9rZW5zIjo2NDA4LCJjb21wbGV0aW9uX3Rva2Vuc19kZXRhaWxzIjp7InJlYXNvbmluZ190b2tlbnMiOjEzOTl9fSwic2VydmljZV90aWVyIjoiZGVmYXVsdCJ9"
+    },
+    "request": {
+      "protocol": "bound-statement-locators-v2",
+      "objective": "Evaluate what publicly available evidence can and cannot establish about a stock-preparation recommendation tool for weekend market stall vendors. There are no supplied interviews, surveys, sales records or payment observations. Preserve unknowns and design practical first-hand follow-up; never invent behavior or payment evidence.\n\nAudience: Individual vendors operating weekend market stalls\n\nInvestigate Chinese-language and English-language markets separately with equal priority; language does not imply a geographic region. Focus where relevant on Zhihu, Xiaohongshu, Reddit, App Store, Google Play, GitHub, V2EX, Stack Exchange and Hacker News, and retain explicitly labeled public web background if the engine naturally gathers it. Actively seek opposing evidence. This is an isolated benchmark; do not contact people, publish, purchase, or execute code. Report insufficiency honestly; no interview/payment material is supplied.",
+      "targetUsers": "Individual vendors operating weekend market stalls",
+      "hypothesis": {
+        "id": "h1",
+        "question": "What concrete stock-preparation problems, if any, do public posts or reviews explicitly describe for weekend market stall vendors, such as overstock, stockouts, spoilage, or demand uncertainty?",
+        "importance": "core",
+        "requiresDirectFeedback": false
+      },
+      "market": {
+        "language": "en"
+      },
+      "technicalFailures": 12,
+      "audiencePolicy": "proposition-audience-v2",
+      "units": [
+        {
+          "statementRef": "s0",
+          "fragments": [
+            {
+              "fragmentRef": "s0:f0",
+              "start": 0,
+              "end": 142,
+              "text": "In a product description retrieved on 2026-10-04, Nest Egg Labs says its app generates expiry alerts and claims these can reduce pantry waste;"
+            },
+            {
+              "fragmentRef": "s0:f1",
+              "start": 142,
+              "end": 206,
+              "text": " the description does not identify weekend market stall vendors."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b24",
+              "role": "context",
+              "sourceRef": "appstore:product:639236302",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/nest-egg-inventory-lite/id639236302?uo=4",
+                "kind": "product_description",
+                "author": "Nest Egg Labs, Inc",
+                "retrievedAt": "2026-10-04T10:00:32.551Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:639236302"
+              },
+              "context": {
+                "before": "nt labels for containers or shelves directly from Nest Egg. Scan them to display the contents of the locations.\n\n• PHOTOS AND ATTACHMENTS\nTake up to ten photos per item. Keep copies of receipts, instructions, manuals and information off of packaging.",
+                "after": "\n\n• BACKUP AND SYNC\nTransfer data from one iDevice to another (in full version only). Access data backups through iTunes File Sharing, iCloud or Dropbox.\n\n• EMAIL AND PRINT\nAirPrint your inventory items. Email items to your insurance agent, friends o"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s0:b0:q0",
+                  "start": 0,
+                  "end": 22,
+                  "text": "\n\n• ORGANIZED RECORDS\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q1",
+                  "start": 22,
+                  "end": 142,
+                  "text": "Enter name, description, purchase details, manufacturer information, cost, notes and much more about your possessions.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q2",
+                  "start": 142,
+                  "end": 181,
+                  "text": "• WARRANTY AND PRODUCT EXPIRY TRACKING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q3",
+                  "start": 181,
+                  "end": 222,
+                  "text": "Generates alerts for warranty expiration."
+                },
+                {
+                  "quoteRef": "s0:b0:q4",
+                  "start": 222,
+                  "end": 287,
+                  "text": " Save money and reduce pantry waste by using expiration alerts.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q5",
+                  "start": 287,
+                  "end": 308,
+                  "text": "• ONLINE PRICE CHECK\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q6",
+                  "start": 308,
+                  "end": 392,
+                  "text": "Checks the current price of products online and provides links to merchant websites."
+                },
+                {
+                  "quoteRef": "s0:b0:q7",
+                  "start": 392,
+                  "end": 426,
+                  "text": " Get the best deal and save money!"
+                },
+                {
+                  "quoteRef": "s0:b0:q8",
+                  "start": 426,
+                  "end": 451,
+                  "text": " Reordering is a cinch.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q9",
+                  "start": 451,
+                  "end": 475,
+                  "text": "• LENDING AND BORROWING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q10",
+                  "start": 475,
+                  "end": 535,
+                  "text": "Keep track of stuff lent to others and get alerted when due."
+                },
+                {
+                  "quoteRef": "s0:b0:q11",
+                  "start": 535,
+                  "end": 558,
+                  "text": " Say no to late fees.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q12",
+                  "start": 558,
+                  "end": 579,
+                  "text": "• RELATIONAL TAGGING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q13",
+                  "start": 579,
+                  "end": 648,
+                  "text": "Tag with builtin (and custom) colors and hierarchy to create outfits."
+                },
+                {
+                  "quoteRef": "s0:b0:q14",
+                  "start": 648,
+                  "end": 727,
+                  "text": " Stay on top of food preferences by tagging purchases organic, kosher or paleo."
+                }
+              ]
+            }
+          ],
+          "kind": "fact",
+          "role": "context"
+        },
+        {
+          "statementRef": "s1",
+          "fragments": [
+            {
+              "fragmentRef": "s1:f0",
+              "start": 0,
+              "end": 185,
+              "text": "In a product description retrieved on 2026-10-04, Partender, LLC says its app can identify dead stock and items that are about to run out, and claims this can help prevent missed sales;"
+            },
+            {
+              "fragmentRef": "s1:f1",
+              "start": 185,
+              "end": 262,
+              "text": " these are supplier claims, not observations of weekend market stall vendors."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b27",
+              "role": "context",
+              "sourceRef": "appstore:product:726829071",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/partender-bar-inventory/id726829071?uo=4",
+                "kind": "product_description",
+                "author": "Partender, LLC",
+                "retrievedAt": "2026-10-04T10:00:29.746Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:726829071"
+              },
+              "context": {
+                "before": "za\n\t\n“It takes us just 15 minutes to do inventory, which we do at least twice a week. We stopped running out of things, and thanks to Partender, we managed to get beverage costs down to below 20% in a couple months.\"\n- Mike W. at Marriott\n\n\nHOW? WHY?",
+                "after": " Let Partender streamline all of your inventory, ordering, and accounting operations in just 15 minutes a week.\n\n\nWITH PARTENDER, YOU CAN:\n• Monitor actual depletions\n• See real-time customer insights for your actual guests on a per-product or per-ca"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s1:b0:q0",
+                  "start": 0,
+                  "end": 186,
+                  "text": "\nBecause the same reason why you count the cash in the register at the end of every night (or every shift) is the exact same reason why you count the liquid cash sitting on your shelves."
+                },
+                {
+                  "quoteRef": "s1:b0:q1",
+                  "start": 186,
+                  "end": 219,
+                  "text": " If you don't, it'll disappear!\n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q2",
+                  "start": 219,
+                  "end": 390,
+                  "text": "And when your inventory is 10-50x more valuable than your cash register, it makes sense to count it as carefully as the till, but that's been impossible until Partender.\n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q3",
+                  "start": 390,
+                  "end": 449,
+                  "text": "So throw out your paper-and-pen and homegrown spreadsheets."
+                },
+                {
+                  "quoteRef": "s1:b0:q4",
+                  "start": 449,
+                  "end": 486,
+                  "text": " Do inventory in minutes - not hours."
+                },
+                {
+                  "quoteRef": "s1:b0:q5",
+                  "start": 486,
+                  "end": 667,
+                  "text": " See what's selling the best/worst, what's dead stock (and needs to be phased out via happy hour promotions), and what's about to run out and get 86'd (so you never miss a sale). \n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q6",
+                  "start": 667,
+                  "end": 751,
+                  "text": "Stop manually typing your inventory into Excel or a glorified web-based spreadsheet."
+                }
+              ]
+            }
+          ],
+          "kind": "fact",
+          "role": "context"
+        },
+        {
+          "statementRef": "s2",
+          "fragments": [
+            {
+              "fragmentRef": "s2:f0",
+              "start": 0,
+              "end": 165,
+              "text": "In a product description retrieved on 2026-10-04, Tookstock, Inc says its app provides minimum and maximum thresholds intended to prevent stockouts or over-ordering;"
+            },
+            {
+              "fragmentRef": "s2:f1",
+              "start": 165,
+              "end": 250,
+              "text": " this does not establish that weekend market stall vendors experience either problem."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b32",
+              "role": "context",
+              "sourceRef": "appstore:product:1437752429",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/tookstock-inventory-tracker/id1437752429?uo=4",
+                "kind": "product_description",
+                "author": "Tookstock, Inc",
+                "retrievedAt": "2026-10-04T10:00:32.038Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:1437752429"
+              },
+              "context": {
+                "before": " history.\n- Role-Based Permissions: Invite users with peace of mind using fine-grained permissions controls.\n- Custom View Permissions: Restrict users to specific locations or departments.\n- Barcodes Made Easy: Scan labels with auto-adjusting counts.",
+                "after": "\n\nDownload now and take charge of your inventory today.\n\nPrivacy Policy: https://www.tookstock.com/privacy-policy\nTerms of Service: https://www.tookstock.com/terms-of-use"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s2:b0:q0",
+                  "start": 0,
+                  "end": 64,
+                  "text": "\n- Real-Time Transfers: Move stock instantly between locations.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q1",
+                  "start": 64,
+                  "end": 160,
+                  "text": "- Smart Purchase Workflows: Build carts by location, send P.O.s, and approve purchase requests.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q2",
+                  "start": 160,
+                  "end": 229,
+                  "text": "- Mobile + Web Access: Manage everything seamlessly from any device.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q3",
+                  "start": 229,
+                  "end": 305,
+                  "text": "- Min/Max Thresholds: Set thresholds to prevent stockouts or over-ordering.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q4",
+                  "start": 305,
+                  "end": 376,
+                  "text": "- Organize with Tags: Add custom product categories for faster search.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q5",
+                  "start": 376,
+                  "end": 448,
+                  "text": "- Vendor Management: Add vendors, track costs, and reorder from anyone.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q6",
+                  "start": 448,
+                  "end": 539,
+                  "text": "- Purchase History: View detailed past orders with cost breakdowns per user and location.\n\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q7",
+                  "start": 539,
+                  "end": 564,
+                  "text": "Why Businesses Love It:\n\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q8",
+                  "start": 564,
+                  "end": 634,
+                  "text": "No more guesswork, no more wasted time, no more emergency supply runs."
+                },
+                {
+                  "quoteRef": "s2:b0:q9",
+                  "start": 634,
+                  "end": 762,
+                  "text": " Our app gives you control, clarity, and confidence—so your team can focus on serving customers, not chasing parts and supplies."
+                }
+              ]
+            }
+          ],
+          "kind": "fact",
+          "role": "context"
+        },
+        {
+          "statementRef": "s3",
+          "fragments": [
+            {
+              "fragmentRef": "s3:f0",
+              "start": 0,
+              "end": 166,
+              "text": "In a product description retrieved on 2026-10-04, the Inventory: Product Tracker App claims that low-stock alerts can help users avoid running out of essential items;"
+            },
+            {
+              "fragmentRef": "s3:f1",
+              "start": 166,
+              "end": 255,
+              "text": " the description does not identify weekend market stall vendors or report their behavior."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b34",
+              "role": "context",
+              "sourceRef": "appstore:product:1561829450",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/inventory-product-tracker-app/id1561829450?uo=4",
+                "kind": "product_description",
+                "author": "Svitlana Kyrylova",
+                "retrievedAt": "2026-10-04T10:00:36.768Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:1561829450"
+              },
+              "context": {
+                "before": "",
+                "after": "\n- Asset Management: Track assets and manage their status, location, and value with ease.\n- Detailed Reports: Generate detailed reports on stock levels, movements, and transactions for better decision-making.\n- Easy Search: Find any item quickly with"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s3:b0:q0",
+                  "start": 0,
+                  "end": 86,
+                  "text": "Track your inventory with ease and precision using the Inventory: Product Tracker App."
+                },
+                {
+                  "quoteRef": "s3:b0:q1",
+                  "start": 86,
+                  "end": 266,
+                  "text": " Whether you're managing stock for your business, keeping track of assets, or organizing warehouse supplies, this powerful app ensures you stay on top of your items effortlessly.\n\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q2",
+                  "start": 266,
+                  "end": 280,
+                  "text": "Key Features:\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q3",
+                  "start": 280,
+                  "end": 377,
+                  "text": "- Real-Time Inventory Tracking: Keep your inventory up-to-date with accurate, real-time tracking."
+                },
+                {
+                  "quoteRef": "s3:b0:q4",
+                  "start": 377,
+                  "end": 411,
+                  "text": " No more lost stock or surprises!\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q5",
+                  "start": 411,
+                  "end": 523,
+                  "text": "- Barcode Scanning: Easily scan product barcodes to add or update items in your inventory with just a few taps.\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q6",
+                  "start": 523,
+                  "end": 628,
+                  "text": "- Custom Categories: Organize your items into custom categories for better visibility and easier access.\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q7",
+                  "start": 628,
+                  "end": 735,
+                  "text": "- Stock Control: Monitor stock levels and set alerts for low stock to avoid running out of essential items."
+                }
+              ]
+            }
+          ],
+          "kind": "fact",
+          "role": "context"
+        }
+      ],
+      "counterevidence": [],
+      "counterevidencePolicy": "visible-omission-witness-v1",
+      "evidenceBoundary": "Only this unit's registered quoteRefs are proof anchors. No context, other unit, counterevidence or identifier becomes an extra chosen original. All statement fragments must be reviewed; the server alone restores exact bytes and identities."
+    },
+    "statements": [
+      {
+        "kind": "fact",
+        "role": "context",
+        "text": "In a product description retrieved on 2026-10-04, Nest Egg Labs says its app generates expiry alerts and claims these can reduce pantry waste; the description does not identify weekend market stall vendors.",
+        "selectionRefs": [
+          "b24"
+        ],
+        "id": "bs-de06097bbf7630524a3589a2c6b00dab",
+        "hypothesisId": "h1",
+        "market": {
+          "language": "en"
+        },
+        "bindings": [
+          {
+            "ref": "b24",
+            "hypothesisId": "h1",
+            "market": {
+              "language": "en"
+            },
+            "role": "context",
+            "evidenceId": "cmutnh6ws00lyhv6wvl6qz3fq",
+            "quote": "\n\n• ORGANIZED RECORDS\nEnter name, description, purchase details, manufacturer information, cost, notes and much more about your possessions.\n\n• WARRANTY AND PRODUCT EXPIRY TRACKING\nGenerates alerts for warranty expiration. Save money and reduce pantry waste by using expiration alerts.\n\n• ONLINE PRICE CHECK\nChecks the current price of products online and provides links to merchant websites. Get the best deal and save money! Reordering is a cinch.\n\n• LENDING AND BORROWING\nKeep track of stuff lent to others and get alerted when due. Say no to late fees.\n\n• RELATIONAL TAGGING\nTag with builtin (and custom) colors and hierarchy to create outfits. Stay on top of food preferences by tagging purchases organic, kosher or paleo.",
+            "sourceRef": "appstore:product:639236302",
+            "reviewIdentity": "10bb92fba87b12ef067a1333d878eda0e35e0aa87e513c7a9082e9b0f55cdd26",
+            "contentHash": "a1bf1a647cd5a180c70f2f31613e8daa1429adb21a7d476f342e3803e949f95b",
+            "textSha256": "46c990ca5cc460184453dc55241da24c00564706df6e6c2a5c1829460f7df525",
+            "quoteSha256": "f78713b83f22053135c7ecc054cadf067723fed93cef878ddb99b36075509e38",
+            "context": {
+              "before": "nt labels for containers or shelves directly from Nest Egg. Scan them to display the contents of the locations.\n\n• PHOTOS AND ATTACHMENTS\nTake up to ten photos per item. Keep copies of receipts, instructions, manuals and information off of packaging.",
+              "after": "\n\n• BACKUP AND SYNC\nTransfer data from one iDevice to another (in full version only). Access data backups through iTunes File Sharing, iCloud or Dropbox.\n\n• EMAIL AND PRINT\nAirPrint your inventory items. Email items to your insurance agent, friends o"
+            },
+            "source": {
+              "sourceId": "appstore",
+              "url": "https://apps.apple.com/us/app/nest-egg-inventory-lite/id639236302?uo=4",
+              "kind": "product_description",
+              "author": "Nest Egg Labs, Inc",
+              "retrievedAt": "2026-10-04T10:00:32.551Z",
+              "completeness": "full",
+              "language": "en",
+              "market": "us",
+              "independentKey": "appstore:product:639236302"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "fact",
+        "role": "context",
+        "text": "In a product description retrieved on 2026-10-04, Partender, LLC says its app can identify dead stock and items that are about to run out, and claims this can help prevent missed sales; these are supplier claims, not observations of weekend market stall vendors.",
+        "selectionRefs": [
+          "b27"
+        ],
+        "id": "bs-8dab728dfc51190cedafd63cd2a89a61",
+        "hypothesisId": "h1",
+        "market": {
+          "language": "en"
+        },
+        "bindings": [
+          {
+            "ref": "b27",
+            "hypothesisId": "h1",
+            "market": {
+              "language": "en"
+            },
+            "role": "context",
+            "evidenceId": "cmutnh4qq00jshv6wnrywa1bp",
+            "quote": "\nBecause the same reason why you count the cash in the register at the end of every night (or every shift) is the exact same reason why you count the liquid cash sitting on your shelves. If you don't, it'll disappear!\n\nAnd when your inventory is 10-50x more valuable than your cash register, it makes sense to count it as carefully as the till, but that's been impossible until Partender.\n\nSo throw out your paper-and-pen and homegrown spreadsheets. Do inventory in minutes - not hours. See what's selling the best/worst, what's dead stock (and needs to be phased out via happy hour promotions), and what's about to run out and get 86'd (so you never miss a sale). \n\nStop manually typing your inventory into Excel or a glorified web-based spreadsheet.",
+            "sourceRef": "appstore:product:726829071",
+            "reviewIdentity": "201cfb296dbd95f6af4702055b8519f6091c5c342b3151a8242c7abd4a6186ac",
+            "contentHash": "bb2bc1775092ebe44a3ccd152b3b2966ac36cda7f432a3129e41e5517e98135f",
+            "textSha256": "73985cf4e4b00c1e4a42b76abd7ebc7fb39ecf6b39b5f1c8ee811f78992554fa",
+            "quoteSha256": "5f845eebaba0ecc183278641bb32d1a0d5ccc3007dabee23c412667c4e0da852",
+            "context": {
+              "before": "za\n\t\n“It takes us just 15 minutes to do inventory, which we do at least twice a week. We stopped running out of things, and thanks to Partender, we managed to get beverage costs down to below 20% in a couple months.\"\n- Mike W. at Marriott\n\n\nHOW? WHY?",
+              "after": " Let Partender streamline all of your inventory, ordering, and accounting operations in just 15 minutes a week.\n\n\nWITH PARTENDER, YOU CAN:\n• Monitor actual depletions\n• See real-time customer insights for your actual guests on a per-product or per-ca"
+            },
+            "source": {
+              "sourceId": "appstore",
+              "url": "https://apps.apple.com/us/app/partender-bar-inventory/id726829071?uo=4",
+              "kind": "product_description",
+              "author": "Partender, LLC",
+              "retrievedAt": "2026-10-04T10:00:29.746Z",
+              "completeness": "full",
+              "language": "en",
+              "market": "us",
+              "independentKey": "appstore:product:726829071"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "fact",
+        "role": "context",
+        "text": "In a product description retrieved on 2026-10-04, Tookstock, Inc says its app provides minimum and maximum thresholds intended to prevent stockouts or over-ordering; this does not establish that weekend market stall vendors experience either problem.",
+        "selectionRefs": [
+          "b32"
+        ],
+        "id": "bs-79da3e2780a524ae1eb054a949cb7522",
+        "hypothesisId": "h1",
+        "market": {
+          "language": "en"
+        },
+        "bindings": [
+          {
+            "ref": "b32",
+            "hypothesisId": "h1",
+            "market": {
+              "language": "en"
+            },
+            "role": "context",
+            "evidenceId": "cmutnh6id00llhv6wufsmescd",
+            "quote": "\n- Real-Time Transfers: Move stock instantly between locations.\n- Smart Purchase Workflows: Build carts by location, send P.O.s, and approve purchase requests.\n- Mobile + Web Access: Manage everything seamlessly from any device.\n- Min/Max Thresholds: Set thresholds to prevent stockouts or over-ordering.\n- Organize with Tags: Add custom product categories for faster search.\n- Vendor Management: Add vendors, track costs, and reorder from anyone.\n- Purchase History: View detailed past orders with cost breakdowns per user and location.\n\nWhy Businesses Love It:\n\nNo more guesswork, no more wasted time, no more emergency supply runs. Our app gives you control, clarity, and confidence—so your team can focus on serving customers, not chasing parts and supplies.",
+            "sourceRef": "appstore:product:1437752429",
+            "reviewIdentity": "9015edef848d899600bd76340f72f59134bf9ba072d068837f969dd19adb7869",
+            "contentHash": "c47ff395c835014aaad8ad6702cd9ebbfedf5abdf98366771ea1f48f35885fee",
+            "textSha256": "b3c39c8a0bdca45283fa27ca62354f185b4c91637d2d93e07e03788ffabd69d9",
+            "quoteSha256": "6226170f99901f414ebba3a28c1e0d55a4b2fcfe82a8f5cd44635ffef6c65f5f",
+            "context": {
+              "before": " history.\n- Role-Based Permissions: Invite users with peace of mind using fine-grained permissions controls.\n- Custom View Permissions: Restrict users to specific locations or departments.\n- Barcodes Made Easy: Scan labels with auto-adjusting counts.",
+              "after": "\n\nDownload now and take charge of your inventory today.\n\nPrivacy Policy: https://www.tookstock.com/privacy-policy\nTerms of Service: https://www.tookstock.com/terms-of-use"
+            },
+            "source": {
+              "sourceId": "appstore",
+              "url": "https://apps.apple.com/us/app/tookstock-inventory-tracker/id1437752429?uo=4",
+              "kind": "product_description",
+              "author": "Tookstock, Inc",
+              "retrievedAt": "2026-10-04T10:00:32.038Z",
+              "completeness": "full",
+              "language": "en",
+              "market": "us",
+              "independentKey": "appstore:product:1437752429"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "fact",
+        "role": "context",
+        "text": "In a product description retrieved on 2026-10-04, the Inventory: Product Tracker App claims that low-stock alerts can help users avoid running out of essential items; the description does not identify weekend market stall vendors or report their behavior.",
+        "selectionRefs": [
+          "b34"
+        ],
+        "id": "bs-fb67cbade6546325490370325a4a2d75",
+        "hypothesisId": "h1",
+        "market": {
+          "language": "en"
+        },
+        "bindings": [
+          {
+            "ref": "b34",
+            "hypothesisId": "h1",
+            "market": {
+              "language": "en"
+            },
+            "role": "context",
+            "evidenceId": "cmutnha6300pkhv6woju5jgyn",
+            "quote": "Track your inventory with ease and precision using the Inventory: Product Tracker App. Whether you're managing stock for your business, keeping track of assets, or organizing warehouse supplies, this powerful app ensures you stay on top of your items effortlessly.\n\nKey Features:\n- Real-Time Inventory Tracking: Keep your inventory up-to-date with accurate, real-time tracking. No more lost stock or surprises!\n- Barcode Scanning: Easily scan product barcodes to add or update items in your inventory with just a few taps.\n- Custom Categories: Organize your items into custom categories for better visibility and easier access.\n- Stock Control: Monitor stock levels and set alerts for low stock to avoid running out of essential items.",
+            "sourceRef": "appstore:product:1561829450",
+            "reviewIdentity": "4df7b2e737ed2c90d6997728896b562f6e810996e3916d095c2111daeda9ec64",
+            "contentHash": "cbe5c6f2c4cc36fa449279150fed0f6b5674c9b384d6f80ec05f86c423894589",
+            "textSha256": "fa6f32da78757d8007d4b8b9a043182de80691df67204b2395cee725df881fae",
+            "quoteSha256": "d087b9b3df6f2cb4ab421a476c2d3c4f473b84e294f0edeaad427ab522584d82",
+            "context": {
+              "before": "",
+              "after": "\n- Asset Management: Track assets and manage their status, location, and value with ease.\n- Detailed Reports: Generate detailed reports on stock levels, movements, and transactions for better decision-making.\n- Easy Search: Find any item quickly with"
+            },
+            "source": {
+              "sourceId": "appstore",
+              "url": "https://apps.apple.com/us/app/inventory-product-tracker-app/id1561829450?uo=4",
+              "kind": "product_description",
+              "author": "Svitlana Kyrylova",
+              "retrievedAt": "2026-10-04T10:00:36.768Z",
+              "completeness": "full",
+              "language": "en",
+              "market": "us",
+              "independentKey": "appstore:product:1561829450"
+            }
+          }
+        ]
+      }
+    ],
+    "reviews": [
+      {
+        "statementId": "bs-de06097bbf7630524a3589a2c6b00dab",
+        "statementSha256": "eec592ab7fdeff4704dc25a4bfd98e118c09f350a37db20ca16480bb363c859b",
+        "bindingsSha256": "25f1323af44af346b993e93103023b9449259796e3d0c15c1e9c91d72d89a46e",
+        "protocol": "bound-statement-locators-v2",
+        "policyHash": "d1ffbf896f54b22053debe8deac38bb2c08c85eaaed34171a9080a93381d271a",
+        "locatorUnit": {
+          "statementRef": "s0",
+          "statementId": "bs-de06097bbf7630524a3589a2c6b00dab",
+          "fragments": [
+            {
+              "fragmentRef": "s0:f0",
+              "start": 0,
+              "end": 142,
+              "text": "In a product description retrieved on 2026-10-04, Nest Egg Labs says its app generates expiry alerts and claims these can reduce pantry waste;"
+            },
+            {
+              "fragmentRef": "s0:f1",
+              "start": 142,
+              "end": 206,
+              "text": " the description does not identify weekend market stall vendors."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b24",
+              "role": "context",
+              "sourceRef": "appstore:product:639236302",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/nest-egg-inventory-lite/id639236302?uo=4",
+                "kind": "product_description",
+                "author": "Nest Egg Labs, Inc",
+                "retrievedAt": "2026-10-04T10:00:32.551Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:639236302"
+              },
+              "context": {
+                "before": "nt labels for containers or shelves directly from Nest Egg. Scan them to display the contents of the locations.\n\n• PHOTOS AND ATTACHMENTS\nTake up to ten photos per item. Keep copies of receipts, instructions, manuals and information off of packaging.",
+                "after": "\n\n• BACKUP AND SYNC\nTransfer data from one iDevice to another (in full version only). Access data backups through iTunes File Sharing, iCloud or Dropbox.\n\n• EMAIL AND PRINT\nAirPrint your inventory items. Email items to your insurance agent, friends o"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s0:b0:q0",
+                  "start": 0,
+                  "end": 22,
+                  "text": "\n\n• ORGANIZED RECORDS\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q1",
+                  "start": 22,
+                  "end": 142,
+                  "text": "Enter name, description, purchase details, manufacturer information, cost, notes and much more about your possessions.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q2",
+                  "start": 142,
+                  "end": 181,
+                  "text": "• WARRANTY AND PRODUCT EXPIRY TRACKING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q3",
+                  "start": 181,
+                  "end": 222,
+                  "text": "Generates alerts for warranty expiration."
+                },
+                {
+                  "quoteRef": "s0:b0:q4",
+                  "start": 222,
+                  "end": 287,
+                  "text": " Save money and reduce pantry waste by using expiration alerts.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q5",
+                  "start": 287,
+                  "end": 308,
+                  "text": "• ONLINE PRICE CHECK\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q6",
+                  "start": 308,
+                  "end": 392,
+                  "text": "Checks the current price of products online and provides links to merchant websites."
+                },
+                {
+                  "quoteRef": "s0:b0:q7",
+                  "start": 392,
+                  "end": 426,
+                  "text": " Get the best deal and save money!"
+                },
+                {
+                  "quoteRef": "s0:b0:q8",
+                  "start": 426,
+                  "end": 451,
+                  "text": " Reordering is a cinch.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q9",
+                  "start": 451,
+                  "end": 475,
+                  "text": "• LENDING AND BORROWING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q10",
+                  "start": 475,
+                  "end": 535,
+                  "text": "Keep track of stuff lent to others and get alerted when due."
+                },
+                {
+                  "quoteRef": "s0:b0:q11",
+                  "start": 535,
+                  "end": 558,
+                  "text": " Say no to late fees.\n\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q12",
+                  "start": 558,
+                  "end": 579,
+                  "text": "• RELATIONAL TAGGING\n"
+                },
+                {
+                  "quoteRef": "s0:b0:q13",
+                  "start": 579,
+                  "end": 648,
+                  "text": "Tag with builtin (and custom) colors and hierarchy to create outfits."
+                },
+                {
+                  "quoteRef": "s0:b0:q14",
+                  "start": 648,
+                  "end": 727,
+                  "text": " Stay on top of food preferences by tagging purchases organic, kosher or paleo."
+                }
+              ]
+            }
+          ]
+        },
+        "locatorCheck": {
+          "statementRef": "s0",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragmentRef": "s0:f0",
+              "assessment": "supported",
+              "quoteRefs": [
+                "s0:b0:q3",
+                "s0:b0:q4"
+              ]
+            },
+            {
+              "fragmentRef": "s0:f1",
+              "assessment": "uncertain",
+              "quoteRefs": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "omissionWitnesses": [],
+          "reason": "The selected product description supports expiry alerts and a supplier claim about reducing pantry waste. The qualification about not identifying weekend market stall vendors is plausible from the bounded material but is not explicitly stated by a chosen quote.",
+          "limitations": [
+            "The evidence is a supplier product description, not direct evidence from weekend market stall vendors.",
+            "The selected quotes do not explicitly establish the absence of vendor identification."
+          ]
+        },
+        "check": {
+          "statementId": "bs-de06097bbf7630524a3589a2c6b00dab",
+          "statementSha256": "eec592ab7fdeff4704dc25a4bfd98e118c09f350a37db20ca16480bb363c859b",
+          "bindingsSha256": "25f1323af44af346b993e93103023b9449259796e3d0c15c1e9c91d72d89a46e",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragment": "In a product description retrieved on 2026-10-04, Nest Egg Labs says its app generates expiry alerts and claims these can reduce pantry waste;",
+              "assessment": "supported",
+              "quoteSnippets": [
+                {
+                  "selectionRef": "b24",
+                  "text": "Generates alerts for warranty expiration."
+                },
+                {
+                  "selectionRef": "b24",
+                  "text": " Save money and reduce pantry waste by using expiration alerts.\n\n"
+                }
+              ]
+            },
+            {
+              "fragment": " the description does not identify weekend market stall vendors.",
+              "assessment": "uncertain",
+              "quoteSnippets": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "reason": "The selected product description supports expiry alerts and a supplier claim about reducing pantry waste. The qualification about not identifying weekend market stall vendors is plausible from the bounded material but is not explicitly stated by a chosen quote.",
+          "limitations": [
+            "The evidence is a supplier product description, not direct evidence from weekend market stall vendors.",
+            "The selected quotes do not explicitly establish the absence of vendor identification."
+          ],
+          "omissionWitnesses": []
+        },
+        "status": "needs_revision",
+        "reason": "The selected product description supports expiry alerts and a supplier claim about reducing pantry waste. The qualification about not identifying weekend market stall vendors is plausible from the bounded material but is not explicitly stated by a chosen quote.",
+        "limitations": [
+          "The evidence is a supplier product description, not direct evidence from weekend market stall vendors.",
+          "The selected quotes do not explicitly establish the absence of vendor identification."
+        ]
+      },
+      {
+        "statementId": "bs-8dab728dfc51190cedafd63cd2a89a61",
+        "statementSha256": "c2a34eebd98af5e1b24fce8cb1441cf64f3002e6264473401748ea9caee19a7d",
+        "bindingsSha256": "8750fb1f0d6855bb84378eec8b69bc7ffea9357224b44e114e68ed6cff23ede7",
+        "protocol": "bound-statement-locators-v2",
+        "policyHash": "d1ffbf896f54b22053debe8deac38bb2c08c85eaaed34171a9080a93381d271a",
+        "locatorUnit": {
+          "statementRef": "s1",
+          "statementId": "bs-8dab728dfc51190cedafd63cd2a89a61",
+          "fragments": [
+            {
+              "fragmentRef": "s1:f0",
+              "start": 0,
+              "end": 185,
+              "text": "In a product description retrieved on 2026-10-04, Partender, LLC says its app can identify dead stock and items that are about to run out, and claims this can help prevent missed sales;"
+            },
+            {
+              "fragmentRef": "s1:f1",
+              "start": 185,
+              "end": 262,
+              "text": " these are supplier claims, not observations of weekend market stall vendors."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b27",
+              "role": "context",
+              "sourceRef": "appstore:product:726829071",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/partender-bar-inventory/id726829071?uo=4",
+                "kind": "product_description",
+                "author": "Partender, LLC",
+                "retrievedAt": "2026-10-04T10:00:29.746Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:726829071"
+              },
+              "context": {
+                "before": "za\n\t\n“It takes us just 15 minutes to do inventory, which we do at least twice a week. We stopped running out of things, and thanks to Partender, we managed to get beverage costs down to below 20% in a couple months.\"\n- Mike W. at Marriott\n\n\nHOW? WHY?",
+                "after": " Let Partender streamline all of your inventory, ordering, and accounting operations in just 15 minutes a week.\n\n\nWITH PARTENDER, YOU CAN:\n• Monitor actual depletions\n• See real-time customer insights for your actual guests on a per-product or per-ca"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s1:b0:q0",
+                  "start": 0,
+                  "end": 186,
+                  "text": "\nBecause the same reason why you count the cash in the register at the end of every night (or every shift) is the exact same reason why you count the liquid cash sitting on your shelves."
+                },
+                {
+                  "quoteRef": "s1:b0:q1",
+                  "start": 186,
+                  "end": 219,
+                  "text": " If you don't, it'll disappear!\n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q2",
+                  "start": 219,
+                  "end": 390,
+                  "text": "And when your inventory is 10-50x more valuable than your cash register, it makes sense to count it as carefully as the till, but that's been impossible until Partender.\n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q3",
+                  "start": 390,
+                  "end": 449,
+                  "text": "So throw out your paper-and-pen and homegrown spreadsheets."
+                },
+                {
+                  "quoteRef": "s1:b0:q4",
+                  "start": 449,
+                  "end": 486,
+                  "text": " Do inventory in minutes - not hours."
+                },
+                {
+                  "quoteRef": "s1:b0:q5",
+                  "start": 486,
+                  "end": 667,
+                  "text": " See what's selling the best/worst, what's dead stock (and needs to be phased out via happy hour promotions), and what's about to run out and get 86'd (so you never miss a sale). \n\n"
+                },
+                {
+                  "quoteRef": "s1:b0:q6",
+                  "start": 667,
+                  "end": 751,
+                  "text": "Stop manually typing your inventory into Excel or a glorified web-based spreadsheet."
+                }
+              ]
+            }
+          ]
+        },
+        "locatorCheck": {
+          "statementRef": "s1",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragmentRef": "s1:f0",
+              "assessment": "supported",
+              "quoteRefs": [
+                "s1:b0:q5"
+              ]
+            },
+            {
+              "fragmentRef": "s1:f1",
+              "assessment": "uncertain",
+              "quoteRefs": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "omissionWitnesses": [],
+          "reason": "The chosen product-description quote supports supplier claims about dead stock, items nearing runout, and avoiding missed sales. The qualification correctly distinguishes supplier marketing from observed weekend-vendor behavior, but that full distinction is not explicitly stated in a selected quote.",
+          "limitations": [
+            "The quote describes the product's claimed capabilities and outcomes, not verified vendor experience.",
+            "No chosen quote identifies weekend market stall vendors or documents their behavior."
+          ]
+        },
+        "check": {
+          "statementId": "bs-8dab728dfc51190cedafd63cd2a89a61",
+          "statementSha256": "c2a34eebd98af5e1b24fce8cb1441cf64f3002e6264473401748ea9caee19a7d",
+          "bindingsSha256": "8750fb1f0d6855bb84378eec8b69bc7ffea9357224b44e114e68ed6cff23ede7",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragment": "In a product description retrieved on 2026-10-04, Partender, LLC says its app can identify dead stock and items that are about to run out, and claims this can help prevent missed sales;",
+              "assessment": "supported",
+              "quoteSnippets": [
+                {
+                  "selectionRef": "b27",
+                  "text": " See what's selling the best/worst, what's dead stock (and needs to be phased out via happy hour promotions), and what's about to run out and get 86'd (so you never miss a sale). \n\n"
+                }
+              ]
+            },
+            {
+              "fragment": " these are supplier claims, not observations of weekend market stall vendors.",
+              "assessment": "uncertain",
+              "quoteSnippets": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "reason": "The chosen product-description quote supports supplier claims about dead stock, items nearing runout, and avoiding missed sales. The qualification correctly distinguishes supplier marketing from observed weekend-vendor behavior, but that full distinction is not explicitly stated in a selected quote.",
+          "limitations": [
+            "The quote describes the product's claimed capabilities and outcomes, not verified vendor experience.",
+            "No chosen quote identifies weekend market stall vendors or documents their behavior."
+          ],
+          "omissionWitnesses": []
+        },
+        "status": "needs_revision",
+        "reason": "The chosen product-description quote supports supplier claims about dead stock, items nearing runout, and avoiding missed sales. The qualification correctly distinguishes supplier marketing from observed weekend-vendor behavior, but that full distinction is not explicitly stated in a selected quote.",
+        "limitations": [
+          "The quote describes the product's claimed capabilities and outcomes, not verified vendor experience.",
+          "No chosen quote identifies weekend market stall vendors or documents their behavior."
+        ]
+      },
+      {
+        "statementId": "bs-79da3e2780a524ae1eb054a949cb7522",
+        "statementSha256": "3f6654dfde9b4d123a69d62e790c167c6945771b50f7674698d96497d6713464",
+        "bindingsSha256": "eeb3235e6a7ef98cb96d5967404f08bf200d06ac61f8c953b00f12f0b4e236dd",
+        "protocol": "bound-statement-locators-v2",
+        "policyHash": "d1ffbf896f54b22053debe8deac38bb2c08c85eaaed34171a9080a93381d271a",
+        "locatorUnit": {
+          "statementRef": "s2",
+          "statementId": "bs-79da3e2780a524ae1eb054a949cb7522",
+          "fragments": [
+            {
+              "fragmentRef": "s2:f0",
+              "start": 0,
+              "end": 165,
+              "text": "In a product description retrieved on 2026-10-04, Tookstock, Inc says its app provides minimum and maximum thresholds intended to prevent stockouts or over-ordering;"
+            },
+            {
+              "fragmentRef": "s2:f1",
+              "start": 165,
+              "end": 250,
+              "text": " this does not establish that weekend market stall vendors experience either problem."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b32",
+              "role": "context",
+              "sourceRef": "appstore:product:1437752429",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/tookstock-inventory-tracker/id1437752429?uo=4",
+                "kind": "product_description",
+                "author": "Tookstock, Inc",
+                "retrievedAt": "2026-10-04T10:00:32.038Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:1437752429"
+              },
+              "context": {
+                "before": " history.\n- Role-Based Permissions: Invite users with peace of mind using fine-grained permissions controls.\n- Custom View Permissions: Restrict users to specific locations or departments.\n- Barcodes Made Easy: Scan labels with auto-adjusting counts.",
+                "after": "\n\nDownload now and take charge of your inventory today.\n\nPrivacy Policy: https://www.tookstock.com/privacy-policy\nTerms of Service: https://www.tookstock.com/terms-of-use"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s2:b0:q0",
+                  "start": 0,
+                  "end": 64,
+                  "text": "\n- Real-Time Transfers: Move stock instantly between locations.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q1",
+                  "start": 64,
+                  "end": 160,
+                  "text": "- Smart Purchase Workflows: Build carts by location, send P.O.s, and approve purchase requests.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q2",
+                  "start": 160,
+                  "end": 229,
+                  "text": "- Mobile + Web Access: Manage everything seamlessly from any device.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q3",
+                  "start": 229,
+                  "end": 305,
+                  "text": "- Min/Max Thresholds: Set thresholds to prevent stockouts or over-ordering.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q4",
+                  "start": 305,
+                  "end": 376,
+                  "text": "- Organize with Tags: Add custom product categories for faster search.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q5",
+                  "start": 376,
+                  "end": 448,
+                  "text": "- Vendor Management: Add vendors, track costs, and reorder from anyone.\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q6",
+                  "start": 448,
+                  "end": 539,
+                  "text": "- Purchase History: View detailed past orders with cost breakdowns per user and location.\n\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q7",
+                  "start": 539,
+                  "end": 564,
+                  "text": "Why Businesses Love It:\n\n"
+                },
+                {
+                  "quoteRef": "s2:b0:q8",
+                  "start": 564,
+                  "end": 634,
+                  "text": "No more guesswork, no more wasted time, no more emergency supply runs."
+                },
+                {
+                  "quoteRef": "s2:b0:q9",
+                  "start": 634,
+                  "end": 762,
+                  "text": " Our app gives you control, clarity, and confidence—so your team can focus on serving customers, not chasing parts and supplies."
+                }
+              ]
+            }
+          ]
+        },
+        "locatorCheck": {
+          "statementRef": "s2",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragmentRef": "s2:f0",
+              "assessment": "supported",
+              "quoteRefs": [
+                "s2:b0:q3"
+              ]
+            },
+            {
+              "fragmentRef": "s2:f1",
+              "assessment": "uncertain",
+              "quoteRefs": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "omissionWitnesses": [],
+          "reason": "The selected description explicitly presents minimum and maximum thresholds as intended to prevent stockouts or over-ordering. The qualification about weekend market stall vendors is not directly stated in a chosen quote, so the absence claim remains uncertain.",
+          "limitations": [
+            "The source is a supplier description rather than evidence that vendors experience stockouts or over-ordering.",
+            "The selected quote does not identify the target vendor population."
+          ]
+        },
+        "check": {
+          "statementId": "bs-79da3e2780a524ae1eb054a949cb7522",
+          "statementSha256": "3f6654dfde9b4d123a69d62e790c167c6945771b50f7674698d96497d6713464",
+          "bindingsSha256": "eeb3235e6a7ef98cb96d5967404f08bf200d06ac61f8c953b00f12f0b4e236dd",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragment": "In a product description retrieved on 2026-10-04, Tookstock, Inc says its app provides minimum and maximum thresholds intended to prevent stockouts or over-ordering;",
+              "assessment": "supported",
+              "quoteSnippets": [
+                {
+                  "selectionRef": "b32",
+                  "text": "- Min/Max Thresholds: Set thresholds to prevent stockouts or over-ordering.\n"
+                }
+              ]
+            },
+            {
+              "fragment": " this does not establish that weekend market stall vendors experience either problem.",
+              "assessment": "uncertain",
+              "quoteSnippets": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "reason": "The selected description explicitly presents minimum and maximum thresholds as intended to prevent stockouts or over-ordering. The qualification about weekend market stall vendors is not directly stated in a chosen quote, so the absence claim remains uncertain.",
+          "limitations": [
+            "The source is a supplier description rather than evidence that vendors experience stockouts or over-ordering.",
+            "The selected quote does not identify the target vendor population."
+          ],
+          "omissionWitnesses": []
+        },
+        "status": "needs_revision",
+        "reason": "The selected description explicitly presents minimum and maximum thresholds as intended to prevent stockouts or over-ordering. The qualification about weekend market stall vendors is not directly stated in a chosen quote, so the absence claim remains uncertain.",
+        "limitations": [
+          "The source is a supplier description rather than evidence that vendors experience stockouts or over-ordering.",
+          "The selected quote does not identify the target vendor population."
+        ]
+      },
+      {
+        "statementId": "bs-fb67cbade6546325490370325a4a2d75",
+        "statementSha256": "a6cf6d5de3839e05a04b03c7bf8f6b6e89e9f7abb4d582236a80346fe4caf4c4",
+        "bindingsSha256": "3c4fc2cc22163aff071fc4c4f922c9be2690083571bb428da3cb6e378babd17d",
+        "protocol": "bound-statement-locators-v2",
+        "policyHash": "d1ffbf896f54b22053debe8deac38bb2c08c85eaaed34171a9080a93381d271a",
+        "locatorUnit": {
+          "statementRef": "s3",
+          "statementId": "bs-fb67cbade6546325490370325a4a2d75",
+          "fragments": [
+            {
+              "fragmentRef": "s3:f0",
+              "start": 0,
+              "end": 166,
+              "text": "In a product description retrieved on 2026-10-04, the Inventory: Product Tracker App claims that low-stock alerts can help users avoid running out of essential items;"
+            },
+            {
+              "fragmentRef": "s3:f1",
+              "start": 166,
+              "end": 255,
+              "text": " the description does not identify weekend market stall vendors or report their behavior."
+            }
+          ],
+          "originals": [
+            {
+              "selectionRef": "b34",
+              "role": "context",
+              "sourceRef": "appstore:product:1561829450",
+              "source": {
+                "sourceId": "appstore",
+                "url": "https://apps.apple.com/us/app/inventory-product-tracker-app/id1561829450?uo=4",
+                "kind": "product_description",
+                "author": "Svitlana Kyrylova",
+                "retrievedAt": "2026-10-04T10:00:36.768Z",
+                "completeness": "full",
+                "language": "en",
+                "market": "us",
+                "independentKey": "appstore:product:1561829450"
+              },
+              "context": {
+                "before": "",
+                "after": "\n- Asset Management: Track assets and manage their status, location, and value with ease.\n- Detailed Reports: Generate detailed reports on stock levels, movements, and transactions for better decision-making.\n- Easy Search: Find any item quickly with"
+              },
+              "quotes": [
+                {
+                  "quoteRef": "s3:b0:q0",
+                  "start": 0,
+                  "end": 86,
+                  "text": "Track your inventory with ease and precision using the Inventory: Product Tracker App."
+                },
+                {
+                  "quoteRef": "s3:b0:q1",
+                  "start": 86,
+                  "end": 266,
+                  "text": " Whether you're managing stock for your business, keeping track of assets, or organizing warehouse supplies, this powerful app ensures you stay on top of your items effortlessly.\n\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q2",
+                  "start": 266,
+                  "end": 280,
+                  "text": "Key Features:\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q3",
+                  "start": 280,
+                  "end": 377,
+                  "text": "- Real-Time Inventory Tracking: Keep your inventory up-to-date with accurate, real-time tracking."
+                },
+                {
+                  "quoteRef": "s3:b0:q4",
+                  "start": 377,
+                  "end": 411,
+                  "text": " No more lost stock or surprises!\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q5",
+                  "start": 411,
+                  "end": 523,
+                  "text": "- Barcode Scanning: Easily scan product barcodes to add or update items in your inventory with just a few taps.\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q6",
+                  "start": 523,
+                  "end": 628,
+                  "text": "- Custom Categories: Organize your items into custom categories for better visibility and easier access.\n"
+                },
+                {
+                  "quoteRef": "s3:b0:q7",
+                  "start": 628,
+                  "end": 735,
+                  "text": "- Stock Control: Monitor stock levels and set alerts for low stock to avoid running out of essential items."
+                }
+              ]
+            }
+          ]
+        },
+        "locatorCheck": {
+          "statementRef": "s3",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragmentRef": "s3:f0",
+              "assessment": "supported",
+              "quoteRefs": [
+                "s3:b0:q7"
+              ]
+            },
+            {
+              "fragmentRef": "s3:f1",
+              "assessment": "uncertain",
+              "quoteRefs": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "omissionWitnesses": [],
+          "reason": "The product description supports a supplier claim that low-stock alerts can help avoid running out of essential items. The qualification about vendor identification and behavior is not explicitly established by a chosen quote.",
+          "limitations": [
+            "This is product marketing, not observed behavior, adoption, outcomes, or payment by weekend market stall vendors.",
+            "No chosen quote identifies weekend market stall vendors or reports their behavior."
+          ]
+        },
+        "check": {
+          "statementId": "bs-fb67cbade6546325490370325a4a2d75",
+          "statementSha256": "a6cf6d5de3839e05a04b03c7bf8f6b6e89e9f7abb4d582236a80346fe4caf4c4",
+          "bindingsSha256": "3c4fc2cc22163aff071fc4c4f922c9be2690083571bb428da3cb6e378babd17d",
+          "atomic": false,
+          "assertions": [
+            {
+              "fragment": "In a product description retrieved on 2026-10-04, the Inventory: Product Tracker App claims that low-stock alerts can help users avoid running out of essential items;",
+              "assessment": "supported",
+              "quoteSnippets": [
+                {
+                  "selectionRef": "b34",
+                  "text": "- Stock Control: Monitor stock levels and set alerts for low stock to avoid running out of essential items."
+                }
+              ]
+            },
+            {
+              "fragment": " the description does not identify weekend market stall vendors or report their behavior.",
+              "assessment": "uncertain",
+              "quoteSnippets": []
+            }
+          ],
+          "applicability": {
+            "hypothesisFit": "contextual",
+            "audienceFit": "not_required",
+            "actor": "preserved",
+            "market": "uncertain",
+            "role": "preserved",
+            "modality": "preserved",
+            "counterevidence": "not_applicable"
+          },
+          "reason": "The product description supports a supplier claim that low-stock alerts can help avoid running out of essential items. The qualification about vendor identification and behavior is not explicitly established by a chosen quote.",
+          "limitations": [
+            "This is product marketing, not observed behavior, adoption, outcomes, or payment by weekend market stall vendors.",
+            "No chosen quote identifies weekend market stall vendors or reports their behavior."
+          ],
+          "omissionWitnesses": []
+        },
+        "status": "needs_revision",
+        "reason": "The product description supports a supplier claim that low-stock alerts can help avoid running out of essential items. The qualification about vendor identification and behavior is not explicitly established by a chosen quote.",
+        "limitations": [
+          "This is product marketing, not observed behavior, adoption, outcomes, or payment by weekend market stall vendors.",
+          "No chosen quote identifies weekend market stall vendors or reports their behavior."
+        ]
+      }
+    ],
+    "semanticAcceptance": false,
+    "fixturePurpose": "Exact original responses and source-pinned four-unit excerpt. No generated replacements, model or human approval."
+  },
+  "bodySha256": "2246c10d2bd64e2bee9e70ec7e95f97aad4038d97b765aa1ccdb4ee9fb7585af"
+}

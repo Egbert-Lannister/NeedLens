@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   extractAssignedJson,
   looksBlocked,
   uniqueTexts,
+  fetchHtmlPage,
 } from "./scrape-fallback";
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("scrape-fallback helpers", () => {
   it("extracts assigned JSON objects", () => {
@@ -27,5 +30,15 @@ describe("scrape-fallback helpers", () => {
     expect(
       uniqueTexts(["same text here again", "same text here again", "another distinct review body"])
     ).toHaveLength(2);
+  });
+  it("preserves default redirects but honors a credential caller's no-redirect policy", async () => {
+    const request = vi.fn().mockImplementation(async () => new Response("public fixture", { status: 200 }));
+    vi.stubGlobal("fetch", request);
+    const url = "https://www.xiaohongshu.com/explore/0123456789abcdef01234567";
+    await fetchHtmlPage(url);
+    expect(request.mock.calls[0][1].redirect).toBe("follow");
+    await fetchHtmlPage(url, { cookie: "web_session=synthetic", redirect: "error" });
+    expect(request.mock.calls[1][1].redirect).toBe("error");
+    expect(request.mock.calls[1][1].headers.Cookie).toBe("web_session=synthetic");
   });
 });

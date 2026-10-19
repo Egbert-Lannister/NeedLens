@@ -1,0 +1,208 @@
+{
+  "status": "verified_failed_not_paused",
+  "inspectedAt": "2026-10-04T18:13:53.815Z",
+  "pins": {
+    "batch": "current-production-20261004-r8",
+    "destination": "current-production-20261004-r11",
+    "caseId": "sparse",
+    "sourceSha256": "d93fd2470d9133b9473763e2136576e46d7ebbfcaf8e6ebcb45900ddf5a498c9",
+    "manifestSha256": "020dca7603001c18fccc1c96afd8c52b02e8d88b4d7f9688d53dedc87d0056dd",
+    "identitySha256": "fb555e11fb7afbce5f07ac29fcea5ca975fdf6160cdbd780f418fb50a5dfa5c9",
+    "beforeDatabaseSha256": "b26ae6f131c5de81e17d9267c6a26b974b258384c7aaf536f6c945bcb701035b",
+    "execution": "2026-10-04T17-38-21-321Z-dec20e33",
+    "executionTreeSha256": "de8515d50acbd46c4684d7eb50d11d6c22e1f1b7b621a310bde45039271f6771",
+    "runId": "cmutnfvxv0003hv6w9vm1e9k4",
+    "projectId": "cmutnfug60001hv6wym87n2pr",
+    "closedAt": "2026-10-04T17:54:52.905Z",
+    "ownerPid": 46028,
+    "childPid": 44644,
+    "protectedTablesSha256": "914acbcc57fe3f9bce5d61b4785154806f001d89de4296451aeb5f90cde08b68",
+    "failedStepsSha256": "5f7d3b4ba4065d8d0a43cf250a8ab1f3be346c9f39a5db969d61cb7db52af8cc"
+  },
+  "runId": "cmutnfvxv0003hv6w9vm1e9k4",
+  "projectId": "cmutnfug60001hv6wym87n2pr",
+  "owner": "benchmark-v07-isolated-owner",
+  "stage": "analyzing",
+  "revision": 1,
+  "updatedAt": 1791136491765,
+  "error": "Model returned an invalid structured result after one repair attempt. Diagnostics: {\"attempts\":[{\"finishReason\":\"stop\",\"outputTokens\":2554,\"outputCharacters\":6850,\"failureKind\":\"schema\",\"issues\":[{\"code\":\"too_small\",\"path\":[\"checks\",0,\"fields\",4,\"assertions\"],\"constraints\":{\"minimum\":1,\"type\":\"array\",\"inclusive\":true,\"exact\":false}},{\"code\":\"custom\",\"path\":[\"checks\",0,\"fields\"],\"fidelity\":{\"rule\":\"field_set\",\"unitRef\":\"u0\"}}]},{\"finishReason\":\"stop\",\"outputTokens\":2742,\"outputCharacters\":8334,\"failureKind\":\"schema\",\"issues\":[{\"code\":\"custom\",\"path\":[\"checks\",0,\"fields\",0,\"assertions\"],\"fidelity\":{\"rule\":\"field_coverage\",\"unitRef\":\"u0\",\"fieldRef\":\"statement\"}}]}]}",
+  "protectedTables": {
+    "ResearchPlan": {
+      "rows": 1,
+      "sha256": "8bcf68bbd37e80f483291d828ce298a8dbad200900dfe3b5ad2a831db4514f9a"
+    },
+    "ResearchTask": {
+      "rows": 53,
+      "sha256": "c1a209bc04010dd93247873556d5a858fa135a0569253b8aa500fff624520e8a"
+    },
+    "ResearchEvidence": {
+      "rows": 78,
+      "sha256": "61cc049b8eb5d4d1c46967573ed10b72d6b24fbfd4881f7f57403786e2a56967"
+    },
+    "ResearchEvaluation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchSnapshot": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchUsage": {
+      "rows": 279,
+      "sha256": "f104b88f1268d72b7d79d80fe9473ff9e805186b5bd4ba4f529d20873bcecb1f"
+    },
+    "ResearchClaimV3": {
+      "rows": 311,
+      "sha256": "cd82428644cf0a166f776a11dc0642fd9da2eef6232b1de33843e40221c0e52a"
+    },
+    "ResearchProcessedEvidenceV3": {
+      "rows": 124,
+      "sha256": "50e7d05e6e932b2dbbc3bf269fa82535f378de182d953ebf40e23c7e60973ac2"
+    },
+    "ResearchGapV3": {
+      "rows": 56,
+      "sha256": "f473faed94e20172f780885aa498089ac60daff4c0bbde79e5e1338ec8cbb1a3"
+    },
+    "CollectionCheckpointV3": {
+      "rows": 29,
+      "sha256": "14147302286f7c919384f09a2d5ad5549d83dde69d002683b9b0840226858cd8"
+    },
+    "ResearchCorrectionV3": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchExperimentV3": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchExperimentResultV3": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchRevisionV3": {
+      "rows": 1,
+      "sha256": "e8288182e5ca868c8007806e6c9ccc21247fdebc74944e3206a0d96983e0dcd0"
+    },
+    "ResearchDocument": {
+      "rows": 78,
+      "sha256": "8a3370d247c85722591b54813e34e9e24dd80bf085e58973922b677fb53975a3"
+    },
+    "ResearchDocumentVersion": {
+      "rows": 78,
+      "sha256": "56f0bd79bec8593eb3d32b5a6710be58b5cb17a2a2d085306573a8abacb747ac"
+    },
+    "ResearchEvidenceLink": {
+      "rows": 78,
+      "sha256": "204d15773092f8ef0abe7587cfac85db87aabf4b829b960271eacca561613424"
+    },
+    "AgentStep": {
+      "rows": 276,
+      "sha256": "d4c1367337ba4359888e9949fe461c744d377db1c84ec64adadc1ddb323d70bc"
+    }
+  },
+  "failedStepCount": 4,
+  "databaseSha256": "b26ae6f131c5de81e17d9267c6a26b974b258384c7aaf536f6c945bcb701035b",
+  "histories": [
+    {
+      "execution": "2026-10-04T17-38-21-321Z-dec20e33",
+      "classification": "failed_not_accepted",
+      "sourceSha256": "d93fd2470d9133b9473763e2136576e46d7ebbfcaf8e6ebcb45900ddf5a498c9",
+      "treeSha256": "de8515d50acbd46c4684d7eb50d11d6c22e1f1b7b621a310bde45039271f6771",
+      "registeredOwner": {
+        "pid": 46028,
+        "execution": "2026-10-04T17-38-21-321Z-dec20e33",
+        "acquiredAt": "2026-10-04T17:38:21.328Z"
+      },
+      "registeredChild": {
+        "pid": 44644
+      },
+      "registrationPath": "2026-10-04T17-38-21-321Z-dec20e33/released-executor-lock",
+      "recordedStartedRequests": 15,
+      "startedWithoutFinishedRecord": 0,
+      "providerCostUsd": null,
+      "recordedMetricsStatus": "failed_not_accepted",
+      "recordedFailure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "recordedPhysicalRequests": 15,
+      "recordedClosedAt": "2026-10-04T17:54:52.905Z",
+      "inheritedSparseHistoryProof": [
+        {
+          "batch": "current-production-20261004-r7",
+          "manifestSha256": "b81e011a87956119b5d8289a8bcdf421571d120c1c4e345a933e8ce3f394cb7c",
+          "execution": "2026-10-04T17-14-35-267Z-e01a9f8a",
+          "treeSha256": "63ccdc449617dd364dfdc5ddc5019b3a2b8d771ab6281d3982c1964c01b8c829",
+          "ownerPid": 20136,
+          "childPid": 36756,
+          "classification": "failed_not_accepted",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r6",
+          "manifestSha256": "1a7e8e39dc32dc1c222cf183360e6eec88c6625e6f5053b4b43ce1eb32025781",
+          "execution": "2026-10-04T15-27-36-725Z-7da77901",
+          "treeSha256": "e1e48a21b549805e7cc6ae257e345c3e372de975908b7df156fdb5a1fd7c2fd8",
+          "ownerPid": 28152,
+          "childPid": 14748,
+          "classification": "failed_not_accepted",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r5",
+          "manifestSha256": "e67d7d1808f56a1dbbf97f6bbbc8f106df4d5a34c94dd1f700e16ddc9ce65efe",
+          "execution": "2026-10-04T11-07-52-619Z-3995904a",
+          "treeSha256": "46693f7c39e538bf306d3f611b459e0d95b51f4fd2ab3a4565ca0abd8b1d552e",
+          "ownerPid": 45980,
+          "childPid": 32648,
+          "classification": "unknown_interrupted",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r5",
+          "manifestSha256": "e67d7d1808f56a1dbbf97f6bbbc8f106df4d5a34c94dd1f700e16ddc9ce65efe",
+          "execution": "2026-10-04T13-50-41-600Z-9aed5614",
+          "treeSha256": "2be1555de8bece08f39b36c993b4214ac1a1e790a32ad51aa1ea99ededeac6c3",
+          "ownerPid": 47700,
+          "childPid": 36916,
+          "classification": "unknown_interrupted",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r5",
+          "manifestSha256": "e67d7d1808f56a1dbbf97f6bbbc8f106df4d5a34c94dd1f700e16ddc9ce65efe",
+          "execution": "2026-10-04T14-50-43-361Z-93fb150e",
+          "treeSha256": "5e469bc9facc70055a245a8fdfa33d6206853dbeab4f73adb3ac6f47caca99fd",
+          "ownerPid": 46864,
+          "childPid": 36148,
+          "classification": "failed_not_accepted",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r4",
+          "manifestSha256": "5d3965a185b837500e30830af5f9663f671142709b79b0d949ddbbef43497b37",
+          "execution": "2026-10-04T10-57-08-115Z-9c2bf7c2",
+          "treeSha256": "5c91a871a1c2aa42bc2fd0d1ecad16206ad732cdf4ad82a0ca831871c276ab44",
+          "ownerPid": 39116,
+          "childPid": 29648,
+          "classification": "stopped_by_operator",
+          "pidsDead": true
+        },
+        {
+          "batch": "current-production-20261004-r3",
+          "manifestSha256": "87c41b33c9d2f383204c6973e9dee82d54df3242282a0030f364e0dc45adbe01",
+          "execution": "2026-10-04T09-59-25-693Z-0d4923fd",
+          "treeSha256": "2d78e7df8bfe7ab6124d5e2d2ff2875064aec473875082e450099f4138b42708",
+          "ownerPid": 41684,
+          "childPid": 46760,
+          "classification": "stopped_by_operator",
+          "pidsDead": true
+        }
+      ]
+    }
+  ],
+  "networkCalls": 0,
+  "databaseWrites": 0,
+  "runStatus": "failed",
+  "classification": "independent_readonly_engineering_check_not_human_acceptance"
+}
+

@@ -2,7 +2,7 @@ import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 
 export const RESEARCH_NODES = [
   "planning", "clarification", "plan_edit", "plan_confirmation", "executing",
-  "evaluating", "replanning", "reporting", "conclusion_confirmation", "artifacts",
+  "analyzing", "evaluating", "replanning", "reporting", "conclusion_confirmation", "artifacts",
   "pause", "resume", "cancel",
 ] as const;
 export type ResearchNode = typeof RESEARCH_NODES[number];
@@ -41,7 +41,7 @@ export function createResearchGraph(handlers: Partial<Record<ResearchNode, () =>
 export async function invokeResearchNode(runId: string, node: ResearchNode, handlers: Partial<Record<ResearchNode, () => Promise<unknown>>>) {
   return createResearchGraph(handlers).invoke({ runId, node, executed: false }, {
     // No autonomous graph loop, background scheduler, or external tracing service.
-    recursionLimit: 4, callbacks: [], tags: ["need2code-research-v2"],
+    recursionLimit: 4, callbacks: [], tags: ["need2code-research"],
   });
 }
 

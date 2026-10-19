@@ -6,7 +6,8 @@ const DEFAULT_LEASE_MS = 180_000;
 export async function tryAcquireRunLease(
   runId: string,
   leaseMs = DEFAULT_LEASE_MS,
-  statuses = ["pending", "running", "failed"]
+  statuses = ["pending", "running", "failed"],
+  expectedUpdatedAt?: Date
 ) {
   const now = new Date();
   const token = randomUUID();
@@ -14,6 +15,7 @@ export async function tryAcquireRunLease(
     where: {
       id: runId,
       status: { in: statuses },
+      ...(expectedUpdatedAt ? { updatedAt: expectedUpdatedAt } : {}),
       OR: [{ leaseUntil: null }, { leaseUntil: { lt: now } }],
     },
     data: { leaseToken: token, leaseUntil: new Date(Date.now() + leaseMs) },

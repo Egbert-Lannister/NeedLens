@@ -1,0 +1,967 @@
+{
+  "batchId": "developer-v3-r2",
+  "checkedAt": "2026-09-28T14:41:06.009Z",
+  "kind": "real_engine_execution_pending_blind_review",
+  "manifest": {
+    "createdAt": "2026-09-28T14:41:06.062Z",
+    "baselineCommit": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "workingHead": "1008d3af2a14a1338d3f3d3520b52d7cf21f951f",
+    "baselineLockSha256": "43167c7c0594c9d793d127e721e4bced745920206ad91846787b53d6a7a1b00a",
+    "lockHashNormalization": "CRLF normalized to LF for Git archive on Windows; parsed dependency versions are unchanged",
+    "currentLockSha256": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+    "baselineDependencies": "npm ci from the baseline lockfile, separate node_modules; no shared application providers",
+    "node": "v24.15.0",
+    "platform": "win32",
+    "architecture": "x64",
+    "configuration": {
+      "AI_PROVIDER": "deepseek",
+      "DEEPSEEK_MODEL": "deepseek-chat",
+      "OPENAI_MODEL": "gpt-4o-mini",
+      "WEB_SEARCH_PROVIDER": "default",
+      "WEB_SCRAPE_PROVIDER": "default",
+      "REDDIT_API_ACCESS_APPROVED": "default"
+    },
+    "credentialPresent": {
+      "DEEPSEEK_API_KEY": true,
+      "OPENAI_API_KEY": false,
+      "TAVILY_API_KEY": true,
+      "FIRECRAWL_API_KEY": true,
+      "GITHUB_TOKEN": true,
+      "STACKEXCHANGE_KEY": true,
+      "V2EX_TOKEN": false,
+      "REDDIT_ACCESS_TOKEN": false,
+      "BROWSER_SIDECAR_TOKEN": false
+    },
+    "environmentScope": "Same inherited process environment for all arms. Isolated fixture users have no business-database secrets. Browser profiles are the same fixture owner across databases; a real user session is not silently copied.",
+    "approvals": "Fixture test operator approvals permit continuing isolated measurement; not a real product or investment approval.",
+    "baselineLimitations": "Legacy fixed workflow preserves its own source/round/score limits. Legacy has no initial-plan approval capability and may not separate markets; those are measured differences, not silently repaired.",
+    "noResearchBudgetCap": true,
+    "benchmarkSafety": "Per-call engine protections remain; optional interruption leaves partial metrics, never counts as acceptance."
+  },
+  "results": [
+    {
+      "caseId": "developer",
+      "engine": 3,
+      "status": "failed_not_accepted",
+      "model": "deepseek/deepseek-chat",
+      "sourceCode": "working-tree-v0.7",
+      "baselineRuntimeSeparate": false,
+      "elapsedMs": 267233,
+      "failure": "RESEARCH_STAGE_FAILED: Claim quotation is missing, not verbatim, or unrelated to its hypothesis",
+      "evidenceRecords": 114,
+      "exactTextUnique": 112,
+      "independentUpstreams": 35,
+      "nonSnippetRecords": 57,
+      "languageCoverage": {
+        "zh": 0,
+        "en": 114,
+        "note": "Record language counts are not proof that either market's question is answered"
+      },
+      "structuredCitationCheck": {
+        "citations": 0,
+        "missingEvidenceIds": 0,
+        "nonExactQuotes": 0,
+        "reportReferences": 0,
+        "missingReportReferences": 0
+      },
+      "usage": {
+        "calls": 81,
+        "modelCalls": 11,
+        "toolCalls": 70,
+        "inputTokens": 113641,
+        "outputTokens": 12624,
+        "totalTokens": 126265,
+        "durationMs": 238225,
+        "elapsedMs": 253223,
+        "knownCostUsd": 0,
+        "estimatedCostUsd": null,
+        "unpricedCalls": 81
+      },
+      "fixtureInterventions": 1,
+      "approvals": [
+        {
+          "kind": "initial_plan",
+          "actor": "isolated_test_operator",
+          "planVersion": 1,
+          "scope": "approved fixture goal and markets; no real product decision"
+        }
+      ],
+      "sourceStatuses": [
+        {
+          "sourceId": "web",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "producthunt",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "appstore",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "googleplay",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "twitter",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "linkedin",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "xiaohongshu",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "needs_configuration",
+          "replies": "needs_configuration",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Deep visible-page collection requires the local browser sidecar. Discovery can still use authorized search; no login was verified.",
+          "service": "unavailable",
+          "session": "unverified",
+          "qualification": "unverified",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "g2",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "capterra",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "chromestore",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "indiehackers",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML only in this connector. Descriptions/snippets are not claimed as user reviews.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "youtube",
+          "status": "needs_configuration",
+          "discovery": "needs_configuration",
+          "detail": "needs_configuration",
+          "replies": "needs_configuration",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Configure YOUTUBE_API_KEY for native discovery and comments.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "discourse",
+          "status": "partial",
+          "discovery": "needs_configuration",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Supply one actual public forum URL in the discovery task's urls field, or configure DISCOURSE_BASE_URL. A supplied URL satisfies this configuration requirement, not permission/login restrictions.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "rss",
+          "status": "partial",
+          "discovery": "needs_configuration",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Supply actual public feed URLs in the discovery task's urls field; that input satisfies this configuration requirement. Feed entries are articles, not comments.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "bilibili",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "weibo",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "douban",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "tieba",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "unverified",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Public HTML extraction can be attempted without login. The optional local browser fallback is not configured/reachable; no session has been verified.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "juejin",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "csdn",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "wechat",
+          "status": "available",
+          "discovery": "available",
+          "detail": "available",
+          "replies": "unsupported",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:36:47.342Z",
+          "message": "Connector implemented; live source access has not been verified in this run.",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "stackoverflow",
+          "status": "empty",
+          "discovery": "empty",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:37:05.271Z",
+          "message": "empty",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "zhihu",
+          "status": "rate_limited",
+          "discovery": "rate_limited",
+          "detail": "needs_configuration",
+          "replies": "needs_configuration",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:37:11.139Z",
+          "message": "Source request rate_limited; inspect source configuration or retry",
+          "service": "unavailable",
+          "session": "unverified",
+          "qualification": "unverified",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "reddit",
+          "status": "blocked",
+          "discovery": "blocked",
+          "detail": "access_denied",
+          "replies": "access_denied",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:37:12.775Z",
+          "message": "Source request blocked; inspect source configuration or retry",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "needs_configuration",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "v2ex",
+          "status": "blocked",
+          "discovery": "blocked",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": false,
+          "checkedAt": "2026-09-28T14:37:13.312Z",
+          "message": "Source request blocked; inspect source configuration or retry",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "hackernews",
+          "status": "empty",
+          "discovery": "empty",
+          "detail": "available",
+          "replies": "unverified",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:37:17.685Z",
+          "message": "empty",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        },
+        {
+          "sourceId": "github",
+          "status": "partial",
+          "discovery": "available",
+          "detail": "partial",
+          "replies": "partial",
+          "verified": true,
+          "checkedAt": "2026-09-28T14:40:20.458Z",
+          "message": "partial",
+          "service": "not_required",
+          "session": "not_required",
+          "qualification": "not_required",
+          "target": "unverified"
+        }
+      ],
+      "sufficiency": null,
+      "opportunity": null,
+      "stopReason": null,
+      "effectiveInformation": "pending_semantic_review",
+      "questionAnswering": "pending_semantic_review",
+      "semanticCitationAccuracy": "pending_semantic_review",
+      "humanReview": "not_performed",
+      "blindId": "9ec01c93f7ed",
+      "transitions": [
+        {
+          "action": "created",
+          "status": "running",
+          "stage": "planning",
+          "elapsedMs": 8510
+        },
+        {
+          "action": "foreground_advance",
+          "status": "awaiting_plan",
+          "stage": "planning",
+          "elapsedMs": 14079
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 14501
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 19068
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 25249
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 26726
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 28466
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 28944
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 30219
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 31366
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 32575
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 34195
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 34727
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 37580
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 39102
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 45559
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 52246
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 53935
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 58989
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 61090
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 62757
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 64444
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 67209
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 72486
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 74029
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 75867
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 77455
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 79296
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 84919
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 95190
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 100877
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 102633
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 104385
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 105856
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 110032
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 117323
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 119267
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 121332
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 125207
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 126545
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 127851
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 130018
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 132751
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 134297
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 135811
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 137336
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 139050
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 144126
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 145458
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 151241
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 152811
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 154516
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 156295
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 157623
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 168238
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 170896
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 172209
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 173599
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 179342
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 181192
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 186193
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 188698
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 192965
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 194300
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 200100
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 205221
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 206829
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 208399
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 209975
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 211562
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 213018
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 215373
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 220168
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "executing",
+          "elapsedMs": 221928
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 222017
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 223277
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 224013
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 225199
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 240435
+        },
+        {
+          "action": "foreground_advance",
+          "status": "running",
+          "stage": "analyzing",
+          "elapsedMs": 245747
+        },
+        {
+          "action": "foreground_advance",
+          "status": "failed",
+          "stage": "analyzing",
+          "elapsedMs": 267227
+        }
+      ]
+    }
+  ]
+}

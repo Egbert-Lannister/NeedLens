@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-09-28T14:28:31.594Z",
+  "status": "passed",
+  "note": "Actual Prisma migrations on a new SQLite DB and a read-only snapshot of the existing DB. Business contents/digests are not included in this report. No production migration or research action. Engine selection UI/runtime dispatch has separate tests.",
+  "fresh": {
+    "migrationCount": 13,
+    "checks": [
+      "all incremental migrations including experiment history",
+      "repeat deploy preserves migration checksums",
+      "existing business rows unchanged",
+      "legacy default retained",
+      "v2/v3 foreground queue isolation",
+      "new v2 rollback run does not erase v3 snapshot",
+      "Chinese FTS5 operational"
+    ]
+  },
+  "upgradedCopy": {
+    "migrationCount": 13,
+    "checks": [
+      "all incremental migrations including experiment history",
+      "repeat deploy preserves migration checksums",
+      "existing business rows unchanged",
+      "legacy default retained",
+      "v2/v3 foreground queue isolation",
+      "new v2 rollback run does not erase v3 snapshot",
+      "Chinese FTS5 operational"
+    ]
+  },
+  "isolatedDirectory": "prisma/backups/verification-v07-Ra5eFH"
+}

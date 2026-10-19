@@ -29,7 +29,7 @@ describe("native evidence truthfulness", () => {
     expect(result?.evidence?.[0]).toMatchObject({ url: "https://news.ycombinator.com/item?id=101", canonicalUrl: "https://news.ycombinator.com/item?id=100", parentId: "100", text: "An actual comment" });
   });
   it("does not count a GitHub issue body as a retrieved reply", async () => {
-    vi.mocked(jsonFetch).mockResolvedValueOnce({ id: 1, body: "Issue body", title: "An issue", comments: 0 });
+    vi.mocked(safeFetch).mockResolvedValueOnce(new Response(JSON.stringify({ id: 99, full_name: "org/repo", private: false, visibility: "public" }))).mockResolvedValueOnce(new Response(JSON.stringify({ id: 1, body: "Issue body", title: "An issue", comments: 0, html_url: "https://github.com/org/repo/issues/1", repository_url: "https://api.github.com/repos/org/repo", url: "https://api.github.com/repos/org/repo/issues/1" })));
     const result = await nativeExtract("github", { url: "https://github.com/org/repo/issues/1", language: "en" }, { userId: "fixture" });
     expect(result?.status).toBe("available");
     expect(connectorRepliesStatus(sourceCatalog().find((s) => s.id === "github")!, result!)).toBe("unverified");

@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-10-04T14:58:51.679Z",
+  "node": "v24.15.0",
+  "platform": "win32",
+  "command": "npm audit --omit=dev --json --offline=false --proxy=null --https-proxy=null",
+  "registry": "https://registry.npmjs.org",
+  "valid": false,
+  "exitCode": 1,
+  "error": null,
+  "stderr": "npm warn audit request to https://registry.npmjs.org/-/npm/v1/security/advisories/bulk failed, reason: Client network socket disconnected before secure TLS connection was established\nnpm error audit endpoint returned an error\nnpm error A complete log of this run can be found in: USER_HOME\\AppData\\Local\\npm-cache\\_logs\\2026-10-04T14_57_58_011Z-debug-0.log\n",
+  "response": {
+    "message": "request to https://registry.npmjs.org/-/npm/v1/security/advisories/bulk failed, reason: Client network socket disconnected before secure TLS connection was established",
+    "error": {
+      "summary": "",
+      "detail": ""
+    }
+  }
+}

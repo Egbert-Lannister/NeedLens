@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { withCredentialUser } from "@/lib/credential-context";
+import { withLegacyWriteFence, StaleRunLeaseError } from "./write-fence";
 import { parseJson } from "@/lib/utils";
 import {
   generateCodingPrompt,
@@ -841,13 +842,13 @@ export async function advanceValidationRun(input: {
   const stopHeartbeat = maintainRunLease(run.id, leaseHeld);
   try {
     const freshRun = await prisma.validationRun.findFirstOrThrow({
-      where: { id: run.id, leaseToken: leaseHeld },
+      where: { id: run.id, leaseToken: leaseHeld, leaseUntil: { gt: new Date() }, status: { in: ["pending", "running", "failed"] } },
       include: { steps: { orderBy: { sequence: "asc" } }, decisions: { orderBy: { createdAt: "asc" } } },
     });
-    return await withCredentialUser(input.project.userId, () => advanceValidationRunLocked({
+    return await withLegacyWriteFence(run.id, leaseHeld, () => withCredentialUser(input.project.userId, () => advanceValidationRunLocked({
       run: freshRun,
       project: input.project,
-    }));
+    })));
   } finally {
     stopHeartbeat();
     if (leaseHeld && !input.skipLease) {
@@ -1055,6 +1056,7 @@ async function advanceValidationRunLocked(input: {
       },
     });
   } catch (error) {
+    if (error instanceof StaleRunLeaseError) throw error;
     const message =
       error instanceof Error ? error.message : "Validation Agent step failed";
     await prisma.agentStep.update({
@@ -1073,6 +1075,23 @@ async function advanceValidationRunLocked(input: {
 }
 
 export async function approveValidationRun(input: {
+  runId: string;
+  projectId: string;
+  approved: boolean;
+  rationale?: string;
+  developmentMode?: "greenfield" | "patch_existing";
+}) {
+  const { tryAcquireRunLease, releaseRunLease } = await import("./lease");
+  const token = await tryAcquireRunLease(input.runId, undefined, ["awaiting_approval"]);
+  if (!token) throw new Error("This run is not waiting for approval or is already being advanced");
+  try {
+    return await withLegacyWriteFence(input.runId, token, () => approveValidationRunLocked(input));
+  } finally {
+    await releaseRunLease(input.runId, token, false);
+  }
+}
+
+async function approveValidationRunLocked(input: {
   runId: string;
   projectId: string;
   approved: boolean;

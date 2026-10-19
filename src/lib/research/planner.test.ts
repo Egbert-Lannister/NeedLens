@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { researchJson } from "./model";
-import { DEFAULT_MARKETS, planResearch, planSchema, researchTaskKey, validateExtractionUrls, validateResearchTasks, validateTaskReadiness } from "./planner";
+import { DEFAULT_MARKETS, INITIAL_PLAN_TASK_LIMIT, PLATFORM_QUERY_GUIDANCE, planResearch, planSchema, researchTaskKey, validateExtractionUrls, validateResearchTasks, validateTaskReadiness } from "./planner";
 import type { ResearchPlan, ResearchTaskSpec, UsageRecord } from "./types";
 
 vi.mock("./model", () => ({ researchJson: vi.fn() }));
@@ -12,6 +12,51 @@ const respond = (data: unknown) => vi.mocked(researchJson).mockResolvedValueOnce
 beforeEach(() => vi.resetAllMocks());
 
 describe("research planner", () => {
+  it("requests platform-adapted single-question queries and preserves authored challenge intent", async () => {
+    const focused = { ...task, query: "triage automation reverted", intent: "challenge" as const, expectedInformation: "A maintainer's reason for reverting automation, including whether the replacement worked" };
+    respond({ questions: [], plan: { ...plan, tasks: [focused] } });
+    const result = await planResearch(input);
+    expect(result.plan?.tasks).toEqual([focused]);
+    const system = vi.mocked(researchJson).mock.calls[0][2];
+    expect(system).toContain(PLATFORM_QUERY_GUIDANCE);
+    expect(system).toContain("For native GitHub issue search");
+    expect(system).toContain("Stack Exchange and Hacker News");
+    expect(system).toContain("Counterevidence is a research intent, not a suffix");
+    expect(system).toContain("language and region coverage remain independent");
+    expect(system).toContain("not a desired number of pages");
+  });
+
+  it("does not rewrite approved or historical queries when validating task metadata", () => {
+    const original = { ...task, query: "user supplied exact long phrase with every chosen qualifier", intent: "challenge" as const, expectedInformation: "Read the user's intentionally scoped query" };
+    expect(validateResearchTasks([original], plan)).toEqual([original]);
+    expect(validateResearchTasks([task], plan)).toEqual([task]);
+    expect(() => validateResearchTasks([{ ...original, intent: "guaranteed_refutation" as never }], plan)).toThrow();
+  });
+
+  it("states the same exact first-batch limit in the prompt, safe repair input and schema", async () => {
+    const tasks = Array.from({ length: INITIAL_PLAN_TASK_LIMIT }, (_, i) => ({ ...task, id: `task-${i}`, query: `triage workflow ${i}` }));
+    respond({ questions: [], plan: { ...plan, tasks } });
+    const result = await planResearch(input);
+    expect(result.plan?.tasks).toHaveLength(8);
+    const call = vi.mocked(researchJson).mock.calls[0];
+    expect(call[2]).toContain("plan.tasks contains at most 8 tasks");
+    expect(call[2]).toContain("not 8 per source, market or hypothesis");
+    expect(call[2]).toContain("later gap-driven rounds");
+    expect(call[2]).toContain("not a total research task, round, time or cost limit");
+    expect(call[3]).toMatchObject({ planningLimits: { maxInitialTasks: 8, preferredInitialTaskRange: [2, 4] } });
+    expect(() => planSchema.parse({ ...plan, tasks: [...tasks, { ...task, id: "ninth", query: "ninth research question" }] })).toThrow();
+  });
+
+  it("rejects nine tasks after one repair rather than silently slicing the proposed plan", async () => {
+    const tasks = Array.from({ length: 9 }, (_, i) => ({ ...task, id: `task-${i}`, query: `triage workflow ${i}` }));
+    const oversized = { questions: [], plan: { ...plan, tasks } };
+    respond(oversized); respond(oversized);
+    await expect(planResearch(input)).rejects.toThrow("at most 8 tasks");
+    expect(researchJson).toHaveBeenCalledTimes(2);
+    expect(oversized.plan.tasks).toHaveLength(9);
+    expect(vi.mocked(researchJson).mock.calls[1][3]).toMatchObject({ repair: expect.stringContaining("at most 8 tasks"), planningLimits: { maxInitialTasks: 8 } });
+  });
+
   it("uses bilingual defaults and a selective real model plan without inventing a product", async () => {
     respond({ questions: [], plan });
     const result = await planResearch(input);

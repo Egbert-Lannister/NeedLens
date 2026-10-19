@@ -5,6 +5,7 @@ import { ConnectorError, jsonFetch, responseText, safeFetch } from "./transport"
 import { contentLanguage } from "./language";
 import { assertSafePublicHttpUrl } from "@/lib/discovery/url-safety";
 import { sourceAcceptsUrl } from "./catalog";
+import { assertGitHubCommentIdentity, assertGitHubIssueIdentity, githubCommentPage, githubPublicPage, githubPublicTarget, githubPublicVerification, githubSearchPage, publicGitHubSearchItems, verifyPublicGitHubRepository } from "./github-public";
 
 export type DiscoverInput = { query: string; language: string; region?: string; limit?: number; cursor?: string; urls?: string[] };
 export type ExtractInput = { url: string; language: string; region?: string; includeReplies?: boolean };
@@ -25,7 +26,7 @@ function candidate(sourceId: string, input: DiscoverInput, url: string, title: s
 
 function evidence(sourceId: string, input: ExtractInput, text: string, extra: Partial<EvidenceInput> = {}): EvidenceInput {
   const language = contentLanguage(text, input.language);
-  return { sourceId, url: input.url, canonicalUrl: input.url, text, kind: "discussion", retrievedAt: new Date().toISOString(), language: language.language, market: input.region, method: "native_api", completeness: "full", metadata: { languageVerified: language.verified, languageDetection: language.method, marketVerified: false }, ...extra };
+  return { sourceId, url: input.url, canonicalUrl: input.url, text, kind: "discussion", retrievedAt: new Date().toISOString(), language: language.language, market: input.region, method: "native_api", completeness: "full", ...extra, metadata: { languageVerified: language.verified, languageDetection: language.method, marketVerified: false, ...extra.metadata } };
 }
 
 async function githubHeaders(context: ConnectorContext) {
@@ -37,9 +38,12 @@ export async function nativeDiscover(sourceId: string, input: DiscoverInput, con
   const limit = limitOf(input);
   const page = Math.max(1, Math.min(Number(input.cursor) || 1, 20));
   if (sourceId === "github") {
-    const data = await jsonFetch<Json>(`https://api.github.com/search/issues?q=${encodeURIComponent(input.query + " is:issue")}&per_page=${limit}&page=${page}`, context, await githubHeaders(context));
-    const hits = arr(data.items).map((item) => candidate(sourceId, input, str(item.html_url), str(item.title), str(item.body).slice(0, 500)));
-    return result(hits, [], hits.length === limit ? String(page + 1) : undefined);
+    const headers = await githubHeaders(context);
+    const data = obj((await githubPublicPage(githubSearchPage(input.query, limit, page), context, headers)).data);
+    const allowed = await publicGitHubSearchItems(data.items, context, headers);
+    const hits = allowed.items.map((item) => candidate(sourceId, input, str(item.html_url), str(item.title), str(item.body).slice(0, 500)));
+    const output = result(hits, allowed.rejected ? [`${allowed.rejected} search items were withheld because public repository identity could not be verified.`] : [], arr(data.items).length === limit ? String(page + 1) : undefined);
+    return allowed.rejected ? { ...output, status: hits.length ? "partial" : "access_denied" } : output;
   }
   if (sourceId === "stackoverflow") {
     const key = process.env.STACKEXCHANGE_KEY?.trim();
@@ -131,20 +135,22 @@ export async function nativeExtract(sourceId: string, input: ExtractInput, conte
     return { status: items.length ? "partial" : "empty", evidence: items, warnings };
   }
   if (sourceId === "github") {
-    const match = url.pathname.match(/^\/([^/]+)\/([^/]+)(?:\/issues\/(\d+))?\/?$/);
-    if (!match) throw new ConnectorError("unsupported", "Use a GitHub repository or issue URL");
-    const [, owner, repo, issueId] = match;
-    const api = `https://api.github.com/repos/${owner}/${repo}`;
+    const target = githubPublicTarget(input.url);
+    const { api, issue: issueId } = target;
     const headers = await githubHeaders(context);
-    const data = await jsonFetch<Json>(issueId ? `${api}/issues/${issueId}` : api, context, headers);
-    const items = [evidence(sourceId, input, str(issueId ? data.body : data.description), { externalId: String(data.id), title: str(issueId ? data.title : data.full_name), kind: issueId ? "discussion" : "product_description", author: str(obj(data.user).login) || undefined, publishedAt: str(data.created_at) || undefined })].filter((item) => item.text);
+    const repository = await verifyPublicGitHubRepository(target, context, headers);
+    const data = issueId ? obj((await githubPublicPage(`${api}/issues/${issueId}`, context, headers)).data) : repository.metadata;
+    if (issueId) assertGitHubIssueIdentity(data, target);
+    const items = [evidence(sourceId, input, str(issueId ? data.body : data.description), { externalId: String(data.id), title: str(issueId ? data.title : data.full_name), kind: issueId ? "discussion" : "product_description", author: str(obj(data.user).login) || undefined, publishedAt: str(data.created_at) || undefined, metadata: { publicRepositoryVerification: githubPublicVerification(repository) } })].filter((item) => item.text);
     const warnings: string[] = [];
     if (issueId && input.includeReplies !== false && Number(data.comments) > 0) {
       try {
-        const comments = await jsonFetch<unknown[]>(`${api}/issues/${issueId}/comments?per_page=30`, context, headers);
-        for (const comment of arr(comments)) items.push(evidence(sourceId, input, str(comment.body), { externalId: String(comment.id), url: str(comment.html_url), parentId: String(data.id), author: str(obj(comment.user).login), publishedAt: str(comment.created_at) }));
+        const currentRepository = await verifyPublicGitHubRepository(target, context, headers);
+        const comments = arr((await githubPublicPage(githubCommentPage(currentRepository, 30), context, headers)).data);
+        comments.forEach(comment => assertGitHubCommentIdentity(comment, target));
+        for (const comment of comments) items.push(evidence(sourceId, input, str(comment.body), { externalId: String(comment.id), url: str(comment.html_url), parentId: String(data.id), author: str(obj(comment.user).login), publishedAt: str(comment.created_at), metadata: { publicRepositoryVerification: githubPublicVerification(currentRepository) } }));
         if (Number(data.comments) > comments.length) warnings.push("Only the first 30 issue comments were retrieved.");
-      } catch { warnings.push("Issue body retrieved; comments unavailable."); }
+      } catch (error) { if (error instanceof ConnectorError && error.status === "access_denied") throw error; warnings.push("Issue body retrieved; comments unavailable."); }
     }
     return { status: items.length ? warnings.length ? "partial" : "available" : "empty", evidence: items, warnings };
   }

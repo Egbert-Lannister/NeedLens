@@ -1,0 +1,441 @@
+{
+  "batch": "provider-repair-20260929-r1",
+  "kind": "repaired_runtime_provider_changed_continuation",
+  "sourceBatch": "provider-continuation-20260929-r5",
+  "generatedAt": "2026-10-03T07:38:24.329Z",
+  "terminal": true,
+  "fairSameConfigurationComparison": false,
+  "independentlyInstalledDependencies": false,
+  "runtime": {
+    "sourceSha256": "250239c66e2862e128696f660b1e55753c072ee3a82db644865f4930cb88a13c",
+    "semanticModuleSha256": "4d7f02c84635b73c5aa596b6df39af0824901d39a640f13a55865456634f3325",
+    "snapshotFiles": {
+      "prisma/schema.prisma": "fcb9449e1d1272dc2f2a89593a54fccb5c6ed0754b65ab54b35cb929aa44740c",
+      "package.json": "073573a7ad1763c2af188bdffcc84fc38e90235b1fef3f7865bba0fb6cca8fc4",
+      "package-lock.json": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+      "tsconfig.json": "7e52b05f8b2b02db7fcd7516838499b1c5eac27b26e906977420c6398824b6fa"
+    },
+    "sharedDependencyFingerprint": {
+      "independentInstall": false,
+      "path": "WORKSPACE\\Need2Code\\node_modules",
+      "nodeVersion": "v24.15.0",
+      "files": {
+        "package.json": "073573a7ad1763c2af188bdffcc84fc38e90235b1fef3f7865bba0fb6cca8fc4",
+        "package-lock.json": "199c84ee215f407402faf78a44d825ffc935476de33ae5d970537ce48f8f58bf",
+        "node_modules/.package-lock.json": "a80c7bab3ddb986922df850726e855658aff21c97d91274f6bd9bc7c6426b796",
+        "node_modules/@prisma/client/package.json": "219e507d9671f4d8bcf6161274201015bd97aaaff76eb464b8de7ab624f1beba",
+        "node_modules/openai/package.json": "c9fccdc76efa16a6979dbeae4c991d2c0e3983e2d546aeafc1d37fbb1510b424",
+        "node_modules/undici/package.json": "d2fb5736b5adad6a74c3fba9345d756258e1e953a3a2a13c03fca1bd6c9f6c52",
+        "node_modules/vitest/package.json": "caa41f04799bd42f3cfd100c4282e630d77ffc7deb1e7e4927794fcb7f137f34"
+      }
+    }
+  },
+  "gateway": {
+    "endpoint": "https://sytokens.cn/v1",
+    "gatewayDeclaredModel": "deepseek-v4-1-flash",
+    "adapter": "openai_compatible",
+    "adapterModelLabel": "openai/deepseek-v4-1-flash",
+    "underlyingModelIdentity": "gateway_declaration_not_independently_verified",
+    "selectionAuthority": "assistant_default_with_user_provider_authorization",
+    "userSelectedModel": false
+  },
+  "integrity": {
+    "runtimeVerified": true,
+    "sourcesVerified": true
+  },
+  "timing": {
+    "executionStartedAt": "2026-09-29T16:31:53.837Z",
+    "finalChildRecordAt": "2026-09-29T21:18:12.154Z",
+    "note": "Arm durations are not summed as wall-clock time; artifact timestamp is not proof of parent process exit"
+  },
+  "arms": [
+    {
+      "caseId": "consumer",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childClosed": true,
+      "childExitCode": 1,
+      "stage": "analyzing",
+      "round": 3,
+      "evidenceRecords": 81,
+      "initialReviewUnits": 53,
+      "finalReviewUnits": 53,
+      "accounting": {
+        "originalBase": {
+          "calls": 105,
+          "modelCalls": 49,
+          "toolCalls": 56,
+          "inputTokens": 240404,
+          "outputTokens": 24120,
+          "totalTokens": 264524,
+          "successCalls": 69,
+          "failedCalls": 36,
+          "unknownCostCalls": 105,
+          "estimatedCostUsd": null
+        },
+        "r5Additional": {
+          "calls": 2,
+          "modelCalls": 2,
+          "toolCalls": 0,
+          "inputTokens": 94096,
+          "outputTokens": 35625,
+          "totalTokens": 129721,
+          "successCalls": 0,
+          "failedCalls": 2,
+          "unknownCostCalls": 2,
+          "estimatedCostUsd": null
+        },
+        "historicalCopiedTotal": {
+          "calls": 107,
+          "modelCalls": 51,
+          "toolCalls": 56,
+          "inputTokens": 334500,
+          "outputTokens": 59745,
+          "totalTokens": 394245,
+          "successCalls": 69,
+          "failedCalls": 38,
+          "unknownCostCalls": 107,
+          "estimatedCostUsd": null
+        },
+        "repairAdditional": {
+          "calls": 17,
+          "modelCalls": 15,
+          "toolCalls": 2,
+          "inputTokens": 236424,
+          "outputTokens": 111070,
+          "totalTokens": 347494,
+          "successCalls": 11,
+          "failedCalls": 6,
+          "unknownCostCalls": 17,
+          "estimatedCostUsd": null
+        }
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "elapsedMs": 1132682,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "httpResponses": {
+        "200": 11
+      },
+      "sourceR5Hashes": {
+        "database": "cfd395536d03dc084686aa2188e57f617a5fb01ec170f8c13be850199b430135",
+        "metrics": "f41d2166b3a5b4e492b2f19841ac8a024b70bb993074b60690776943ce565cec",
+        "finalCheckpoint": "42261f047cd09e747c138904bfcbd1f4f3f98f0623005b4c368910e64940c633",
+        "sourceManifest": "46bac95b93e735a75f9eabbf7e8598ee29498fa61fecba5139a3f72e1ba4a60f"
+      },
+      "sourceR5Verified": true,
+      "finalDatabaseVerified": true,
+      "finalDatabaseSha256": "4afe2e2587ca8a01c2ff37b8bf6807643d9647864a7333ea7bd03022bc3652f5",
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-repair-20260929-r1/consumer-engine3/blind-fd02aca9ee50.json",
+      "accepted": false,
+      "acceptanceStatus": "not_established_by_this_accounting_tool"
+    },
+    {
+      "caseId": "sparse",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childClosed": true,
+      "childExitCode": 1,
+      "stage": "analyzing",
+      "round": 2,
+      "evidenceRecords": 164,
+      "initialReviewUnits": 299,
+      "finalReviewUnits": 299,
+      "accounting": {
+        "originalBase": {
+          "calls": 169,
+          "modelCalls": 87,
+          "toolCalls": 82,
+          "inputTokens": 439811,
+          "outputTokens": 52635,
+          "totalTokens": 492446,
+          "successCalls": 130,
+          "failedCalls": 39,
+          "unknownCostCalls": 169,
+          "estimatedCostUsd": null
+        },
+        "r5Additional": {
+          "calls": 24,
+          "modelCalls": 24,
+          "toolCalls": 0,
+          "inputTokens": 283691,
+          "outputTokens": 79010,
+          "totalTokens": 362701,
+          "successCalls": 19,
+          "failedCalls": 5,
+          "unknownCostCalls": 24,
+          "estimatedCostUsd": null
+        },
+        "historicalCopiedTotal": {
+          "calls": 193,
+          "modelCalls": 111,
+          "toolCalls": 82,
+          "inputTokens": 723502,
+          "outputTokens": 131645,
+          "totalTokens": 855147,
+          "successCalls": 149,
+          "failedCalls": 44,
+          "unknownCostCalls": 193,
+          "estimatedCostUsd": null
+        },
+        "repairAdditional": {
+          "calls": 26,
+          "modelCalls": 25,
+          "toolCalls": 1,
+          "inputTokens": 514980,
+          "outputTokens": 197365,
+          "totalTokens": 712345,
+          "successCalls": 23,
+          "failedCalls": 3,
+          "unknownCostCalls": 26,
+          "estimatedCostUsd": null
+        }
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "elapsedMs": 1093758,
+      "sufficiency": "insufficient",
+      "opportunity": "uncertain",
+      "httpResponses": {
+        "200": 25
+      },
+      "sourceR5Hashes": {
+        "database": "8741c00e1b868dba1d2d41b238c568654770367847b5bd2110a5abdc4881099e",
+        "metrics": "288e28e3ae58d7e39b1c9f892feca5a4a8355eccac55df09dd8f6d0a7e75e744",
+        "finalCheckpoint": "887a9c2d68f746604d167daebd3d5860e31bde05cca1d4c5c3102e5ca36ed974",
+        "sourceManifest": "46bac95b93e735a75f9eabbf7e8598ee29498fa61fecba5139a3f72e1ba4a60f"
+      },
+      "sourceR5Verified": true,
+      "finalDatabaseVerified": true,
+      "finalDatabaseSha256": "383cf46ea77181ef50d02ca8b09ebbcbe23e48710565512948e15bf21ec3203c",
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-repair-20260929-r1/sparse-engine3/blind-016b60ded7f7.json",
+      "accepted": false,
+      "acceptanceStatus": "not_established_by_this_accounting_tool"
+    },
+    {
+      "caseId": "specific",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childClosed": true,
+      "childExitCode": 1,
+      "stage": "analyzing",
+      "round": 2,
+      "evidenceRecords": 206,
+      "initialReviewUnits": 63,
+      "finalReviewUnits": 63,
+      "accounting": {
+        "originalBase": {
+          "calls": 78,
+          "modelCalls": 46,
+          "toolCalls": 32,
+          "inputTokens": 232232,
+          "outputTokens": 25628,
+          "totalTokens": 257860,
+          "successCalls": 75,
+          "failedCalls": 3,
+          "unknownCostCalls": 78,
+          "estimatedCostUsd": null
+        },
+        "r5Additional": {
+          "calls": 1,
+          "modelCalls": 1,
+          "toolCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "successCalls": 0,
+          "failedCalls": 1,
+          "unknownCostCalls": 1,
+          "estimatedCostUsd": null
+        },
+        "historicalCopiedTotal": {
+          "calls": 79,
+          "modelCalls": 47,
+          "toolCalls": 32,
+          "inputTokens": 232232,
+          "outputTokens": 25628,
+          "totalTokens": 257860,
+          "successCalls": 75,
+          "failedCalls": 4,
+          "unknownCostCalls": 79,
+          "estimatedCostUsd": null
+        },
+        "repairAdditional": {
+          "calls": 31,
+          "modelCalls": 30,
+          "toolCalls": 1,
+          "inputTokens": 372521,
+          "outputTokens": 169038,
+          "totalTokens": 541559,
+          "successCalls": 27,
+          "failedCalls": 4,
+          "unknownCostCalls": 31,
+          "estimatedCostUsd": null
+        }
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "elapsedMs": 1122888,
+      "sufficiency": "partial",
+      "opportunity": "uncertain",
+      "httpResponses": {
+        "200": 29
+      },
+      "sourceR5Hashes": {
+        "database": "6e578b462ddaf52f89a33f4037c8d279539b3f42109a5e80aa4cd822a7dfb60d",
+        "metrics": "d1da0fd78e5f5ccac893325fa16b847b432fa24e2d4be5492754f10ce45ea1b4",
+        "finalCheckpoint": "71ad64f2b75cfecdc9a0bb181d4126f0074d2ce2c85de126a75be2608a24d094",
+        "sourceManifest": "46bac95b93e735a75f9eabbf7e8598ee29498fa61fecba5139a3f72e1ba4a60f"
+      },
+      "sourceR5Verified": true,
+      "finalDatabaseVerified": true,
+      "finalDatabaseSha256": "648cdb89a52c2d2b39fd2a18798d9a9559382a36e309acb00c668f431ed3ec87",
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-repair-20260929-r1/specific-engine3/blind-6e0c1254a5d3.json",
+      "accepted": false,
+      "acceptanceStatus": "not_established_by_this_accounting_tool"
+    },
+    {
+      "caseId": "developer",
+      "status": "failed_not_accepted",
+      "terminal": true,
+      "childClosed": true,
+      "childExitCode": 1,
+      "stage": "analyzing",
+      "round": 1,
+      "evidenceRecords": 189,
+      "initialReviewUnits": 0,
+      "finalReviewUnits": 1208,
+      "accounting": {
+        "originalBase": {
+          "calls": 252,
+          "modelCalls": 147,
+          "toolCalls": 105,
+          "inputTokens": 3035634,
+          "outputTokens": 95068,
+          "totalTokens": 3130702,
+          "successCalls": 234,
+          "failedCalls": 18,
+          "unknownCostCalls": 252,
+          "estimatedCostUsd": null
+        },
+        "r5Additional": {
+          "calls": 3,
+          "modelCalls": 3,
+          "toolCalls": 0,
+          "inputTokens": 129847,
+          "outputTokens": 25065,
+          "totalTokens": 154912,
+          "successCalls": 1,
+          "failedCalls": 2,
+          "unknownCostCalls": 3,
+          "estimatedCostUsd": null
+        },
+        "historicalCopiedTotal": {
+          "calls": 255,
+          "modelCalls": 150,
+          "toolCalls": 105,
+          "inputTokens": 3165481,
+          "outputTokens": 120133,
+          "totalTokens": 3285614,
+          "successCalls": 235,
+          "failedCalls": 20,
+          "unknownCostCalls": 255,
+          "estimatedCostUsd": null
+        },
+        "repairAdditional": {
+          "calls": 341,
+          "modelCalls": 341,
+          "toolCalls": 0,
+          "inputTokens": 10878036,
+          "outputTokens": 2214086,
+          "totalTokens": 13092122,
+          "successCalls": 318,
+          "failedCalls": 23,
+          "unknownCostCalls": 341,
+          "estimatedCostUsd": null
+        }
+      },
+      "failure": {
+        "code": "RESEARCH_STAGE_FAILED"
+      },
+      "elapsedMs": 13821193,
+      "sufficiency": null,
+      "opportunity": null,
+      "httpResponses": {
+        "200": 336
+      },
+      "sourceR5Hashes": {
+        "database": "b2484e272c74a4fdd829f9ded45eac5aa6aa0f98725236f622b63e841261c3af",
+        "metrics": "026f37403c973660cb1296f6be5c615c33c4d15feeca3ec552f00b2104fa25b0",
+        "finalCheckpoint": "51558974b2385f06c7bb63a35e9fea9d8fbb0523fbec7ec66906f2f7369dcdf5",
+        "sourceManifest": "46bac95b93e735a75f9eabbf7e8598ee29498fa61fecba5139a3f72e1ba4a60f"
+      },
+      "sourceR5Verified": true,
+      "finalDatabaseVerified": true,
+      "finalDatabaseSha256": "3ff6f70a5bd71deb6a78685a4dde1e6c37679eeb0075613c3b56428e58d5723a",
+      "reportPresent": false,
+      "blindPacket": "prisma/backups/verification/bench-v07/provider-repair-20260929-r1/developer-engine3/blind-90a361e8a7ed.json",
+      "accepted": false,
+      "acceptanceStatus": "not_established_by_this_accounting_tool"
+    }
+  ],
+  "accountingScope": "All closed arms; historical and new rows partitioned",
+  "accounting": {
+    "originalBase": {
+      "calls": 604,
+      "modelCalls": 329,
+      "toolCalls": 275,
+      "inputTokens": 3948081,
+      "outputTokens": 197451,
+      "totalTokens": 4145532,
+      "successCalls": 508,
+      "failedCalls": 96,
+      "unknownCostCalls": 604,
+      "estimatedCostUsd": null
+    },
+    "r5Additional": {
+      "calls": 30,
+      "modelCalls": 30,
+      "toolCalls": 0,
+      "inputTokens": 507634,
+      "outputTokens": 139700,
+      "totalTokens": 647334,
+      "successCalls": 20,
+      "failedCalls": 10,
+      "unknownCostCalls": 30,
+      "estimatedCostUsd": null
+    },
+    "historicalCopiedTotal": {
+      "calls": 634,
+      "modelCalls": 359,
+      "toolCalls": 275,
+      "inputTokens": 4455715,
+      "outputTokens": 337151,
+      "totalTokens": 4792866,
+      "successCalls": 528,
+      "failedCalls": 106,
+      "unknownCostCalls": 634,
+      "estimatedCostUsd": null
+    },
+    "repairAdditional": {
+      "calls": 415,
+      "modelCalls": 411,
+      "toolCalls": 4,
+      "inputTokens": 12001961,
+      "outputTokens": 2691559,
+      "totalTokens": 14693520,
+      "successCalls": 379,
+      "failedCalls": 36,
+      "unknownCostCalls": 415,
+      "estimatedCostUsd": null
+    }
+  },
+  "parentExitZeroIsNotAcceptance": true
+}

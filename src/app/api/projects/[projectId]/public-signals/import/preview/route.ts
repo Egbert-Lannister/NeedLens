@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
 import { assertProjectOwner } from "@/lib/project-access";
+import { readImportForm, ImportLimitError } from "@/lib/imports/safe-table";
 import {
   guessCommentMapping,
   normalizeCommentText,
@@ -25,12 +26,14 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const form = await req.formData();
+  let form: FormData;
+  try { form = await readImportForm(req); }
+  catch (error) { return NextResponse.json({ error: error instanceof Error ? error.message : "Invalid upload" }, { status: error instanceof ImportLimitError ? 413 : 400 }); }
   const file = form.get("file") as File | null;
   const sourceType = normalizeSourceType(form.get("source_type"));
   const sourceName = normalizeCommentText(form.get("source_name"));
 
-  if (!file) {
+  if (!(file instanceof File)) {
     return NextResponse.json({ error: "file is required" }, { status: 400 });
   }
   if (!sourceName) {
@@ -52,7 +55,7 @@ export async function POST(req: Request, { params }: Params) {
         fileName: file.name,
         headers: JSON.stringify(headers),
         previewRows: JSON.stringify(rows.slice(0, 10)),
-        rows: JSON.stringify(rows.slice(0, 1000)),
+        rows: JSON.stringify(rows),
         guessedMapping: JSON.stringify(guessedMapping),
       },
     });

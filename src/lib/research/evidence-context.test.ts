@@ -5,6 +5,13 @@ import type { EvidenceRecord } from "./types";
 const record = (id: string, text: string, changes: Partial<EvidenceRecord> = {}): EvidenceRecord => ({ id, text, sourceId: "github", url: `https://github.com/example/${id}/issues/1`, kind: "discussion", language: "en", method: "api", completeness: "full", retrievedAt: "2026-09-27T00:00:00Z", independentKey: id, contentHash: id, hypothesisIds: ["h1"], ...changes });
 
 describe("bounded evidence context", () => {
+  it("keeps user market attribution bounded and non-independent in handoff context", () => {
+    const original=record("experiment", "A user-submitted record.", {market:"US",metadata:{marketVerified:true,marketAttribution:"user_attested",marketIndependentlyVerified:false,marketAttestation:{attestedBy:"PRIVATE_OWNER",attestedAt:"PRIVATE_TIME"},private:true,paymentVerified:false}});
+    const context=buildEvidenceContext([original]);
+    expect(context.evidence[0].metadata).toMatchObject({marketVerified:true,marketAttribution:"user_attested",marketIndependentlyVerified:false});
+    expect(JSON.stringify(context)).not.toContain("PRIVATE_");
+    expect(original.metadata?.marketAttestation).toBeDefined();
+  });
   it("bounds records and original text while retaining immutable full originals", () => {
     const originals = Array.from({ length: 80 }, (_, index) => record(`e${index}`, "A".repeat(10_000)));
     const before = structuredClone(originals);

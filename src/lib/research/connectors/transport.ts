@@ -15,7 +15,7 @@ export function privateAddress(address: string): boolean {
   return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19));
 }
 
-export async function safeFetch(url: string, context: ConnectorContext, init: RequestInit = {}): Promise<Response> {
+export async function safeFetch(url: string, context: ConnectorContext, init: RequestInit = {}, policy?: { redirects: "reject" }): Promise<Response> {
   let target = url;
   for (let redirects = 0; redirects < 5; redirects++) {
     context.signal?.throwIfAborted();
@@ -30,6 +30,12 @@ export async function safeFetch(url: string, context: ConnectorContext, init: Re
       response = await fetch(parsed, { ...init, dispatcher: agent, redirect: "manual", signal: context.signal ? AbortSignal.any([context.signal, AbortSignal.timeout(20_000)]) : AbortSignal.timeout(20_000) } as RequestInit);
     } catch (error) { await agent.destroy(); throw error; }
     responseAgents.set(response, agent);
+    // Public-only GitHub requests must re-authorize any transferred target rather
+    // than following even a same-origin redirect with a broadly scoped token.
+    if (policy?.redirects === "reject" && ([301, 302, 303, 307, 308].includes(response.status) || response.redirected || (response.url && response.url !== parsed.href))) {
+      await discardResponse(response);
+      throw new ConnectorError("access_denied", "Redirect or changed target refused for public-only source verification");
+    }
     if ([301, 302, 303, 307, 308].includes(response.status)) {
       await response.body?.cancel();
       await agent.destroy();
@@ -50,6 +56,10 @@ export async function safeFetch(url: string, context: ConnectorContext, init: Re
     return response;
   }
   throw new ConnectorError("failed", "Too many redirects");
+}
+
+export async function discardResponse(response: Response): Promise<void> {
+  try { await response.body?.cancel(); } finally { await responseAgents.get(response)?.destroy(); }
 }
 
 export async function responseText(response: Response): Promise<string> {

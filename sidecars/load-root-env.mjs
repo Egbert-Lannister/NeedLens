@@ -2,11 +2,12 @@ import { readFileSync, existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
-/** Load KEY=VALUE from repo-root .env into process.env (does not override existing). */
-export function loadRootEnv() {
+/** Load repo .env without overriding the process. Browser opt-in matches Next's local priority. */
+export function loadRootEnv({ includeLocal = false } = {}) {
   const here = dirname(fileURLToPath(import.meta.url));
-  const envPath = resolve(here, "..", ".env");
-  if (!existsSync(envPath)) return;
+  for (const name of includeLocal ? [".env.local", ".env"] : [".env"]) {
+  const envPath = resolve(here, "..", name);
+  if (!existsSync(envPath)) continue;
   const text = readFileSync(envPath, "utf8");
   for (const line of text.split(/\r?\n/)) {
     const trimmed = line.trim();
@@ -26,5 +27,6 @@ export function loadRootEnv() {
       while (val.endsWith('"') || val.endsWith("'")) val = val.slice(0, -1);
     }
     if (process.env[key] === undefined) process.env[key] = val;
+  }
   }
 }

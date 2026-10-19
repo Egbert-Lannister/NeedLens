@@ -11,6 +11,7 @@ import { matchesRequestedResource, sourceAcceptsUrl, sourceCatalog } from "./cat
 import { nativeDiscover, nativeExtract, type DiscoverInput, type ExtractInput } from "./native";
 import { ConnectorError, failure, responseText, safeFetch } from "./transport";
 import { contentLanguage } from "./language";
+import { zhihuOfficialMaterials } from "./zhihu-official";
 
 export { sourceCatalog } from "./catalog";
 export type { ConnectorContext, ConnectorResult, SourceDefinition, SourceStatus } from "../types";
@@ -63,6 +64,7 @@ export async function getSourceReadiness(context: ConnectorContext): Promise<Sou
   return sourceCatalog().map((source) => {
     const base: SourceStatus = { sourceId: source.id, status: "available", discovery: "available", detail: "available", replies: "unsupported", verified: false, checkedAt: new Date().toISOString(), message: "Connector implemented; live source access has not been verified in this run." };
     if (source.replies && source.replies !== "unsupported") base.replies = "unverified";
+    if (source.id === "zhihu" && isZhihuOpenApiConfigured()) return { ...base, status: "partial", discovery: "unverified", detail: "partial", replies: "unverified", message: "Official Zhihu search is configured and can return original content with its own URL. Credential validity still needs a real request; partial API content does not require the browser sidecar. Exact-page completion and identifiable replies remain separate, unverified capabilities." };
     if (source.id === "youtube" && !process.env.YOUTUBE_API_KEY) return { ...base, status: "needs_configuration", discovery: "needs_configuration", detail: "needs_configuration", replies: "needs_configuration", message: "Configure YOUTUBE_API_KEY for native discovery and comments." };
     if (source.id === "rss") return { ...base, status: "partial", discovery: "needs_configuration", message: "Supply actual public feed URLs in the discovery task's urls field; that input satisfies this configuration requirement. Feed entries are articles, not comments." };
     if (source.id === "discourse") return { ...base, status: "partial", discovery: process.env.DISCOURSE_BASE_URL?.trim() ? "unverified" : "needs_configuration", message: process.env.DISCOURSE_BASE_URL?.trim() ? "A default forum is configured but has not been tested. A task can explicitly scope discovery to its supplied public forum URL." : "Supply one actual public forum URL in the discovery task's urls field, or configure DISCOURSE_BASE_URL. A supplied URL satisfies this configuration requirement, not permission/login restrictions." };
@@ -80,9 +82,9 @@ export async function discoverSource(sourceId: string, input: DiscoverInput, con
       const source = sourceCatalog().find((s) => s.id === sourceId);
       if (!source) return { status: "unsupported", warnings: [], error: "Unknown source" };
       if (sourceId === "zhihu" && isZhihuOpenApiConfigured()) {
-        const { items } = await searchZhihuOpenApi(input.query, Math.min(input.limit || 10, 20));
-        const candidates = items.filter((item) => item.Url && sourceAcceptsUrl(sourceId, item.Url)).map((item) => ({ sourceId, url: item.Url!, title: item.Title || "Zhihu result", snippet: item.ContentText?.slice(0, 500), language: input.language, region: input.region, discoveryMethod: "zhihu_openapi_search" }));
-        return { status: candidates.length ? "available" : "empty", candidates, warnings: ["OpenAPI search hits remain candidates until the exact URL is extracted."] };
+        const { items, hasMore } = await searchZhihuOpenApi(input.query, Math.min(input.limit || 10, 10), { signal: context.signal });
+        const result = zhihuOfficialMaterials(items, input);
+        return { status: result.evidence.length ? "partial" : result.candidates.length ? "available" : "empty", ...result, warnings: [...result.warnings, ...(hasMore ? ["The API reported more search content but supplied no supported continuation cursor; remaining coverage is unknown."] : [])] };
       }
       const native = await nativeDiscover(sourceId, input, context);
       if (native) return native;

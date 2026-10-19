@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { assertProjectOwner } from "@/lib/project-access";
 import { prisma } from "@/lib/db";
-import { advanceResearchRun } from "@/lib/research/controller";
+import { advanceResearchRun, getResearchRun } from "@/lib/research/dispatch";
+import { researchMutation } from "@/lib/research/v3/request";
 import { researchApiError } from "@/lib/research/api";
 import {
   advanceValidationRun,
@@ -29,8 +30,8 @@ export async function POST(_req: Request, { params }: Params) {
   try {
     const record = await prisma.validationRun.findFirst({ where: { id: runId, projectId } });
     if (!record) return NextResponse.json({ error: "Run not found", code: "NOT_FOUND" }, { status: 404 });
-    if (record.engineVersion === 2) {
-      try { return NextResponse.json({ run: await advanceResearchRun(runId) }); }
+    if (record.engineVersion >= 2) {
+      try { const body=await _req.json().catch(()=>({})); return NextResponse.json({ run: await researchMutation(record,session.user.id,"advance",body,()=>advanceResearchRun(runId),()=>getResearchRun(runId)) }); }
       catch (error) { return researchApiError(error); }
     }
     const run = await advanceValidationRun({ runId, project });

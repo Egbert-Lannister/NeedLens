@@ -1,0 +1,651 @@
+{
+  "recordedAt": "2026-10-04T17:49:44.711Z",
+  "kind": "readonly_specific_failure_prepause_audit_v1",
+  "scope": "R5 specific only; no other live arm read",
+  "status": "verified_failed_specific_inventory",
+  "batch": "current-production-20261004-r5",
+  "caseId": "specific",
+  "sourceSha256": "5d1e942f667aad0a2821fe365dc4cdd66669adf7aaf737c25d3abbbe0ea0c903",
+  "manifestSha256": "e67d7d1808f56a1dbbf97f6bbbc8f106df4d5a34c94dd1f700e16ddc9ce65efe",
+  "identitySha256": "966dd51b1801b0db23f7c7591c928eb31ed8ac7650ee2de087748f0b76125873",
+  "databaseSha256": "c16cb71903eae6eb76123ee25ba3c4ea02ae57a92a0b4747f1a947154d87a715",
+  "runId": "cmutnfwuj0003hvy0uo8ibigv",
+  "projectId": "cmutnfvgz0001hvy079hkh04q",
+  "currentStage": "evaluating",
+  "counts": {
+    "ResearchEvidence": 108,
+    "ResearchClaimV3": 560,
+    "ResearchPlan": 1,
+    "ResearchEvaluation": 0,
+    "ResearchSnapshot": 0,
+    "ResearchTask": 84,
+    "CollectionCheckpointV3": 45,
+    "ResearchUsage": 457
+  },
+  "phase1": {
+    "claims": 560,
+    "claimsWithSemanticReview": 550,
+    "semanticCitationRecords": 690,
+    "citationRecords": 705
+  },
+  "contentTableDigests": {
+    "ResearchEvidence": {
+      "rows": 108,
+      "sha256": "54be8d6bc49bb729e90c587b06fcc676ee68bf017da50f067cfb4c1de0d48bdf"
+    },
+    "ResearchClaimV3": {
+      "rows": 560,
+      "sha256": "a1eebdbbe51ed7f4cac8c9c7209578c386cdb3555dccb02ef9a24dceb5ce442b"
+    },
+    "ResearchPlan": {
+      "rows": 1,
+      "sha256": "bc42167589faf96e968af9fe98e15f435f16c41abc3801ae1f715662e6d86b49"
+    },
+    "ResearchEvaluation": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchSnapshot": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "ResearchTask": {
+      "rows": 84,
+      "sha256": "77930d63744aef40df82bb279877ab53f4e9a7157ed46278d57141567a83cd7d"
+    },
+    "CollectionCheckpointV3": {
+      "rows": 45,
+      "sha256": "cf02b0ef84e5b6af19bc2125801db38993039b6d8a23efbc0f235c5d11bec71a"
+    },
+    "ResearchUsage": {
+      "rows": 457,
+      "sha256": "c0769f100071621e27963f2030f959ad014077806005e1fee9b75d1566a76ec9"
+    }
+  },
+  "orphanStepState": {
+    "count": 3,
+    "recordsSha256": "08ac57cea6fc770cefb7604407210ba1ae05f8ad8a4111ae0432ac80bf4bc3f0",
+    "steps": [
+      {
+        "id": "cmuttomo100v7hv649fxa9iv6",
+        "sequence": 252,
+        "stage": "analyzing",
+        "tool": "research_analyzing",
+        "status": "running",
+        "startedAt": 1791118457280,
+        "completedAt": null,
+        "error": null,
+        "originalRowSha256": "9bf1bfa5cdeb693eb84025effa808db35785f32af1627a809af741c8e27b6dbb"
+      },
+      {
+        "id": "cmutwrcem004phvskxcti7rnm",
+        "sequence": 286,
+        "stage": "analyzing",
+        "tool": "research_analyzing",
+        "status": "running",
+        "startedAt": 1791123622797,
+        "completedAt": null,
+        "error": null,
+        "originalRowSha256": "a1b975f7386c8b22f4cc1a7c0bfa51ffe2f55cf576ec06b924d58b8463b1cf03"
+      },
+      {
+        "id": "cmutzxk6o008qhvqo04h1mpet",
+        "sequence": 349,
+        "stage": "analyzing",
+        "tool": "research_analyzing",
+        "status": "running",
+        "startedAt": 1791128951663,
+        "completedAt": null,
+        "error": null,
+        "originalRowSha256": "0732ebf7e38900c3f2a447bf2701377b50ae5867ae7f3c8cb702d1f792f80510"
+      }
+    ]
+  },
+  "histories": [
+    {
+      "execution": "2026-10-04T11-07-48-246Z-ce3baa0c",
+      "classification": "unknown_interrupted",
+      "treeSha256": "2fc8485d2eab948466b0fd7e18af4e8c67c0f3f8b426746ca497b542e5231604",
+      "registeredOwner": 32048,
+      "registeredChild": 45956
+    },
+    {
+      "execution": "2026-10-04T13-49-08-908Z-dc6398f4",
+      "classification": "unknown_interrupted",
+      "treeSha256": "1c7dfc88c6b32f4f954cbd5e0e6f7a4941d52288f2a5ad57d24318ed1a7044b7",
+      "registeredOwner": 38480,
+      "registeredChild": 29828
+    },
+    {
+      "execution": "2026-10-04T14-51-52-271Z-e85b54a3",
+      "classification": "unknown_interrupted",
+      "treeSha256": "f3f10d0b91c33c5cecd5fcac786e773f17ed4217a59ad435e30afd4efaf41cb6",
+      "registeredOwner": 39952,
+      "registeredChild": 8636
+    },
+    {
+      "execution": "2026-10-04T16-15-27-394Z-bd12b562",
+      "classification": "failed_not_accepted",
+      "treeSha256": "a13fb87823a6a1fc804ae3ff96080fbdf43d0b735c36efaefc734ee023c46f93",
+      "registeredOwner": 33124,
+      "registeredChild": 4864
+    }
+  ],
+  "inventory": [
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt85008ghvy0wdgpqg7t",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Kuestenlogik/Bowire",
+      "url": "https://github.com/Kuestenlogik/Bowire/issues/674",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt8e008nhvy0yozhr0ba",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "tejas-warake/rpcraft",
+      "url": "https://github.com/tejas-warake/rpcraft/issues/6",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt8j008uhvy0h4qeg7p3",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "SaaSy-Solutions/mockforge",
+      "url": "https://github.com/SaaSy-Solutions/mockforge/issues/850",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt8p0091hvy0whww6p79",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/27",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt8x0098hvy0z9z2m8di",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/9175",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt92009fhvy0px36ygqj",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "efficience-it/website",
+      "url": "https://github.com/efficience-it/website/issues/878",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt98009mhvy0boe41yhy",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/7543",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt9d009thvy0p9g3gx0h",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/9067",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt9i00a0hvy01vy5oafl",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/8593",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt9n00a7hvy0yd9w94ys",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Fergusware/lorexicon-support",
+      "url": "https://github.com/Fergusware/lorexicon-support/issues/143",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt9u00aehvy0zp2xenra",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/7964",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngt9z00alhvy09y1ptoqy",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "tazama-lf/postman",
+      "url": "https://github.com/tazama-lf/postman/issues/105",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngta500ashvy03uphfvz9",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "hoangsonww/Library-Management-Backend",
+      "url": "https://github.com/hoangsonww/Library-Management-Backend/issues/11",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtaa00azhvy02sopp9vj",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "moebiuss1/bbdd-it-tools",
+      "url": "https://github.com/moebiuss1/bbdd-it-tools/issues/1",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtag00b6hvy0cvad14rz",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/5532",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtam00bdhvy0o90eumns",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/73",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtar00bkhvy05z3tk2il",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "hoppscotch/hoppscotch",
+      "url": "https://github.com/hoppscotch/hoppscotch/issues/5668",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtax00brhvy0llnvsbi5",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/4051",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtb300byhvy0mfawlfje",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/8637",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtb800c5hvy04bwpyi5a",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "postmanlabs/postman-app-support",
+      "url": "https://github.com/postmanlabs/postman-app-support/issues/14157",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtbd00cchvy0u87knbid",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "foss42/apidash",
+      "url": "https://github.com/foss42/apidash/issues/1109",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtbk00cjhvy084f0kq86",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/344",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtbu00cqhvy0kbjd4cd1",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/47",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtc100cxhvy0c6lkdhst",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "triagung128/coba-vibe-coding",
+      "url": "https://github.com/triagung128/coba-vibe-coding/issues/4",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtc600d4hvy0pezude7z",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/2011",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtcb00dbhvy0v0ran1ru",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "devbydace/belajar-vibe-coding",
+      "url": "https://github.com/devbydace/belajar-vibe-coding/issues/4",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtch00dihvy0686aay48",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Kuestenlogik/Bowire",
+      "url": "https://github.com/Kuestenlogik/Bowire/issues/671",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtcn00dphvy0dtu4m84g",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "rizalwidiatmaj/belajar-vibe-coding",
+      "url": "https://github.com/rizalwidiatmaj/belajar-vibe-coding/issues/3",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtct00dwhvy0ahnsdhjw",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "SipalingBelajar/vibe-coding",
+      "url": "https://github.com/SipalingBelajar/vibe-coding/issues/4",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutngtcx00e3hvy05ith3i4i",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "devbydace/belajar-vibe-coding",
+      "url": "https://github.com/devbydace/belajar-vibe-coding/issues/6",
+      "kind": "search_snippet"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhis400oqhvy0xuunzmdh",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Kuestenlogik/Bowire",
+      "url": "https://github.com/Kuestenlogik/Bowire/issues/674",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhjpb00p2hvy03lr48bhg",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "tejas-warake/rpcraft",
+      "url": "https://github.com/tejas-warake/rpcraft/issues/6",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhknp00pehvy07vcdu6uw",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "SaaSy-Solutions/mockforge",
+      "url": "https://github.com/SaaSy-Solutions/mockforge/issues/850",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhlyn00prhvy0twznump5",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/27",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnho1k00q3hvy013rffkqt",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/9175",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhspn00qghvy0erle5h03",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "efficience-it/website",
+      "url": "https://github.com/efficience-it/website/issues/878",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhxdy00qshvy0xgintojv",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/7543",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnhybu00r5hvy0lyvitha6",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/9067",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutni2vw00rihvy06emg36lb",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/8593",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutni77n00rvhvy0dtgxsv44",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Fergusware/lorexicon-support",
+      "url": "https://github.com/Fergusware/lorexicon-support/issues/143",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutni86600s7hvy06ms1byhv",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/7964",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnib6g00sjhvy071nxh6rk",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "tazama-lf/postman",
+      "url": "https://github.com/tazama-lf/postman/issues/105",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnid6n00svhvy006pb32nu",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "hoangsonww/Library-Management-Backend",
+      "url": "https://github.com/hoangsonww/Library-Management-Backend/issues/11",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnie4t00t7hvy0efsb9f9t",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "moebiuss1/bbdd-it-tools",
+      "url": "https://github.com/moebiuss1/bbdd-it-tools/issues/1",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutniitj00tkhvy0vybb1l7d",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/5532",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnijzl00twhvy0h2xgr2th",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/73",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnikyt00u9hvy0rwg6xpen",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "hoppscotch/hoppscotch",
+      "url": "https://github.com/hoppscotch/hoppscotch/issues/5668",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnipp900umhvy0vo9vt08o",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/4051",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutniubu00uzhvy0toaz9h35",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/8637",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutniv9600vchvy0nqra0la3",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "postmanlabs/postman-app-support",
+      "url": "https://github.com/postmanlabs/postman-app-support/issues/14157",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutniz9p00vphvy0kh5ozp02",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "foss42/apidash",
+      "url": "https://github.com/foss42/apidash/issues/1109",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnj08l00w2hvy0k46fdro6",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/344",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnj16p00wfhvy0aecz88si",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "dataGriff/api-caller",
+      "url": "https://github.com/dataGriff/api-caller/issues/47",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnj57g00wshvy0wecqzvrc",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "triagung128/coba-vibe-coding",
+      "url": "https://github.com/triagung128/coba-vibe-coding/issues/4",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnj6cf00x4hvy03atbwxfa",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "usebruno/bruno",
+      "url": "https://github.com/usebruno/bruno/issues/2011",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnjako00xhhvy0vbfmdypy",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "devbydace/belajar-vibe-coding",
+      "url": "https://github.com/devbydace/belajar-vibe-coding/issues/4",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnjf4t00xthvy05d0doybr",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "Kuestenlogik/Bowire",
+      "url": "https://github.com/Kuestenlogik/Bowire/issues/671",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnjg7700y6hvy0vhs0ea4t",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "rizalwidiatmaj/belajar-vibe-coding",
+      "url": "https://github.com/rizalwidiatmaj/belajar-vibe-coding/issues/3",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnjhap00yihvy0k7347p6k",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "SipalingBelajar/vibe-coding",
+      "url": "https://github.com/SipalingBelajar/vibe-coding/issues/4",
+      "kind": "discussion"
+    },
+    {
+      "caseId": "specific",
+      "evidenceId": "cmutnji9900yuhvy0rz4jjkw5",
+      "runId": "cmutnfwuj0003hvy0uo8ibigv",
+      "repo": "devbydace/belajar-vibe-coding",
+      "url": "https://github.com/devbydace/belajar-vibe-coding/issues/6",
+      "kind": "discussion"
+    }
+  ],
+  "inventorySha256": "20a0dae30ccaa202b15a1fe950941db4615eb597a3a7bd9e9b66643f791ebe4a",
+  "repositories": [
+    "dataGriff/api-caller",
+    "devbydace/belajar-vibe-coding",
+    "efficience-it/website",
+    "Fergusware/lorexicon-support",
+    "foss42/apidash",
+    "hoangsonww/Library-Management-Backend",
+    "hoppscotch/hoppscotch",
+    "Kuestenlogik/Bowire",
+    "moebiuss1/bbdd-it-tools",
+    "postmanlabs/postman-app-support",
+    "rizalwidiatmaj/belajar-vibe-coding",
+    "SaaSy-Solutions/mockforge",
+    "SipalingBelajar/vibe-coding",
+    "tazama-lf/postman",
+    "tejas-warake/rpcraft",
+    "triagung128/coba-vibe-coding",
+    "usebruno/bruno"
+  ],
+  "pauseProof": null,
+  "networkCalls": 0,
+  "databaseWrites": 0,
+  "failedStep": {
+    "id": "cmuu3qnen00fahvk4q2q07nxi",
+    "sequence": 460,
+    "stage": "evaluating",
+    "tool": "research_evaluating",
+    "status": "failed",
+    "startedAt": 1791135347710,
+    "completedAt": 1791135505560,
+    "errorSha256": "2c4644464972f571948c3aeb6ea57b3a811d5b9fd90540238c6fc1b87ac0f3f9",
+    "originalRowSha256": "d5c3ccd58e473e9ec0cef51bc796427f5fc549082d7b3cb3a9f0ff30cc0e6fea"
+  },
+  "afterDatabaseSha256": "c16cb71903eae6eb76123ee25ba3c4ea02ae57a92a0b4747f1a947154d87a715"
+}

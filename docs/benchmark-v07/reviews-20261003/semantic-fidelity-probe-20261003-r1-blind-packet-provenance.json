@@ -1,0 +1,15 @@
+{
+  "batch": "semantic-fidelity-probe-20261003-r1",
+  "packetPath": "prisma\\backups\\verification\\bench-v07\\blind-fidelity-review-20261003\\review-670c3ee67edb1f74eba96d17.json",
+  "packetSha256": "2648f9f17d3fdba2a60621e0f8dac06c590e3eccbcece78a7a57931be94fd9ff",
+  "mapping": {
+    "X": "old",
+    "Y": "new"
+  },
+  "verifiedAt": "2026-10-03T11:08:27.382Z",
+  "terminalManifestSha256": "cf1bae5f9047d7bc691679f8c0329728273d9376e8e8156a6394a94ddec3e039",
+  "inputSha256": "cd5ffdedb144008234a6631392befd2e7cef94730d3c26d428ad321d34cc9bf2",
+  "createdAt": "2026-10-03T11:08:27.397Z",
+  "semanticAcceptance": false,
+  "disclosure": "Version labels, model identity, policy, timestamps and historical grades withheld from reviewer; natural-language output remains unchanged, so authorship anonymity cannot be guaranteed."
+}

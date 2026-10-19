@@ -1,0 +1,19 @@
+-- Additive v0.7 research records. Existing engines and snapshots remain unchanged.
+CREATE TABLE "ResearchClaimV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"hypothesisId" TEXT NOT NULL,"language" TEXT NOT NULL,"region" TEXT,"semanticKey" TEXT NOT NULL,"statement" TEXT NOT NULL,"data" TEXT NOT NULL,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "ResearchClaimV3_runId_revision_hypothesisId_language_semanticKey_key" ON "ResearchClaimV3"("runId","revision","hypothesisId","language","semanticKey");
+CREATE INDEX "ResearchClaimV3_runId_revision_idx" ON "ResearchClaimV3"("runId","revision");
+CREATE TABLE "ResearchProcessedEvidenceV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"evidenceId" TEXT NOT NULL,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "ResearchProcessedEvidenceV3_runId_revision_evidenceId_key" ON "ResearchProcessedEvidenceV3"("runId","revision","evidenceId");
+CREATE TABLE "ResearchGapV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"gapKey" TEXT NOT NULL,"hypothesisId" TEXT NOT NULL,"kind" TEXT NOT NULL,"language" TEXT NOT NULL,"region" TEXT,"status" TEXT NOT NULL DEFAULT 'open',"data" TEXT NOT NULL,"updatedAt" DATETIME NOT NULL);
+CREATE UNIQUE INDEX "ResearchGapV3_runId_revision_gapKey_key" ON "ResearchGapV3"("runId","revision","gapKey");
+CREATE TABLE "CollectionCheckpointV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"taskKey" TEXT NOT NULL,"sourceId" TEXT NOT NULL,"request" TEXT NOT NULL,"state" TEXT NOT NULL,"status" TEXT NOT NULL DEFAULT 'available',"pagesRead" INTEGER NOT NULL DEFAULT 1,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" DATETIME NOT NULL);
+CREATE UNIQUE INDEX "CollectionCheckpointV3_runId_revision_taskKey_key" ON "CollectionCheckpointV3"("runId","revision","taskKey");
+CREATE INDEX "CollectionCheckpointV3_runId_revision_status_idx" ON "CollectionCheckpointV3"("runId","revision","status");
+CREATE TABLE "ResearchCorrectionV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"baseSnapshotId" TEXT NOT NULL,"version" INTEGER NOT NULL DEFAULT 1,"data" TEXT NOT NULL,"status" TEXT NOT NULL DEFAULT 'draft',"operationKey" TEXT NOT NULL,"appliedRevision" INTEGER,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" DATETIME NOT NULL);
+CREATE UNIQUE INDEX "ResearchCorrectionV3_runId_operationKey_key" ON "ResearchCorrectionV3"("runId","operationKey");
+CREATE TABLE "ResearchExperimentV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"version" INTEGER NOT NULL DEFAULT 1,"data" TEXT NOT NULL,"status" TEXT NOT NULL DEFAULT 'draft',"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" DATETIME NOT NULL);
+CREATE INDEX "ResearchExperimentV3_runId_revision_idx" ON "ResearchExperimentV3"("runId","revision");
+CREATE TABLE "ResearchExperimentResultV3" ("id" TEXT NOT NULL PRIMARY KEY,"experimentId" TEXT NOT NULL,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"experimentVersion" INTEGER NOT NULL,"kind" TEXT NOT NULL,"data" TEXT NOT NULL,"operationKey" TEXT NOT NULL,"appliedRevision" INTEGER,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "ResearchExperimentResultV3_experimentId_operationKey_key" ON "ResearchExperimentResultV3"("experimentId","operationKey");
+CREATE TABLE "ResearchRevisionV3" ("id" TEXT NOT NULL PRIMARY KEY,"runId" TEXT NOT NULL,"revision" INTEGER NOT NULL,"parentRevision" INTEGER,"baseSnapshotId" TEXT,"kind" TEXT NOT NULL,"changedHypothesisIds" TEXT NOT NULL DEFAULT '[]',"data" TEXT NOT NULL DEFAULT '{}',"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE UNIQUE INDEX "ResearchRevisionV3_runId_revision_key" ON "ResearchRevisionV3"("runId","revision");

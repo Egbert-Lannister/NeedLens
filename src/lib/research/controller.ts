@@ -8,6 +8,7 @@ import { sourceCatalog, getSourceReadiness, discoverSource, extractSource } from
 import { connectorRepliesStatus } from "./connectors/probe-summary";
 import { planResearch, planSchema, marketSchema, researchTaskKey, validateResearchTasks } from "./planner";
 import { initialMarkets } from "./markets";
+import { usageDisclosure } from "./usage-disclosure";
 import { invokeResearchNode, researchGraphCommand, type ResearchNode } from "./graph";
 import { evaluateResearch, replanResearch } from "./evaluator";
 import { generateResearchArtifacts } from "./artifacts";
@@ -111,6 +112,7 @@ export async function getResearchRun(runId: string): Promise<ResearchRunView> {
     prisma.researchUsage.findMany({ where: { runId } }),
   ]);
   const unpricedCalls = usage.filter(u => u.estimatedCostUsd === null).length;
+  const tokenDisclosure = usageDisclosure(usage);
   return {
     id: run.id, project_id: run.projectId, engine_version: 2, objective: run.objective,
     status: run.status, current_stage: run.currentStage, approval_status: run.approvalStatus,
@@ -123,7 +125,7 @@ export async function getResearchRun(runId: string): Promise<ResearchRunView> {
       snapshotId: snapshot?.id || null, round: state.round, noProgressRounds: state.noProgressRounds, stopReason: state.stopReason,
       artifacts: snapshot?.artifacts ? JSON.parse(snapshot.artifacts) : snapshot ? { report: snapshot.report, actionPlan: "" } : null,
       sourceStatuses: state.sourceStatuses,
-      usage: { calls: usage.length, modelCalls: usage.filter(u=>!u.model.startsWith("source/")).length, toolCalls: usage.filter(u=>u.model.startsWith("source/")).length, inputTokens: usage.reduce((n,u) => n+u.inputTokens,0), outputTokens: usage.reduce((n,u) => n+u.outputTokens,0), totalTokens: usage.reduce((n,u) => n+u.totalTokens,0), durationMs: usage.reduce((n,u) => n+u.durationMs,0), elapsedMs: (run.completedAt?.getTime() || Date.now()) - (run.startedAt || run.createdAt).getTime(), knownCostUsd: usage.reduce((n,u) => n+(u.estimatedCostUsd || 0),0), estimatedCostUsd: unpricedCalls ? null : usage.reduce((n,u) => n+(u.estimatedCostUsd || 0),0), unpricedCalls },
+      usage: { ...tokenDisclosure, calls: usage.length, modelCalls: usage.filter(u=>!u.model.startsWith("source/")).length, toolCalls: usage.filter(u=>u.model.startsWith("source/")).length, inputTokens: usage.reduce((n,u) => n+u.inputTokens,0), outputTokens: usage.reduce((n,u) => n+u.outputTokens,0), totalTokens: usage.reduce((n,u) => n+u.totalTokens,0), durationMs: usage.reduce((n,u) => n+u.durationMs,0), elapsedMs: (run.completedAt?.getTime() || Date.now()) - (run.startedAt || run.createdAt).getTime(), knownCostUsd: usage.reduce((n,u) => n+(u.estimatedCostUsd || 0),0), estimatedCostUsd: unpricedCalls ? null : usage.reduce((n,u) => n+(u.estimatedCostUsd || 0),0), unpricedCalls },
       history: history.map(h => ({ revision: h.revision, snapshotId: h.id, createdAt: h.createdAt.toISOString(), artifacts: h.artifacts ? JSON.parse(h.artifacts) : { report: h.report, actionPlan: "" } })),
     },
   };

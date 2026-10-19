@@ -429,6 +429,121 @@ model ResearchUsage {
   @@index([runId, revision])
 }
 
+model ResearchClaimV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  hypothesisId String
+  language String
+  region String?
+  semanticKey String
+  statement String
+  data String
+  createdAt DateTime @default(now())
+  @@unique([runId, revision, hypothesisId, language, semanticKey])
+  @@index([runId, revision])
+}
+model ResearchProcessedEvidenceV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  evidenceId String
+  createdAt DateTime @default(now())
+  @@unique([runId, revision, evidenceId])
+}
+model ResearchGapV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  gapKey String
+  hypothesisId String
+  kind String
+  language String
+  region String?
+  status String @default("open")
+  data String
+  updatedAt DateTime @updatedAt
+  @@unique([runId, revision, gapKey])
+}
+model CollectionCheckpointV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  taskKey String
+  sourceId String
+  request String
+  state String
+  status String @default("available")
+  pagesRead Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([runId, revision, taskKey])
+  @@index([runId, revision, status])
+}
+model ResearchCorrectionV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  baseSnapshotId String
+  version Int @default(1)
+  data String
+  status String @default("draft")
+  operationKey String
+  appliedRevision Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([runId, operationKey])
+}
+model ResearchExperimentV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  version Int @default(1)
+  data String
+  status String @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([runId, revision])
+}
+model ResearchExperimentResultV3 {
+  id String @id @default(cuid())
+  experimentId String
+  runId String
+  revision Int
+  experimentVersion Int
+  kind String
+  data String
+  operationKey String
+  appliedRevision Int?
+  createdAt DateTime @default(now())
+  @@unique([experimentId, operationKey])
+}
+model ResearchExperimentVersionV3 {
+  id String @id @default(cuid())
+  experimentId String
+  runId String
+  revision Int
+  version Int
+  data String
+  status String @default("draft")
+  thresholdsConfirmedAt DateTime?
+  createdAt DateTime @default(now())
+  @@unique([experimentId, version])
+  @@index([runId, revision])
+}
+model ResearchRevisionV3 {
+  id String @id @default(cuid())
+  runId String
+  revision Int
+  parentRevision Int?
+  baseSnapshotId String?
+  kind String
+  changedHypothesisIds String @default("[]")
+  data String @default("{}")
+  createdAt DateTime @default(now())
+  @@unique([runId, revision])
+}
+
 model AgentStep {
   id          String        @id @default(cuid())
   runId       String
@@ -462,4 +577,129 @@ model AgentDecision {
   createdAt        DateTime      @default(now())
 
   @@index([runId, createdAt])
+}
+
+// v0.7 research memory: deliberately detached from Project cascade deletion.
+model ResearchDocument {
+  id               String @id @default(cuid())
+  userId           String
+  originProjectId  String?
+  originKey        String
+  sourceUrl        String
+  visibility       String @default("private")
+  kind             String @default("evidence")
+  currentVersionId String?
+  revision         Int @default(1)
+  deletedAt        DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  versions         ResearchDocumentVersion[]
+  grants           ResearchMemoryGrant[]
+  @@unique([userId, originKey])
+  @@index([userId, originProjectId])
+}
+
+model ResearchDocumentVersion {
+  id          String @id @default(cuid())
+  documentId  String
+  document    ResearchDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  contentHash String
+  data        String
+  createdAt   DateTime @default(now())
+  links       ResearchEvidenceLink[]
+  @@unique([documentId, contentHash])
+}
+
+model ResearchEvidenceLink {
+  id          String @id @default(cuid())
+  versionId   String
+  version     ResearchDocumentVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  evidenceId  String @unique
+  projectId   String
+  createdAt   DateTime @default(now())
+  @@index([versionId])
+}
+
+model ResearchProjectGroup {
+  id          String @id @default(cuid())
+  userId      String
+  name        String
+  revision    Int @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  grants      ResearchMemoryGrant[]
+  @@index([userId])
+}
+
+model ResearchGroupMembership {
+  id          String @id @default(cuid())
+  userId      String
+  projectId   String @unique
+  groupId     String?
+  revision    Int @default(1)
+  updatedAt   DateTime @updatedAt
+  @@index([userId, groupId])
+}
+
+model ResearchMemoryGrant {
+  id             String @id @default(cuid())
+  userId         String
+  documentId     String
+  document       ResearchDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  groupId        String
+  group          ResearchProjectGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  explicitPrivate Boolean @default(false)
+  revision       Int @default(1)
+  revokedAt      DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([documentId, groupId])
+  @@index([userId, groupId, revokedAt])
+}
+
+model ResearchPreference {
+  id          String @id @default(cuid())
+  userId      String
+  groupId     String
+  kind        String
+  text        String
+  confirmedAt DateTime
+  revision    Int @default(1)
+  revokedAt   DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([userId, groupId, revokedAt])
+}
+
+model ResearchMemoryUsage {
+  id              String @id @default(cuid())
+  userId          String
+  documentId      String
+  versionId       String
+  targetProjectId String
+  runId           String?
+  rationale       String
+  createdAt       DateTime @default(now())
+  @@index([documentId, targetProjectId])
+}
+
+model ResearchMemoryOperation {
+  id          String @id @default(cuid())
+  userId      String
+  scope       String
+  key         String
+  requestHash String
+  result      String
+  createdAt   DateTime @default(now())
+  @@unique([userId, scope, key])
+}
+
+model ResearchMemoryAudit {
+  id          String @id @default(cuid())
+  userId      String
+  action      String
+  targetId    String
+  data        String @default("{}")
+  createdAt   DateTime @default(now())
+  @@index([userId, targetId])
 }

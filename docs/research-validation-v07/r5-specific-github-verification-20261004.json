@@ -1,0 +1,136 @@
+{
+  "recordedAt": "2026-10-04T17:54:47.007Z",
+  "kind": "readonly_specific_github_audit_verification_v1",
+  "auditPath": "current-production-20261004-r5/operator-audits/specific-public-visibility-20261004-r1/audit.json",
+  "auditSha256": "2bd290adcff6bd7a0c196fd589018197560a8e0dfcbc2455661ec6006fef9fa8",
+  "pauseAuditSha256": "d57adc3b3f7ee183f5499e5f80f9ca0791684199125fb2f8d197b742f608dfc2",
+  "databaseSha256": "8c61a2e9addb42cb917624533c6b6f93683334798ec76e5a9f3f0630d7a350bc",
+  "helperSha256": "9dd07e2f8160518aab1b07227d8abc557c431e24e4ab31b4887c08cad8f7a4fc",
+  "summary": {
+    "evidenceCount": 60,
+    "caseCounts": {
+      "specific": 60
+    },
+    "repositoryCount": 17,
+    "publicConfirmed": 17,
+    "privateConfirmed": 0,
+    "unverified": 0
+  },
+  "checkWindow": {
+    "startedAt": "2026-10-04T17:53:16.081Z",
+    "completedAt": "2026-10-04T17:53:29.254Z"
+  },
+  "rawRetained": {
+    "repositories": 17,
+    "retainedAndVerified": 17,
+    "mode": "all_verified_public_response_bytes_retained",
+    "files": [
+      {
+        "repo": "dataGriff/api-caller",
+        "pathRelativeToAudit": "raw/repository-d6d3f50f32bde015.json",
+        "sha256": "58ff8e3be25c1ea8541717aeae659e595bc464052c0d559537ab5fe0aec8f507",
+        "bytes": 5232
+      },
+      {
+        "repo": "devbydace/belajar-vibe-coding",
+        "pathRelativeToAudit": "raw/repository-e6964c0ee23d547f.json",
+        "sha256": "cb0522cc827e3a5c01219fa45a99d30f857cdfb0da31fef0c25cd87b5f60d628",
+        "bytes": 5534
+      },
+      {
+        "repo": "efficience-it/website",
+        "pathRelativeToAudit": "raw/repository-dbd4c36ddc7b1a52.json",
+        "sha256": "ae127e6b256fb8d197a21f445582455bba97bc7ba664f7340f0db4acf29d01ea",
+        "bytes": 6299
+      },
+      {
+        "repo": "Fergusware/lorexicon-support",
+        "pathRelativeToAudit": "raw/repository-a9717eb0a45591b0.json",
+        "sha256": "d4ae8e625603fd0bdcad288efafaa8efbabae86d38683ced3e253da5b07c2c9e",
+        "bytes": 6635
+      },
+      {
+        "repo": "foss42/apidash",
+        "pathRelativeToAudit": "raw/repository-f88234ef5afd5b92.json",
+        "sha256": "0717a57e074a54a0e5d24d023abb0e460f5666f08cc1b3f96226522e38cdac61",
+        "bytes": 6479
+      },
+      {
+        "repo": "hoangsonww/Library-Management-Backend",
+        "pathRelativeToAudit": "raw/repository-873f4110e393c44c.json",
+        "sha256": "74dacad2874553a5ad7da054deee8bc6f9461faf7a0f5f6509a73e84f0556e3e",
+        "bytes": 6476
+      },
+      {
+        "repo": "hoppscotch/hoppscotch",
+        "pathRelativeToAudit": "raw/repository-cdd652a0d76bb9f3.json",
+        "sha256": "9a53478df26b5a558b4f02d0deefe5245e2565436ce8ddca17757a123799f2f4",
+        "bytes": 6740
+      },
+      {
+        "repo": "Kuestenlogik/Bowire",
+        "pathRelativeToAudit": "raw/repository-c3af73af7ec7531f.json",
+        "sha256": "f5c9b19b2a761d9332d9e2c393d0fc1d3d52ef45c6b9bc8f32147232931dde09",
+        "bytes": 6703
+      },
+      {
+        "repo": "moebiuss1/bbdd-it-tools",
+        "pathRelativeToAudit": "raw/repository-07e65b6f2108fa86.json",
+        "sha256": "174ac97ff6e5bfaecab5530634b06428b04d53ec69fca91c92492ba80425d892",
+        "bytes": 5350
+      },
+      {
+        "repo": "postmanlabs/postman-app-support",
+        "pathRelativeToAudit": "raw/repository-26822a4e756adb60.json",
+        "sha256": "bb3a42901929911e7bcd449477e9d6bcbff197ac0fd02289b63830aa58f2e7ae",
+        "bytes": 6901
+      },
+      {
+        "repo": "rizalwidiatmaj/belajar-vibe-coding",
+        "pathRelativeToAudit": "raw/repository-8bdb111698825320.json",
+        "sha256": "f666958412cacef3cda54285f921ff208fb76714d8f7a1415a227295cb4a68d6",
+        "bytes": 5816
+      },
+      {
+        "repo": "SaaSy-Solutions/mockforge",
+        "pathRelativeToAudit": "raw/repository-eb76afed09c9ff5e.json",
+        "sha256": "9a8c961ccb242ec2090670da4d3f3e47dda00d7818dc287e0a84f0f330459dd0",
+        "bytes": 6832
+      },
+      {
+        "repo": "SipalingBelajar/vibe-coding",
+        "pathRelativeToAudit": "raw/repository-819f4e7bd1a14352.json",
+        "sha256": "e273084e3a298c729fd7998018c945b743d9415be5a1a326bff1b1374407b0b8",
+        "bytes": 5512
+      },
+      {
+        "repo": "tazama-lf/postman",
+        "pathRelativeToAudit": "raw/repository-c91dd926cd40b2d7.json",
+        "sha256": "85ea214333e83dd443ac53d55e0e5d8b472ea93853d2f4dc962d5fbef5ba30b5",
+        "bytes": 6029
+      },
+      {
+        "repo": "tejas-warake/rpcraft",
+        "pathRelativeToAudit": "raw/repository-87fa1820f49c5d68.json",
+        "sha256": "dd7a239d622b3c732b6ee4f27bf8e1bdd55bd1d048803005b4d6eceba33d2280",
+        "bytes": 5361
+      },
+      {
+        "repo": "triagung128/coba-vibe-coding",
+        "pathRelativeToAudit": "raw/repository-7a0f366ba90509bd.json",
+        "sha256": "c76c49d12ff3889429df154720fce2d45c34bd5de92945a8d8ada4495a98fc43",
+        "bytes": 5536
+      },
+      {
+        "repo": "usebruno/bruno",
+        "pathRelativeToAudit": "raw/repository-f320b1f69117d2a0.json",
+        "sha256": "21630197ed0b45c55c8e03bb07bd532026ce162786616875413116a3513e412f",
+        "bytes": 6261
+      }
+    ]
+  },
+  "verifier": "unchanged prepare-current-agent-continuation-v07.verifyGithubVisibilityAudit",
+  "compatible": true,
+  "databaseWrites": 0,
+  "networkCalls": 0
+}

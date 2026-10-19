@@ -1,5 +1,6 @@
 import type { DetectedSiteUrl, SiteAdapterComment, SiteAdapterImport } from "./types";
 import { adapterFetch } from "./request-context";
+import { credentialUserId } from "@/lib/credential-context";
 import {
   collectStringsByKeys,
   extractAssignedJson,
@@ -10,18 +11,21 @@ import {
   uniqueTexts,
 } from "./scrape-fallback";
 
-async function extractViaXhsSidecar(url: string) {
+async function extractViaXhsSidecar(url: string, userId: string) {
   const base = process.env.XHS_SIDECAR_URL?.trim();
   if (!base) return null;
-  const endpoint = `${base.replace(/\/$/, "")}/extract`;
+  const local = new URL(base);
+  if (local.protocol !== "http:" || !["127.0.0.1", "localhost", "[::1]"].includes(local.hostname) || local.username || local.password) throw new Error("XHS sidecar must be a local authenticated service");
+  const endpoint = new URL("/extract", local).href;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90_000);
   try {
     const res = await adapterFetch(endpoint, {
       method: "POST",
+      redirect: "error",
       headers: { "Content-Type": "application/json", ...(process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN ? { Authorization: `Bearer ${process.env.XHS_SIDECAR_TOKEN || process.env.BROWSER_SIDECAR_TOKEN}` } : {}) },
       signal: controller.signal,
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, userId }),
     });
     const data = (await res.json()) as {
       ok?: boolean;
@@ -52,11 +56,16 @@ export async function importXiaohongshu(
   detected: Extract<DetectedSiteUrl, { site: "xiaohongshu" }>
 ): Promise<SiteAdapterImport> {
   let sidecarError: string | null = null;
+  // Project access does not authorize using another account's machine-wide login.
+  // Missing owner context is anonymous, including legacy probes and direct callers.
+  const userId = credentialUserId();
+  const owner = process.env.BROWSER_COOKIE_OWNER_ID?.trim();
+  const credentialAllowed = Boolean(userId && owner && userId === owner);
 
   // 1) Sidecar first
-  if (process.env.XHS_SIDECAR_URL?.trim()) {
+  if (credentialAllowed && process.env.XHS_SIDECAR_URL?.trim()) {
     try {
-      const data = await extractViaXhsSidecar(detected.url);
+      const data = await extractViaXhsSidecar(detected.url, userId!);
       if (data?.texts?.length) {
         const title =
           data.title ||
@@ -93,9 +102,13 @@ export async function importXiaohongshu(
   }
 
   // 2) Lightweight in-process HTML (often blocked)
-  const cookie = process.env.XHS_COOKIE?.trim() || process.env.XIAOHONGSHU_COOKIE?.trim();
+  const target = new URL(detected.url);
+  const credentialTarget = target.protocol === "https:" && (!target.port || target.port === "443") && !target.username && !target.password && (target.hostname === "xiaohongshu.com" || target.hostname.endsWith(".xiaohongshu.com"));
+  const cookie = credentialAllowed && credentialTarget ? process.env.XHS_COOKIE?.trim() || process.env.XIAOHONGSHU_COOKIE?.trim() : undefined;
   const page = await fetchHtmlPage(detected.url, {
     cookie,
+    // Cookie headers lack browser domain scoping. Never forward one across redirects.
+    redirect: cookie ? "error" : "follow",
     referer: "https://www.xiaohongshu.com/",
     acceptLanguage: "zh-CN,zh;q=0.9,en;q=0.8",
   });

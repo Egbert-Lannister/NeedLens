@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { isEditablePlan, isLeaseConflict, retryDelay, waitForNext } from "./research-panel-utils";
+import { consumeCancellationIntent, isEditablePlan, isLeaseConflict, retryDelay, waitForNext, type CancellationIntent } from "./research-panel-utils";
 import en from "@/i18n/en";
 import zh from "@/i18n/zh";
 
@@ -29,6 +29,35 @@ describe("research foreground controls", () => {
     expect(vi.getTimerCount()).toBe(0);
     await waitForNext(60000, controller.signal);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("research cancellation confirmation", () => {
+  const run = { id: "run-1", status: "running" as const, research: { revision: 1 }, updated_at: "v1" };
+  it("consumes a matching confirmation once and returns the exact pinned request snapshot", () => {
+    const displayed = { runId: run.id, revision: 1 };
+    const pending: { current: CancellationIntent | null } = { current: displayed };
+    expect(consumeCancellationIntent(pending, displayed, run)).toBe(run);
+    expect(pending.current).toBeNull();
+    expect(consumeCancellationIntent(pending, displayed, run)).toBeNull();
+  });
+  it("rejects a current-run revision update before the old rendered button is removed", () => {
+    const displayed = { runId: run.id, revision: 1 };
+    const pending = { current: displayed };
+    expect(consumeCancellationIntent(pending, displayed, { ...run, research: { revision: 2 } })).toBeNull();
+    expect(pending.current).toBeNull();
+  });
+  it("rejects switched runs, terminal states and missing state", () => {
+    const displayed = { runId: run.id, revision: 1 };
+    for (const current of [{ ...run, id: "other" }, { ...run, status: "completed" as const }, { ...run, status: "cancelled" as const }, null]) {
+      expect(consumeCancellationIntent({ current: displayed }, displayed, current)).toBeNull();
+    }
+  });
+  it("rejects a dismissed confirmation and a stale button after a same-revision reopen", () => {
+    const displayed = { runId: run.id, revision: 1 };
+    expect(consumeCancellationIntent({ current: null }, displayed, run)).toBeNull();
+    expect(consumeCancellationIntent({ current: { ...displayed } }, displayed, run)).toBeNull();
+    expect(consumeCancellationIntent({ current: displayed }, null, run)).toBeNull();
   });
 });
 

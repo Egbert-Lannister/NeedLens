@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { researchJson } from "./model";
-import { enforceEvidenceGuardrails, validateEvaluationReferences } from "./evaluator";
+import { enforceEvidenceGuardrails, exactOriginalQuoteSchema, validateEvaluationReferences } from "./evaluator";
 import { buildEvidenceContext } from "./evidence-context";
 import type { EvidenceRecord, ResearchEvaluation, ResearchPlan, UsageRecord } from "./types";
 
 const nonempty = z.string().trim().min(1);
 const artifactSchema = z.object({
   report: nonempty, actionPlan: nonempty, prd: nonempty.optional(), prompt: nonempty.optional(),
-  citations: z.array(z.object({ evidenceId: nonempty, quote: nonempty }).strict()),
+  citations: z.array(z.object({ evidenceId: nonempty, quote: exactOriginalQuoteSchema }).strict()),
 }).strict();
 
 export function validateArtifactCitations(documents: string[], citations: Array<{ evidenceId: string; quote: string }>, evidence: EvidenceRecord[]): void {

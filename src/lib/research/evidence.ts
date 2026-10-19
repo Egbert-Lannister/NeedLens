@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import type { EvidenceInput, EvidenceRecord } from "./types";
+import { recheckLegacyLanguage } from "./connectors/language";
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 export function canonicalEvidenceUrl(raw: string) {
@@ -11,6 +12,26 @@ export function canonicalEvidenceUrl(raw: string) {
     url.searchParams.sort();
     return url.toString().replace(/\/$/, "");
   } catch { return raw.trim(); }
+}
+
+/** Locale/storefront pages for one official app listing are one vendor source.
+ * Never guess cross-platform entity identity from similar product names, and do
+ * not merge real user reviews using this product-description-only rule.
+ */
+export function productDescriptionGroup(input: EvidenceInput): string | undefined {
+  if(input.kind!=="product_description")return undefined;
+  try {
+    const url=new URL(input.canonicalUrl||input.url);
+    if(input.sourceId==="appstore"&&url.hostname==="apps.apple.com"){
+      const id=url.pathname.match(/\/id(\d+)(?:\/|$)/)?.[1];
+      if(id)return `appstore:product:${id}`;
+    }
+    if(input.sourceId==="googleplay"&&url.hostname==="play.google.com"&&url.pathname==="/store/apps/details"){
+      const id=url.searchParams.get("id");
+      if(id&&/^[a-zA-Z][a-zA-Z0-9_.]*$/.test(id))return `googleplay:product:${id}`;
+    }
+  }catch { /* No official, stable product identifier: independence remains unknown. */ }
+  return undefined;
 }
 
 export function evidenceIdentity(input: EvidenceInput) {
@@ -34,7 +55,7 @@ export function evidenceIdentity(input: EvidenceInput) {
   } catch { /* manual / survey identifiers are not HTTP URLs */ }
   return {
     contentHash,
-    independentKey: `${input.sourceId}:${upstream}`,
+    independentKey: productDescriptionGroup(input)||`${input.sourceId}:${upstream}`,
     dedupeKey: hash(`${input.sourceId}|${input.externalId || url}|${input.kind}|${contentHash}`),
   };
 }
@@ -56,7 +77,7 @@ export async function storeEvidence(tx: Prisma.TransactionClient, runId: string,
 }
 
 export function readEvidence(rows: Array<{ id: string; data: string; contentHash: string; independentKey: string; hypothesisIds: string }>): EvidenceRecord[] {
-  return rows.map(row => ({ ...JSON.parse(row.data) as EvidenceInput, id: row.id, contentHash: row.contentHash, independentKey: row.independentKey, hypothesisIds: JSON.parse(row.hypothesisIds) }));
+  return rows.map(row => {const input=recheckLegacyLanguage(JSON.parse(row.data) as EvidenceInput);return { ...input, id: row.id, contentHash: row.contentHash, independentKey: productDescriptionGroup(input)||row.independentKey, hypothesisIds: JSON.parse(row.hypothesisIds) };});
 }
 
 export function effectiveEvidenceCount(evidence: EvidenceRecord[]) {

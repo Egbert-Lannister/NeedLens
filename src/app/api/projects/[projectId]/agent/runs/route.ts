@@ -9,8 +9,9 @@ import {
 } from "@/lib/agent/orchestrator";
 import { GitHubUrlError } from "@/lib/discovery/github-provider";
 import { parseGithubRepoUrlList } from "@/lib/discovery/github-url-list";
-import { createResearchRun, getResearchRun } from "@/lib/research/controller";
+import { createResearchRun, getResearchRun, defaultResearchEngine } from "@/lib/research/dispatch";
 import { researchApiError } from "@/lib/research/api";
+import { ResearchError } from "@/lib/research/controller";
 import { z } from "zod";
 
 type Params = { params: Promise<{ projectId: string }> };
@@ -35,7 +36,7 @@ export async function GET(_req: Request, { params }: Params) {
       decisions: { orderBy: { createdAt: "asc" } },
     },
   });
-  return NextResponse.json({ default_engine: process.env.RESEARCH_AGENT_ENGINE === "legacy" ? 1 : 2, runs: await Promise.all(runs.map(run => run.engineVersion === 2 ? getResearchRun(run.id) : { ...serializeValidationRun(run), engine_version: 1 })) });
+  return NextResponse.json({ default_engine: defaultResearchEngine(), runs: await Promise.all(runs.map(run => run.engineVersion >= 2 ? getResearchRun(run.id) : { ...serializeValidationRun(run), engine_version: 1 })) });
 }
 
 export async function POST(req: Request, { params }: Params) {
@@ -53,11 +54,11 @@ export async function POST(req: Request, { params }: Params) {
   const active = await prisma.validationRun.findFirst({
     where: {
       projectId,
-      engineVersion: process.env.RESEARCH_AGENT_ENGINE === "legacy" ? 1 : 2,
+      engineVersion: defaultResearchEngine(),
       status: { notIn: ["completed", "cancelled"] },
     },
   });
-  if (active) {
+  if (active && defaultResearchEngine() !== 3) {
     return NextResponse.json(
       { error: "An unfinished research run already exists", code: "ACTIVE_RUN", run_id: active.id },
       { status: 409 }
@@ -67,8 +68,9 @@ export async function POST(req: Request, { params }: Params) {
   const body = await req.json().catch(() => ({}));
   if (process.env.RESEARCH_AGENT_ENGINE !== "legacy") {
     try {
-      const input = z.object({ objective: z.string().max(50_000).optional(), input_kind: z.enum(["idea", "question"]).optional(), markets: z.unknown().optional(), source_ids: z.array(z.string()).optional() }).parse(body);
-      const run = await createResearchRun({ projectId, objective: input.objective?.trim() || project.ideaDescription || project.title, inputKind: input.input_kind, markets: input.markets, sourceIds: input.source_ids });
+      const input = z.object({ objective: z.string().max(50_000).optional(), input_kind: z.enum(["idea", "question"]).optional(), markets: z.unknown().optional(), source_ids: z.array(z.string()).optional(), idempotencyKey: z.string().min(8).max(160).optional() }).parse(body);
+      if(defaultResearchEngine()===3&&!input.idempotencyKey)throw new ResearchError("An idempotencyKey is required for new v3 runs","INVALID_INPUT",400);
+      const run = await createResearchRun({ projectId, objective: input.objective?.trim() || project.ideaDescription || project.title, inputKind: input.input_kind, markets: input.markets, sourceIds: input.source_ids,ownerId:session.user.id,idempotencyKey:input.idempotencyKey });
       return NextResponse.json({ run }, { status: 201 });
     } catch (error) { return researchApiError(error); }
   }

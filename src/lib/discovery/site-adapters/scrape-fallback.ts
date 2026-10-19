@@ -27,6 +27,7 @@ export async function fetchHtmlPage(
     acceptLanguage?: string;
     timeoutMs?: number;
     userAgent?: string;
+    redirect?: RequestRedirect;
   }
 ): Promise<FetchedPage> {
   assertSafePublicHttpUrl(url);
@@ -43,7 +44,7 @@ export async function fetchHtmlPage(
 
     const res = await adapterFetch(url, {
       method: "GET",
-      redirect: "follow",
+      redirect: opts?.redirect ?? "follow",
       signal: controller.signal,
       headers,
     });
