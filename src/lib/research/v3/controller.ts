@@ -1,3 +1,6 @@
+import { fenced } from "./persistence";
+export { fenced } from "./persistence";
+import { authorizedEvidence } from "./evidence-authorization";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/db";
@@ -15,14 +18,15 @@ import { usageDisclosure } from "../usage-disclosure";
 import { invokeResearchNode, researchGraphCommand, type ResearchNode } from "../graph";
 import { evaluateResearch, replanResearch } from "./evaluation";
 import { prepareBoundEvaluation, nextBoundEvaluation, assertBoundEvaluation } from "./bound-evaluation";
-import { BOUND_EVALUATION_PROTOCOL, BOUND_SCOPE_REUSE_POLICY, BOUND_SUFFICIENCY_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, BOUND_REVIEW_CONTRACT_POLICY, type BoundEvaluationWork, type BoundReuseParent } from "./bound-evaluation-types";
-import { RESEARCH_EXECUTION_POLICIES, RESEARCH_EXECUTION_POLICY_BUNDLE, assertExecutionPolicyBundle, hasCurrentExecutionPolicy } from "./execution-policy";
+import { BOUND_EVALUATION_PROTOCOL, BOUND_SCOPE_REUSE_POLICY, BOUND_SUFFICIENCY_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, BOUND_REVIEW_CONTRACT_POLICY, BOUND_QUALIFICATION_DRAFT_POLICY, type BoundEvaluationWork, type BoundReuseParent } from "./bound-evaluation-types";
+import { RESEARCH_EXECUTION_POLICIES, RESEARCH_EXECUTION_POLICY_BUNDLE, assertExecutionPolicyBundle, hasCurrentExecutionPolicy, type ResearchExecutionPolicyBundle } from "./execution-policy";
 import { withResearchTextPolicy, type ResearchTextPolicy } from "../text-contract";
-import { boundHash } from "./bound-evaluation-identity";
+import { boundHash, boundInputFingerprint } from "./bound-evaluation-identity";
 import { generateResearchArtifacts } from "./artifacts";
+import { generateDecisionBrief, assertDecisionBrief, renderDecisionBrief, DECISION_BRIEF_SYNTHESIS_REVISION } from "./decision-brief";
 import { buildCollectionDisclosure } from "./collection-disclosure";
 import { withResearchUsage, withResearchModelGuard, withResearchResponseAudit, type ResearchResponseAudit } from "../model";
-import { MODEL_RECOVERY_PROTOCOL, withResearchModelRecovery, researchLogicalTaskKey, pendingUnknownModelAttemptIds } from "../model-recovery";
+import { MODEL_RECOVERY_PROTOCOL, withResearchModelRecovery, researchLogicalTaskKey, pendingUnknownModelAttemptIds, timeResearchTransactionPhase } from "../model-recovery";
 import { readRecoveryUsage, recoveryUsageDisclosure } from "../model-recovery-usage";
 import { stableRecoveryRows, stableRecoverySet, stableRecoveryCapabilities } from "./recovery-read-boundary";
 import {INFLIGHT_WORK_PROTOCOL,assertInflightOwner,inflightContextHash,inflightWorkSchema,type InflightWork,type InflightWorkKind,type InflightWorkSource} from "./inflight-work";
@@ -70,9 +74,12 @@ type State = {
   counterevidencePolicy?: "visible-omission-witness-v1";
   statementSemanticPolicy?: typeof BOUND_STATEMENT_SEMANTIC_POLICY;
   reviewContractPolicy?: typeof BOUND_REVIEW_CONTRACT_POLICY;
-  executionPolicyBundle?: typeof RESEARCH_EXECUTION_POLICY_BUNDLE;
+  qualificationDraftPolicy?: typeof BOUND_QUALIFICATION_DRAFT_POLICY;
+  executionPolicyBundle?: ResearchExecutionPolicyBundle;
   reportPresentationPolicy?: "separate-audit-v1";
   modelRecoveryPolicy?: typeof MODEL_RECOVERY_PROTOCOL;
+  /** Opt-in input contract for new runs; old checkpoints retain their planner input. */
+  decisionBriefPolicy?: "decision-brief-v1";
   allowedUnknownAttemptIds?: string[];
   inflightWork?: InflightWork;
   scopeReuseParent?: {snapshotId:string;snapshotHash:string;revision:number;evidenceIdMap:Array<{from:string;to:string}>};
@@ -83,11 +90,6 @@ export function stateOf(run: ValidationRun): State { return JSON.parse(run.resea
 const projectInclude = { project: true } as const;
 type Run = Prisma.ValidationRunGetPayload<{include: typeof projectInclude}>;
 const ALL_MUTABLE = ["pending", "running", "failed", "paused", "clarifying", "awaiting_plan", "awaiting_approval", "completed"];
-
-async function authorizedEvidence(tx:Prisma.TransactionClient,userId:string,projectId:string,evidence:EvidenceInput[]) {
-  const versions=new Set(evidence.flatMap(e=>{const memory=e.metadata?.memory as {versionId?:string}|undefined;return memory?.versionId?[memory.versionId]:[];}));
-  for(const versionId of versions)await assertMemoryVersionAccess(tx,userId,projectId,versionId);
-}
 
 type StepAuditContext={inputs:StepAuditInputSource[];before?:BoundEvaluationWork;responses:ResearchResponseAudit[]};
 function stepAuditOutput(state:State,audit:StepAuditContext,after=state.evaluationWork){
@@ -128,15 +130,17 @@ async function authorizedPreferences(tx:Prisma.TransactionClient,userId:string,p
   if(preferences.some(p=>!current.some(c=>c.id===p.id&&c.revision===p.revision)))throw new MemoryError("Research preferences changed during planning. Retry with the current preferences.",409,"MEMORY_PREFERENCE_CHANGED");
 }
 
-async function modelCallAuthorized(run:Run,token:string,userId:string,memoryVersionIds:readonly string[]) {
+async function modelCallAuthorized(run:Run,token:string,userId:string,memoryVersionIds:readonly string[],tx:Prisma.TransactionClient=prisma) {
+  return timeResearchTransactionPhase("controller.authorize", async () => {
   assertExecutionPolicyBundle(stateOf(run));
-  const current=await prisma.validationRun.findFirst({where:{id:run.id,engineVersion:3,projectId:run.projectId,project:{userId},leaseToken:token,leaseUntil:{gt:new Date()},status:{notIn:["cancelled","paused"]}}});
-  if(userId!==run.project.userId||!current||stateOf(current).revision!==stateOf(run).revision||["evaluationProtocol","audiencePolicy","boundReviewProtocol","textPolicy","scopeReusePolicy","sufficiencyPolicy","reviewFailurePolicy","citationRolePolicy","scopeBatchPolicy","counterevidencePolicy","statementSemanticPolicy","reviewContractPolicy","executionPolicyBundle","reportPresentationPolicy","modelRecoveryPolicy"].some(k=>stateOf(current)[k as keyof State]!==stateOf(run)[k as keyof State]))throw new ResearchError("Research stopped, changed, or lost its lease. No further model request was sent.","STALE_EXECUTION");
-  const rows=await prisma.researchEvidence.findMany({where:{runId:run.id,revision:stateOf(current).revision}});
-  await authorizedEvidence(prisma,userId,run.projectId,readEvidence(rows).filter(e=>!isExcluded(e)));
-  for(const versionId of new Set(memoryVersionIds))await assertMemoryVersionAccess(prisma,userId,run.projectId,versionId);
+  const current=await tx.validationRun.findFirst({where:{id:run.id,engineVersion:3,projectId:run.projectId,project:{userId},leaseToken:token,leaseUntil:{gt:new Date()},status:{notIn:["cancelled","paused"]}}});
+  if(userId!==run.project.userId||!current||stateOf(current).revision!==stateOf(run).revision||["evaluationProtocol","audiencePolicy","boundReviewProtocol","textPolicy","scopeReusePolicy","sufficiencyPolicy","reviewFailurePolicy","citationRolePolicy","scopeBatchPolicy","counterevidencePolicy","statementSemanticPolicy","reviewContractPolicy","qualificationDraftPolicy","executionPolicyBundle","reportPresentationPolicy","modelRecoveryPolicy"].some(k=>stateOf(current)[k as keyof State]!==stateOf(run)[k as keyof State]))throw new ResearchError("Research stopped, changed, or lost its lease. No further model request was sent.","STALE_EXECUTION");
+  const rows=await tx.researchEvidence.findMany({where:{runId:run.id,revision:stateOf(current).revision}});
+  await authorizedEvidence(tx,userId,run.projectId,readEvidence(rows).filter(e=>!isExcluded(e)));
+  for(const versionId of new Set(memoryVersionIds))await assertMemoryVersionAccess(tx,userId,run.projectId,versionId);
   // This guard is read-only: it must not perturb the UI's updatedAt compare-and-swap.
-  if(!await prisma.validationRun.findFirst({where:{id:run.id,leaseToken:token,leaseUntil:{gt:new Date()},status:{notIn:["cancelled","paused"]}},select:{id:true}}))throw new ResearchError("Research stopped or lost its lease. No further model request was sent.","STALE_EXECUTION");
+  if(!await tx.validationRun.findFirst({where:{id:run.id,leaseToken:token,leaseUntil:{gt:new Date()},status:{notIn:["cancelled","paused"]}},select:{id:true}}))throw new ResearchError("Research stopped or lost its lease. No further model request was sent.","STALE_EXECUTION");
+  });
 }
 
 export async function locked<T>(runId: string, fn: (run: Run, token: string) => Promise<T>): Promise<T> {
@@ -151,22 +155,8 @@ export async function locked<T>(runId: string, fn: (run: Run, token: string) => 
     const run = await prisma.validationRun.findUniqueOrThrow({ where: { id: runId }, include: projectInclude });
     if (run.engineVersion !== 3) throw new ResearchError("This operation requires research engine v3.");
     assertRequestVersion(run,run.project.userId,true);
-    return await withResearchTextPolicy(stateOf(run).textPolicy,()=>withCredentialUser(run.project.userId, () => withResearchUsage(run.id, stateOf(run).revision, () => withResearchModelGuard(context=>modelCallAuthorized(run,token,context.userId,context.memoryVersionIds),()=>fn(run, token)))));
+    return await withResearchTextPolicy(stateOf(run).textPolicy,()=>withCredentialUser(run.project.userId, () => withResearchUsage(run.id, stateOf(run).revision, () => withResearchModelGuard(context=>modelCallAuthorized(run,token,context.userId,context.memoryVersionIds,context.tx),()=>fn(run, token)))));
   } finally { stop(); await releaseRunLease(runId, token, false); }
-}
-
-export async function fenced<T>(runId: string, token: string, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
-  return prisma.$transaction(async tx => {
-    // Take SQLite's write lock before reading authorization or committing results.
-    // A read-only lease check leaves the ownership check separate from the write boundary.
-    const current=()=>({id:runId,engineVersion:3,leaseToken:token,leaseUntil:{gt:new Date()},status:{notIn:["cancelled","paused"]}});
-    const lease=await tx.validationRun.updateMany({where:current(),data:{leaseToken:token}});
-    if (lease.count!==1) throw new ResearchError("Research was paused, cancelled, or taken over. This result was not committed.", "STALE_EXECUTION");
-    const result=await fn(tx);
-    // The transaction may outlive a short/expired lease; rollback every business write.
-    if(!await tx.validationRun.findFirst({where:current(),select:{id:true}}))throw new ResearchError("Research lease expired before commit. This result was not committed.","STALE_EXECUTION");
-    return result;
-  }, { timeout: 15_000 });
 }
 
 /** Task identity is stable across leases/processes, but not across changed
@@ -181,9 +171,9 @@ function recoverableModelTask<T>(run:Run,token:string,state:State,kind:string,id
   }
   return withResearchModelRecovery({ownerId:run.project.userId,runId:run.id,revision:state.revision,leaseToken:token,logicalTaskKey,allowedUnknownAttemptIds:state.allowedUnknownAttemptIds||[]},operation);
 }
-export function recoverableTaskKey(state:Pick<State,"round"|"planVersion"|"scopeBatchPolicy"|"counterevidencePolicy"|"statementSemanticPolicy"|"reviewContractPolicy"|"reportPresentationPolicy"|"textPolicy">,kind:string,identity:unknown){
+export function recoverableTaskKey(state:Pick<State,"round"|"planVersion"|"scopeBatchPolicy"|"counterevidencePolicy"|"statementSemanticPolicy"|"reviewContractPolicy"|"qualificationDraftPolicy"|"reportPresentationPolicy"|"textPolicy">,kind:string,identity:unknown){
   return researchLogicalTaskKey(kind,{round:state.round,planVersion:state.planVersion,identity,
-    policies:{scopeBatch:state.scopeBatchPolicy,counterevidence:state.counterevidencePolicy,...(kind==="bound_evaluation"&&state.statementSemanticPolicy?{statementSemantics:state.statementSemanticPolicy}:{}),...(kind==="bound_evaluation"&&state.reviewContractPolicy?{reviewContract:state.reviewContractPolicy}:{}),report:state.reportPresentationPolicy,text:state.textPolicy}});
+    policies:{scopeBatch:state.scopeBatchPolicy,counterevidence:state.counterevidencePolicy,...(kind==="bound_evaluation"&&state.statementSemanticPolicy?{statementSemantics:state.statementSemanticPolicy}:{}),...(kind==="bound_evaluation"&&state.reviewContractPolicy?{reviewContract:state.reviewContractPolicy}:{}),...(kind==="bound_evaluation"&&state.qualificationDraftPolicy?{qualificationDraft:state.qualificationDraftPolicy}:{}),report:state.reportPresentationPolicy,text:state.textPolicy}});
 }
 export function reviewRecoveryIdentity(kind:"semantic_review"|"quote_fidelity",units:ReturnType<typeof selectSemanticReviewBatch>){
   return units.map(unit=>[unit.claim.id,unit.citationIndex,kind==="quote_fidelity"?fidelityBinding(unit).fingerprint:unit.fingerprint]);
@@ -293,7 +283,7 @@ export async function createResearchRun(input: { projectId: string; objective: s
     answers: {}, messages: [{ role: "user", content: input.objective }], questions: [],
     planVersion: 0, round: 1, noProgressRounds: 0, lastEvidenceCount: 0, stopReason: null, sourceStatuses: [],
     informationProgress:createInformationProgress(),informationKeys:[],
-    ...RESEARCH_EXECUTION_POLICIES,allowedUnknownAttemptIds:[],
+    ...RESEARCH_EXECUTION_POLICIES,allowedUnknownAttemptIds:[],decisionBriefPolicy:"decision-brief-v1",
   };
   assertExecutionPolicyBundle(state);
   const run = await prisma.$transaction(async tx => {
@@ -336,6 +326,19 @@ export async function getResearchRun(runId: string): Promise<ResearchRunView> {
   const usage = usageRead.usageRows;
   const unpricedCalls = usage.filter(u => u.estimatedCostUsd === null).length;
   const tokenDisclosure = usageDisclosure(usage);
+  const currentEvidence=state.purged?[]:readEvidence(evidenceRows);
+  const currentEvaluation:ResearchEvaluation|null=!state.purged&&evaluationRow?JSON.parse(evaluationRow.data):null;
+  let currentArtifacts:ResearchArtifacts|null=state.purged?null:snapshot?.artifacts?JSON.parse(snapshot.artifacts):snapshot?{report:snapshot.report,actionPlan:""}:null;
+  if(currentArtifacts?.decisionBrief){
+    try {
+      if(!planRow||!currentEvaluation)throw Error("DECISION_BRIEF_INPUT_UNAVAILABLE");
+      // Validation uses the same stable source ordering as the sealed evaluation.
+      assertDecisionBrief(currentArtifacts.decisionBrief,JSON.parse(planRow.data),currentEvaluation,readEvidence(stableRecoveryRows(state,evidenceRows)).filter(e=>!isExcluded(e)));
+    }catch{
+      // Do not silently regenerate or mutate a historical snapshot on a read.
+      const {decisionBrief:withheld,decisionBriefMarkdown:withheldMarkdown,...remaining}=currentArtifacts;void withheld;void withheldMarkdown;currentArtifacts=remaining;
+    }
+  }
   return {
     id: run.id, project_id: run.projectId, engine_version: 3, objective: run.objective,
     status: run.status, current_stage: run.currentStage, approval_status: run.approvalStatus,
@@ -344,9 +347,9 @@ export async function getResearchRun(runId: string): Promise<ResearchRunView> {
       revision: state.revision, inputKind: state.inputKind, questions: state.questions, answers: state.answers, messages: state.messages,
       plan: planRow ? JSON.parse(planRow.data) : null, planVersion: planRow?.version || 0, planApproved: Boolean(planRow?.approvedAt),
       tasks: state.purged?[]:tasks.map(t => ({ ...JSON.parse(t.spec) as ResearchTaskSpec, id: t.id, key: t.taskKey, status: t.status, attempts: t.attempts, round: t.round, error: t.error, result: t.result ? JSON.parse(t.result) : null, nextAttemptAt: t.nextAttemptAt?.toISOString() || null })),
-      evidence: state.purged?[]:readEvidence(evidenceRows), evaluation: !state.purged&&evaluationRow ? JSON.parse(evaluationRow.data) : null,
+      evidence: currentEvidence, evaluation: currentEvaluation,
       snapshotId: snapshot?.id || null, round: state.round, noProgressRounds: state.informationProgress?.observedNoProgressRounds ?? state.noProgressRounds, stopReason: state.stopReason,
-      artifacts: snapshot?.artifacts ? JSON.parse(snapshot.artifacts) : snapshot ? { report: snapshot.report, actionPlan: "" } : null,
+      artifacts: currentArtifacts,
       sourceStatuses: state.sourceStatuses,
       ...(state.evaluationProtocol && !state.purged ? { evaluationProgress: {
         protocol: state.evaluationProtocol, stage: state.contentBlock?.stage || state.evaluationWork?.stage || "not_started", status: state.contentBlock?"blocked":state.evaluationWork?.status || "pending",
@@ -400,7 +403,7 @@ export async function advanceResearchRun(runId: string) {
         const observedPreferences=await getConfirmedPreferences(run.project.userId,run.projectId);
         const preferences=state.modelRecoveryPolicy===MODEL_RECOVERY_PROTOCOL?[...observedPreferences].sort((a,b)=>a.id.localeCompare(b.id)):observedPreferences;
         await fenced(runId,token,tx=>authorizedPreferences(tx,run.project.userId,run.projectId,preferences));
-        const rawPlanningInput={userId:run.project.userId,project:run.project,objective:run.objective,answers:state.answers,markets:state.markets,sourceIds:state.sourceIds,sourceStatuses:statuses,textPolicy:state.textPolicy,history:[...state.messages,{role:"user",content:`Explicitly confirmed research preferences (cannot expand scope): ${JSON.stringify(preferences)}`}]};
+        const rawPlanningInput={userId:run.project.userId,project:run.project,objective:run.objective,answers:state.answers,markets:state.markets,sourceIds:state.sourceIds,sourceStatuses:statuses,textPolicy:state.textPolicy,...(state.decisionBriefPolicy?{decisionBriefEnabled:true}:{}),history:[...state.messages,{role:"user",content:`Explicitly confirmed research preferences (cannot expand scope): ${JSON.stringify(preferences)}`}]};
         const planningInput=state.modelRecoveryPolicy===MODEL_RECOVERY_PROTOCOL?stablePlanningModelInput(rawPlanningInput):rawPlanningInput;
         if(state.modelRecoveryPolicy===MODEL_RECOVERY_PROTOCOL){
           state.sourceStatuses=statuses;
@@ -410,7 +413,7 @@ export async function advanceResearchRun(runId: string) {
             await tx.validationRun.update({where:{id:runId},data:{researchState:JSON.stringify(state)}});
           });
         }
-        const result = await recoverableModelTask(run,token,state,"planning",planningInput,()=>withResearchModelGuard(()=>authorizedPreferences(prisma,run.project.userId,run.projectId,preferences),()=>planResearch(planningInput)));
+        const result = await recoverableModelTask(run,token,state,"planning",planningInput,()=>withResearchModelGuard(context=>authorizedPreferences(context.tx||prisma,run.project.userId,run.projectId,preferences),()=>planResearch(planningInput)));
         state.questions = result.questions; state.sourceStatuses = statuses;
         if (result.plan) state.planVersion++;
         state.messages.push({ role: "assistant", content: result.questions.length ? result.questions.map(q=>q.question).join("\n") : "Research plan ready for review." });
@@ -428,7 +431,7 @@ export async function advanceResearchRun(runId: string) {
         else await operations[stage](run, token, state, plan);
         }])),
       });
-      if(state.evaluationProtocol===BOUND_EVALUATION_PROTOCOL && ["evaluating","artifacts"].includes(run.currentStage)) await withResearchResponseAudit(responses,execute);
+      if(state.evaluationProtocol===BOUND_EVALUATION_PROTOCOL && ["evaluating","artifacts",...(plan?.decisionFrame?["reporting"]:[])].includes(run.currentStage)) await withResearchResponseAudit(responses,execute);
       else await execute();
       await fenced(runId, token, async tx => {
         const output=stepAuditOutput(state,audit);
@@ -559,41 +562,47 @@ async function readScopeReuseParent(tx:Prisma.TransactionClient,run:Run,state:St
   return {ownerId:run.project.userId,runId:run.id,revision:parent.revision,snapshotId:snapshot.id,snapshotHash:parent.snapshotHash,plan:JSON.parse(snapshot.plan),evidence:JSON.parse(snapshot.evidence),evaluation:JSON.parse(snapshot.evaluation),evidenceIdMap:parent.evidenceIdMap};
 }
 async function currentApprovedReviewContext(tx:Prisma.TransactionClient,run:Run,state:State,plan:ResearchPlan,expected?:BoundCommitExpectation){
-  const current=await tx.validationRun.findFirst({where:{id:run.id,projectId:run.projectId,project:{userId:run.project.userId},engineVersion:3}});
-  const saved=await tx.researchPlan.findFirst({where:{runId:run.id,revision:state.revision},orderBy:{version:"desc"}});
+  return timeResearchTransactionPhase("review.context", async () => {
+  const current=await timeResearchTransactionPhase("review.context.owner", () => tx.validationRun.findFirst({where:{id:run.id,projectId:run.projectId,project:{userId:run.project.userId},engineVersion:3}}));
+  const saved=await timeResearchTransactionPhase("review.context.plan", () => tx.researchPlan.findFirst({where:{runId:run.id,revision:state.revision},orderBy:{version:"desc"}}));
   const fresh=current&&stateOf(current);
   if(!fresh||fresh.revision!==state.revision||fresh.round!==state.round||fresh.planVersion!==state.planVersion||
-    fresh.audiencePolicy!==state.audiencePolicy||fresh.boundReviewProtocol!==state.boundReviewProtocol||fresh.evaluationProtocol!==state.evaluationProtocol||fresh.textPolicy!==state.textPolicy||fresh.scopeReusePolicy!==state.scopeReusePolicy||fresh.sufficiencyPolicy!==state.sufficiencyPolicy||fresh.reviewFailurePolicy!==state.reviewFailurePolicy||fresh.citationRolePolicy!==state.citationRolePolicy||fresh.scopeBatchPolicy!==state.scopeBatchPolicy||fresh.counterevidencePolicy!==state.counterevidencePolicy||fresh.statementSemanticPolicy!==state.statementSemanticPolicy||fresh.reviewContractPolicy!==state.reviewContractPolicy||fresh.executionPolicyBundle!==state.executionPolicyBundle||fresh.reportPresentationPolicy!==state.reportPresentationPolicy||JSON.stringify(fresh.scopeReuseParent)!==JSON.stringify(state.scopeReuseParent)||
+    fresh.audiencePolicy!==state.audiencePolicy||fresh.boundReviewProtocol!==state.boundReviewProtocol||fresh.evaluationProtocol!==state.evaluationProtocol||fresh.textPolicy!==state.textPolicy||fresh.scopeReusePolicy!==state.scopeReusePolicy||fresh.sufficiencyPolicy!==state.sufficiencyPolicy||fresh.reviewFailurePolicy!==state.reviewFailurePolicy||fresh.citationRolePolicy!==state.citationRolePolicy||fresh.scopeBatchPolicy!==state.scopeBatchPolicy||fresh.counterevidencePolicy!==state.counterevidencePolicy||fresh.statementSemanticPolicy!==state.statementSemanticPolicy||fresh.reviewContractPolicy!==state.reviewContractPolicy||fresh.qualificationDraftPolicy!==state.qualificationDraftPolicy||fresh.executionPolicyBundle!==state.executionPolicyBundle||fresh.reportPresentationPolicy!==state.reportPresentationPolicy||JSON.stringify(fresh.scopeReuseParent)!==JSON.stringify(state.scopeReuseParent)||
     fresh.modelRecoveryPolicy!==state.modelRecoveryPolicy||JSON.stringify(fresh.corrections)!==JSON.stringify(state.corrections)||!saved?.approvedAt||saved.version!==state.planVersion||JSON.stringify(JSON.parse(saved.data))!==JSON.stringify(plan))
     throw new ResearchError("Approved review plan, policy, revision or corrections changed.","STALE_EXECUTION");
   if(expected&&JSON.stringify(fresh.evaluationWork)!==JSON.stringify(expected.work))
     throw new ResearchError("Evaluation checkpoint changed while this task was executing.","STALE_EXECUTION");
   if(expected){
     const scope={runId:run.id,revision:fresh.revision};
-    const rows=stableRecoveryRows(fresh,await tx.researchEvidence.findMany({where:scope}));
-    const claimRows=stableRecoveryRows(fresh,await tx.researchClaimV3.findMany({where:scope,orderBy:{createdAt:"asc"}}));
-    const gapRows=stableRecoverySet(fresh,await tx.researchGapV3.findMany({where:scope}),row=>row.gapKey);
-    const processed=stableRecoverySet(fresh,await tx.researchProcessedEvidenceV3.findMany({where:scope}),row=>row.evidenceId);
-    const previousRow=await tx.researchEvaluation.findFirst({where:scope,orderBy:{round:"desc"}});
+    const rows=stableRecoveryRows(fresh,await timeResearchTransactionPhase("review.context.evidence", () => tx.researchEvidence.findMany({where:scope})));
+    const claimRows=stableRecoveryRows(fresh,await timeResearchTransactionPhase("review.context.claims", () => tx.researchClaimV3.findMany({where:scope,orderBy:{createdAt:"asc"}})));
+    const gapRows=stableRecoverySet(fresh,await timeResearchTransactionPhase("review.context.gaps", () => tx.researchGapV3.findMany({where:scope})),row=>row.gapKey);
+    const processed=stableRecoverySet(fresh,await timeResearchTransactionPhase("review.context.processed", () => tx.researchProcessedEvidenceV3.findMany({where:scope})),row=>row.evidenceId);
+    const previousRow=await timeResearchTransactionPhase("review.context.previous", () => tx.researchEvaluation.findFirst({where:scope,orderBy:{round:"desc"}}));
     const evidence=readEvidence(rows).filter(e=>!isExcluded(e));
-    await authorizedEvidence(tx,run.project.userId,run.projectId,evidence);
+    await timeResearchTransactionPhase("review.context.materials", () => authorizedEvidence(tx,run.project.userId,run.projectId,evidence));
     try{
       const previous=previousRow?JSON.parse(previousRow.data) as ResearchEvaluation:null;
       const claims=claimRows.map(row=>({...JSON.parse(row.data),id:row.id}) as ResearchClaim).filter(hasCurrentClaimIdentity);
-      const prepared=prepareBoundEvaluation({userId:run.project.userId,plan:JSON.parse(saved.data),evidence,claims,
+      const reuseParent=await timeResearchTransactionPhase("review.context.parent", () => readScopeReuseParent(tx,run,fresh));
+      // The full derivation was validated outside this transaction. Re-read the
+      // exact inputs under its write fence and compare their wire identity here;
+      // rebuilding selections/tasks/census would repeat CPU work while locked.
+      const inputFingerprint=await timeResearchTransactionPhase("review.context.fingerprint", () => boundInputFingerprint({userId:run.project.userId,plan:JSON.parse(saved.data),evidence,claims,
         previous:previous||fresh.baseEvaluation,corrections:fresh.corrections,sourceStatuses:stableRecoveryCapabilities(fresh,fresh.sourceStatuses),dirtyHypothesisIds:fresh.dirtyHypothesisIds,
         gaps:gapRows.map(row=>JSON.parse(row.data) as ResearchGap),reviewScope:scope,audiencePolicy:fresh.audiencePolicy,reviewProtocol:fresh.boundReviewProtocol||"legacy-v1",
-        scopeReusePolicy:fresh.scopeReusePolicy,sufficiencyPolicy:fresh.sufficiencyPolicy,textPolicy:fresh.textPolicy,reviewFailurePolicy:fresh.reviewFailurePolicy,citationRolePolicy:fresh.citationRolePolicy,counterevidencePolicy:fresh.counterevidencePolicy,statementSemanticPolicy:fresh.statementSemanticPolicy,reviewContractPolicy:fresh.reviewContractPolicy,reportPresentationPolicy:fresh.reportPresentationPolicy,processedKeys:processed.map(p=>p.evidenceId),reuseParent:await readScopeReuseParent(tx,run,fresh)});
+        scopeReusePolicy:fresh.scopeReusePolicy,sufficiencyPolicy:fresh.sufficiencyPolicy,textPolicy:fresh.textPolicy,reviewFailurePolicy:fresh.reviewFailurePolicy,citationRolePolicy:fresh.citationRolePolicy,counterevidencePolicy:fresh.counterevidencePolicy,statementSemanticPolicy:fresh.statementSemanticPolicy,reviewContractPolicy:fresh.reviewContractPolicy,qualificationDraftPolicy:fresh.qualificationDraftPolicy,reportPresentationPolicy:fresh.reportPresentationPolicy,processedKeys:processed.map(p=>p.evidenceId),reuseParent}));
       // The legacy/core fingerprint deliberately excludes previous evaluation,
       // but controller progress depends on it. Bind that dependency separately
       // rather than changing archived work identities.
-      if(prepared.inputFingerprint!==expected.inputFingerprint||boundHash({previous,baseEvaluation:fresh.baseEvaluation})!==expected.priorContextHash)
+      if(inputFingerprint!==expected.inputFingerprint||boundHash({previous,baseEvaluation:fresh.baseEvaluation})!==expected.priorContextHash)
         throw new ResearchError("Bound evaluation originals, reviews, gaps, source status or prior context changed.","STALE_EXECUTION");
     }catch(error){
       if(error instanceof ResearchError&&error.code==="STALE_EXECUTION")throw error;
       throw new ResearchError("Current bound evaluation inputs no longer match the registered task.","STALE_EXECUTION");
     }
   }
+  });
 }
 
 async function analyzeOne(run:Run,token:string,state:State,plan:ResearchPlan){
@@ -610,7 +619,7 @@ async function analyzeOne(run:Run,token:string,state:State,plan:ResearchPlan){
     const phaseOne=selectSemanticReviewBatch(reviewInput),fidelity=phaseOne.length?[]:selectQuoteFidelityBatch(reviewInput);
     if(!phaseOne.length&&!fidelity.length){await fenced(run.id,token,tx=>tx.validationRun.update({where:{id:run.id},data:{currentStage:"evaluating"}}));return;}
     await fenced(run.id,token,tx=>authorizedEvidence(tx,run.project.userId,run.projectId,evidence));
-    const reviewed=await recoverableModelTask(run,token,state,phaseOne.length?"semantic_review":"quote_fidelity",phaseOne.length?reviewRecoveryIdentity("semantic_review",phaseOne):reviewRecoveryIdentity("quote_fidelity",fidelity),()=>withResearchModelGuard(()=>assertCurrentInflightWork(prisma,run,state),()=>phaseOne.length?reviewClaimBatch({...reviewInput,userId:run.project.userId}):reviewQuoteFidelityBatch({...reviewInput,userId:run.project.userId})));
+    const reviewed=await recoverableModelTask(run,token,state,phaseOne.length?"semantic_review":"quote_fidelity",phaseOne.length?reviewRecoveryIdentity("semantic_review",phaseOne):reviewRecoveryIdentity("quote_fidelity",fidelity),()=>withResearchModelGuard(context=>assertCurrentInflightWork(context.tx||prisma,run,state),()=>phaseOne.length?reviewClaimBatch({...reviewInput,userId:run.project.userId}):reviewQuoteFidelityBatch({...reviewInput,userId:run.project.userId})));
     await fenced(run.id,token,async tx=>{
       await authorizedEvidence(tx,run.project.userId,run.projectId,evidence);
       await assertCurrentInflightWork(tx,run,state);
@@ -646,10 +655,10 @@ async function analyzeOne(run:Run,token:string,state:State,plan:ResearchPlan){
   const corrections=state.corrections?.filter(c=>scopedHypotheses.has(c.hypothesisId)&&(!c.evidenceId||works.some(w=>w.chunk.evidenceId===c.evidenceId)));
   await fenced(run.id,token,tx=>currentAnalysis(tx,run,state,plan,works));
   const claims=validateClaims(await recoverableModelTask(run,token,state,"analysis",works.map(w=>w.key),()=>withResearchModelGuard(async context=>{
-    await currentAnalysis(prisma,run,state,plan,works);
+    await currentAnalysis(context.tx||prisma,run,state,plan,works);
     // Scope reads can themselves overlap a pause/revoke/takeover. End the guard
     // with the existing authorization + fresh lease check, before SDK dispatch.
-    await modelCallAuthorized(run,token,context.userId,context.memoryVersionIds);
+    await modelCallAuthorized(run,token,context.userId,context.memoryVersionIds,context.tx);
   },()=>extractClaims(run.project.userId,scopedPlan,chunks,knownClaims,corrections,state.textPolicy,state.scopeBatchPolicy))),chunks,scopedPlan);
   await fenced(run.id,token,async tx=>{
     const current=await currentAnalysis(tx,run,state,plan,works);
@@ -692,7 +701,7 @@ async function evaluateRound(run: Run, token: string, state: State, plan: Resear
   const oldGaps=stableRecoverySet(state,await prisma.researchGapV3.findMany({where:{runId:run.id,revision:state.revision}}),row=>row.gapKey);
   await fenced(run.id,token,tx=>authorizedEvidence(tx,run.project.userId,run.projectId,evidence));
   const evaluationInput = { userId: run.project.userId, plan, evidence, previous:previous||state.baseEvaluation, sourceStatuses: stableRecoveryCapabilities(state,state.sourceStatuses),claims,corrections:state.corrections,dirtyHypothesisIds:state.dirtyHypothesisIds,gaps:oldGaps.map(g=>JSON.parse(g.data) as ResearchGap),reviewScope:reviewInput.reviewScope,audiencePolicy:state.audiencePolicy,reviewProtocol:state.boundReviewProtocol||"legacy-v1" as const,
-    scopeReusePolicy:state.scopeReusePolicy,sufficiencyPolicy:state.sufficiencyPolicy,textPolicy:state.textPolicy,reviewFailurePolicy:state.reviewFailurePolicy,citationRolePolicy:state.citationRolePolicy,counterevidencePolicy:state.counterevidencePolicy,statementSemanticPolicy:state.statementSemanticPolicy,reviewContractPolicy:state.reviewContractPolicy,reportPresentationPolicy:state.reportPresentationPolicy,processedKeys:processed.map(p=>p.evidenceId),reuseParent:await readScopeReuseParent(prisma,run,state) };
+    scopeReusePolicy:state.scopeReusePolicy,sufficiencyPolicy:state.sufficiencyPolicy,textPolicy:state.textPolicy,reviewFailurePolicy:state.reviewFailurePolicy,citationRolePolicy:state.citationRolePolicy,counterevidencePolicy:state.counterevidencePolicy,statementSemanticPolicy:state.statementSemanticPolicy,reviewContractPolicy:state.reviewContractPolicy,qualificationDraftPolicy:state.qualificationDraftPolicy,reportPresentationPolicy:state.reportPresentationPolicy,processedKeys:processed.map(p=>p.evidenceId),reuseParent:await readScopeReuseParent(prisma,run,state) };
   let evaluation:ResearchEvaluation, gaps:ResearchGap[];
   let boundCommit:BoundCommitExpectation|undefined;
   if(state.evaluationProtocol===BOUND_EVALUATION_PROTOCOL){
@@ -703,10 +712,10 @@ async function evaluateRound(run: Run, token: string, state: State, plan: Resear
     boundCommit={work:state.evaluationWork,inputFingerprint:prepared.inputFingerprint,priorContextHash:boundHash({previous,baseEvaluation:state.baseEvaluation})};
     await fenced(run.id,token,tx=>currentApprovedReviewContext(tx,run,state,plan,boundCommit));
     const next=await recoverableModelTask(run,token,state,"bound_evaluation",{inputFingerprint:work.inputFingerprint,task:work.tasks.find(t=>t.status==="pending")?.id||work.status},()=>withResearchModelGuard(async context=>{
-      await currentApprovedReviewContext(prisma,run,state,plan,boundCommit);
+      await currentApprovedReviewContext(context.tx||prisma,run,state,plan,boundCommit);
       // Read-only input checks can overlap a pause/takeover. End every physical
       // request (including bounded retry/repair) with the fresh lease check.
-      await modelCallAuthorized(run,token,context.userId,context.memoryVersionIds);
+      await modelCallAuthorized(run,token,context.userId,context.memoryVersionIds,context.tx);
     },()=>nextBoundEvaluation(evaluationInput,work)));
     const nextState={...state,evaluationWork:next.work};
     await fenced(run.id,token,async tx=>{
@@ -771,6 +780,19 @@ async function replanRound(run: Run, token: string, state: State, plan: Research
   });
 }
 
+/** A completed evidence seal is not permission to commit a synthesis after its
+ * plan, source material or latest evaluation changed during a model request. */
+async function currentDecisionBriefContext(tx:Prisma.TransactionClient,run:Run,state:State,plan:ResearchPlan,evaluation:ResearchEvaluation,evidence:EvidenceRecord[]) {
+  const current=await tx.validationRun.findFirst({where:{id:run.id,projectId:run.projectId,project:{userId:run.project.userId},engineVersion:3}});
+  if(!current||stateOf(current).revision!==state.revision||stateOf(current).purged)throw new ResearchError("Decision brief research scope changed.","STALE_EXECUTION");
+  const savedPlan=await tx.researchPlan.findFirst({where:{runId:run.id,revision:state.revision},orderBy:{version:"desc"}});
+  const savedEvaluation=await tx.researchEvaluation.findFirst({where:{runId:run.id,revision:state.revision},orderBy:{round:"desc"}});
+  if(!savedPlan?.approvedAt||boundHash(JSON.parse(savedPlan.data))!==boundHash(plan)||!savedEvaluation||boundHash(JSON.parse(savedEvaluation.data))!==boundHash(evaluation))throw new ResearchError("Decision brief inputs changed.","STALE_EXECUTION");
+  const fresh=readEvidence(stableRecoveryRows(state,await tx.researchEvidence.findMany({where:{runId:run.id,revision:state.revision}}))).filter(e=>!isExcluded(e));
+  if(boundHash(fresh)!==boundHash(evidence))throw new ResearchError("Decision brief original material changed.","STALE_EXECUTION");
+  await authorizedEvidence(tx,run.project.userId,run.projectId,fresh);
+}
+
 async function reportResearch(run: Run, token: string, state: State, plan: ResearchPlan) {
   const { evidence, previous: evaluation } = await evaluationInputs(run, state);
   if (!evaluation) throw new ResearchError("Evidence evaluation is missing.");
@@ -783,7 +805,15 @@ async function reportResearch(run: Run, token: string, state: State, plan: Resea
   const collectionDisclosure=buildCollectionDisclosure({plan,evidence,tasks,checkpoints,sourceStatuses:state.sourceStatuses,stopReason:state.stopReason});
   const outputs = await generateResearchArtifacts({ userId: run.project.userId, plan, evidence, evaluation, mode: "report", collectionDisclosure });
   const artifacts: ResearchArtifacts = { report: outputs.report, actionPlan: outputs.actionPlan, mode: "report" };
+  if(plan.decisionFrame&&evaluation.boundEvaluation){
+    await fenced(run.id,token,tx=>currentDecisionBriefContext(tx,run,state,plan,evaluation,evidence));
+    const generated=await recoverableModelTask(run,token,state,"decision_brief",{protocol:"decision-brief-v1",synthesisRevision:DECISION_BRIEF_SYNTHESIS_REVISION,plan,evaluation,evidence},()=>withResearchModelGuard(context=>currentDecisionBriefContext(context.tx||prisma,run,state,plan,evaluation,evidence),()=>generateDecisionBrief({userId:run.project.userId,plan,evaluation,evidence,textPolicy:state.textPolicy})));
+    assertDecisionBrief(generated.brief,plan,evaluation,evidence);
+    artifacts.decisionBrief=generated.brief;
+    artifacts.decisionBriefMarkdown=renderDecisionBrief(generated.brief,plan,evaluation,evidence);
+  }
   await fenced(run.id, token, async tx => {
+    if(artifacts.decisionBrief)await currentDecisionBriefContext(tx,run,state,plan,evaluation,evidence);
     await authorizedEvidence(tx,run.project.userId,run.projectId,evidence);
     const snapshot = await tx.researchSnapshot.upsert({ where: { runId_revision: { runId: run.id, revision: state.revision } }, create: { runId: run.id, revision: state.revision, plan: JSON.stringify(plan), evidence: JSON.stringify(evidence), evaluation: JSON.stringify(evaluation), report: artifacts.report, artifacts: JSON.stringify(artifacts) }, update: {} });
     state.snapshotId = snapshot.id;
@@ -806,8 +836,15 @@ async function produceArtifacts(run: Run, token: string, state: State, audit?:St
   // card order. Fresh database IDs, not the model's transient array, own it.
   if(state.modelRecoveryPolicy===MODEL_RECOVERY_PROTOCOL)experiments=stableRecoverySet(state,await prisma.researchExperimentV3.findMany({where:{runId:run.id,revision:state.revision}}),row=>row.id).map(e=>JSON.parse(e.data) as ExperimentCard);
   await fenced(run.id,token,tx=>authorizedEvidence(tx,run.project.userId,run.projectId,evidence));
-  const generated = mode === "report" ? JSON.parse(snapshot.artifacts || "{}") as ResearchArtifacts : await recoverableModelTask(run,token,state,"artifacts",{snapshotId:snapshot.id,plan:snapshot.plan,evaluation:snapshot.evaluation,evidence:snapshot.evidence,mode,experiments},()=>generateResearchArtifacts({ userId: run.project.userId, plan: JSON.parse(snapshot.plan), evaluation: JSON.parse(snapshot.evaluation), evidence: JSON.parse(snapshot.evidence), mode,experiments,textPolicy:state.textPolicy }));
-  const artifacts: ResearchArtifacts = { report: snapshot.report, actionPlan: generated.actionPlan, prd: generated.prd, prompt: generated.prompt, mode };
+  const savedArtifacts=snapshot.artifacts?JSON.parse(snapshot.artifacts) as ResearchArtifacts:undefined;
+  if(savedArtifacts?.decisionBrief)assertDecisionBrief(savedArtifacts.decisionBrief,JSON.parse(snapshot.plan),JSON.parse(snapshot.evaluation),evidence);
+  // Historical snapshots may contain only the report. Complete their deterministic
+  // action plan without regenerating a saved decision brief or calling the model.
+  const generated = mode === "report"
+    ? typeof savedArtifacts?.actionPlan === "string" ? savedArtifacts
+      : await generateResearchArtifacts({userId:run.project.userId,plan:JSON.parse(snapshot.plan),evaluation:JSON.parse(snapshot.evaluation),evidence,mode})
+    : await recoverableModelTask(run,token,state,"artifacts",{snapshotId:snapshot.id,plan:snapshot.plan,evaluation:snapshot.evaluation,evidence:snapshot.evidence,mode,experiments},()=>generateResearchArtifacts({ userId: run.project.userId, plan: JSON.parse(snapshot.plan), evaluation: JSON.parse(snapshot.evaluation), evidence: JSON.parse(snapshot.evidence), mode,experiments,textPolicy:state.textPolicy }));
+  const artifacts: ResearchArtifacts = { report: snapshot.report, actionPlan: generated.actionPlan, prd: generated.prd, prompt: generated.prompt, mode, ...(savedArtifacts?.decisionBrief?{decisionBrief:savedArtifacts.decisionBrief,decisionBriefMarkdown:savedArtifacts.decisionBriefMarkdown}:{}) };
   await fenced(run.id, token, async tx => {
     await authorizedEvidence(tx,run.project.userId,run.projectId,evidence);
     await tx.researchSnapshot.update({ where: { id: snapshot.id }, data: { artifacts: JSON.stringify(artifacts) } });

@@ -6,7 +6,7 @@ import type { ResearchClaim } from "./types";
 import { fixtureFidelityClaims, fixtureReviewedClaims } from "./semantic-review.fixtures";
 import { assertBoundEvaluation, nextBoundEvaluation, prepareBoundEvaluation } from "./bound-evaluation";
 import { boundHash } from "./bound-evaluation-identity";
-import type { BoundEvaluationInput, BoundResearchEvaluation, BoundSelection } from "./bound-evaluation-types";
+import { BOUND_QUALIFICATION_DRAFT_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, type BoundEvaluationInput, type BoundResearchEvaluation, type BoundSelection } from "./bound-evaluation-types";
 import { recordQuoteFidelityBatchFailure } from "./quote-fidelity-failure";
 import { semanticReviewUnits } from "./semantic-review";
 import { validateTechnicalFailureArtifact } from "./artifacts";
@@ -60,6 +60,54 @@ async function finish(input: BoundEvaluationInput, initial = prepareBoundEvaluat
 beforeEach(() => { transport.call.mockReset(); transport.usage.mockReset(); install(); });
 
 describe("bound evaluation durable protocol", () => {
+  it("uses choice drafts only for marked work and stores exact canonical IDs plus the raw choice audit",async()=>{
+    const input=fixture(1);input.statementSemanticPolicy=BOUND_STATEMENT_SEMANTIC_POLICY;input.qualificationDraftPolicy=BOUND_QUALIFICATION_DRAFT_POLICY;
+    transport.call.mockImplementation(async request=>{
+      const p=JSON.parse(request.messages[1].content);
+      expect(p.qualificationDraftPolicy).toBe(BOUND_QUALIFICATION_DRAFT_POLICY);
+      expect(p.qualificationRegistry).toBeUndefined();
+      expect(p.optionalQualificationCatalog).toHaveLength(2);
+      expect(request.messages[0].content).toContain('text,selectionRefs:[],optionalQualifications:[{selectionRef,code}]}]}');
+      expect(request.messages[0].content).not.toContain("Return each statement with qualificationRefs");
+      return response({statements:[{kind:"fact",role:p.selections[0].role,text:p.selections[0].quote,selectionRefs:[p.selections[0].ref],optionalQualifications:[{selectionRef:p.selections[0].ref,code:"quote_lacks_payment_observation"}]}]});
+    });
+    const before=prepareBoundEvaluation(input),result=await nextBoundEvaluation(input,before);
+    expect(before.statements).toEqual([]);
+    const statement=result.work.statements[0],audit=result.work.draftAudits[0];
+    expect(statement.qualifications?.[0].ref).toMatch(/^l-[a-f0-9]{20}$/);
+    expect(audit.qualificationMapping).toEqual([{statementIndex:0,choiceIndex:0,selectionRef:statement.selectionRefs[0],code:"quote_lacks_payment_observation",qualificationRef:statement.qualifications![0].ref}]);
+    expect(audit.response).toMatchObject({statements:[{optionalQualifications:[{code:"quote_lacks_payment_observation"}]}]});
+    expect(statement).not.toHaveProperty("optionalQualifications");
+    expect(audit.validationTrace?.repairPolicy).toBe("bound-qualification-choice-v1");
+  });
+  it("preserves old no-marker draft requests and rejects reinterpreting their checkpoint under the new policy",async()=>{
+    const input=fixture(1);input.statementSemanticPolicy=BOUND_STATEMENT_SEMANTIC_POLICY;
+    transport.call.mockImplementation(async request=>{
+      const p=JSON.parse(request.messages[1].content);
+      expect(p.qualificationDraftPolicy).toBeUndefined();expect(p.optionalQualificationCatalog).toBeUndefined();
+      expect(p.qualificationRegistry).toHaveLength(2);
+      return response({statements:[{kind:"fact",role:p.selections[0].role,text:p.selections[0].quote,selectionRefs:[p.selections[0].ref],qualificationRefs:[]}]});
+    });
+    const old=prepareBoundEvaluation(input),result=await nextBoundEvaluation(input,old);
+    expect(result.work.statements).toHaveLength(1);
+    expect(result.work.draftAudits[0]).not.toHaveProperty("qualificationMapping");
+    expect(result.work.draftAudits[0]).not.toHaveProperty("validationTrace");
+    await expect(nextBoundEvaluation({...input,qualificationDraftPolicy:BOUND_QUALIFICATION_DRAFT_POLICY},old)).rejects.toThrow("BOUND_EVALUATION_STALE_INPUT");
+    expect(transport.call).toHaveBeenCalledTimes(1);
+  });
+  it("preserves a failed new-contract draft and pending work without creating accepted statements",async()=>{
+    const input=fixture(1);input.statementSemanticPolicy=BOUND_STATEMENT_SEMANTIC_POLICY;input.qualificationDraftPolicy=BOUND_QUALIFICATION_DRAFT_POLICY;
+    transport.call.mockImplementation(async request=>{
+      const p=JSON.parse(request.messages[1].content);
+      if(p.mode)return response({statements:[]}); // Whole-response regeneration is not a patch.
+      return response({statements:[{kind:"fact",role:p.selections[0].role,text:p.selections[0].quote,selectionRefs:[p.selections[0].ref],optionalQualifications:[{selectionRef:p.selections[0].ref,code:"invalid"}]}]});
+    });
+    const initial=prepareBoundEvaluation(input),pending=initial.tasks.filter(t=>t.kind!=="draft").map(t=>t.id),result=await nextBoundEvaluation(input,initial);
+    expect(result.work.status).toBe("blocked");expect(result.work.statements).toEqual([]);expect(result.work.draftAudits).toEqual([]);
+    expect(result.work.tasks.filter(t=>t.status==="pending").map(t=>t.id)).toEqual(pending);
+    expect(result.work.error?.code).toBe("INVALID_MODEL_OUTPUT");expect(transport.call).toHaveBeenCalledTimes(2);
+    const count=transport.call.mock.calls.length;await nextBoundEvaluation(input,result.work);expect(transport.call).toHaveBeenCalledTimes(count);
+  });
   it("finishes other durable tasks after a definite bound-review failure without accepting or retrying its candidates",async()=>{
     const input=fixture(4);input.reviewFailurePolicy=ISOLATED_REVIEW_FAILURE_POLICY;
     let failedReplies=0;

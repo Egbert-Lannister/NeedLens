@@ -1,0 +1,170 @@
+{
+  "capturedAt": "2026-10-28T07:46:09.416836+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+  "node": "v24.15.0",
+  "method": "3 fresh-process trials per runtime, alternating order; 3 warmup corpus cycles then 20 measured cycles, concurrency=1. JSON-lines IPC and full output serialization included. Compilation excluded. OS peak working set includes startup/runtime; not incremental parser allocation. No HTTP, network, DB or model calls.",
+  "sourceSha256": {
+    "src/lib/discovery/html-extract.ts": "7e1a3b4c7b4e10343936e49468d0e3eeed2cbfba1ee2512a5ac7d7b68d48937f",
+    "sidecars/document-extract/extract.py": "0e1016679591677a3220c9a53f693edab16e80ce8b03703a12ab4eb03b190a87",
+    "scripts/benchmark-document-extraction.py": "68760eb5dcf8556a3c07c0a72cafd275a3c71495e013d9022541b6306a6a18c0"
+  },
+  "manifestSha256": "67722804e6f24253d6e0be482403e5f383bf9e179b1c5700f93e0ecdafc9a3d7",
+  "materials": [
+    "python-html",
+    "hn-discussion",
+    "python-html-zh",
+    "rfc-json",
+    "sqlite-transactions"
+  ],
+  "runs": {
+    "ts": [
+      {
+        "startupMs": 104.75890000816435,
+        "requests": 100,
+        "elapsedSeconds": 0.26477470000099856,
+        "documentsPerSecond": 377.67958947596907,
+        "medianMs": 2.083200008200947,
+        "p95Ms": 4.841800007852726,
+        "baseline": {
+          "peakWorkingSetBytes": 39632896,
+          "workingSetBytes": 39632896
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 67579904,
+          "workingSetBytes": 64995328
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "b7f4281aa644b592bec7dfacb9198be3320a8528e06cef15ba0ffabf4ceebeca",
+          "hn-discussion": "7e80ae0dc72aa23461f9161b93166d929eee3003d3d0a85c5d1feb381ab74159",
+          "python-html-zh": "d6b9306bc5919cec8a9f8fb5a3eaf32d256c3fa46bf1d4673c51d20afe3a0a71",
+          "rfc-json": "b196651c21f3ffd961634d900da2dace1637f6c9dbf85a627f41c24fc8ce887d",
+          "sqlite-transactions": "b5c9b81360cf81b130f33d03447f8ee300b4b0679dafc63363a6e12593e07fcd"
+        }
+      },
+      {
+        "startupMs": 111.62650000187568,
+        "requests": 100,
+        "elapsedSeconds": 0.2654245000012452,
+        "documentsPerSecond": 376.7549717510285,
+        "medianMs": 2.1378999954322353,
+        "p95Ms": 4.469599996809848,
+        "baseline": {
+          "peakWorkingSetBytes": 39530496,
+          "workingSetBytes": 39530496
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 68235264,
+          "workingSetBytes": 65503232
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "b7f4281aa644b592bec7dfacb9198be3320a8528e06cef15ba0ffabf4ceebeca",
+          "hn-discussion": "7e80ae0dc72aa23461f9161b93166d929eee3003d3d0a85c5d1feb381ab74159",
+          "python-html-zh": "d6b9306bc5919cec8a9f8fb5a3eaf32d256c3fa46bf1d4673c51d20afe3a0a71",
+          "rfc-json": "b196651c21f3ffd961634d900da2dace1637f6c9dbf85a627f41c24fc8ce887d",
+          "sqlite-transactions": "b5c9b81360cf81b130f33d03447f8ee300b4b0679dafc63363a6e12593e07fcd"
+        }
+      },
+      {
+        "startupMs": 91.50120000413153,
+        "requests": 100,
+        "elapsedSeconds": 0.2603333000006387,
+        "documentsPerSecond": 384.12296851672323,
+        "medianMs": 2.1363500054576434,
+        "p95Ms": 4.432799993082881,
+        "baseline": {
+          "peakWorkingSetBytes": 39669760,
+          "workingSetBytes": 39669760
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 68100096,
+          "workingSetBytes": 65085440
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "b7f4281aa644b592bec7dfacb9198be3320a8528e06cef15ba0ffabf4ceebeca",
+          "hn-discussion": "7e80ae0dc72aa23461f9161b93166d929eee3003d3d0a85c5d1feb381ab74159",
+          "python-html-zh": "d6b9306bc5919cec8a9f8fb5a3eaf32d256c3fa46bf1d4673c51d20afe3a0a71",
+          "rfc-json": "b196651c21f3ffd961634d900da2dace1637f6c9dbf85a627f41c24fc8ce887d",
+          "sqlite-transactions": "b5c9b81360cf81b130f33d03447f8ee300b4b0679dafc63363a6e12593e07fcd"
+        }
+      }
+    ],
+    "python": [
+      {
+        "startupMs": 236.81640000722837,
+        "requests": 100,
+        "elapsedSeconds": 0.9515679000032833,
+        "documentsPerSecond": 105.08971561530707,
+        "medianMs": 5.589649998000823,
+        "p95Ms": 17.363999999361113,
+        "baseline": {
+          "peakWorkingSetBytes": 24436736,
+          "workingSetBytes": 24436736
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 26759168,
+          "workingSetBytes": 26759168
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "8a7ddac0c290274fa5fec869a86f44b709708535e32eaf948a8bce28dc9755cc",
+          "hn-discussion": "8646eeb9b5199a97e09d04beb6872c81bb72637ee1c1ec00b6dbd30e2acf74b4",
+          "python-html-zh": "af2afdeee2da0061a18f50d488cfc45e546b10d44a340fe9694a9a29e5cbbfed",
+          "rfc-json": "b20caa89651816148f9c7741306bbc78e891dfd08515959e5684454d0144dda8",
+          "sqlite-transactions": "a9e92177f4167a4312eaa239eb2baf7ada7e4f09042a330cc74e96827a3ffb18"
+        }
+      },
+      {
+        "startupMs": 227.34830000263173,
+        "requests": 100,
+        "elapsedSeconds": 0.9437340000004042,
+        "documentsPerSecond": 105.96206134351117,
+        "medianMs": 5.596650000370573,
+        "p95Ms": 17.122299992479384,
+        "baseline": {
+          "peakWorkingSetBytes": 23764992,
+          "workingSetBytes": 23764992
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 26910720,
+          "workingSetBytes": 26750976
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "8a7ddac0c290274fa5fec869a86f44b709708535e32eaf948a8bce28dc9755cc",
+          "hn-discussion": "8646eeb9b5199a97e09d04beb6872c81bb72637ee1c1ec00b6dbd30e2acf74b4",
+          "python-html-zh": "af2afdeee2da0061a18f50d488cfc45e546b10d44a340fe9694a9a29e5cbbfed",
+          "rfc-json": "b20caa89651816148f9c7741306bbc78e891dfd08515959e5684454d0144dda8",
+          "sqlite-transactions": "a9e92177f4167a4312eaa239eb2baf7ada7e4f09042a330cc74e96827a3ffb18"
+        }
+      },
+      {
+        "startupMs": 240.88849998952355,
+        "requests": 100,
+        "elapsedSeconds": 0.9528379999974277,
+        "documentsPerSecond": 104.94963467060504,
+        "medianMs": 5.6319499926758,
+        "p95Ms": 17.397100004018284,
+        "baseline": {
+          "peakWorkingSetBytes": 23638016,
+          "workingSetBytes": 23638016
+        },
+        "afterLoad": {
+          "peakWorkingSetBytes": 26570752,
+          "workingSetBytes": 26439680
+        },
+        "invalidRequestRecovery": true,
+        "outputHashes": {
+          "python-html": "8a7ddac0c290274fa5fec869a86f44b709708535e32eaf948a8bce28dc9755cc",
+          "hn-discussion": "8646eeb9b5199a97e09d04beb6872c81bb72637ee1c1ec00b6dbd30e2acf74b4",
+          "python-html-zh": "af2afdeee2da0061a18f50d488cfc45e546b10d44a340fe9694a9a29e5cbbfed",
+          "rfc-json": "b20caa89651816148f9c7741306bbc78e891dfd08515959e5684454d0144dda8",
+          "sqlite-transactions": "a9e92177f4167a4312eaa239eb2baf7ada7e4f09042a330cc74e96827a3ffb18"
+        }
+      }
+    ]
+  }
+}

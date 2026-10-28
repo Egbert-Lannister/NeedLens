@@ -25,6 +25,8 @@ export type ResearchPlan = {
   objective: string; targetUsers: string; markets: MarketScope[];
   hypotheses: ResearchHypothesis[]; sourceIds: string[];
   tasks: ResearchTaskSpec[]; assumptions: string[];
+  /** Explicitly approved decision scope; absent on historical plans. */
+  decisionFrame?: import("./decision-contract").DecisionFrame;
 };
 export type EvidenceKind = "user_statement" | "review" | "discussion" |
   "product_description" | "article" | "search_snippet" | "manual" | "survey";
@@ -125,6 +127,9 @@ export type ResearchTaskView = ResearchTaskSpec & {
 export type ResearchArtifacts = {
   report: string; actionPlan: string; prd?: string; prompt?: string;
   mode?: "report" | "mvp" | "experiment";
+  /** Separately reviewed action synthesis; never changes the underlying evidence seal. */
+  decisionBrief?: import("./decision-contract").DecisionBrief;
+  decisionBriefMarkdown?: string;
 };
 export type ResearchRunView = {
   id: string; project_id: string; engine_version: number; objective: string;

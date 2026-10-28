@@ -12,6 +12,8 @@ const templates: Record<BoundQualificationCode, {en:string;zh:string}> = {
 };
 const allowed=(selection:BoundSelection,code:BoundQualificationCode)=>code!=="context_not_observation"&&code!=="supplier_claim_not_verified"||code==="context_not_observation"&&selection.role==="context"||code==="supplier_claim_not_verified"&&selection.source.kind==="product_description";
 export const mandatoryQualification=(code:BoundQualificationCode)=>code==="context_not_observation"||code==="supplier_claim_not_verified";
+export const OPTIONAL_QUALIFICATION_CODES = ["quote_lacks_target_observation", "quote_lacks_payment_observation"] as const;
+export type BoundQualificationChoice = { selectionRef: string; code: typeof OPTIONAL_QUALIFICATION_CODES[number] };
 /** Display only: the sealed producer validates these records. Keep typed source
  * scope and the actual qualification checks visible, including reused checks. */
 export function renderBoundQualificationAudit(statement:BoundStatement,review:BoundStatementReview):string[]{
@@ -38,6 +40,17 @@ export function materializeQualifications(bindings:readonly BoundSelection[],sel
   const registry=qualificationRegistry(bindings);
   if(new Set(selected).size!==selected.length||selected.some(ref=>!registry.some(q=>q.ref===ref)))throw Error("BOUND_QUALIFICATION_UNREGISTERED_SELECTION");
   return registry.filter(q=>mandatoryQualification(q.code)||selected.includes(q.ref));
+}
+/** New draft wire choices never change canonical registry identities. Unknown,
+ * mandatory, duplicate or cross-binding choices fail; no fuzzy ID correction. */
+export function qualificationRefsForChoices(bindings:readonly BoundSelection[],value:unknown):string[]{
+  const choices=z.array(z.object({selectionRef:z.string(),code:z.enum(OPTIONAL_QUALIFICATION_CODES)}).strict()).max(16).parse(value);
+  const registry=qualificationRegistry(bindings),seen=new Set<string>();
+  return choices.map(choice=>{
+    const record=registry.find(q=>q.selectionRef===choice.selectionRef&&q.code===choice.code);
+    if(!record||seen.has(record.ref))throw Error("BOUND_QUALIFICATION_UNREGISTERED_CHOICE");
+    seen.add(record.ref);return record.ref;
+  });
 }
 export function assertStatementQualifications(statement:BoundStatement,policy?:typeof BOUND_STATEMENT_SEMANTIC_POLICY){
   if(policy===undefined){if(statement.qualifications!==undefined)throw Error("BOUND_QUALIFICATION_POLICY_REQUIRED");return;}

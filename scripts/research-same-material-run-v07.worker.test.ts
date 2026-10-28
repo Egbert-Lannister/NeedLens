@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
-import { ROOT, TARGET, OWNER, ensure, sha, assertNoSecrets, safeFailure, verifySameMaterial, resumeFailureKind, bindSameMaterialTransport, usageMigrationEnvironment, claimSameMaterialWorker, verifySameMaterialWorker } from "./research-same-material-run-v07.mjs";
+import { ROOT, OWNER, ensure, sha, assertNoSecrets, safeFailure, verifySameMaterial, sameMaterialExecutionProfile, resumeFailureKind, bindSameMaterialTransport, usageMigrationEnvironment, claimSameMaterialWorker, verifySameMaterialWorker } from "./research-same-material-run-v07.mjs";
 import { safeFolder } from "./current-agent-acceptance-v07.mjs";
 import { assertClientTarget } from "./continue-benchmark-v07.mjs";
 import { prepareBoundMaterialSession, advanceBoundMaterialSession, assertBoundMaterialSession } from "./research-same-material-driver-v07.mjs";
@@ -14,10 +14,11 @@ const enabled=process.env.NEED2CODE_SAME_MATERIAL==="1";
 type Json=Record<string,unknown>;
 describe.skipIf(!enabled)("same sealed public material with current formal bound evaluation",()=>{
  it("preserves originals and executes only the frozen formal evaluation tasks",async()=>{
-  ensure(process.env.DEBUG==="false"&&process.env.OPENAI_BASE_URL===TARGET.endpoint&&process.env.OPENAI_MODEL===TARGET.model,"SAME_MATERIAL_UNSAFE_ENVIRONMENT");
   const batch=process.env.N2C_SAME_BATCH!,execution=process.env.N2C_SAME_EXECUTION!,previous=process.env.N2C_SAME_PREVIOUS||"";
   ensure(/^[\w-]+$/.test(execution)&&(!previous||/^[\w-]+$/.test(previous)),"SAME_MATERIAL_EXECUTION_INVALID");
   const folder=await safeFolder(batch),manifest=JSON.parse(await readFile(path.join(folder,"manifest.json"),"utf8")),verified=await verifySameMaterial(manifest),snapshot=verified.snapshot;
+  const profile=sameMaterialExecutionProfile(manifest),selectedTarget=profile.target;
+  ensure(process.env.DEBUG==="false"&&process.env.OPENAI_BASE_URL===selectedTarget.endpoint&&process.env.OPENAI_MODEL===selectedTarget.model&&(profile.transactionTiming?process.env.RESEARCH_TRANSACTION_TIMING==="1":process.env.RESEARCH_TRANSACTION_TIMING===undefined),"SAME_MATERIAL_UNSAFE_ENVIRONMENT");
   ensure(process.env.N2C_SAME_SNAPSHOT===snapshot,"SAME_MATERIAL_SNAPSHOT_MISMATCH");
   const output=path.join(folder,"executions",execution),database=path.join(output,"usage-only.db");
   const lease=await claimSameMaterialWorker({folder,execution});let boundaryViolation=false;
@@ -30,14 +31,14 @@ describe.skipIf(!enabled)("same sealed public material with current formal bound
   const global=globalThis as unknown as {prisma?:PrismaClient},previousDb=global.prisma,originalDatabase=process.env.DATABASE_URL,realFetch=globalThis.fetch;
   let db:PrismaClient|undefined,status="initializing",lastPurpose="setup",calls=0,step=0,work:unknown,session:unknown;
   let failure:ReturnType<typeof safeFailure>|undefined,recoveryKind="none";
-  const callOutcomes:Json[]=[],started=Date.now(),target={endpoint:TARGET.endpoint,gatewayDeclaredModel:TARGET.model,adapterModelLabel:`openai/${TARGET.model}`};
+  const callOutcomes:Json[]=[],started=Date.now(),target={endpoint:selectedTarget.endpoint,gatewayDeclaredModel:selectedTarget.model,adapterModelLabel:`openai/${selectedTarget.model}`};
   globalThis.fetch=async()=>{throw Error("SAME_MATERIAL_UNOBSERVED_NETWORK_FORBIDDEN");};
   const observed:typeof fetch=async(input,init)=>{
    // Also fence the physical transport, even if a future SDK retry bypasses
    // the logical-task guard. A lost claim must never dispatch another request.
    try{await verifyIntegrity();}catch(error){boundaryViolation=true;throw error;}
    const number=++calls,stem=String(number).padStart(6,"0"),request=Buffer.from(typeof init?.body==="string"?init.body:"");assertNoSecrets(request,[secret]);
-   const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url);ensure(url.href===`${TARGET.endpoint}/chat/completions`,"SAME_MATERIAL_GATEWAY_ONLY");
+   const url=new URL(typeof input==="string"?input:input instanceof URL?input.href:input.url);ensure(url.href===`${selectedTarget.endpoint}/chat/completions`,"SAME_MATERIAL_GATEWAY_ONLY");
    await writeFile(path.join(output,"calls",`${stem}.request.json`),request,{flag:"wx"});
    const record:Json={number,purpose:lastPurpose,startedAt:new Date().toISOString(),requestSha256:sha(request),requestBytes:request.length,outcome:"started",costUsd:null};await save(`calls/${stem}.started.json`,record);
    const callStarted=Date.now();

@@ -9,12 +9,16 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { APIConnectionError } from "openai";
 import type { EvidenceInput, ResearchPlan } from "../types";
+import type { DecisionBriefContent, DecisionFrame } from "../decision-contract";
+import { assertDecisionBrief } from "./decision-brief";
 import type { BoundSelection } from "./bound-evaluation-types";
 import type { boundStatementReviewPayload, boundLocatorReviewPayload } from "./bound-evaluation-review";
 
 type Payload = {
+  frame?: DecisionFrame; sourceStatements?: Array<{id:string}>; globalChecks?:string[];
   counterevidencePolicy?: string;
   statementSemanticPolicy?: string;
+  qualificationDraftPolicy?: string;
   mode?: string; originalInput?: Payload; selections?: BoundSelection[];
   allowedDefiniteStatus?: boolean;
   units?: ReturnType<typeof boundStatementReviewPayload>["units"] | ReturnType<typeof boundLocatorReviewPayload>["payload"]["units"];
@@ -27,7 +31,7 @@ const holder = vi.hoisted(() => ({ client: null as unknown as PrismaClient, call
 vi.mock("@/lib/db", () => ({ get prisma() { return holder.client; } }));
 vi.mock("@/lib/ai/provider", () => ({ getAiClient: async () => ({ client: { baseURL:"https://synthetic-offline.example.invalid/v1",chat: { completions: { create: holder.call } } }, model: "synthetic-offline", label: "synthetic-offline" }) }));
 vi.mock("../deep-connectors", async original => ({ ...await original<typeof import("../deep-connectors")>(), getDeepSourceReadiness: vi.fn(async () => []), collectDeepPage: vi.fn(async () => { throw Error("No real collection in this test"); }) }));
-import { advanceResearchRun, approveResearchConclusion, controlResearch, createResearchRun, locked } from "./controller";
+import { advanceResearchRun, approveResearchConclusion, controlResearch, createResearchRun, locked, recoverableTaskKey } from "./controller";
 import { withResearchModelRecovery, researchLogicalTaskKey, nextPersistentModelCall, beginPersistentModelAttempt } from "../model-recovery";
 import * as modelRecovery from "../model-recovery";
 import { researchAuditBundle } from "./report-audit-bundle";
@@ -42,6 +46,7 @@ import { fixtureReviewedClaims } from "./semantic-review.fixtures";
 import { registerAnalysis, selectAnalysisBatch } from "./analysis-scope";
 import { boundHash } from "./bound-evaluation-identity";
 import { assertBoundEvaluation } from "./bound-evaluation";
+import * as boundPreparation from "./bound-evaluation-prepare";
 import { generateResearchArtifacts, renderResearchReport } from "./artifacts";
 import { researchMutation } from "./request";
 import { draftExperiments } from "./experiments";
@@ -57,7 +62,19 @@ function planFixture(): ResearchPlan {
     markets: [{ language: "en", priority: 1 }], sourceIds: ["web"], assumptions: [], tasks: [{ id: "runtime-task-id", checkpointId: "runtime-checkpoint", kind: "extract", sourceId: "web", url: "https://example.invalid/registered", language: "en", hypothesisIds: ["h-engineering"], rationale: "Synthetic source task; not executed" }] };
 }
 function valid(payload: Payload): unknown {
-  if (payload.selections) return { statements: payload.selections.map(s => ({ kind: "fact", role: s.role, text: s.quote, selectionRefs: [s.ref], ...(payload.statementSemanticPolicy ? {qualificationRefs:[]} : {}) })) };
+  if(payload.frame&&payload.sourceStatements){
+    if(payload.globalChecks)return {checks:[...(payload.fragments||[]).map(item=>item.id),...payload.globalChecks].map(id=>({id,verdict:"bounded"}))};
+    const refs=payload.sourceStatements.map(statement=>statement.id);
+    const brief:DecisionBriefContent={
+      recommendation:{optionId:"observe",headline:"Inspect a real inventory task before product work",rationale:"The synthetic self-report is a bounded lead; it does not establish frequency or market demand.",statementIds:refs},
+      findings:refs.length?[{title:"A source reports inventory friction",statementIds:refs,implication:"Check the actual workflow before selecting a remedy."}]:[],
+      alternatives:[],unknowns:[{id:"workflow",question:"What causes delays in an actual task?",decisionImpact:"If the existing process is sufficient, hold further investment.",method:"observation",statementIds:refs}],
+      nextStep:{title:"Review the latest inventory task",method:"observation",unknownIds:["workflow"],materials:["Recent stock notes and order records"],steps:["Compare reported difficulty with the actual counting sequence"],observations:["Record the failure point and additional work"],changeConditions:[{condition:"If the existing method suffices, hold investment",optionId:"hold"}]},
+      limitations:["Synthetic engineering fixture, not real research or customer observation."],
+    };
+    return brief;
+  }
+  if (payload.selections) return { statements: payload.selections.map(s => ({ kind: "fact", role: s.role, text: s.quote, selectionRefs: [s.ref], ...(payload.qualificationDraftPolicy ? {optionalQualifications:[]} : payload.statementSemanticPolicy ? {qualificationRefs:[]} : {}) })) };
   if (payload.units?.[0] && "statementRef" in payload.units[0]) return { checks: (payload.units as ReturnType<typeof boundLocatorReviewPayload>["payload"]["units"]).map(u => ({ statementRef: u.statementRef, atomic: true,
     assertions: u.fragments.map(f => ({ fragmentRef: f.fragmentRef, assessment: "supported", quoteRefs: u.originals.flatMap(o => o.quotes.map(q => q.quoteRef)) })),
     applicability: { hypothesisFit: u.role === "context" ? "contextual" : "direct", audienceFit: "match", actor: "preserved", market: "preserved", role: "preserved", modality: "preserved", counterevidence: "addressed" }, ...(payload.counterevidencePolicy?{omissionWitnesses:[]}:{}), ...(payload.statementSemanticPolicy?{qualificationChecks:(u.qualifications||[]).map(q=>({qualificationRef:q.qualificationRef,assessment:"warranted",quoteRefs:[],reason:"Synthetic server-owned use restriction; not a new factual assertion or human review."}))}:{}),reason: "Synthetic model review, not human verification", limitations: [] })) };
@@ -92,8 +109,10 @@ beforeEach(() => {
   });
 });
 
-async function fixture(withEvidence = true, protocol = true, evidenceCount = 1) {
+async function fixture(withEvidence = true, protocol = true, evidenceCount = 1, decision = false) {
   const plan = planFixture(), project = await holder.client.project.create({ data: { userId, title: "Bound controller synthetic", ideaDescription: "Synthetic" } });
+  if(decision)plan.decisionFrame={protocol:"decision-frame-v1",question:"Is observing the current inventory workflow the next useful investment?",stage:"explore",scope:"Weekend vendors completing a recent stock task",investmentLimit:"Observe the existing task before building",
+    options:[{id:"observe",label:"Observe a real task",action:"user_validation"},{id:"hold",label:"Hold investment",action:"hold"}]};
   const created = await createResearchRun({ ownerId: userId, projectId: project.id, objective: plan.objective, inputKind: "question", markets: plan.markets, sourceIds: plan.sourceIds });
   const runId = created.id;
   const original = await holder.client.validationRun.findUniqueOrThrow({ where: { id: runId } });
@@ -176,6 +195,137 @@ async function sharedAuditFixture() {
 }
 
 describe("bound controller integration in isolated SQLite", () => {
+  it("persists a synthetic decision brief through reporting and report approval without regenerating it",async()=>{
+    const f=await fixture(true,true,1,true);await finishEvaluation(f.runId);
+    const evaluation=await holder.client.researchEvaluation.findFirstOrThrow({where:{runId:f.runId}});
+    holder.call.mockClear();
+    await advanceResearchRun(f.runId);
+    const snapshot=await holder.client.researchSnapshot.findFirstOrThrow({where:{runId:f.runId}}),artifacts=JSON.parse(snapshot.artifacts!);
+    expect((await stored(f.runId)).run.status).toBe("awaiting_approval");expect(holder.call).toHaveBeenCalledTimes(2);
+    expect(artifacts.decisionBrief.content.recommendation.optionId).toBe("observe");
+    assertDecisionBrief(artifacts.decisionBrief,JSON.parse(snapshot.plan),JSON.parse(snapshot.evaluation),JSON.parse(snapshot.evidence));
+    expect(snapshot.evaluation).toBe(evaluation.data);
+    const attempts=await holder.client.researchMemoryOperation.findMany({where:{userId,scope:{contains:f.runId}}});
+    expect(attempts.some(row=>row.result.includes("research_decision_brief"))).toBe(true);
+    await approveResearchConclusion(f.runId,{snapshotId:snapshot.id,mode:"report",approved:true});await advanceResearchRun(f.runId);
+    const completed=await holder.client.researchSnapshot.findUniqueOrThrow({where:{id:snapshot.id}});
+    expect((await stored(f.runId)).run.status).toBe("completed");expect(holder.call).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(completed.artifacts!).decisionBrief).toEqual(artifacts.decisionBrief);
+    const exported=await exportResearchSnapshot(userId,f.projectId,f.runId,snapshot.id);
+    expect(exported.artifacts?.decisionBrief).toEqual(artifacts.decisionBrief);
+  });
+  it("keeps reporting of a historical plan without a decision frame free of brief model calls",async()=>{
+    const f=await fixture();await finishEvaluation(f.runId);holder.call.mockClear();
+    await advanceResearchRun(f.runId);
+    const snapshot=await holder.client.researchSnapshot.findFirstOrThrow({where:{runId:f.runId}});
+    expect(JSON.parse(snapshot.artifacts!).decisionBrief).toBeUndefined();expect(holder.call).not.toHaveBeenCalled();
+  });
+  it.each([null,"{}"])("restores a historical snapshot action plan after report approval with artifacts=%s without model calls",async missingArtifacts=>{
+    // Synthetic historical shape: the saved evidence/report remain valid, but
+    // older snapshots may never have persisted the derived artifact object.
+    const f=await fixture(false);await finishEvaluation(f.runId);await advanceResearchRun(f.runId);
+    const snapshot=await holder.client.researchSnapshot.findFirstOrThrow({where:{runId:f.runId}});
+    const expectedActionPlan=JSON.parse(snapshot.artifacts!).actionPlan;
+    expect(typeof expectedActionPlan).toBe("string");expect(expectedActionPlan.trim()).not.toBe("");
+    await holder.client.researchSnapshot.update({where:{id:snapshot.id},data:{artifacts:missingArtifacts}});
+    holder.call.mockClear();
+    await approveResearchConclusion(f.runId,{snapshotId:snapshot.id,mode:"report",approved:true});await advanceResearchRun(f.runId);
+    const completed=await holder.client.researchSnapshot.findUniqueOrThrow({where:{id:snapshot.id}}),artifacts=JSON.parse(completed.artifacts!);
+    expect((await stored(f.runId)).run.status).toBe("completed");expect(holder.call).not.toHaveBeenCalled();
+    expect(completed.report).toBe(snapshot.report);expect(completed.evaluation).toBe(snapshot.evaluation);
+    expect(artifacts.actionPlan).toBe(expectedActionPlan);expect(artifacts.decisionBrief).toBeUndefined();
+    const actionOutput=await holder.client.aiOutput.findUniqueOrThrow({where:{id:`research-${snapshot.id}-action_plan`}});
+    expect(JSON.parse(actionOutput.content).markdown).toBe(expectedActionPlan);
+  });
+  it.each(["plan","original"] as const)("does not dispatch review or save a brief after %s changes during synthesis",async change=>{
+    const f=await fixture(true,true,1,true);await finishEvaluation(f.runId);holder.call.mockClear();
+    holder.hook=async payload=>{
+      if(payload.frame&&!payload.globalChecks){
+        if(change==="plan"){
+          const row=await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}});
+          const changed=JSON.parse(row.data);changed.decisionFrame.investmentLimit="Changed while the model was running";
+          await holder.client.researchPlan.update({where:{id:row.id},data:{data:JSON.stringify(changed)}});
+        }else{
+          const row=await holder.client.researchEvidence.findUniqueOrThrow({where:{id:f.evidenceId!}});
+          const changed=JSON.parse(row.data);changed.text+=" Changed during synthesis.";
+          await holder.client.researchEvidence.update({where:{id:row.id},data:{data:JSON.stringify(changed)}});
+        }
+      }
+      return valid(payload);
+    };
+    await advanceResearchRun(f.runId);
+    expect(holder.call).toHaveBeenCalledTimes(1);
+    expect(await holder.client.researchSnapshot.count({where:{runId:f.runId}})).toBe(0);
+    expect((await holder.client.agentStep.findFirstOrThrow({where:{runId:f.runId},orderBy:{sequence:"desc"}})).status).not.toBe("completed");
+  });
+  it("does not save a brief if the approved plan changes during its review",async()=>{
+    const f=await fixture(true,true,1,true);await finishEvaluation(f.runId);holder.call.mockClear();
+    holder.hook=async payload=>{
+      if(payload.globalChecks){
+        const row=await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}});
+        await holder.client.researchPlan.update({where:{id:row.id},data:{approvedAt:null}});
+      }
+      return valid(payload);
+    };
+    await advanceResearchRun(f.runId);
+    expect(holder.call).toHaveBeenCalledTimes(2);
+    expect(await holder.client.researchSnapshot.count({where:{runId:f.runId}})).toBe(0);
+  });
+  it("replays both brief model responses after a failed snapshot commit without duplicate HTTP dispatch",async()=>{
+    const f=await fixture(true,true,1,true);await finishEvaluation(f.runId);holder.call.mockClear();
+    const client=holder.client;let injected=false;
+    holder.client=new Proxy(client,{get(target,key){
+      if(key!=="$transaction")return Reflect.get(target,key);
+      return (callback:(tx:Prisma.TransactionClient)=>Promise<unknown>,options?:{timeout?:number})=>target.$transaction(async tx=>callback(new Proxy(tx,{get(transaction,property){
+        if(property!=="researchSnapshot")return Reflect.get(transaction,property);
+        return new Proxy(transaction.researchSnapshot,{get(delegate,method){
+          if(method!=="upsert")return Reflect.get(delegate,method);
+          return (args:Prisma.ResearchSnapshotUpsertArgs)=>{
+            if(!injected){injected=true;throw Error("Synthetic decision brief snapshot commit failure");}
+            return delegate.upsert(args);
+          };
+        }});
+      }})),options);
+    }});
+    try{await advanceResearchRun(f.runId);}finally{holder.client=client;}
+    expect(injected).toBe(true);expect(holder.call).toHaveBeenCalledTimes(2);
+    expect(await client.researchSnapshot.count({where:{runId:f.runId}})).toBe(0);
+    expect((await stored(f.runId)).run.status).toBe("failed");
+    await controlResearch(f.runId,"resume",{});await advanceResearchRun(f.runId);
+    expect(holder.call).toHaveBeenCalledTimes(2);
+    const snapshot=await client.researchSnapshot.findFirstOrThrow({where:{runId:f.runId}});
+    expect(JSON.parse(snapshot.artifacts!).decisionBrief.content.recommendation.optionId).toBe("observe");
+    expect((await stored(f.runId)).run.status).toBe("awaiting_approval");
+  });
+  it("derives full bound work outside transactions and performs every transactional authority read on its own client",async()=>{
+    const f=await sharedAuditFixture(),client=holder.client,prepare=boundPreparation.prepareBoundEvaluation;
+    let depth=0,transactionCount=0;const externalReads:string[]=[];
+    const prepared=vi.spyOn(boundPreparation,"prepareBoundEvaluation").mockImplementation(input=>{expect(depth,"full derivation entered a write transaction").toBe(0);return prepare(input);});
+    holder.client=new Proxy(client,{get(target,key){
+      if(key==="$transaction")return async(callback:(tx:Prisma.TransactionClient)=>Promise<unknown>,options?:{timeout?:number})=>{
+        // getResearchRun also opens a default read transaction for usage totals.
+        if(options){expect(options.timeout).toBe(15000);transactionCount++;}
+        return target.$transaction(async tx=>{depth++;try{return await callback(tx);}finally{depth--;}},options);
+      };
+      const value=Reflect.get(target,key);
+      if(typeof key==="string"&&!key.startsWith("$")&&value&&typeof value==="object")return new Proxy(value,{get(delegate,method){
+        const operation=Reflect.get(delegate,method);if(typeof operation!=="function")return operation;
+        return (...args:unknown[])=>{if(depth){externalReads.push(`${key}.${String(method)}`);throw Error("Synthetic transaction escaped to global Prisma");}return Reflect.apply(operation,delegate,args);};
+      }});
+      return typeof value==="function"?value.bind(target):value;
+    }});
+    try{await advanceResearchRun(f.f.runId);}finally{holder.client=client;prepared.mockRestore();}
+    const after=await stored(f.f.runId);
+    expect(after.run.error).toBeNull();expect(after.state.evaluationWork.sequence).toBe(1);
+    expect(after.state.evaluationWork.qualificationDraftPolicy).toBe(after.state.qualificationDraftPolicy);
+    expect(externalReads).toEqual([]);expect(transactionCount).toBeGreaterThanOrEqual(5);
+    expect(await client.researchUsage.count({where:{runId:f.f.runId}})).toBe(1);
+  });
+  it("binds the qualification draft policy only to bound logical tasks",()=>{
+    const base={round:1,planVersion:1},next={...base,qualificationDraftPolicy:"bound-qualification-choice-v1" as const};
+    expect(recoverableTaskKey(next,"bound_evaluation",{})).not.toBe(recoverableTaskKey(base,"bound_evaluation",{}));
+    for(const kind of ["analysis","semantic_review","quote_fidelity"])expect(recoverableTaskKey(next,kind,[])).toBe(recoverableTaskKey(base,kind,[]));
+  });
   it("withholds failed-step bodies when sharing is revoked after response journal commit", async () => {
     const {f,link,group,prior}=await sharedAuditFixture();
     const realFinish=modelRecovery.finishPersistentModelAttempt,timeline:string[]=[];let committedResponse="";
@@ -278,11 +428,11 @@ describe("bound controller integration in isolated SQLite", () => {
   });
   it.each(["transport_retry", "format_repair"])("rechecks the complete bound input before the next physical %s request", async mode => {
     const f = await fixture(), original = await stored(f.runId);
-    holder.hook = async () => {
+    holder.hook = async payload => {
       const current = await stored(f.runId);
       await holder.client.validationRun.update({ where: { id: f.runId }, data: { researchState: JSON.stringify({ ...current.state, sourceStatuses: [{ sourceId: "web", status: "blocked", message: "Changed while awaiting provider" }] }) } });
       if (mode === "transport_retry") throw new APIConnectionError({ message: "Synthetic connection failure" });
-      return { statements: [{ kind: "fact", role: "support", text: "Synthetic malformed candidate", selectionRefs: ["not-registered"], ...(payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] };
+      return { statements: [{ kind: "fact", role: "support", text: "Synthetic malformed candidate", selectionRefs: ["not-registered"], ...(payload.qualificationDraftPolicy?{optionalQualifications:[]}:payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] };
     };
     await advanceResearchRun(f.runId);
     expect(holder.call).toHaveBeenCalledTimes(1);
@@ -291,7 +441,7 @@ describe("bound controller integration in isolated SQLite", () => {
     expect(await holder.client.agentStep.count({ where: { runId: f.runId, status: "completed" } })).toBe(0);
     expect(await holder.client.researchEvaluation.count({ where: { runId: f.runId } })).toBe(0);
   });
-  it.each(["plan", "policy", "review_protocol", "scope_batch_policy", "counterevidence_policy", "statement_semantic_policy", "report_policy", "corrections", "revision", "checkpoint", "original", "claim_review", "gap", "source_status", "previous", "base_evaluation", "dirty_hypotheses"])("rejects late bound checkpoint commit after %s changes under the same lease", async mode => {
+  it.each(["plan", "policy", "review_protocol", "scope_batch_policy", "counterevidence_policy", "statement_semantic_policy", "qualification_draft_policy", "report_policy", "corrections", "revision", "checkpoint", "original", "claim_review", "gap", "source_status", "previous", "base_evaluation", "dirty_hypotheses"])("rejects late bound checkpoint commit after %s changes under the same lease", async mode => {
     const f = await fixture();
     // Exercise an existing durable checkpoint, not just initial creation.
     await advanceResearchRun(f.runId);
@@ -319,6 +469,7 @@ describe("bound controller integration in isolated SQLite", () => {
         if (mode === "scope_batch_policy") delete changedState.scopeBatchPolicy;
         if (mode === "counterevidence_policy") delete changedState.counterevidencePolicy;
         if (mode === "statement_semantic_policy") delete changedState.statementSemanticPolicy;
+        if (mode === "qualification_draft_policy") delete changedState.qualificationDraftPolicy;
         if (mode === "report_policy") delete changedState.reportPresentationPolicy;
         if (mode === "corrections") changedState.corrections = [{ kind: "interpretation", hypothesisId: "h-engineering", reason: "New user correction" }];
         if (mode === "revision") changedState.revision++;
@@ -447,7 +598,7 @@ describe("bound controller integration in isolated SQLite", () => {
     expect(audit.checkpoint?.checkpointHash || audit.checkpointHash).toBeUndefined();
   });
   it("blocks malformed content once, preserves failed responses, and requires explicit new revision", async () => {
-    const f = await fixture(); holder.hook = async payload => ({ statements: [{ kind: "fact", role: "support", text: "UNBOUND_BAD_FACT", selectionRefs: [], ...(payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] });
+    const f = await fixture(); holder.hook = async payload => ({ statements: [{ kind: "fact", role: "support", text: "UNBOUND_BAD_FACT", selectionRefs: [], ...(payload.qualificationDraftPolicy?{optionalQualifications:[]}:payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] });
     await advanceResearchRun(f.runId);
     const blocked = await stored(f.runId); expect(blocked.run.status).toBe("failed"); expect(blocked.state.evaluationWork.status).toBe("blocked");
     expect(await holder.client.researchEvaluation.count({ where: { runId: f.runId } })).toBe(0);
@@ -517,7 +668,7 @@ describe("bound controller integration in isolated SQLite", () => {
   it.each(["experiments", "replanning"] as const)("does not reintroduce withheld statement drafts into %s model context", async consumer => {
     const f = await fixture();
     holder.hook = async payload => {
-      if (payload.selections) return { statements: [{ kind: "fact", role: "support", text: "WITHHELD_UNSUPPORTED_FACT", selectionRefs: [payload.selections[0].ref], ...(payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] };
+      if (payload.selections) return { statements: [{ kind: "fact", role: "support", text: "WITHHELD_UNSUPPORTED_FACT", selectionRefs: [payload.selections[0].ref], ...(payload.qualificationDraftPolicy?{optionalQualifications:[]}:payload.statementSemanticPolicy?{qualificationRefs:[]}: {}) }] };
       if (payload.units) {
         const value = valid(payload) as { checks: Array<{ assertions: Array<{ assessment: string; quoteRefs?: string[]; quoteSnippets?: unknown[] }> }> };
         value.checks.forEach(c => c.assertions.forEach(a => { a.assessment = "unsupported"; if (a.quoteRefs) a.quoteRefs = []; else a.quoteSnippets = []; }));
@@ -676,7 +827,7 @@ describe("bound controller integration in isolated SQLite", () => {
   });
   it.each([false,true])("does not silently upgrade old execution policy (explicit=%s)",async explicit=>{
     const f=await fixture(),before=await stored(f.runId),oldState=before.state;
-    for(const name of ["executionPolicyBundle","scopeBatchPolicy","counterevidencePolicy","statementSemanticPolicy","reviewContractPolicy","reviewFailurePolicy","reportPresentationPolicy","modelRecoveryPolicy","allowedUnknownAttemptIds"])delete oldState[name];
+    for(const name of ["executionPolicyBundle","scopeBatchPolicy","counterevidencePolicy","statementSemanticPolicy","qualificationDraftPolicy","reviewContractPolicy","reviewFailurePolicy","reportPresentationPolicy","modelRecoveryPolicy","allowedUnknownAttemptIds"])delete oldState[name];
     await holder.client.validationRun.update({where:{id:f.runId},data:{status:"failed",researchState:JSON.stringify(oldState)}});
     const plan=await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}});
     const originals=await holder.client.researchEvidence.findMany({where:{runId:f.runId}});
@@ -689,7 +840,30 @@ describe("bound controller integration in isolated SQLite", () => {
     expect(after.state.statementSemanticPolicy).toBe(explicit?"evidence-use-qualifications-v1":undefined);
     expect(after.state.reviewFailurePolicy).toBe(explicit?"isolated-check-failures-v1":undefined);
     expect(after.state.reviewContractPolicy).toBe(explicit?"registered-review-coverage-v1":undefined);
+    expect(after.state.qualificationDraftPolicy).toBe(explicit?"bound-qualification-choice-v1":undefined);
     if(explicit)for(const [key,value] of Object.entries(RESEARCH_EXECUTION_POLICIES))expect(after.state[key],key).toBe(value);
+    expect(await holder.client.agentStep.count({where:{runId:f.runId,tool:"execution_policy_upgrade"}})).toBe(explicit?1:0);
+    expect(await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}})).toEqual(plan);
+    expect(await holder.client.researchEvidence.findMany({where:{runId:f.runId}})).toEqual(originals);
+    expect(await holder.client.researchProcessedEvidenceV3.findMany({where:{runId:f.runId}})).toEqual(done);
+    expect(holder.call).not.toHaveBeenCalled();
+  });
+  it.each([false,true])("preserves a complete v3 execution bundle unless explicitly upgraded (explicit=%s)",async explicit=>{
+    const f=await fixture(),before=await stored(f.runId),oldState=before.state;
+    oldState.executionPolicyBundle="research-execution-v3";
+    delete oldState.qualificationDraftPolicy;
+    await holder.client.validationRun.update({where:{id:f.runId},data:{status:"failed",researchState:JSON.stringify(oldState)}});
+    const plan=await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}});
+    const originals=await holder.client.researchEvidence.findMany({where:{runId:f.runId}});
+    const done=await holder.client.researchProcessedEvidenceV3.findMany({where:{runId:f.runId}});
+    await controlResearch(f.runId,"resume",explicit?{upgrade_execution_policy:true}:{});
+    const after=await stored(f.runId);
+    expect(after.state.executionPolicyBundle).toBe(explicit?RESEARCH_EXECUTION_POLICIES.executionPolicyBundle:"research-execution-v3");
+    expect(after.state.qualificationDraftPolicy).toBe(explicit?"bound-qualification-choice-v1":undefined);
+    for(const [key,value] of Object.entries(RESEARCH_EXECUTION_POLICIES)){
+      if(key==="executionPolicyBundle"||key==="qualificationDraftPolicy")continue;
+      expect(after.state[key],key).toBe(value);
+    }
     expect(await holder.client.agentStep.count({where:{runId:f.runId,tool:"execution_policy_upgrade"}})).toBe(explicit?1:0);
     expect(await holder.client.researchPlan.findFirstOrThrow({where:{runId:f.runId}})).toEqual(plan);
     expect(await holder.client.researchEvidence.findMany({where:{runId:f.runId}})).toEqual(originals);

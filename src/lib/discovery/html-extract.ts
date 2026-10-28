@@ -44,21 +44,67 @@ function pickTitle(html: string) {
   if (title?.[1]) return collapseWhitespace(stripTags(title[1]));
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
   if (h1?.[1]) return collapseWhitespace(stripTags(h1[1]));
+  const legacyHeading = html.match(/<span\b[^>]*class=["']h1["'][^>]*>([\s\S]*?)<\/span>/i);
+  if (legacyHeading?.[1]) return collapseWhitespace(stripTags(legacyHeading[1]));
   return "";
 }
 
+function removeNavigation(html: string) {
+  const stack: Array<{ tag: string; start: number; noise: boolean }> = [];
+  const ranges: Array<[number, number]> = [];
+  for (const token of html.matchAll(/<\/?([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi)) {
+    const tag = token[1].toLowerCase();
+    if (token[0].startsWith("</")) {
+      const index = stack.map(item => item.tag).lastIndexOf(tag);
+      if (index >= 0) for (const item of stack.splice(index)) {
+        if (item.noise) ranges.push([item.start, token.index! + token[0].length]);
+      }
+    } else if (!/^(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/.test(tag) && !token[0].endsWith("/>")) {
+      const attrs = Object.fromEntries([...token[0].matchAll(/\s([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map(m => [m[1].toLowerCase(), m[2] ?? m[3] ?? m[4]]));
+      const noise = tag === "nav" || tag === "footer" || ["navigation", "contentinfo"].includes(attrs.role) || (attrs.class ?? "").split(/\s+/).some(c => ["footer", "sphinxsidebar", "yclinks", "pagetop"].includes(c));
+      stack.push({ tag, start: token.index!, noise });
+    }
+  }
+  // Only remove closed containers; a malformed navigation tag must not erase the rest of a page.
+  ranges.sort((a, b) => a[0] - b[0]);
+  let result = "", cursor = 0;
+  for (const [start, end] of ranges) {
+    if (start < cursor) continue;
+    result += html.slice(cursor, start) + " "; cursor = end;
+  }
+  return result + html.slice(cursor);
+}
+
 function pickMainHtml(html: string) {
-  const cleaned = html.replace(BLOCKED_TAGS, " ");
+  const cleaned = removeNavigation(html.replace(/<!--[\s\S]*?-->/g, " ").replace(BLOCKED_TAGS, " "));
+  // A non-greedy <div> regex stops at the first nested </div>. Match balanced
+  // containers instead, including quoted > characters in attributes.
+  const containers: Array<{ tag: string; opening: string; start: number; end: number }> = [];
+  const stack: Array<{ tag: string; opening: string; start: number }> = [];
+  const tokens = /<\/?([a-z][\w:-]*)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  for (const token of cleaned.matchAll(tokens)) {
+    const tag = token[1].toLowerCase();
+    if (!["article", "main", "div", "body"].includes(tag)) continue;
+    if (token[0].startsWith("</")) {
+      const index = stack.map(item => item.tag).lastIndexOf(tag);
+      if (index < 0) continue;
+      for (const item of stack.splice(index)) containers.push({ ...item, end: token.index! });
+    } else if (!token[0].endsWith("/>")) {
+      stack.push({ tag, opening: token[0], start: token.index! + token[0].length });
+    }
+  }
+  for (const item of stack) containers.push({ ...item, end: cleaned.length });
+  containers.sort((a, b) => a.start - b.start);
   const candidates = [
-    /<article\b[^>]*>([\s\S]*?)<\/article>/i,
-    /<main\b[^>]*>([\s\S]*?)<\/main>/i,
-    /<div[^>]+role=["']main["'][^>]*>([\s\S]*?)<\/div>/i,
-    /<body\b[^>]*>([\s\S]*?)<\/body>/i,
+    (item: typeof containers[number]) => item.tag === "article",
+    (item: typeof containers[number]) => item.tag === "main",
+    (item: typeof containers[number]) => /\brole\s*=\s*(?:"main"|'main'|main(?=\s|>))/i.test(item.opening),
+    (item: typeof containers[number]) => item.tag === "body",
   ];
-  for (const pattern of candidates) {
-    const match = cleaned.match(pattern);
-    if (match?.[1] && match[1].replace(/<[^>]+>/g, "").trim().length > 80) {
-      return match[1];
+  for (const accepts of candidates) {
+    for (const item of containers.filter(accepts)) {
+      const content = cleaned.slice(item.start, item.end);
+      if (content.replace(/<[^>]+>/g, "").trim().length > 80) return content;
     }
   }
   return cleaned;

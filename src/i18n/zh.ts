@@ -1,6 +1,6 @@
 const zh = {
   research: {
-    boundEvaluation: {title:"逐条判断与依据核验",draft:"形成判断",review:"核对原文含义",assess_scope:"逐项评估问题",review_gaps:"核对缺口是否解决",aggregate:"汇总结论",completed:"已形成可追溯结论",progress:"已完成 {completed} / {total} 项任务；已复核 {reviewed} / {statements} 条候选判断。",disclaimer:"这些数字表示处理进度，不是正确率，也不代表人工验收通过。",blocked:"本步输出结构或复核覆盖未通过，已保存原响应与进度。请查看问题后开启新研究版本；普通恢复不会反复生成直到通过。"},
+    boundEvaluation: {title:"逐条判断与依据核验",draft:"形成判断",review:"核对原文含义",assess_scope:"逐项评估问题",review_gaps:"核对缺口是否解决",aggregate:"汇总结论",completed:"已形成可追溯结论",progress:"已完成 {{completed}} / {{total}} 项任务；已复核 {{reviewed}} / {{statements}} 条候选判断。",disclaimer:"这些数字表示处理进度，不是正确率，也不代表人工验收通过。",blocked:"本步输出结构或复核覆盖未通过，已保存原响应与进度。请查看问题后开启新研究版本；普通恢复不会反复生成直到通过。"},
     retryFailed: "配置后重试失败来源",
     stopReasons: { questions_answered: "研究问题已有充分回答", user_evidence_required: "需要直接用户证据", no_new_evidence: "继续研究未增加独立证据", actionable_sources_exhausted: "暂无新的可执行来源任务" },
     connections: {

@@ -44,6 +44,19 @@ function workFor(input:AnalysisScopeInput,chunk:EvidenceChunk,hypothesisId:strin
   const source=sourceDigest(e),inputDigest=digest({protocol:ANALYSIS_SCOPE_PROTOCOL,claimInterpretationPolicy:CLAIM_INTERPRETATION_POLICY,userId:input.userId,runId:input.runId,revision:input.revision,planDigest,source,chunk:{key:chunk.key,text:chunk.text},hypothesisId,market,corrections});
   return {key:`analysis-v1:${inputDigest}`,chunk,hypothesisId,language:market.language,region:market.region,inputDigest,sourceDigest:source,planDigest};
 }
+/** Complete read-only census of one unchanged input. Scheduling still belongs
+ * to selectAnalysisBatch; this retains its hypothesis/chunk candidate order and
+ * uses the same permission, provenance and identity checks without paging. */
+export function enumerateAnalysisWork(input:Omit<AnalysisScopeInput,"processedKeys"|"scopeBatchPolicy"|"inflightWork">):AnalysisWork[]{
+  if(!input.userId||!input.runId||!Number.isSafeInteger(input.revision)||input.revision<1)throw Error("Invalid local analysis owner/run/revision");
+  const allowed=new Set(input.plan.hypotheses.map(h=>h.id));
+  if(input.hypothesisIds?.some(id=>!allowed.has(id)))throw Error("Local analysis exceeds approved hypotheses");
+  const chunks=evidenceChunks(input.evidence),context={...input,processedKeys:[]},result:AnalysisWork[]=[];
+  for(const hypothesis of input.plan.hypotheses.filter(h=>!input.hypothesisIds?.length||input.hypothesisIds.includes(h.id))){
+    for(const chunk of chunks){const work=workFor(context,chunk,hypothesis.id);if(work)result.push(work);}
+  }
+  return result;
+}
 /** One advance handles at most two passages for ONE approved hypothesis/market.
  * Legacy record:offset markers do not claim that all hypotheses were examined.
  * Each successful empty result gets the same durable per-scope completion key.

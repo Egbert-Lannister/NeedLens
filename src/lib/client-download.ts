@@ -4,6 +4,9 @@ export function downloadTextFile(filename: string, content: string, mime = "text
   const a = document.createElement("a");
   a.href = url;
   a.download = filename;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  // Keep the object URL alive while the browser starts consuming the download.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

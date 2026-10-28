@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {bindSameMaterialRows,SAME_MATERIAL_PROTOCOL,SAME_MATERIAL_LANE} from "./research-same-material-input-v07.mjs";
-import {prepareBoundMaterialSession,advanceBoundMaterialSession,assertBoundMaterialSession,BOUND_PURPOSES,sameMaterialPolicyTransition,assertSameMaterialPolicyTransition,assertSameMaterialEffectivePolicies,EFFICIENCY_RECOVERY_PROFILE,STATEMENT_SEMANTICS_PROFILE,REVIEW_COVERAGE_PROFILE,REVIEW_COVERAGE_POLICIES,REVIEW_COVERAGE_INHERITED_POLICY_KEYS} from "./research-same-material-driver-v07.mjs";
+import {prepareBoundMaterialSession,advanceBoundMaterialSession,assertBoundMaterialSession,BOUND_PURPOSES,sameMaterialPolicyTransition,assertSameMaterialPolicyTransition,assertSameMaterialEffectivePolicies,EFFICIENCY_RECOVERY_PROFILE,STATEMENT_SEMANTICS_PROFILE,REVIEW_COVERAGE_PROFILE,REVIEW_COVERAGE_POLICIES,REVIEW_COVERAGE_INHERITED_POLICY_KEYS,QUALIFICATION_CHOICES_PROFILE,QUALIFICATION_CHOICES_POLICIES} from "./research-same-material-driver-v07.mjs";
 import {inspectClosedProcess} from "./research-sealed-process-v07.mjs";
 import {digest} from "./research-recovery-dag-v07.mjs";
 const OWNER="benchmark-v07-isolated-owner",hash=v=>digest(JSON.stringify(v));
@@ -74,6 +74,26 @@ test("coverage profile declares failure isolation plus every effective policy wi
  for(const key of Object.keys(REVIEW_COVERAGE_POLICIES)){const work=structuredClone(s.initialWork);delete work[key];assert.throws(()=>assertSameMaterialEffectivePolicies(s,work),/EFFECTIVE_POLICY_BUNDLE_MISMATCH/);}
  const originalPrepare=rt.prepareBoundEvaluation;rt.prepareBoundEvaluation=input=>{const w=originalPrepare(input);delete w.reviewFailurePolicy;return w;};
  assert.throws(()=>prepareBoundMaterialSession(r,rt,{evaluationPolicy:REVIEW_COVERAGE_PROFILE}),/EFFECTIVE_POLICY_BUNDLE_MISMATCH/);
+});
+test("qualification choices require a distinct declared profile and preserve the old coverage profile",()=>{
+ const r=registration(),before=JSON.stringify(r),rt=runtime(),prepare=rt.prepareBoundEvaluation;
+ rt.prepareBoundEvaluation=input=>({...prepare(input),...Object.fromEntries([...Object.keys(QUALIFICATION_CHOICES_POLICIES),...REVIEW_COVERAGE_INHERITED_POLICY_KEYS].filter(key=>input[key]!==undefined).map(key=>[key,input[key]]))});
+ const old=prepareBoundMaterialSession(r,rt,{evaluationPolicy:REVIEW_COVERAGE_PROFILE});
+ const current=prepareBoundMaterialSession(r,rt,{evaluationPolicy:QUALIFICATION_CHOICES_PROFILE});
+ assert.equal(old.input.qualificationDraftPolicy,undefined);assert.equal(old.initialWork.qualificationDraftPolicy,undefined);
+ assert.equal(current.input.qualificationDraftPolicy,"bound-qualification-choice-v1");
+ assert.notEqual(current.inputSha256,old.inputSha256);
+ assert.deepEqual(current.evaluationPolicyTransition.to,QUALIFICATION_CHOICES_POLICIES);
+ assertSameMaterialPolicyTransition(current,r,current.evaluationPolicyTransition);
+ const lost=structuredClone(current.initialWork);delete lost.qualificationDraftPolicy;
+ assert.throws(()=>assertSameMaterialEffectivePolicies(current,lost),/EFFECTIVE_POLICY_BUNDLE_MISMATCH/);
+ const mixed=structuredClone(r);mixed.input.qualificationDraftPolicy="bound-qualification-choice-v1";mixed.inputSha256=hash(mixed.input);
+ for(const profile of [EFFICIENCY_RECOVERY_PROFILE,STATEMENT_SEMANTICS_PROFILE,REVIEW_COVERAGE_PROFILE])
+   assert.throws(()=>sameMaterialPolicyTransition(mixed,profile),/UNDECLARED_QUALIFICATION_POLICY/);
+ const changedOld=structuredClone(old);changedOld.input.qualificationDraftPolicy="bound-qualification-choice-v1";
+ assert.throws(()=>assertSameMaterialEffectivePolicies(changedOld,old.initialWork),/UNDECLARED_QUALIFICATION_POLICY/);
+ assert.throws(()=>assertSameMaterialEffectivePolicies(old,{...old.initialWork,qualificationDraftPolicy:"bound-qualification-choice-v1"}),/UNDECLARED_QUALIFICATION_POLICY/);
+ assert.equal(JSON.stringify(r),before);
 });
 test("one driver step calls formal next once, audits and renders without changing prepared source",async()=>{
  const r=registration(),rt=runtime(),s=prepareBoundMaterialSession(r,rt),before=JSON.stringify(s),checkpoint=structuredClone(s.initialWork),workBefore=JSON.stringify(checkpoint);const result=await advanceBoundMaterialSession(s,checkpoint,{runtime:rt,executeAuthorized:true,verifyIntegrity:rt.verifyIntegrity});assert.equal(rt.observations.next,1);assert.equal(rt.observations.render,1);assert.equal(rt.observations.integrity,3);assert.equal(result.responseAudit.length,1);assert.equal(result.usage[0].totalTokens,1);assert.equal(result.work.sequence,1);assert.equal(result.sameMaterialOnly,true);assert.equal(result.qualityAcceptance,false);assert.equal(JSON.stringify(s),before);assert.equal(JSON.stringify(checkpoint),workBefore);

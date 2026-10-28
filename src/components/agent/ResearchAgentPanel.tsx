@@ -10,6 +10,9 @@ import { consumeCancellationIntent, isEditablePlan, isLeaseConflict, retryDelay,
 import { ResearchSourceConnections } from "./ResearchSourceConnections";
 import { ResearchWorkbenchV3 } from "./ResearchWorkbenchV3";
 import { ResearchMemoryPanel } from "./ResearchMemoryPanel";
+import { ResearchResultOverview } from "./ResearchResultOverview";
+import { DecisionFrameEditor } from "./DecisionFrameEditor";
+import { decisionFrameSchema } from "@/lib/research/decision-contract";
 
 type View = "clarify" | "plan" | "progress" | "approval" | "outputs";
 type Mode = "report" | "mvp" | "experiment";
@@ -51,6 +54,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
   const [supplement, setSupplement] = useState("");
   const [directFeedbackConfirmed, setDirectFeedbackConfirmed] = useState(false);
   const [artifact, setArtifact] = useState<keyof Pick<ResearchArtifacts, "report" | "actionPlan" | "prd" | "prompt">>("report");
+  const [overview, setOverview] = useState(true);
   const mounted = useRef(true);
   const currentRun = useRef<ResearchRunView | null>(null);
   const operation = useRef(false);
@@ -71,6 +75,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
     if (!previous || previous.status !== next.status || previous.research.revision !== next.research.revision) setView(viewFor(next));
     if (!previous || previous.research.revision !== next.research.revision) {
       setArtifact("report");
+      setOverview(true);
       setMode("report");
       setSupplement("");
       setDirectFeedbackConfirmed(false);
@@ -265,6 +270,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
   function updatePlan(next: ResearchPlan) { setPlan(next); setPlanJson(JSON.stringify(next, null, 2)); }
   const dirtyPlan = Boolean(plan && JSON.stringify(plan) !== JSON.stringify(run?.research.plan));
   const pendingJson = Boolean(plan && planJson !== JSON.stringify(plan, null, 2));
+  const invalidDecisionFrame = Boolean(plan?.decisionFrame && !decisionFrameSchema.safeParse(plan.decisionFrame).success);
   const editablePlan = !busy && !looping && run?.status === "awaiting_plan";
   const stateLabel = (group: string, value: string) => {
     const key = `research.${group}.${value}`;
@@ -274,11 +280,13 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
   const sourceName = (id: string) => sources.find((source) => source.id === id)?.name ?? id;
   const research = run?.research;
   const statuses = research?.sourceStatuses.length ? research.sourceStatuses : sourceStatuses;
+  const RunHeader = run?.status === "completed" ? "details" : "section";
 
   if (loading) return <p className="card text-sm text-stone-500">{t("common.loading")}</p>;
 
   return <div className="space-y-4">
-    <section className="card space-y-4">
+    <RunHeader className="card space-y-4">
+      {run?.status === "completed" && <summary className="cursor-pointer text-sm font-medium text-stone-600">{locale === "zh" ? `研究已完成 · 第 ${research?.revision} 版 · 展开运行详情与用量` : `Research complete · revision ${research?.revision} · execution details and usage`}</summary>}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-lg font-semibold">{t("research.title")}</h2><p className="mt-1 max-w-3xl text-sm text-stone-600">{t("research.description")}</p></div>
         <Link href="/settings" className="text-sm font-medium text-teal-700 underline">{t("research.settings")}</Link>
@@ -341,7 +349,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
       </>}
       {notice && <p role="status" className="text-sm text-stone-600">{notice}</p>}
       {(error || run?.error) && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error || run?.error}</p>}
-    </section>
+    </RunHeader>
 
     {run && research && <>
       <nav aria-label={t("research.viewsLabel")} className="flex flex-wrap gap-2">{VIEWS.map((item, index) => <button type="button" key={item} aria-current={view === item ? "step" : undefined} onClick={() => setView(item)} className={`rounded-lg px-3 py-2 text-sm font-medium ${view === item ? "bg-teal-800 text-white" : "bg-white text-stone-600 hover:bg-stone-100"}`}>{index + 1}. {t(`research.views.${item}`)}</button>)}</nav>
@@ -361,11 +369,18 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
         {plan ? <>
           <label className="block space-y-1 text-sm"><span className="font-medium">{t("research.objective")}</span><textarea className="input" value={plan.objective} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, objective: event.target.value })} /></label>
           <label className="block space-y-1 text-sm"><span className="font-medium">{t("research.targetUsers")}</span><textarea className="input" value={plan.targetUsers} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, targetUsers: event.target.value })} /></label>
+          {run.engine_version === 3 && <DecisionFrameEditor value={plan.decisionFrame} objective={plan.objective} editable={editablePlan} zh={locale === "zh"} onChange={decisionFrame => {
+            const next = { ...plan };
+            if (decisionFrame) next.decisionFrame = decisionFrame;
+            else delete next.decisionFrame;
+            updatePlan(next);
+          }} />}
+          {invalidDecisionFrame && <p role="status" className="text-sm text-amber-900">{locale === "zh" ? "请填写决定、范围、投入边界和至少两个不同的候选行动，再保存计划。" : "Complete the decision, scope, investment boundary and at least two distinct options before saving."}</p>}
           <div className="space-y-2"><h4 className="text-sm font-semibold">{t("research.hypotheses")}</h4>{plan.hypotheses.map((hypothesis, index) => <div key={hypothesis.id} className="space-y-2 rounded-lg border border-stone-200 p-3"><label className="block text-xs text-stone-500">{hypothesis.id}<textarea aria-label={t("research.hypothesisQuestion")} className="input mt-1 text-sm" value={hypothesis.question} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, hypotheses: plan.hypotheses.map((item, itemIndex) => itemIndex === index ? { ...item, question: event.target.value } : item) })} /></label><div className="flex flex-wrap gap-4 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={hypothesis.importance === "core"} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, hypotheses: plan.hypotheses.map((item, itemIndex) => itemIndex === index ? { ...item, importance: event.target.checked ? "core" : "supporting" } : item) })} />{t("research.coreHypothesis")}</label><label className="flex items-center gap-2"><input type="checkbox" checked={hypothesis.requiresDirectFeedback} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, hypotheses: plan.hypotheses.map((item, itemIndex) => itemIndex === index ? { ...item, requiresDirectFeedback: event.target.checked } : item) })} />{t("research.directFeedback")}</label></div></div>)}</div>
           <div className="space-y-2"><h4 className="text-sm font-semibold">{t("research.plannedTasks")}</h4>{plan.tasks.map((task, index) => <div key={task.id} className="grid gap-2 rounded-lg border border-stone-200 p-3 sm:grid-cols-2"><label className="space-y-1 text-xs"><span>{t("research.source")}</span><select className="input" value={task.sourceId} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, sourceIds: Array.from(new Set([...plan.sourceIds, event.target.value])), tasks: plan.tasks.map((item, itemIndex) => itemIndex === index ? { ...item, sourceId: event.target.value } : item) })}>{Array.from(new Set([task.sourceId, ...sources.map((source) => source.id)])).map((id) => <option key={id} value={id}>{sourceName(id)}</option>)}</select></label><label className="space-y-1 text-xs"><span>{t(task.kind === "extract" ? "research.url" : "research.query")}</span><input className="input" value={task.kind === "extract" ? task.url ?? "" : task.query ?? ""} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, tasks: plan.tasks.map((item, itemIndex) => itemIndex === index ? { ...item, [task.kind === "extract" ? "url" : "query"]: event.target.value } : item) })} /></label><p className="text-xs text-stone-500 sm:col-span-2">{t(`research.languages.${task.language}`)} · {task.hypothesisIds.join(", ")} · {task.rationale}</p></div>)}</div>
           <label className="block space-y-1 text-sm"><span className="font-medium">{t("research.assumptions")}</span><textarea className="input min-h-24" value={plan.assumptions.join("\n")} disabled={!editablePlan} onChange={(event) => updatePlan({ ...plan, assumptions: event.target.value.split("\n") })} /></label>
-          <details className="rounded-lg bg-stone-50 p-3"><summary className="cursor-pointer text-sm">{t("research.advancedPlan")}</summary><p className="my-2 text-xs text-stone-500">{t("research.advancedPlanHint")}</p><textarea className="input min-h-72 font-mono text-xs" aria-label={t("research.advancedPlan")} value={planJson} disabled={!editablePlan} onChange={(event) => setPlanJson(event.target.value)} /><button type="button" className="btn btn-secondary mt-2" disabled={!editablePlan} onClick={() => { try { const parsed: unknown = JSON.parse(planJson); if (!isEditablePlan(parsed)) throw new Error(); updatePlan(parsed); setError(""); } catch { setError(t("research.invalidPlan")); } }}>{t("research.applyJson")}</button></details>
-          <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-secondary" disabled={!editablePlan || !dirtyPlan || pendingJson} onClick={() => void act("plan", { plan }, false, "PUT")}>{t("research.savePlan")}</button><button type="button" className="btn btn-primary" disabled={busy || looping || dirtyPlan || pendingJson || run.status !== "awaiting_plan"} onClick={() => void act("approve-plan", { plan_version: research.planVersion }, true)}>{t("research.approvePlan")}</button></div>
+          <details className="rounded-lg bg-stone-50 p-3"><summary className="cursor-pointer text-sm">{t("research.advancedPlan")}</summary><p className="my-2 text-xs text-stone-500">{t("research.advancedPlanHint")}</p><textarea className="input min-h-72 font-mono text-xs" aria-label={t("research.advancedPlan")} value={planJson} disabled={!editablePlan} onChange={(event) => setPlanJson(event.target.value)} /><button type="button" className="btn btn-secondary mt-2" disabled={!editablePlan} onClick={() => { try { const parsed: unknown = JSON.parse(planJson); if (!isEditablePlan(parsed) || (parsed.decisionFrame !== undefined && !decisionFrameSchema.safeParse(parsed.decisionFrame).success)) throw new Error(); updatePlan(parsed); setError(""); } catch { setError(t("research.invalidPlan")); } }}>{t("research.applyJson")}</button></details>
+          <div className="flex flex-wrap gap-2"><button type="button" className="btn btn-secondary" disabled={!editablePlan || !dirtyPlan || pendingJson || invalidDecisionFrame} onClick={() => void act("plan", { plan }, false, "PUT")}>{t("research.savePlan")}</button><button type="button" className="btn btn-primary" disabled={busy || looping || dirtyPlan || pendingJson || invalidDecisionFrame || run.status !== "awaiting_plan"} onClick={() => void act("approve-plan", { plan_version: research.planVersion }, true)}>{t("research.approvePlan")}</button></div>
           {(dirtyPlan || pendingJson) && <p className="text-xs text-amber-800">{t("research.saveBeforeApproval")}</p>}
         </> : <p className="text-sm text-stone-500">{t("research.noPlan")}</p>}
       </section>}
@@ -379,19 +394,32 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
       {view === "approval" && <section className="card space-y-4">
         <h3 className="font-semibold">{t("research.views.approval")}</h3>
         {research.evaluation ? <>
+          {research.artifacts && (research.artifacts.decisionBrief || research.plan?.decisionFrame) && <ResearchResultOverview run={run} onEvidence={() => setView("progress")} />}
+          <details className="space-y-3 rounded-xl border border-stone-200 p-4" open={!research.artifacts?.decisionBrief}>
+          <summary className="cursor-pointer text-sm font-medium">{locale === "zh" ? "原始评估与核验摘要" : "Original evaluation and review summary"}</summary>
           <div className="flex flex-wrap gap-2 text-sm"><span className="rounded-full bg-stone-100 px-3 py-1">{t("research.sufficiencyLabel")}: {stateLabel("sufficiency", research.evaluation.sufficiency)}</span><span className="rounded-full bg-stone-100 px-3 py-1">{t("research.opportunityLabel")}: {stateLabel("opportunity", research.evaluation.opportunity)}</span></div>
           <p className="whitespace-pre-wrap text-sm text-stone-700">{research.evaluation.summary}</p>
           {research.evaluation.informationGainAudit && <div className="rounded bg-blue-50 p-3 text-xs text-blue-900">信息增量 / Information gain: {research.evaluation.informationGainAudit.newInformationCount === null ? "未知（兼容基线；数据库 0 不是观测值）/ unknown baseline" : research.evaluation.informationGainAudit.newInformationCount}；新协议连续无新增 / measured zero-gain rounds: {research.evaluation.informationGainAudit.observedNoProgressRounds}。<p>{research.evaluation.informationGainAudit.limitation}</p></div>}
           {research.evaluation.hypotheses.map((item) => <div key={item.hypothesisId} className="space-y-2 rounded-lg border border-stone-200 p-3 text-sm"><div className="flex justify-between gap-3"><h4 className="font-medium">{research.plan?.hypotheses.find((hypothesis) => hypothesis.id === item.hypothesisId)?.question ?? item.hypothesisId}</h4><span className="shrink-0 text-xs">{stateLabel("hypothesisStatuses", item.status)}</span></div><p className="text-stone-600">{item.rationale}</p>{item.citations?.map((citation, index) => <blockquote key={index} className="border-l-2 border-teal-300 pl-3 text-xs text-stone-600">{citation.quote} <button type="button" className="text-teal-700 underline" onClick={() => setView("progress")}>{citation.evidenceId}</button></blockquote>)}{item.gaps.length > 0 && <p className="text-xs text-amber-800">{t("research.gaps")}: {item.gaps.join("; ")}</p>}</div>)}
           {research.evaluation.marketFindings.map((finding, index) => <div key={`${finding.language}-${index}`} className="rounded-lg bg-stone-50 p-3 text-sm"><h4 className="font-medium">{t(`research.languages.${finding.language}`)}</h4><p className="mt-1 text-stone-600">{finding.summary}</p></div>)}
           {(["conflicts", "unknowns", "nextActions"] as const).map((key) => research.evaluation![key].length > 0 && <div key={key}><h4 className="text-sm font-semibold">{t(`research.${key}`)}</h4><ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-stone-600">{research.evaluation![key].map((item, index) => <li key={index}>{item}</li>)}</ul></div>)}
+          </details>
           {run.status === "awaiting_approval" && <div className="space-y-3 rounded-lg bg-amber-50 p-4"><p className="text-sm text-amber-950">{t("research.approvalHint")}</p><label className="block space-y-1 text-sm"><span className="font-medium">{t("research.outputMode")}</span><select className="input" value={mode} disabled={busy} onChange={(event) => setMode(event.target.value as Mode)}><option value="report">{t("research.modes.report")}</option><option value="mvp" disabled={research.evaluation.sufficiency !== "sufficient" || research.evaluation.opportunity !== "promising"}>{t("research.modes.mvp")}</option><option value="experiment">{t("research.modes.experiment")}</option></select></label>{(research.evaluation.sufficiency !== "sufficient" || research.evaluation.opportunity !== "promising") && <p className="text-xs text-amber-900">{t("research.insufficientHint")}</p>}<button type="button" className="btn btn-primary" disabled={busy || !research.snapshotId} onClick={() => void act("approve", { approved: true, mode, snapshot_id: research.snapshotId }, true)}>{t("research.approveConclusion")}</button></div>}
         </> : <p className="text-sm text-stone-500">{t("research.noEvaluation")}</p>}
       </section>}
 
       {view === "outputs" && <section className="card space-y-4">
         <h3 className="font-semibold">{t("research.views.outputs")}</h3>
-        {research.artifacts ? <><div className="flex flex-wrap gap-2">{(["report", "actionPlan", "prd", "prompt"] as const).filter((key) => research.artifacts?.[key]).map((key) => <button type="button" key={key} className={`btn ${artifact === key ? "btn-primary" : "btn-secondary"}`} onClick={() => setArtifact(key)}>{t(`research.artifacts.${key}`)}</button>)}</div><div className="flex gap-2"><button type="button" className="btn btn-secondary" onClick={() => { void navigator.clipboard.writeText(research.artifacts?.[artifact] ?? "").then(() => setNotice(t("research.copied"))).catch(() => setError(t("research.copyFailed"))); }}>{t("common.copy")}</button><button type="button" className="btn btn-secondary" onClick={() => downloadTextFile(`research-${run.id}-r${research.revision}-${artifact}.md`, research.artifacts?.[artifact] ?? "")}>{t("common.download")}</button></div><div className="prose prose-stone max-w-none overflow-x-auto text-sm"><ReactMarkdown>{research.artifacts[artifact] ?? research.artifacts.report}</ReactMarkdown></div></> : <p className="text-sm text-stone-500">{t("research.noArtifacts")}</p>}
+        {research.artifacts ? <>
+          <div className="flex flex-wrap gap-2">
+            {research.evaluation?.boundEvaluation && <button type="button" className={`btn ${overview ? "btn-primary" : "btn-secondary"}`} onClick={() => setOverview(true)}>{locale === "zh" ? "结果概览" : "Overview"}</button>}
+            {(["report", "actionPlan", "prd", "prompt"] as const).filter(key => research.artifacts?.[key]).map(key => <button type="button" key={key} className={`btn ${(!overview || !research.evaluation?.boundEvaluation) && artifact === key ? "btn-primary" : "btn-secondary"}`} onClick={() => { setOverview(false); setArtifact(key); }}>{key === "report" ? (locale === "zh" ? "原始研究报告" : "Original report") : t(`research.artifacts.${key}`)}</button>)}
+          </div>
+          {overview && research.evaluation?.boundEvaluation ? <ResearchResultOverview run={run} onEvidence={() => setView("progress")} /> : <>
+            <div className="flex gap-2"><button type="button" className="btn btn-secondary" onClick={() => { void navigator.clipboard.writeText(research.artifacts?.[artifact] ?? "").then(() => setNotice(t("research.copied"))).catch(() => setError(t("research.copyFailed"))); }}>{t("common.copy")}</button><button type="button" className="btn btn-secondary" onClick={() => downloadTextFile(`research-${run.id}-r${research.revision}-${artifact}.md`, research.artifacts?.[artifact] ?? "")}>{t("common.download")}</button></div>
+            <div className="prose prose-stone max-w-none overflow-x-auto text-sm"><ReactMarkdown>{research.artifacts[artifact] ?? research.artifacts.report}</ReactMarkdown></div>
+          </>}
+        </> : <p className="text-sm text-stone-500">{t("research.noArtifacts")}</p>}
         {research.history.length > 0 && <details><summary className="cursor-pointer text-sm font-medium">{t("research.previousRevisions")}</summary><div className="mt-3 space-y-3">{research.history.map((revision) => <details key={revision.snapshotId} className="rounded-lg border border-stone-200 p-3"><summary className="cursor-pointer text-sm">{t("research.historyRevision", { revision: revision.revision })} · {new Date(revision.createdAt).toLocaleString(locale)}</summary><div className="prose prose-stone mt-3 max-w-none text-sm"><ReactMarkdown>{revision.artifacts?.report ?? t("research.noArtifacts")}</ReactMarkdown></div></details>)}</div></details>}
       </section>}
 
@@ -401,7 +429,7 @@ export function ResearchAgentPanel({ projectId, projectTitle, runId, onRunChange
         <p className="text-xs text-stone-500">{locale==="zh"?"包含原文、被保留或拦截的候选判断及模型审核，不代表人工验收。下载时重新检查访问权限；已导出的文件不会随应用内撤销或删除自动消失。":"Includes source material, accepted and withheld candidates, and model reviews—not human acceptance. Access is rechecked at download. Exported copies are not automatically removed by later local revocation or deletion."}</p>
         <div className="flex flex-wrap gap-2">{research.history.map(snapshot=><button key={snapshot.snapshotId} type="button" className="btn btn-secondary" onClick={()=>void downloadSnapshot(snapshot.snapshotId,snapshot.revision)}>{locale==="zh"?"下载":"Download"} r{snapshot.revision} JSON</button>)}</div>
       </details>}
-      {run.engine_version===3&&research.stopReason!=="source_purged"&&<ResearchWorkbenchV3 run={run} onRunChange={accept}/>}
+      {run.engine_version===3&&research.stopReason!=="source_purged"&&<details className="card"><summary className="cursor-pointer text-sm font-medium">{locale === "zh" ? "审核、纠错与实验工作台" : "Review, corrections and experiments"}</summary><div className="mt-4"><ResearchWorkbenchV3 run={run} onRunChange={accept}/></div></details>}
     </>}
     <ResearchMemoryPanel projectId={projectId}/>
   </div>;

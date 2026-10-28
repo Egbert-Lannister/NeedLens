@@ -1,4 +1,5 @@
 import { scrapeUrlBuiltin } from "./builtin-scrape";
+import { extractWithPython, pythonExtractionConfig } from "./python-extract";
 import {
   isCrawl4aiConfigured,
   scrapeUrlWithCrawl4ai,
@@ -13,7 +14,7 @@ import {
   resolveFirecrawlApiKey,
 } from "@/lib/user-credentials";
 
-export type WebScrapeProviderName = "builtin" | "crawl4ai" | "firecrawl";
+export type WebScrapeProviderName = "builtin" | "crawl4ai" | "firecrawl" | "python";
 
 export type WebScrapeResult = {
   title: string;
@@ -36,6 +37,11 @@ function envProvider(): string {
 
 export async function resolveWebScrapeProvider(): Promise<WebScrapeProviderName> {
   const pref = envProvider();
+  if (pref === "python") {
+    try { pythonExtractionConfig(); }
+    catch { throw new WebScrapeConfigError("Configure DOCUMENT_EXTRACT_URL and DOCUMENT_EXTRACT_TOKEN for Python extraction"); }
+    return "python";
+  }
   if (pref === "firecrawl") {
     const creds = await resolveCredentials();
     if (!resolveFirecrawlApiKey(creds)) {
@@ -73,6 +79,7 @@ export async function isWebScrapeConfigured() {
 
 export async function scrapeUrl(url: string): Promise<WebScrapeResult> {
   const provider = await resolveWebScrapeProvider();
+  if (provider === "python") return { ...await scrapeUrlBuiltin(url, extractWithPython), provider: "python" };
 
   if (provider === "firecrawl") {
     if (!(await isFirecrawlConfigured())) {

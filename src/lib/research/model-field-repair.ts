@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { narrativeSlotConstraints, narrativeSlotPath, readNarrativeSlot, writeNarrativeSlot, type EvaluationTextSlot } from "./v3/evaluation-text-slots";
 import { buildFindingsEnvelopeRepair, type FindingsEnvelopeRegistration } from "./model-envelope-repair";
 
+export type QualificationRepairChoice = { selectionRef: string; code: "quote_lacks_target_observation" | "quote_lacks_payment_observation" };
 export type FieldRepairOptions<Rule extends string = string> = {
   fields: readonly string[];
   allowedCustomBindingRules?: readonly Rule[];
@@ -16,12 +17,15 @@ export type FieldRepairOptions<Rule extends string = string> = {
   findingSelectionSlots?: readonly { hypothesisRef: string; allowedValues: readonly string[] }[];
   /** Market identities are registered by the server; array offsets are not authority. */
   marketReferenceSlots?: readonly { marketRef: string; allowedValues: readonly string[]; repairDependentSummary?: boolean }[];
+  /** Exact server catalog; only existing failed statement qualification pairs
+   * can be replaced. This option never permits whole-statement replacement. */
+  qualificationChoices?: readonly QualificationRepairChoice[];
   /** Pure server-owned checks, also run when Zod skipped a parent refinement. */
   candidateValidation?: (value: unknown) => { issues: ZodIssue[]; complete: boolean; textSlots?: EvaluationTextSlot[] };
   /** Explicit, values-preserving repair for one unambiguous evaluation envelope. */
   findingsRootEnvelope?: FindingsEnvelopeRegistration;
 };
-export type RegisteredField = { ref: string; field: string; kind?: EvaluationTextSlot["kind"] | "finding_selections" | "market_references" | "root_envelope"; path?: (string | number)[] };
+export type RegisteredField = { ref: string; field: string; kind?: EvaluationTextSlot["kind"] | "finding_selections" | "market_references" | "root_envelope" | "bound_qualification_choice"; path?: (string | number)[] };
 export type MarketRepairDependency = { marketRef: string; summaryRef: string; referencesRef: string };
 export type FieldRepairAudit = { mode: "registered_fields"|"registered_envelope"; draftSha256: string; registeredFields: RegisteredField[]; marketDependencies?: MarketRepairDependency[]; patchSha256?: string; mergedSha256?: string; mergedValidation?: "passed" | "failed"; envelope?:{protocol:"registered-findings-envelope-v1";proposedSha256:string;registeredMoves:Array<{ref:string;from:string[];to:string[]}>} };
 type Candidate = { value: unknown; issues: ZodIssue[]; repairSafe?: boolean; textSlots?: EvaluationTextSlot[] };
@@ -127,6 +131,66 @@ function hasTransform(node: ZodTypeAny, seen = new Set<ZodTypeAny>()): boolean {
   return false;
 }
 
+const qualificationChoiceSchema=z.object({selectionRef:z.string().regex(/^b(?:0|[1-9][0-9]*)$/),code:z.enum(["quote_lacks_target_observation","quote_lacks_payment_observation"])}).strict();
+const qualificationKey=(value:{selectionRef:string;code:string})=>JSON.stringify([value.selectionRef,value.code]);
+/** Separate fixed branch: adding this option cannot accidentally fall back to
+ * a top-level `statements` repair. All paths and allowed pairs are server-owned. */
+function buildQualificationChoiceRepair<T>(input:{
+  schema:ZodType<T>;options:FieldRepairOptions;candidate:Candidate;validate?:(value:unknown)=>CandidateParse<T>;
+}){
+  const {schema,options,candidate}=input,registration=options.qualificationChoices;
+  if(!registration?.length||registration.length>256||!options.registeredOnly||!options.candidateValidation||candidate.repairSafe!==true||
+    options.fields.length!==1||options.fields[0]!=="statements"||options.findingSelectionSlots||options.marketReferenceSlots||options.findingsRootEnvelope||hasTransform(schema))return undefined;
+  if(registration.some(c=>!qualificationChoiceSchema.safeParse(c).success)||new Set(registration.map(qualificationKey)).size!==registration.length)return undefined;
+  if(!safeDraft(candidate.value)||!candidate.issues.length||candidate.issues.length>256)return undefined;
+  const draft=structuredClone(candidate.value),statements=draft.statements;
+  if(!Array.isArray(statements))return undefined;
+  const slots=new Map<string,{path:(string|number)[];statementIndex:number;choiceIndex:number;currentValue:QualificationRepairChoice;allowedChoices:QualificationRepairChoice[]}>();
+  for(const issue of candidate.issues){
+    const [field,statementIndex,choiceField,choiceIndex,leaf]=issue.path;
+    if(field!=="statements"||choiceField!=="optionalQualifications"||typeof statementIndex!=="number"||typeof choiceIndex!=="number"||
+      ![4,5].includes(issue.path.length)||issue.path.length===5&&leaf!=="selectionRef"&&leaf!=="code"||
+      !["invalid_enum_value","custom"].includes(issue.code))return undefined;
+    const path=["statements",statementIndex,"optionalQualifications",choiceIndex];
+    if(!declaredExistingPath(schema,candidate.value,path))return undefined;
+    const statement=statements[statementIndex] as Record<string,unknown>,refs=statement.selectionRefs,choices=statement.optionalQualifications;
+    if(!Array.isArray(refs)||refs.some(ref=>typeof ref!=="string"||!registration.some(c=>c.selectionRef===ref))||new Set(refs).size!==refs.length||!Array.isArray(choices))return undefined;
+    const current=choices[choiceIndex];
+    if(!current||typeof current!=="object"||Array.isArray(current)||Object.keys(current).length!==2||typeof current.selectionRef!=="string"||typeof current.code!=="string")return undefined;
+    const inScope=registration.filter(c=>refs.includes(c.selectionRef));
+    // A valid choice (including a duplicate) cannot authorize rewriting it.
+    if(inScope.some(c=>qualificationKey(c)===qualificationKey(current)))return undefined;
+    const stableChoices=choices.filter(c=>c&&typeof c==="object"&&!Array.isArray(c)&&inScope.some(a=>qualificationKey(a)===qualificationKey(c)));
+    const allowedChoices=inScope.filter(c=>
+      (!refs.includes(current.selectionRef)||c.selectionRef===current.selectionRef)&&
+      (!registration.some(a=>a.code===current.code)||c.code===current.code)&&
+      !stableChoices.some(a=>qualificationKey(a)===qualificationKey(c))).map(c=>({...c}));
+    if(!allowedChoices.length)return undefined;
+    slots.set(JSON.stringify(path),{path,statementIndex,choiceIndex,currentValue:structuredClone(current),allowedChoices});
+  }
+  if(!slots.size)return undefined;
+  const entries=[...slots.values()].sort((a,b)=>a.statementIndex-b.statementIndex||a.choiceIndex-b.choiceIndex);
+  const registeredFields:RegisteredField[]=entries.map((s,i)=>({ref:`f${i}`,field:"statements",kind:"bound_qualification_choice",path:s.path}));
+  const fieldContexts=entries.map((s,i)=>({...registeredFields[i],currentValue:s.currentValue,issueCount:candidate.issues.filter(issue=>s.path.every((p,j)=>issue.path[j]===p)).length,
+    referenceConstraints:[] as RepairReferenceDiagnostic[],qualificationConstraints:{allowedChoices:s.allowedChoices}}));
+  const replacements=z.object(Object.fromEntries(entries.map((s,i)=>[`f${i}`,qualificationChoiceSchema.refine(c=>s.allowedChoices.some(a=>qualificationKey(a)===qualificationKey(c)),"Choose only this slot's registered pair")]))).strict();
+  const patchSchema=z.discriminatedUnion("action",[
+    z.object({action:z.literal("replace"),replacements}).strict(),z.object({action:z.literal("decline")}).strict(),
+  ]);
+  const audit:FieldRepairAudit={mode:"registered_fields",draftSha256:createHash("sha256").update(JSON.stringify(draft)).digest("hex"),registeredFields};
+  const mergedSchema=patchSchema.transform((patch,ctx)=>{
+    if(patch.action==="decline"){ctx.addIssue({code:"custom",message:"Registered qualification repair declined"});return z.NEVER;}
+    const merged=structuredClone(draft),items=merged.statements as Array<{optionalQualifications:QualificationRepairChoice[]}>;
+    entries.forEach((s,i)=>{items[s.statementIndex].optionalQualifications[s.choiceIndex]=patch.replacements[`f${i}`];});
+    // No caller/model-supplied path is executed; every other leaf stays exact.
+    const parsed=input.validate?input.validate(merged):schema.safeParse(merged);
+    audit.mergedSha256=createHash("sha256").update(JSON.stringify(merged)).digest("hex");audit.mergedValidation=parsed.success?"passed":"failed";
+    if(!parsed.success){for(const issue of parsed.error.issues)ctx.addIssue(issue);return z.NEVER;}
+    return parsed.data;
+  });
+  return {schema:mergedSchema as unknown as ZodType<T>,draft,registeredFields,fieldContexts,marketRepairGroups:[] as Array<MarketRepairDependency & {allowedRefs:string[]}>,audit,envelope:undefined,protectedArrayItems:[] as Array<{field:string;mode:"items"|"values";failedIndices:number[];length:number;path:(string|number)[]|undefined}>};
+}
+
 export function buildRegisteredFieldRepair<T>(input: {
   schema: ZodType<T>; options?: FieldRepairOptions; candidate?: Candidate;
   finishReason: string | null; outputCharacters: number;
@@ -141,6 +205,7 @@ export function buildRegisteredFieldRepair<T>(input: {
     if(envelope)return envelope;
   }
   if (!options || !candidate || candidate.repairSafe === false || input.finishReason !== "stop" || input.outputCharacters > MAX_DRAFT_CHARACTERS || !safeDraft(candidate.value)) return undefined;
+  if(options.qualificationChoices!==undefined)return buildQualificationChoiceRepair({...input,options,candidate});
   if (!options.fields.length || options.fields.length > 32 || new Set(options.fields).size !== options.fields.length || options.fields.some(field => forbidden.has(field))) return undefined;
   if (options.customOnlyFields?.some(field => !options.fields.includes(field))) return undefined;
   if (options.preserveValidArrayItems?.some(field => !options.fields.includes(field))) return undefined;

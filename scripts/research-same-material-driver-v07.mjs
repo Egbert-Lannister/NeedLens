@@ -6,12 +6,15 @@ export const BOUND_SESSION_PROTOCOL="same-material-bound-session-v1";
 export const EFFICIENCY_RECOVERY_PROFILE="efficiency-recovery-v1";
 export const STATEMENT_SEMANTICS_PROFILE="efficiency-semantics-v2";
 export const REVIEW_COVERAGE_PROFILE="efficiency-review-v3";
+export const QUALIFICATION_CHOICES_PROFILE="efficiency-qualification-v4";
 const EFFICIENCY_POLICIES=Object.freeze({counterevidencePolicy:"visible-omission-witness-v1",reportPresentationPolicy:"separate-audit-v1"});
 // Fixed and fully declared. An offline parity test binds this harness profile to
 // production BOUND_REASSESSMENT_POLICIES; old profiles retain their exact shape.
 export const REVIEW_COVERAGE_POLICIES=Object.freeze({reviewProtocol:"locator-v2",counterevidencePolicy:"visible-omission-witness-v1",statementSemanticPolicy:"evidence-use-qualifications-v1",reviewFailurePolicy:"isolated-check-failures-v1",reviewContractPolicy:"registered-review-coverage-v1",reportPresentationPolicy:"separate-audit-v1"});
+export const QUALIFICATION_CHOICES_POLICIES=Object.freeze({...REVIEW_COVERAGE_POLICIES,qualificationDraftPolicy:"bound-qualification-choice-v1"});
 export const REVIEW_COVERAGE_INHERITED_POLICY_KEYS=Object.freeze(["audiencePolicy","scopeReusePolicy","sufficiencyPolicy","textPolicy","citationRolePolicy"]);
-const policyProfile=profile=>profile===EFFICIENCY_RECOVERY_PROFILE?EFFICIENCY_POLICIES:profile===STATEMENT_SEMANTICS_PROFILE?{...EFFICIENCY_POLICIES,statementSemanticPolicy:"evidence-use-qualifications-v1"}:profile===REVIEW_COVERAGE_PROFILE?REVIEW_COVERAGE_POLICIES:undefined;
+const policyProfile=profile=>profile===EFFICIENCY_RECOVERY_PROFILE?EFFICIENCY_POLICIES:profile===STATEMENT_SEMANTICS_PROFILE?{...EFFICIENCY_POLICIES,statementSemanticPolicy:"evidence-use-qualifications-v1"}:profile===REVIEW_COVERAGE_PROFILE?REVIEW_COVERAGE_POLICIES:profile===QUALIFICATION_CHOICES_PROFILE?QUALIFICATION_CHOICES_POLICIES:undefined;
+const completePolicyProfile=profile=>profile===REVIEW_COVERAGE_PROFILE||profile===QUALIFICATION_CHOICES_PROFILE;
 export const BOUND_PURPOSES=Object.freeze(["research_v3_bound_statements","research_v3_bound_statement_review","research_v3_bound_scope","research_v3_bound_gap_verification","research_v3_bound_aggregate"]);
 const OWNER="benchmark-v07-isolated-owner",BOUND="bound-statements-v1",ensure=(ok,code)=>{if(!ok)throw Error(code);},hash=s=>typeof s==="string"&&/^[a-f0-9]{64}$/.test(s);
 const jsonHash=value=>digest(JSON.stringify(value));
@@ -23,9 +26,10 @@ function assertRuntime(runtime,names){ensure(names.every(n=>typeof runtime?.[n]=
 export function sameMaterialPolicyTransition(registration,profile){
   if(profile===undefined)return undefined;
   const policies=policyProfile(profile);ensure(policies,"SAME_MATERIAL_POLICY_PROFILE_INVALID");
+  ensure(profile===QUALIFICATION_CHOICES_PROFILE||registration.input.qualificationDraftPolicy===undefined,"SAME_MATERIAL_UNDECLARED_QUALIFICATION_POLICY");
   ensure(registration.inputSha256===jsonHash(registration.input),"SAME_MATERIAL_POLICY_SOURCE_CHANGED");
   ensure(registration.input.reviewProtocol===undefined||registration.input.reviewProtocol==="locator-v2","SAME_MATERIAL_POLICY_REQUIRES_LOCATOR_V2");
-  return {protocol:"same-material-evaluation-policy-transition-v1",profile,sourceInputSha256:registration.inputSha256,requiredReviewProtocol:"locator-v2",sourceReviewProtocol:registration.input.reviewProtocol??"formal_default_verified_at_prepare",from:Object.fromEntries(Object.keys(policies).map(key=>[key,registration.input[key]??null])),to:{...policies},...(profile===REVIEW_COVERAGE_PROFILE?{inheritedPolicyKeys:[...REVIEW_COVERAGE_INHERITED_POLICY_KEYS],effectivePolicies:{...policies,...Object.fromEntries(REVIEW_COVERAGE_INHERITED_POLICY_KEYS.map(key=>[key,registration.input[key]??null]))}}:{})};
+  return {protocol:"same-material-evaluation-policy-transition-v1",profile,sourceInputSha256:registration.inputSha256,requiredReviewProtocol:"locator-v2",sourceReviewProtocol:registration.input.reviewProtocol??"formal_default_verified_at_prepare",from:Object.fromEntries(Object.keys(policies).map(key=>[key,registration.input[key]??null])),to:{...policies},...(completePolicyProfile(profile)?{inheritedPolicyKeys:[...REVIEW_COVERAGE_INHERITED_POLICY_KEYS],effectivePolicies:{...policies,...Object.fromEntries(REVIEW_COVERAGE_INHERITED_POLICY_KEYS.map(key=>[key,registration.input[key]??null]))}}:{})};
 }
 export function assertSameMaterialPolicyTransition(session,registration,declared){
   const expected=sameMaterialPolicyTransition(registration,declared?.profile);
@@ -42,8 +46,10 @@ export function assertSameMaterialPolicyTransition(session,registration,declared
 }
 
 export function assertSameMaterialEffectivePolicies(session,work){
-  if(session.evaluationPolicyTransition?.profile!==REVIEW_COVERAGE_PROFILE)return;
-  const effective={...REVIEW_COVERAGE_POLICIES,...Object.fromEntries(REVIEW_COVERAGE_INHERITED_POLICY_KEYS.map(key=>[key,session.input[key]??null]))};
+  if(session.evaluationPolicyTransition&&session.evaluationPolicyTransition.profile!==QUALIFICATION_CHOICES_PROFILE)
+    ensure(session.input.qualificationDraftPolicy===undefined&&work?.qualificationDraftPolicy===undefined,"SAME_MATERIAL_UNDECLARED_QUALIFICATION_POLICY");
+  if(!completePolicyProfile(session.evaluationPolicyTransition?.profile))return;
+  const effective={...policyProfile(session.evaluationPolicyTransition.profile),...Object.fromEntries(REVIEW_COVERAGE_INHERITED_POLICY_KEYS.map(key=>[key,session.input[key]??null]))};
   ensure(same(session.evaluationPolicyTransition.inheritedPolicyKeys,REVIEW_COVERAGE_INHERITED_POLICY_KEYS)&&same(session.evaluationPolicyTransition.effectivePolicies,effective)&&Object.entries(effective).every(([key,value])=>(session.input[key]??null)===value&&(work?.[key]??null)===value),"SAME_MATERIAL_EFFECTIVE_POLICY_BUNDLE_MISMATCH");
 }
 
@@ -75,7 +81,7 @@ export function prepareBoundMaterialSession(registration,runtime,options={}){
 }
 export function assertBoundMaterialSession(session){
   ensure(session?.protocol===BOUND_SESSION_PROTOCOL&&session.acceptanceLane===SAME_MATERIAL_LANE&&session.sessionSha256===sealSession(session).sessionSha256&&hash(session.sourceInputSha256)&&hash(session.publicEvidenceManifestSha256)&&session.inputSha256===jsonHash(session.input)&&session.identity?.owner===OWNER&&session.input.userId===OWNER&&session.identity.runId===session.input.reviewScope?.runId&&same(session.identity.reviewScope,session.input.reviewScope)&&session.nativeFreshRun===false&&session.fairThreeEngineComparison===false&&session.qualityAcceptance===false,"SAME_MATERIAL_SESSION_CHANGED");
-  if(session.evaluationPolicyTransition){const transition=session.evaluationPolicyTransition,policies=policyProfile(transition.profile);ensure(policies&&transition.protocol==="same-material-evaluation-policy-transition-v1"&&transition.sourceInputSha256===session.sourceInputSha256&&transition.requiredReviewProtocol==="locator-v2"&&(session.input.reviewProtocol===undefined||session.input.reviewProtocol==="locator-v2")&&session.initialWork.reviewProtocol==="locator-v2"&&transition.sourceReviewProtocol===((transition.profile===REVIEW_COVERAGE_PROFILE?transition.from.reviewProtocol:session.input.reviewProtocol)??"formal_default_verified_at_prepare")&&same(transition.to,policies)&&Object.keys(policies).every(key=>session.input[key]===transition.to[key]),"SAME_MATERIAL_SESSION_POLICY_CHANGED");}
+  if(session.evaluationPolicyTransition){const transition=session.evaluationPolicyTransition,policies=policyProfile(transition.profile);ensure(policies&&transition.protocol==="same-material-evaluation-policy-transition-v1"&&transition.sourceInputSha256===session.sourceInputSha256&&transition.requiredReviewProtocol==="locator-v2"&&(session.input.reviewProtocol===undefined||session.input.reviewProtocol==="locator-v2")&&session.initialWork.reviewProtocol==="locator-v2"&&transition.sourceReviewProtocol===((completePolicyProfile(transition.profile)?transition.from.reviewProtocol:session.input.reviewProtocol)??"formal_default_verified_at_prepare")&&same(transition.to,policies)&&Object.keys(policies).every(key=>session.input[key]===transition.to[key]),"SAME_MATERIAL_SESSION_POLICY_CHANGED");}
   assertSameMaterialEffectivePolicies(session,session.initialWork);
   return session;
 }

@@ -5,7 +5,7 @@ import {lstat,realpath,readFile,readdir} from 'node:fs/promises';
 import {isBuiltin} from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
-import {FIXTURES,objectiveFor} from './current-agent-acceptance-v07.mjs';
+import {FIXTURES,objectiveFor,acceptanceExecutionProfile} from './current-agent-acceptance-v07.mjs';
 export const RUNTIME_KIND='versioned_current_production_acceptance_runtime_v1';
 export const RUNTIME_VERSION=1;
 export const RUNTIME_PREFIX='acceptance-runtime-';
@@ -21,6 +21,11 @@ export const TARGET=Object.freeze({endpoint:'https://sytokens.cn/v1',model:'gpt-
 export const OWNER='benchmark-v07-isolated-owner';
 export const CASES=Object.freeze(['consumer','developer','specific','sparse']);
 export const PARAMETERS=Object.freeze({modelTimeoutMs:300000,engine:3,workers:1,maxAutomaticTransportRetries:2,totalResearchLimit:null,prices:'unknown',dotenv:'forbid_all_implicit_reads',browserSessions:false,privateMaterials:false});
+export function runtimeExecutionProfile(manifest){
+  const selected=acceptanceExecutionProfile(manifest.executionProfile);
+  assert(exact(manifest.target,selected.target)&&manifest.transactionTiming===(selected.transactionTiming?true:undefined),'RUNTIME_EXECUTION_PROFILE_CHANGED');
+  return selected;
+}
 export const SOURCE_REGISTRY=Object.freeze({
   tavily:{fields:['TAVILY_API_KEY'],endpoint:'https://api.tavily.com',mode:'public_search_service'},
   firecrawl:{fields:['FIRECRAWL_API_KEY'],endpoint:'https://api.firecrawl.dev',mode:'public_extract_service'},
@@ -106,7 +111,7 @@ export async function harnessInventory(scripts){const files={},imports={};for(co
 export function validateManifest(manifest,folder){
   assert.equal(manifest.kind,RUNTIME_KIND,'WRONG_RUNTIME_KIND');assert.equal(manifest.runtimeVersion,RUNTIME_VERSION);assert.equal(manifest.folder,path.resolve(folder));assert.equal(manifest.workspaceRoot,manifest.dependencies.root);
   assert(manifest.batch.startsWith(RUNTIME_PREFIX)&&/^[\w-]+$/.test(manifest.batch)&&path.basename(folder)===manifest.batch,'RUNTIME_BATCH_INVALID');assert.equal(path.dirname(folder),path.join(manifest.workspaceRoot,'prisma/backups/verification/bench-v07'));
-  assert(exact(manifest.target,TARGET)&&exact(manifest.parameters,PARAMETERS),'RUNTIME_PARAMETERS_CHANGED');validateRegistration(manifest.sourceConfiguration);
+  runtimeExecutionProfile(manifest);assert(exact(manifest.parameters,PARAMETERS),'RUNTIME_PARAMETERS_CHANGED');validateRegistration(manifest.sourceConfiguration);
   assert(exact(manifest.arms.map(a=>a.caseId),CASES)&&manifest.arms.every(a=>a.directory===a.caseId+'-engine3'&&a.objectiveSha256===sha(objectiveFor(a.caseId))&&a.fixtureSha256===sha(JSON.stringify(FIXTURES[a.caseId]))),'FOUR_FIXED_CASES_REQUIRED');
   assert(exact(Object.keys(manifest.harness.files).sort(),[...HARNESS_FILES].sort()),'RUNTIME_HARNESS_CLOSURE_INCOMPLETE');assert.equal(manifest.owner,OWNER);assert.equal(manifest.privateMaterials,false);assert.equal(manifest.browserSessions,false);
 }

@@ -16,7 +16,8 @@ export function boundInputFingerprint(input: BoundEvaluationInput, reviewProtoco
     sourceStatuses: input.sourceStatuses || [], gaps: input.gaps || [], dirtyHypothesisIds: input.dirtyHypothesisIds || [],
     ...(input.scopeReusePolicy ? {scopeReusePolicy:input.scopeReusePolicy,processedKeys:input.processedKeys||[],reuseParent:input.reuseParent||null} : {}),
     ...(input.sufficiencyPolicy ? {sufficiencyPolicy:input.sufficiencyPolicy}:{}),...(input.textPolicy ? {textPolicy:input.textPolicy}:{}),...(input.reviewFailurePolicy?{reviewFailurePolicy:input.reviewFailurePolicy}:{}),...(input.citationRolePolicy?{citationRolePolicy:input.citationRolePolicy}:{}),
-    ...(input.counterevidencePolicy?{counterevidencePolicy:input.counterevidencePolicy}:{}),...(input.reportPresentationPolicy?{reportPresentationPolicy:input.reportPresentationPolicy}:{}),...(input.statementSemanticPolicy?{statementSemanticPolicy:input.statementSemanticPolicy}:{}),...(input.reviewContractPolicy?{reviewContractPolicy:input.reviewContractPolicy}:{}) });
+    ...(input.counterevidencePolicy?{counterevidencePolicy:input.counterevidencePolicy}:{}),...(input.reportPresentationPolicy?{reportPresentationPolicy:input.reportPresentationPolicy}:{}),...(input.statementSemanticPolicy?{statementSemanticPolicy:input.statementSemanticPolicy}:{}),...(input.reviewContractPolicy?{reviewContractPolicy:input.reviewContractPolicy}:{}),
+    ...(input.qualificationDraftPolicy?{qualificationDraftPolicy:input.qualificationDraftPolicy}:{}) });
 }
 export function sealBoundWork(work: BoundEvaluationWork): BoundEvaluationWork {
   const { checkpointHash: _previous, ...value } = work; void _previous;
@@ -25,6 +26,6 @@ export function sealBoundWork(work: BoundEvaluationWork): BoundEvaluationWork {
 export function assertBoundWorkIdentity(input: BoundEvaluationInput, work: BoundEvaluationWork) {
   const protocol = work.reviewProtocol ?? "legacy-v1";
   if (!["legacy-v1", "locator-v2"].includes(protocol) || input.reviewProtocol && input.reviewProtocol !== protocol || input.audiencePolicy !== work.audiencePolicy || input.scopeReusePolicy!==work.scopeReusePolicy || input.sufficiencyPolicy!==work.sufficiencyPolicy || input.textPolicy!==work.textPolicy || input.reviewFailurePolicy!==work.reviewFailurePolicy || input.citationRolePolicy!==work.citationRolePolicy ||
-      input.counterevidencePolicy!==work.counterevidencePolicy || input.reportPresentationPolicy!==work.reportPresentationPolicy || input.statementSemanticPolicy!==work.statementSemanticPolicy || input.reviewContractPolicy!==work.reviewContractPolicy || work.protocol !== BOUND_EVALUATION_PROTOCOL || work.inputFingerprint !== boundInputFingerprint(input, protocol)) throw Error("BOUND_EVALUATION_STALE_INPUT");
+      input.counterevidencePolicy!==work.counterevidencePolicy || input.reportPresentationPolicy!==work.reportPresentationPolicy || input.statementSemanticPolicy!==work.statementSemanticPolicy || input.reviewContractPolicy!==work.reviewContractPolicy || input.qualificationDraftPolicy!==work.qualificationDraftPolicy || work.protocol !== BOUND_EVALUATION_PROTOCOL || work.inputFingerprint !== boundInputFingerprint(input, protocol)) throw Error("BOUND_EVALUATION_STALE_INPUT");
   if (sealBoundWork(work).checkpointHash !== work.checkpointHash) throw Error("BOUND_EVALUATION_CHECKPOINT_CHANGED");
 }

@@ -4,6 +4,7 @@ import { fetchSiteAdapterPayload } from "@/lib/discovery/site-adapters";
 import type { SiteAdapterImport } from "@/lib/discovery/site-adapters/types";
 import { withAdapterSignal } from "@/lib/discovery/site-adapters/request-context";
 import { extractFromHtml } from "@/lib/discovery/html-extract";
+import { extractWithPython } from "@/lib/discovery/python-extract";
 import { looksBlocked } from "@/lib/discovery/site-adapters/scrape-fallback";
 import { isZhihuOpenApiConfigured, searchZhihuOpenApi } from "@/lib/discovery/zhihu-openapi";
 import type { ConnectorContext, ConnectorResult, EvidenceInput, SourceStatus } from "../types";
@@ -126,7 +127,9 @@ async function publicPage(sourceId: string, input: ExtractInput, context: Connec
     if (looksBlocked(html, data.status || 200) || /扫码登录|登录后查看|安全验证|请完成验证/.test(html.slice(0, 15000))) throw new ConnectorError("needs_login", "Browser page remains behind login/verification");
   } else if (directError) throw directError;
   if (!matchesRequestedResource(sourceId, input.url, actualUrl)) throw new ConnectorError("blocked", "Page did not resolve to the requested source/content identity; no replacement content was imported");
-  const extracted = extractFromHtml(html);
+  const usePython = process.env.WEB_SCRAPE_PROVIDER?.trim().toLowerCase() === "python";
+  const extracted = usePython ? await extractWithPython(html, context.signal) : extractFromHtml(html);
+  if (usePython) method += ":python:document-extract-v1";
   if (extracted.content.length < 80) return { status: "empty", warnings: ["The page contained no usable public text; comments were not inferred."], evidence: [] };
   const product = ["g2", "capterra", "chromestore"].includes(sourceId);
   const language = contentLanguage(extracted.content, input.language);

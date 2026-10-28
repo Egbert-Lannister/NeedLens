@@ -1,0 +1,102 @@
+{
+  "timingScope": "Single TS call versus Python cold process including startup; not a throughput comparison",
+  "report": [
+    {
+      "name": "python-html",
+      "url": "https://docs.python.org/3/library/html.parser.html",
+      "finalUrl": "https://docs.python.org/3/library/html.parser.html",
+      "sha256": "e0f58c539183552a765835e64e14a7d1ec08c25c5944bf67b5b23da0d93b66c9",
+      "bytes": 55260,
+      "capturedAt": "2026-10-28T07:28:47.703423+00:00",
+      "ts": {
+        "characters": 1351,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": false
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": false
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": false
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": false
+      },
+      "python": {
+        "characters": 11949,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": true
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": true
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [
+          "Report a bug",
+          "Please donate."
+        ],
+        "retainedLink": false
+      },
+      "tsMs": 4.536699999999996,
+      "pythonProcessMs": 328.8053
+    },
+    {
+      "name": "hn-discussion",
+      "url": "https://news.ycombinator.com/item?id=1",
+      "finalUrl": "https://news.ycombinator.com/item?id=1",
+      "sha256": "37ff16ce9a937032f3528b46c87c3ec6c46cb5fdce929fbb3e39d7ac4bdf7475",
+      "bytes": 6418,
+      "capturedAt": "2026-10-28T07:28:48.975826+00:00",
+      "ts": {
+        "characters": 1723,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Is there anywhere to eat on Sandhill Road?",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [
+          "Guidelines",
+          "Apply to YC"
+        ],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 550,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Is there anywhere to eat on Sandhill Road?",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [
+          "Guidelines",
+          "Apply to YC"
+        ],
+        "retainedLink": false
+      },
+      "tsMs": 0.6975999999999658,
+      "pythonProcessMs": 187.8107
+    }
+  ]
+}

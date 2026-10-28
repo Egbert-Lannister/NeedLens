@@ -9,10 +9,12 @@ export const BOUND_COUNTEREVIDENCE_POLICY = "visible-omission-witness-v1" as con
 export const BOUND_REPORT_PRESENTATION_POLICY = "separate-audit-v1" as const;
 export const BOUND_STATEMENT_SEMANTIC_POLICY = "evidence-use-qualifications-v1" as const;
 export const BOUND_REVIEW_CONTRACT_POLICY = "registered-review-coverage-v1" as const;
+export const BOUND_QUALIFICATION_DRAFT_POLICY = "bound-qualification-choice-v1" as const;
 export type BoundReviewPolicy = { reviewProtocol?: BoundReviewProtocol; audiencePolicy?: typeof PROPOSITION_AUDIENCE_ROLE_POLICY;
   scopeReusePolicy?: typeof BOUND_SCOPE_REUSE_POLICY; sufficiencyPolicy?: typeof BOUND_SUFFICIENCY_POLICY; textPolicy?: "bounded-narrative-v1"; reviewFailurePolicy?: "isolated-check-failures-v1"; citationRolePolicy?: "statement-quote-role-v1";
   counterevidencePolicy?: typeof BOUND_COUNTEREVIDENCE_POLICY; reportPresentationPolicy?: typeof BOUND_REPORT_PRESENTATION_POLICY;
-  statementSemanticPolicy?: typeof BOUND_STATEMENT_SEMANTIC_POLICY; reviewContractPolicy?: typeof BOUND_REVIEW_CONTRACT_POLICY };
+  statementSemanticPolicy?: typeof BOUND_STATEMENT_SEMANTIC_POLICY; reviewContractPolicy?: typeof BOUND_REVIEW_CONTRACT_POLICY;
+  qualificationDraftPolicy?: typeof BOUND_QUALIFICATION_DRAFT_POLICY };
 
 /** Separate protocol: archived free-narrative evaluations never inherit this seal. */
 export const BOUND_EVALUATION_PROTOCOL = "bound-statements-v1" as const;
@@ -80,7 +82,9 @@ export type BoundScope = {
 export type BoundTask = { id: string; kind: "draft" | "review" | "assess_scope" | "review_gaps" | "aggregate"; scopeId?: string; selectionRefs?: string[]; statementIds?: string[]; status: "pending" | "completed" | "blocked" };
 export type BoundScopeAssessment = { scopeId: string; status: "supported" | "refuted" | "conflicted" | "insufficient"; statementIds: string[]; gaps: Array<{ gapId: string; status: "open" | "answered" | "user_required"; statementIds: string[] }> };
 export type BoundGapReview = { scopeId: string; hypothesisResolved: boolean; gaps: Array<{ gapId: string; resolved: boolean }> };
-export type BoundDraftAudit = { taskId: string; inputHash: string; response: unknown; statementIds: string[]; usage: UsageRecord[] };
+export type BoundDraftAudit = { taskId: string; inputHash: string; response: unknown; statementIds: string[]; usage: UsageRecord[];
+  qualificationMapping?: Array<{statementIndex:number;choiceIndex:number;selectionRef:string;code:BoundQualificationCode;qualificationRef:string}>;
+  repairAudit?: import("../model-field-repair").FieldRepairAudit; validationTrace?: import("../model").ResearchValidationTrace };
 export type BoundAggregate = { sufficiency: ResearchEvaluation["sufficiency"]; opportunity: ResearchEvaluation["opportunity"]; statementIds: string[] };
 export type BoundEvaluationInput = BoundReviewPolicy & {
   userId: string; plan: ResearchPlan; evidence: EvidenceRecord[]; claims: ResearchClaim[];

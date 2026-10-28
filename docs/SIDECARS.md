@@ -2,6 +2,8 @@
 
 适用版本：`0.7.0-alpha.0`。Sidecar 是用户按需启动的本地辅助进程，只响应页面抓取/会话请求，不是研究 Worker，不做定时采集。无需安装系统服务。
 
+Python/FastAPI 文档提取服务已接入：设置 `WEB_SCRAPE_PROVIDER=python`，运行 `npm run sidecar:extract`。安装、令牌、限额和回退详见 [文档提取服务](../sidecars/document-extract/README.md)。它处理主应用传入的 HTML，不承担浏览器登录或页面抓取。
+
 ## 1. 先完成主应用迁移与模型配置
 
 已有数据库请先停止开发服务器与 Prisma Studio，然后运行：

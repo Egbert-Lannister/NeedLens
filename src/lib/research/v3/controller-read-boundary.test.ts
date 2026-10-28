@@ -16,7 +16,7 @@ vi.mock("./artifacts",async original=>({...await original<typeof import("./artif
 }}));
 vi.mock("@/lib/ai/provider",()=>({getAiClient:async()=>({client:{baseURL:"https://synthetic.example.invalid/v1",chat:{completions:{create:async(request:{messages:Array<{role:string;content:string}>})=>{
   h.calls.push(structuredClone(request));const p=JSON.parse(request.messages.find(m=>m.role==="user")!.content);
-  const output=p.artifactBoundary?{prd:"Synthetic PRD",prompt:"Synthetic prompt"}:p.outputLimits?.requiredScopeCoverage?{claims:[],scopeCoverage:p.outputLimits.requiredScopeCoverage}:p.selections?{statements:p.selections.map((s:{quote:string;role:string;ref:string})=>({kind:"fact",role:s.role,text:s.quote,selectionRefs:[s.ref],...(p.statementSemanticPolicy?{qualificationRefs:[]}: {})}))}:{tasks:[]};
+  const output=p.artifactBoundary?{prd:"Synthetic PRD",prompt:"Synthetic prompt"}:p.outputLimits?.requiredScopeCoverage?{claims:[],scopeCoverage:p.outputLimits.requiredScopeCoverage}:p.selections?{statements:p.selections.map((s:{quote:string;role:string;ref:string})=>({kind:"fact",role:s.role,text:s.quote,selectionRefs:[s.ref],...(p.qualificationDraftPolicy?{optionalQualifications:[]}:p.statementSemanticPolicy?{qualificationRefs:[]}: {})}))}:{tasks:[]};
   return {choices:[{message:{content:JSON.stringify(output)},finish_reason:"stop"}],usage:{prompt_tokens:20,completion_tokens:10,total_tokens:30}};
 }}}},model:"synthetic",label:"synthetic"})}));
 import {advanceResearchRun,controlResearch,createResearchRun,stateOf} from "./controller";

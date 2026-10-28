@@ -13,6 +13,9 @@ import { PublicSignalPanel } from "@/components/signals/PublicSignalPanel";
 import { EvidenceBoardPanel } from "@/components/signals/EvidenceBoardPanel";
 import { MarketSignalDiscoveryPanel } from "@/components/discovery/MarketSignalDiscoveryPanel";
 import { ValidationAgentPanel } from "@/components/agent/ValidationAgentPanel";
+import { ResearchAgentPanel } from "@/components/agent/ResearchAgentPanel";
+import { ProjectResearchView } from "@/components/agent/ProjectResearchView";
+import type { ResearchRunView } from "@/lib/research/types";
 import { isMaintainerScenario } from "@/lib/signals/scenario-detection";
 import { formatMvpPriorities, friendlyLabel } from "@/lib/ui/labels";
 
@@ -99,6 +102,34 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null);
   const [tab, setTab] = useState<TabKey>("overview");
   const [tabGroup, setTabGroup] = useState<TabGroup>("validate");
+  const [researchRuns,setResearchRuns]=useState<ResearchRunView[]>([]);
+  const [researchId,setResearchId]=useState<string|null>(null);
+  const [researchLoaded,setResearchLoaded]=useState(false);
+  const [researchError,setResearchError]=useState("");
+  const [showLegacy,setShowLegacy]=useState(false);
+  const selectedResearch=researchRuns.find(run=>run.id===researchId);
+  const updateResearch=useCallback((run:ResearchRunView)=>{
+    setResearchRuns(items=>[run,...items.filter(item=>item.id!==run.id)]);
+    setResearchId(run.id);
+  },[]);
+  const navigateResearch=(next:string)=>{
+    if(!TAB_KEYS.includes(next as TabKey))return;
+    setTab(next as TabKey);setTabGroup(groupForTab(next as TabKey));
+    const url=new URL(window.location.href);url.searchParams.set("tab",next);
+    window.history.replaceState(null,"",url);
+  };
+  useEffect(()=>{
+    const controller=new AbortController();
+    // Re-read through the authorized run endpoint when changing pages. Never
+    // copy snapshots into the unrelated legacy survey/signal tables.
+    setResearchLoaded(false);setResearchError("");
+    fetch(`/api/projects/${projectId}/agent/runs`,{cache:"no-store",signal:controller.signal})
+      .then(async response=>{if(!response.ok)throw Error("无法读取研究结果，请刷新重试。");return response.json();})
+      .then(data=>{const runs=(data.runs??[]).filter((run:ResearchRunView)=>run.engine_version===3&&run.research);setResearchRuns(runs);setResearchId(id=>runs.some((run:ResearchRunView)=>run.id===id)?id:runs[0]?.id??null);})
+      .catch(error=>{if(!controller.signal.aborted){setResearchError(String(error));setResearchRuns([]);}})
+      .finally(()=>{if(!controller.signal.aborted)setResearchLoaded(true);});
+    return()=>controller.abort();
+  },[projectId,tab]);
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
     if (requested && TAB_KEYS.includes(requested as TabKey)) {
@@ -489,11 +520,10 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
                   type="button"
                   className={`tab ${tab === key ? "tab-active" : ""}`}
                   onClick={() => {
-                    setTab(key);
-                    setTabGroup(groupForTab(key));
+                    navigateResearch(key);
                   }}
                 >
-                  {t(`tabs.${key}`)}
+                  {selectedResearch&&!showLegacy&&locale==="zh"?({hypotheses:"研究问题",analysis:"研究报告",discovery:"采集记录",publicSignals:"公开材料"} as Partial<Record<TabKey,string>>)[key]??t(`tabs.${key}`):t(`tabs.${key}`)}
                 </button>
               ))}
             </div>
@@ -506,6 +536,14 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
           <p className="mb-4 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-900">{message}</p>
         )}
 
+        {selectedResearch&&<div className="mb-4 flex flex-wrap items-center gap-3 text-sm"><button className="btn btn-secondary" onClick={()=>setShowLegacy(value=>!value)}>{showLegacy?(locale==="zh"?"返回统一研究结果":"Return to research results"):(locale==="zh"?"打开独立问卷与旧工作区":"Open separate surveys and legacy workspace")}</button><span>{locale==="zh"?"问卷、独立采集和旧产物保留原记录，不与当前研究混算。":"Separate surveys, collections and legacy outputs retain their own records."}</span></div>}
+        {!researchLoaded ? <p className="card" role="status">{locale==="zh"?"正在读取当前研究版本…":"Loading research revision…"}</p> : researchError ? <p className="card" role="alert">{researchError}</p> : selectedResearch&&!showLegacy ? <div className="space-y-5">
+          <section className="card space-y-3">
+            <label className="block text-sm font-medium">{locale==="zh"?"各页面共用的研究":"Research shared across pages"}<select className="input mt-2" value={researchId??""} onChange={event=>setResearchId(event.target.value)}>{researchRuns.map(run=><option key={run.id} value={run.id}>{run.objective}</option>)}</select></label>
+            <p className="text-xs text-stone-600">r{selectedResearch.research.revision} · {selectedResearch.research.snapshotId?`${locale==="zh"?"快照":"Snapshot"} ${selectedResearch.research.snapshotId}`:locale==="zh"?"尚未封存快照":"No snapshot yet"} · {selectedResearch.status==="awaiting_approval"?(locale==="zh"?"模型审核完成，待人工确认":"Model reviewed; awaiting confirmation"):selectedResearch.status}</p>
+          </section>
+          {tab==="agent"?<ResearchAgentPanel key={selectedResearch.id} projectId={projectId} projectTitle={project.title} runId={selectedResearch.id} onRunChange={updateResearch}/>:<ProjectResearchView run={selectedResearch} tab={tab} navigate={navigateResearch}/>}
+        </div> : <>
         {tab === "overview" && (
           <div className="card space-y-4">
             <p className="text-sm text-stone-600">{t("workspace.workflow")}</p>
@@ -1072,6 +1110,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             )}
           </div>
         )}
+        </>}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@
 # testing
 /coverage
 /scripts/.vite-*/
+/.tmp/decision-*/
 
 # next.js
 /.next/
@@ -35,6 +36,7 @@ yarn-error.log*
 
 # sidecar local Python envs
 sidecars/**/.venv/
+sidecars/document-extract/.runtime/
 sidecars/**/node_modules/
 sidecars/**/__pycache__/
 sidecars/**/_debug*

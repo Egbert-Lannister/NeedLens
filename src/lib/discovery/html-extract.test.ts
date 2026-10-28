@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { extractFromHtml, htmlToMarkdown } from "./html-extract";
 
 describe("html-extract", () => {
+  it("removes nested navigation containers without dropping adjacent evidence or similarly named classes", () => {
+    const html = `<title>Navigation</title><body><span class="pagetop"><span>TOP_NOISE</span></span><p>${"Relevant discussion. ".repeat(8)}</p><span class="yclinks"><a href="help">BOTTOM_NOISE</a></span><div class="footer-note">KEEP_EVIDENCE</div></body>`;
+    const result = extractFromHtml(html);
+    expect(result.content).toContain("Relevant discussion.");
+    expect(result.content).toContain("KEEP_EVIDENCE");
+    expect(result.content).not.toContain("TOP_NOISE");
+    expect(result.content).not.toContain("BOTTOM_NOISE");
+  });
   it("extracts title and main content from article HTML", () => {
     const html = `
       <html><head><title>Pain points in triage</title></head>

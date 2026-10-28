@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { argumentsFor, assertNoSecrets, assertPlanScope, claimArm, executionEnvironment, FIXTURES, KIND, MARKET_INSTRUCTION, objectiveFor, safeFailure, SOURCES, TARGET } from "./current-agent-acceptance-v07.mjs";
+import { argumentsFor, assertNoSecrets, assertPlanScope, claimArm, executionEnvironment, FIXTURES, KIND, MARKET_INSTRUCTION, objectiveFor, safeFailure, SOURCES, TARGET, ACCEPTANCE_EXECUTION_PROFILE, acceptanceExecutionProfile } from "./current-agent-acceptance-v07.mjs";
 import { assertClientTarget, bindClientTransport } from "./continue-benchmark-v07.mjs";
 
 const env = { PATH: "runtime", DATABASE_URL: "business", DEEPSEEK_API_KEY: "old-private-key", OPENAI_API_KEY: "wrong", OPENAI_LOG: "debug", NODE_OPTIONS: "--require=unsafe", HTTPS_PROXY: "private-proxy", AUTH_SECRET: "private-auth" };
@@ -31,6 +31,17 @@ test("environment has exact gateway/model and whitelisted source settings, no bu
   assert.equal(actual.RESEARCH_MODEL_PRICES_JSON, "{}"); assert.equal(actual.RESEARCH_MODEL_TIMEOUT_MS, "300000"); assert.equal(actual.RESEARCH_AGENT_ENGINE, "v3");
   for (const name of ["DATABASE_URL", "DEEPSEEK_API_KEY", "AUTH_SECRET", "OPENAI_LOG", "NODE_OPTIONS", "HTTPS_PROXY"]) assert.equal(actual[name], undefined);
   assert.throws(() => executionEnvironment(env, {}, { ...credentials, baseUrl: "https://api.openai.com/v1" }));
+});
+test("explicit Sol timing profile preserves legacy defaults and rejects arbitrary profile overrides", () => {
+  const inherited = { ...env, OPENAI_MODEL: "arbitrary", RESEARCH_TRANSACTION_TIMING: "1" };
+  const old = executionEnvironment(inherited, {}, credentials);
+  assert.equal(old.OPENAI_MODEL, "gpt-6-luna"); assert.equal(old.RESEARCH_TRANSACTION_TIMING, undefined);
+  const selected = acceptanceExecutionProfile(ACCEPTANCE_EXECUTION_PROFILE);
+  assert.deepEqual(selected, { target: { endpoint: "https://sytokens.cn/v1", model: "gpt-5.6-sol" }, transactionTiming: true });
+  const current = executionEnvironment({ ...inherited, RESEARCH_TRANSACTION_TIMING: "0" }, {}, credentials, undefined, ACCEPTANCE_EXECUTION_PROFILE);
+  assert.equal(current.OPENAI_MODEL, selected.target.model); assert.equal(current.OPENAI_BASE_URL, selected.target.endpoint); assert.equal(current.RESEARCH_TRANSACTION_TIMING, "1");
+  assert.equal(current.RESEARCH_MODEL_TIMEOUT_MS, old.RESEARCH_MODEL_TIMEOUT_MS);
+  for (const profile of [null, "", "gpt-5.6-sol", { model: "gpt-5.6-sol" }]) assert.throws(() => executionEnvironment(env, {}, credentials, undefined, profile), /EXECUTION_PROFILE_INVALID/);
 });
 test("search provider is explicit at prepare and frozen into execution, never changed by run arguments", () => {
   assert.equal(argumentsFor(["--prepare", "--batch=x", "--search-provider=tavily"]).searchProvider, "tavily");

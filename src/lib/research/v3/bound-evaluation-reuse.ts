@@ -3,7 +3,7 @@
 import { boundHash, boundMarketKey } from "./bound-evaluation-identity";
 import { assertBoundStatementReview, boundStatementReviewIdentity } from "./bound-evaluation-review";
 import { assertBoundEvaluation } from "./bound-evaluation-compile";
-import { ANALYSIS_METADATA_KEY, selectAnalysisBatch, stripAnalysisMetadata } from "./analysis-scope";
+import { ANALYSIS_METADATA_KEY, enumerateAnalysisWork, stripAnalysisMetadata } from "./analysis-scope";
 import { initialGaps } from "./planning";
 import type { EvidenceRecord, ResearchHypothesis, ResearchPlan } from "../types";
 import { BOUND_SCOPE_REUSE_POLICY, type BoundEvaluationInput, type BoundEvaluationWork, type BoundScope, type BoundSelection, type BoundStatement, type BoundStatementReview, type BoundReviewPolicy, type BoundReviewReuse } from "./bound-evaluation-types";
@@ -25,20 +25,30 @@ function remap(value:unknown,ids:Map<string,string>,field?:string):unknown{
   return value;
 }
 function selectionIdentity(selection:BoundSelection){const {ref,evidenceId,...value}=selection;void ref;void evidenceId;return hash(value);}
-function analysisCensus(input:BoundEvaluationInput,scope:BoundScope){
-  const discovered=new Set<string>(),done=new Set(input.processedKeys||[]),entries:unknown[]=[];let complete=Array.isArray(input.processedKeys);
-  for(;;){const batch=selectAnalysisBatch({userId:input.userId,runId:input.reviewScope.runId,revision:input.reviewScope.revision,plan:input.plan,evidence:input.evidence,processedKeys:discovered,corrections:input.corrections,hypothesisIds:[scope.hypothesisId]});if(!batch.length)break;
-    for(const work of batch){if(discovered.has(work.key))fail("BOUND_REUSE_ANALYSIS_LOOP");discovered.add(work.key);if(boundMarketKey(work)!==boundMarketKey(scope.market))continue;
-      const registry=work.chunk.record.metadata?.[ANALYSIS_METADATA_KEY] as {registrations?:Array<{key:string;sourceDigest:string;planDigest:string;outcome:string;claimCount:number}>}|undefined;
-      const registration=registry?.registrations?.find(r=>r.key===work.key&&r.sourceDigest===work.sourceDigest&&r.planDigest===work.planDigest);
-      const valid=done.has(work.key)&&!!registration;complete=complete&&valid;
-      entries.push({source:sourceIdentity(work.chunk.record),chunk:work.chunk.key.slice(work.chunk.record.id.length),text:work.chunk.text,complete:valid,outcome:registration?.outcome,claimCount:registration?.claimCount});
-    }
+const analysisScopeKey=(hypothesisId:string,market:BoundScope["market"])=>JSON.stringify([hypothesisId,boundMarketKey(market)]);
+type AnalysisCensus={complete:boolean;entries:unknown[]};
+/** Local to one synchronous immutable-input calculation. Never reuse this
+ * context across an authorization read, input mutation or subsequent prepare. */
+function scopeDependencyContext(input:BoundEvaluationInput,scopes:BoundScope[]){
+  const ids=identities(input.evidence),done=new Set(input.processedKeys||[]),discovered=new Set<string>(),censuses=new Map<string,AnalysisCensus>();
+  for(const scope of scopes)censuses.set(analysisScopeKey(scope.hypothesisId,scope.market),{complete:Array.isArray(input.processedKeys),entries:[]});
+  const works=enumerateAnalysisWork({userId:input.userId,runId:input.reviewScope.runId,revision:input.reviewScope.revision,plan:input.plan,evidence:input.evidence,corrections:input.corrections,hypothesisIds:[...new Set(scopes.map(s=>s.hypothesisId))]});
+  for(const work of works){
+    if(discovered.has(work.key))fail("BOUND_REUSE_ANALYSIS_LOOP");discovered.add(work.key);
+    const census=censuses.get(analysisScopeKey(work.hypothesisId,work));if(!census)continue;
+    const registry=work.chunk.record.metadata?.[ANALYSIS_METADATA_KEY] as {registrations?:Array<{key:string;sourceDigest:string;planDigest:string;outcome:string;claimCount:number}>}|undefined;
+    const registration=registry?.registrations?.find(r=>r.key===work.key&&r.sourceDigest===work.sourceDigest&&r.planDigest===work.planDigest);
+    const valid=done.has(work.key)&&!!registration;census.complete=census.complete&&valid;
+    census.entries.push({source:ids.get(work.chunk.record.id)!,chunk:work.chunk.key.slice(work.chunk.record.id.length),text:work.chunk.text,complete:valid,outcome:registration?.outcome,claimCount:registration?.claimCount});
   }
-  return {complete,entries:sorted(entries)};
+  for(const census of censuses.values())census.entries=sorted(census.entries);
+  return {ids,censuses};
 }
 export function boundScopeDependencyInput(input:BoundEvaluationInput,scope:BoundScope){
-  const ids=identities(input.evidence),analysis=analysisCensus(input,scope);
+  return scopeDependencyInput(input,scope,scopeDependencyContext(input,[scope]));
+}
+function scopeDependencyInput(input:BoundEvaluationInput,scope:BoundScope,context:ReturnType<typeof scopeDependencyContext>){
+  const {ids}=context,analysis=context.censuses.get(analysisScopeKey(scope.hypothesisId,scope.market))!;
   const claims=input.claims.filter(c=>c.hypothesisId===scope.hypothesisId&&boundMarketKey(c)===boundMarketKey(scope.market));
   const evidence=input.evidence.filter(e=>e.hypothesisIds.includes(scope.hypothesisId)&&e.language===scope.market.language||claims.some(c=>c.evidenceIds.includes(e.id)));
   const gaps=(input.gaps||initialGaps(input.plan)).filter(g=>g.hypothesisId===scope.hypothesisId&&boundMarketKey(g)===boundMarketKey(scope.market)).map(({status,limitation,...requirements})=>{void status;void limitation;return requirements;});
@@ -50,7 +60,8 @@ export function boundScopeDependencyInput(input:BoundEvaluationInput,scope:Bound
     scopeReusePolicy:input.scopeReusePolicy,sufficiencyPolicy:input.sufficiencyPolicy,textPolicy:input.textPolicy,reviewFailurePolicy:input.reviewFailurePolicy,citationRolePolicy:input.citationRolePolicy,
     ...(input.counterevidencePolicy?{counterevidencePolicy:input.counterevidencePolicy}:{}),...(input.reportPresentationPolicy?{reportPresentationPolicy:input.reportPresentationPolicy}:{}),
     ...(input.statementSemanticPolicy?{statementSemanticPolicy:input.statementSemanticPolicy}:{}),...(input.reviewContractPolicy?{reviewContractPolicy:input.reviewContractPolicy}:{}),
-    evidence:sorted(evidence.map(sourceIdentity)),analysis:analysis.entries,claims:sorted(normalizedClaims),corrections:sorted(corrections.map(c=>remap(c,ids))),gaps:sorted(gaps),
+    ...(input.qualificationDraftPolicy?{qualificationDraftPolicy:input.qualificationDraftPolicy}:{}),
+    evidence:sorted(evidence.map(record=>ids.get(record.id)!)),analysis:analysis.entries,claims:sorted(normalizedClaims),corrections:sorted(corrections.map(c=>remap(c,ids))),gaps:sorted(gaps),
     sourceStatuses:sorted(input.sourceStatuses||[]),technicalFailures:scope.technicalFailures,pendingReviews:scope.pendingReviews,withheldOpposition:scope.withheldOpposition}};
 }
 export function boundScopeDependency(input:BoundEvaluationInput,scope:BoundScope){const value=boundScopeDependencyInput(input,scope);return {analysisComplete:value.analysisComplete,dependencyHash:hash(value.dependencies)};}
@@ -93,12 +104,16 @@ export function applyConfirmedScopeReuse(input:BoundEvaluationInput,work:BoundEv
   if(!input.scopeReusePolicy)return work;
   if(input.scopeReusePolicy!==BOUND_SCOPE_REUSE_POLICY)fail("BOUND_REUSE_POLICY_INVALID");
   work.scopeReusePolicy=input.scopeReusePolicy;
-  work.scopeReceipts=work.scopes.map(scope=>({protocol:BOUND_SCOPE_REUSE_POLICY,scopeId:scope.id,...boundScopeDependency(input,scope),ownerId:input.userId,runId:input.reviewScope.runId,revision:input.reviewScope.revision}));
+  const context=scopeDependencyContext(input,work.scopes);
+  work.scopeReceipts=work.scopes.map(scope=>{
+    const value=scopeDependencyInput(input,scope,context);
+    return {protocol:BOUND_SCOPE_REUSE_POLICY,scopeId:scope.id,analysisComplete:value.analysisComplete,dependencyHash:hash(value.dependencies),ownerId:input.userId,runId:input.reviewScope.runId,revision:input.reviewScope.revision};
+  });
   const base=input.reuseParent;if(!base)return work;
   if(base.ownerId!==input.userId||base.runId!==input.reviewScope.runId||base.revision+1!==input.reviewScope.revision||!base.snapshotId||!/^[a-f0-9]{64}$/.test(base.snapshotHash))fail("BOUND_REUSE_PARENT_SCOPE");
   assertBoundEvaluation(base.evaluation,base.plan,base.evidence);
   const seal=base.evaluation.boundEvaluation;
-  if(seal.scopeReusePolicy!==input.scopeReusePolicy||seal.reviewProtocol!==work.reviewProtocol||seal.audiencePolicy!==work.audiencePolicy||seal.sufficiencyPolicy!==work.sufficiencyPolicy||seal.textPolicy!==work.textPolicy||seal.reviewFailurePolicy!==work.reviewFailurePolicy||seal.citationRolePolicy!==work.citationRolePolicy||seal.counterevidencePolicy!==work.counterevidencePolicy||seal.reportPresentationPolicy!==work.reportPresentationPolicy||seal.statementSemanticPolicy!==work.statementSemanticPolicy||seal.reviewContractPolicy!==work.reviewContractPolicy)return work;
+  if(seal.scopeReusePolicy!==input.scopeReusePolicy||seal.reviewProtocol!==work.reviewProtocol||seal.audiencePolicy!==work.audiencePolicy||seal.sufficiencyPolicy!==work.sufficiencyPolicy||seal.textPolicy!==work.textPolicy||seal.reviewFailurePolicy!==work.reviewFailurePolicy||seal.citationRolePolicy!==work.citationRolePolicy||seal.counterevidencePolicy!==work.counterevidencePolicy||seal.reportPresentationPolicy!==work.reportPresentationPolicy||seal.statementSemanticPolicy!==work.statementSemanticPolicy||seal.reviewContractPolicy!==work.reviewContractPolicy||seal.qualificationDraftPolicy!==work.qualificationDraftPolicy)return work;
   assertScopeReceipts(seal,base.plan);
   const mapping=new Map(base.evidenceIdMap.map(m=>[m.from,m.to]));
   if(mapping.size!==base.evidenceIdMap.length||new Set(mapping.values()).size!==mapping.size||base.evidence.some(e=>!mapping.has(e.id)))fail("BOUND_REUSE_EVIDENCE_MAP");

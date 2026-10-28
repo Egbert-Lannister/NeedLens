@@ -9,6 +9,27 @@ import type { UsageRecord } from "./types";
 import {assertInflightOwner,inflightWorkSchema} from "./v3/inflight-work";
 
 export const MODEL_RECOVERY_PROTOCOL = "persistent-model-attempts-v1";
+type TransactionPhase =
+  | "model.begin" | "model.begin.fence" | "model.begin.authorize" | "model.begin.read" | "model.begin.reserve" | "model.begin.final_fence"
+  | "model.finish" | "model.finish.fence" | "model.finish.read" | "model.finish.authorize_first" | "model.finish.usage"
+  | "model.finish.authorize_final" | "model.finish.discard_usage" | "model.finish.save" | "model.finish.final_fence"
+  | "model.replay" | "model.replay.authorize"
+  | "controller.commit" | "controller.commit.fence" | "controller.commit.work" | "controller.commit.final_fence"
+  | "controller.authorize" | "review.context" | "review.context.owner" | "review.context.plan" | "review.context.evidence"
+  | "review.context.claims" | "review.context.gaps" | "review.context.processed" | "review.context.previous"
+  | "review.context.materials" | "review.context.parent" | "review.context.fingerprint";
+/** Explicit, body-free diagnostics. Never log inputs, IDs, errors or credentials;
+ * logging failures must not change transaction success, rollback or authority. */
+export async function timeResearchTransactionPhase<T>(phase: TransactionPhase, operation: () => T | Promise<T>): Promise<T> {
+  if (process.env.RESEARCH_TRANSACTION_TIMING !== "1") return operation();
+  const started = performance.now();
+  let outcome: "success" | "error" = "error";
+  try { const result = await operation(); outcome = "success"; return result; }
+  finally {
+    try { console.info(JSON.stringify({ protocol: "research-transaction-timing-v1", phase, durationMs: Math.round((performance.now() - started) * 1000) / 1000, outcome })); }
+    catch { /* Observation cannot revoke or authorize a commit. */ }
+  }
+}
 export type ModelRecoveryContext = {
   ownerId: string; runId: string; revision: number; leaseToken: string;
   /** Server-owned work identity: collection task ID, analysis work-key batch,
@@ -84,16 +105,16 @@ async function fence(tx: Prisma.TransactionClient, call: ModelRecoveryContext) {
   ensure(run && JSON.parse(run.researchState).revision === call.revision, "MODEL_RECOVERY_STALE_LEASE");
 }
 /** Reserve before network. All prior statuses count, including 429/5xx and unknown. */
-export async function beginPersistentModelAttempt(call: PersistentModelCall | undefined, requestSha256: string, target: { endpoint: string; model: string }, authorize?: () => Promise<void>): Promise<ModelAttemptTicket | undefined> {
+export async function beginPersistentModelAttempt(call: PersistentModelCall | undefined, requestSha256: string, target: { endpoint: string; model: string }, authorize?: (tx: Prisma.TransactionClient) => Promise<void>): Promise<ModelAttemptTicket | undefined> {
   if (!call) return;
   ensure(hex(requestSha256) && target.endpoint && target.model, "MODEL_RECOVERY_REQUEST_IDENTITY");
   const targetSha256 = hash(JSON.stringify(target)), requestHash = hash(JSON.stringify({ requestSha256, targetSha256, purpose: call.purpose }));
-  return prisma.$transaction(async tx => {
-    await fence(tx, call);
+  return timeResearchTransactionPhase("model.begin", () => prisma.$transaction(async tx => {
+    await timeResearchTransactionPhase("model.begin.fence", () => fence(tx, call));
     const state=JSON.parse((await tx.validationRun.findUniqueOrThrow({where:{id:call.runId}})).researchState);
     if(state.inflightWork){const work=inflightWorkSchema.parse(state.inflightWork);assertInflightOwner(work,call.ownerId,call.runId,call.revision);ensure(work.status==="ready"&&work.logicalTaskKey===call.logicalTaskKey&&(call.ordinal!==0||work.requestSha256===requestSha256),"MODEL_RECOVERY_INFLIGHT_WORK_CHANGED");}
-    await authorize?.();
-    const rows = await tx.researchMemoryOperation.findMany({ where: { userId: call.ownerId, scope: call.scope }, orderBy: { key: "asc" } });
+    await timeResearchTransactionPhase("model.begin.authorize", () => authorize?.(tx));
+    const rows = await timeResearchTransactionPhase("model.begin.read", () => tx.researchMemoryOperation.findMany({ where: { userId: call.ownerId, scope: call.scope }, orderBy: { key: "asc" } }));
     const attempts = rows.map((row,index) => { const attempt=attemptOf(row.result); ensure(row.key === String(index + 1) && row.requestHash === requestHash && attempt.requestSha256 === requestSha256 && attempt.targetSha256 === targetSha256 && attempt.purpose === call.purpose && attempt.runId === call.runId && attempt.revision === call.revision && attempt.logicalTaskKey === call.logicalTaskKey && attempt.ordinal === call.ordinal && attempt.physicalAttempt === index + 1, "MODEL_RECOVERY_REQUEST_CHANGED"); return { row, attempt }; });
     const cached = attempts.find(x => x.attempt.status === "response");
     if (cached) { await fence(tx, call); return { call, id: cached.row.id, requestHash, attempt: cached.attempt, replay: cached.attempt.response }; }
@@ -108,31 +129,31 @@ export async function beginPersistentModelAttempt(call: PersistentModelCall | un
     // clock jump remains blocked; no new request is reserved during embargo.
     ensure(attempts.every(x=>!x.attempt.retryNotBefore||Date.parse(x.attempt.retryNotBefore)<=Date.now()),"MODEL_RECOVERY_RETRY_NOT_BEFORE");
     const attempt: Attempt = { protocol: MODEL_RECOVERY_PROTOCOL, runId: call.runId, revision: call.revision, logicalTaskKey: call.logicalTaskKey, ordinal: call.ordinal, purpose: call.purpose, physicalAttempt: attempts.length + 1, leaseTokenSha256: hash(call.leaseToken), requestSha256, targetSha256, status: "started", startedAt: new Date().toISOString(), unknownOutcomePossible: true };
-    const row = await tx.researchMemoryOperation.create({ data: { userId: call.ownerId, scope: call.scope, key: String(attempt.physicalAttempt), requestHash, result: JSON.stringify(attempt) } });
+    const row = await timeResearchTransactionPhase("model.begin.reserve", () => tx.researchMemoryOperation.create({ data: { userId: call.ownerId, scope: call.scope, key: String(attempt.physicalAttempt), requestHash, result: JSON.stringify(attempt) } }));
     if (unknown.length) await tx.researchMemoryAudit.create({ data: { userId: call.ownerId, action: "model_unknown_attempt_inherited", targetId: call.runId, data: JSON.stringify({ protocol: MODEL_RECOVERY_PROTOCOL, revision: call.revision, logicalTaskKey: call.logicalTaskKey, ordinal: call.ordinal, unknownAttemptIds: unknown.map(x=>x.row.id), successorAttemptId: row.id, priorOutcomesPreserved: true, costsRemainUnknown: true }) } });
-    await fence(tx, call); return { call, id: row.id, requestHash, attempt };
-  }, { timeout: 15000 });
+    await timeResearchTransactionPhase("model.begin.final_fence", () => fence(tx, call)); return { call, id: row.id, requestHash, attempt };
+  }, { timeout: 15000 }));
 }
 /** Completion and usage are one fenced commit. Stale executors cannot overwrite
  * started/unknown, and replay never inserts another usage row. */
-export async function finishPersistentModelAttempt(ticket: ModelAttemptTicket | undefined, result: { response?: PersistedModelResponse; retryable: boolean; retryNotBefore?: string; errorCode?: string; httpStatus?: number }, usage: UsageRecord, authorize?: () => Promise<void>): Promise<boolean> {
+export async function finishPersistentModelAttempt(ticket: ModelAttemptTicket | undefined, result: { response?: PersistedModelResponse; retryable: boolean; retryNotBefore?: string; errorCode?: string; httpStatus?: number }, usage: UsageRecord, authorize?: (tx: Prisma.TransactionClient) => Promise<void>): Promise<boolean> {
   if (!ticket) return false;
   ensure(result.retryNotBefore===undefined||result.retryable&&!result.response&&Number.isFinite(Date.parse(result.retryNotBefore)),"MODEL_RECOVERY_RETRY_DEADLINE_INVALID");
-  if (ticket.replay) { await prisma.$transaction(async tx=>{await fence(tx,ticket.call);await authorize?.();await fence(tx,ticket.call);},{timeout:15000}); return true; }
-  const authorizationError = await prisma.$transaction(async tx => {
-    await fence(tx, ticket.call);
-    const row = await tx.researchMemoryOperation.findUnique({ where: { id: ticket.id } });
+  if (ticket.replay) { await timeResearchTransactionPhase("model.replay", () => prisma.$transaction(async tx=>{await fence(tx,ticket.call);await timeResearchTransactionPhase("model.replay.authorize",()=>authorize?.(tx));await fence(tx,ticket.call);},{timeout:15000})); return true; }
+  const authorizationError = await timeResearchTransactionPhase("model.finish", () => prisma.$transaction(async tx => {
+    await timeResearchTransactionPhase("model.finish.fence", () => fence(tx, ticket.call));
+    const row = await timeResearchTransactionPhase("model.finish.read", () => tx.researchMemoryOperation.findUnique({ where: { id: ticket.id } }));
     ensure(row && row.userId === ticket.call.ownerId && row.scope === ticket.call.scope && row.requestHash === ticket.requestHash && row.result === JSON.stringify(ticket.attempt), "MODEL_RECOVERY_ATTEMPT_CHANGED");
-    let denied:unknown;try{await authorize?.();}catch(error){denied=error;}
-    const recorded = await tx.researchUsage.create({ data: { runId: ticket.call.runId, revision: ticket.call.revision, purpose: usage.purpose, model: usage.model, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens, durationMs: usage.durationMs, estimatedCostUsd: usage.estimatedCostUsd, status: usage.status } });
+    let denied:unknown;try{await timeResearchTransactionPhase("model.finish.authorize_first",()=>authorize?.(tx));}catch(error){denied=error;}
+    const recorded = await timeResearchTransactionPhase("model.finish.usage", () => tx.researchUsage.create({ data: { runId: ticket.call.runId, revision: ticket.call.revision, purpose: usage.purpose, model: usage.model, inputTokens: usage.inputTokens, outputTokens: usage.outputTokens, totalTokens: usage.totalTokens, durationMs: usage.durationMs, estimatedCostUsd: usage.estimatedCostUsd, status: usage.status } }));
     const next: Attempt = { ...ticket.attempt, finishedAt: new Date().toISOString(), status: result.response ? "response" : "transport_failed", unknownOutcomePossible: !result.response, usageId: recorded.id, ...(result.response ? { response: result.response, responseSha256: hash(JSON.stringify(result.response)) } : { retryable: result.retryable, ...(result.retryNotBefore?{retryNotBefore:result.retryNotBefore}:{}), ...(result.errorCode && /^[A-Z][A-Z0-9_]{0,79}$/.test(result.errorCode) ? { errorCode: result.errorCode } : {}), ...(Number.isInteger(result.httpStatus) ? { httpStatus: result.httpStatus } : {}) }) };
     // Revocation rejects content, not accounting for a physical call that has
     // already occurred. Keep safe usage + response hash under the current lease.
-    if(!denied)try{await authorize?.();}catch(error){denied=error;}
-    if(denied){delete next.response;delete next.retryNotBefore;next.retryable=false;next.errorCode="MODEL_RESPONSE_AUTHORIZATION_REVOKED";next.status=result.response?"response_discarded":"transport_failed";await tx.researchUsage.update({where:{id:recorded.id},data:{status:"failed"}});}
-    const saved = await tx.researchMemoryOperation.updateMany({ where: { id: row.id, requestHash: row.requestHash, result: row.result }, data: { result: JSON.stringify(next) } });
-    ensure(saved.count === 1, "MODEL_RECOVERY_ATTEMPT_CHANGED"); await fence(tx, ticket.call);return denied;
-  }, { timeout: 15000 });
+    if(!denied)try{await timeResearchTransactionPhase("model.finish.authorize_final",()=>authorize?.(tx));}catch(error){denied=error;}
+    if(denied){delete next.response;delete next.retryNotBefore;next.retryable=false;next.errorCode="MODEL_RESPONSE_AUTHORIZATION_REVOKED";next.status=result.response?"response_discarded":"transport_failed";await timeResearchTransactionPhase("model.finish.discard_usage",()=>tx.researchUsage.update({where:{id:recorded.id},data:{status:"failed"}}));}
+    const saved = await timeResearchTransactionPhase("model.finish.save", () => tx.researchMemoryOperation.updateMany({ where: { id: row.id, requestHash: row.requestHash, result: row.result }, data: { result: JSON.stringify(next) } }));
+    ensure(saved.count === 1, "MODEL_RECOVERY_ATTEMPT_CHANGED"); await timeResearchTransactionPhase("model.finish.final_fence", () => fence(tx, ticket.call));return denied;
+  }, { timeout: 15000 }));
   if(authorizationError)throw authorizationError;
   return true;
 }

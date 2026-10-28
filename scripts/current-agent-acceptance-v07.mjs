@@ -11,6 +11,13 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 export const HOME = path.join(ROOT, "prisma/backups/verification/bench-v07");
 export const OWNER = "benchmark-v07-isolated-owner";
 export const TARGET = { endpoint: "https://sytokens.cn/v1", model: "gpt-6-luna" };
+export const ACCEPTANCE_EXECUTION_PROFILE = "sol-transaction-timing-v1";
+const SOL_TARGET = Object.freeze({ endpoint: "https://sytokens.cn/v1", model: "gpt-5.6-sol" });
+/** A fixed, explicitly registered rerun profile. No ambient model/host override. */
+export function acceptanceExecutionProfile(profile) {
+  if (profile !== undefined && profile !== ACCEPTANCE_EXECUTION_PROFILE) throw Object.assign(Error("ACCEPTANCE_EXECUTION_PROFILE_INVALID"), { code: "ACCEPTANCE_EXECUTION_PROFILE_INVALID" });
+  return profile === ACCEPTANCE_EXECUTION_PROFILE ? { target: SOL_TARGET, transactionTiming: true } : { target: TARGET, transactionTiming: false };
+}
 export const KIND = "fresh_current_production_agent_acceptance_v1";
 export const SOURCES = ["zhihu", "xiaohongshu", "reddit", "appstore", "googleplay", "github", "v2ex", "stackoverflow", "hackernews"];
 export const FIXTURES = {
@@ -108,8 +115,9 @@ export async function verifyPrepared(manifest) {
   return { folder, snapshot };
 }
 /** The only retained .env fields are source-provider configuration, never DB/auth/model settings. */
-export function executionEnvironment(systemEnv, sourceEnv, credentials, sourceConfiguration) {
-  ensure(credentials.baseUrl === TARGET.endpoint && typeof credentials.apiKey === "string" && credentials.apiKey.length >= 8, "EXACT_GATEWAY_CREDENTIAL_REQUIRED");
+export function executionEnvironment(systemEnv, sourceEnv, credentials, sourceConfiguration, executionProfile) {
+  const { target, transactionTiming } = acceptanceExecutionProfile(executionProfile);
+  ensure(credentials.baseUrl === target.endpoint && typeof credentials.apiKey === "string" && credentials.apiKey.length >= 8, "EXACT_GATEWAY_CREDENTIAL_REQUIRED");
   const out = Object.fromEntries(Object.entries(systemEnv).filter(([key]) => /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|HOMEDRIVE|HOMEPATH|NUMBER_OF_PROCESSORS|PROCESSOR_ARCHITECTURE|CI)$/i.test(key)));
   for (const key of SOURCE_SETTINGS) if (sourceEnv[key]) out[key] = sourceEnv[key];
   if (sourceConfiguration) {
@@ -117,7 +125,7 @@ export function executionEnvironment(systemEnv, sourceEnv, credentials, sourceCo
     out.WEB_SEARCH_PROVIDER = sourceConfiguration.searchProvider;
     if (sourceConfiguration.searchProvider === "tavily") ensure(Boolean(out.TAVILY_API_KEY?.trim()), "FROZEN_TAVILY_CREDENTIAL_REQUIRED");
   }
-  return { ...out, AI_PROVIDER: "openai", OPENAI_BASE_URL: TARGET.endpoint, OPENAI_MODEL: TARGET.model, OPENAI_API_KEY: credentials.apiKey, RESEARCH_AGENT_ENGINE: "v3", RESEARCH_MODEL_TIMEOUT_MS: "300000", RESEARCH_MODEL_PRICES_JSON: "{}", DEBUG: "false", NEED2CODE_CURRENT_ACCEPTANCE: "1" };
+  return { ...out, AI_PROVIDER: "openai", OPENAI_BASE_URL: target.endpoint, OPENAI_MODEL: target.model, OPENAI_API_KEY: credentials.apiKey, RESEARCH_AGENT_ENGINE: "v3", RESEARCH_MODEL_TIMEOUT_MS: "300000", RESEARCH_MODEL_PRICES_JSON: "{}", DEBUG: "false", NEED2CODE_CURRENT_ACCEPTANCE: "1", ...(transactionTiming ? { RESEARCH_TRANSACTION_TIMING: "1" } : {}) };
 }
 export function assertNoSecrets(bytes, secrets) {
   const text = bytes.toString("utf8");

@@ -12,6 +12,7 @@
     "smoke:data-sources": "vitest run src/lib/discovery/site-adapters/all-sources-smoke.test.ts",
     "smoke:scraper-matrix": "node scripts/probe-scraper-matrix.mjs",
     "sidecar:browser": "npm --prefix sidecars/browser-scrape start",
+    "sidecar:extract": "node scripts/start-document-extract.mjs",
     "sidecar:xhs": "npm --prefix sidecars/xhs start",
     "sidecar:install": "npm --prefix sidecars/browser-scrape install && npm --prefix sidecars/xhs install",
     "sidecar:xhs:venv": "python -m venv sidecars/xhs/.venv && sidecars/xhs/.venv/Scripts/python -m pip install -r sidecars/xhs/requirements-extract.txt",

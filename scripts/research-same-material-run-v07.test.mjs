@@ -8,7 +8,8 @@ import { EventEmitter } from "node:events";
 import { spawn } from "node:child_process";
 import vm from "node:vm";
 import OpenAI,{ APIConnectionError,APIUserAbortError,APIError } from "openai";
-import { runnerArguments,sameMaterialEnvironment,resumeFailureAllowed,resumeFailureKind,executionHistory as actualExecutionHistory,executionInventory,scriptClosure,ROOT,TARGET,selectResumeCheckpoint,dispatchSameMaterialAttempt,bindSameMaterialTransport,usageMigrationEnvironment,claimSameMaterialWorker,verifySameMaterialWorker,assertSameMaterialHistory,verifySameMaterialHarness,sha } from "./research-same-material-run-v07.mjs";
+import { runnerArguments,sameMaterialEnvironment,sameMaterialExecutionProfile,resumeFailureAllowed,resumeFailureKind,executionHistory as actualExecutionHistory,executionInventory,scriptClosure,ROOT,TARGET,selectResumeCheckpoint,dispatchSameMaterialAttempt,bindSameMaterialTransport,usageMigrationEnvironment,claimSameMaterialWorker,verifySameMaterialWorker,assertSameMaterialHistory,verifySameMaterialHarness,sha } from "./research-same-material-run-v07.mjs";
+import { ACCEPTANCE_EXECUTION_PROFILE, acceptanceExecutionProfile } from "./current-agent-acceptance-v07.mjs";
 const executionHistory=folder=>actualExecutionHistory(folder,{processProof:async()=>({synthetic:true})});
 
 test("execution requires the explicit flag, fixed new namespace and no mutable registration",()=>{
@@ -23,7 +24,18 @@ test("policy profile is a single fixed prepare-only flag, never a mutable execut
  assert.equal(runnerArguments([...prepare,"--evaluation-policy=efficiency-recovery-v1"]).evaluationPolicy,"efficiency-recovery-v1");
  assert.equal(runnerArguments([...prepare,"--evaluation-policy=efficiency-semantics-v2"]).evaluationPolicy,"efficiency-semantics-v2");
  assert.equal(runnerArguments([...prepare,"--evaluation-policy=efficiency-review-v3"]).evaluationPolicy,"efficiency-review-v3");
+ assert.equal(runnerArguments([...prepare,"--evaluation-policy=efficiency-qualification-v4"]).evaluationPolicy,"efficiency-qualification-v4");
  for(const args of [[...prepare,"--evaluation-policy=anything"],[...prepare,"--evaluation-policy"],["--inspect","--batch=same-material-bound-offline","--evaluation-policy=efficiency-recovery-v1"],...["run","resume"].map(mode=>[`--${mode}`,"--batch=same-material-bound-offline","--execute-authorized","--evaluation-policy=efficiency-recovery-v1"])])assert.throws(()=>runnerArguments(args),/POLICY_PREPARE_ONLY/);
+});
+test("model and timing are explicitly registered at prepare and cannot be overridden at run",()=>{
+ const prepare=["--prepare","--batch=same-material-bound-offline","--input-registration=x.json"];
+ assert.equal(runnerArguments([...prepare,`--execution-profile=${ACCEPTANCE_EXECUTION_PROFILE}`,"--evaluation-policy=efficiency-qualification-v4"]).executionProfile,ACCEPTANCE_EXECUTION_PROFILE);
+ for(const args of [[...prepare,"--execution-profile=anything"],[...prepare,"--execution-profile"],["--inspect","--batch=same-material-bound-offline",`--execution-profile=${ACCEPTANCE_EXECUTION_PROFILE}`],...["run","resume"].map(mode=>[`--${mode}`,"--batch=same-material-bound-offline","--execute-authorized",`--execution-profile=${ACCEPTANCE_EXECUTION_PROFILE}`])])assert.throws(()=>runnerArguments(args),/EXECUTION_PROFILE_PREPARE_ONLY/);
+ const legacy={target:TARGET},current={...acceptanceExecutionProfile(ACCEPTANCE_EXECUTION_PROFILE),executionProfile:ACCEPTANCE_EXECUTION_PROFILE};
+ assert.deepEqual(sameMaterialExecutionProfile(legacy),{target:TARGET,transactionTiming:false});
+ assert.equal(sameMaterialExecutionProfile(current).target.model,"gpt-5.6-sol");
+ for(const changed of [{...legacy,transactionTiming:false},{...legacy,transactionTiming:true},{...current,target:TARGET},{...current,executionProfile:undefined},{...current,transactionTiming:false},{...current,transactionTiming:undefined},{...current,executionProfile:"unregistered"}])
+  assert.throws(()=>sameMaterialExecutionProfile(changed));
 });
 test("historical reader may accept changed current helper but never changed frozen helper",async()=>{
  const root=await mkdtemp(path.join(tmpdir(),"need2code-same-material-harness-"));
@@ -40,12 +52,14 @@ test("historical reader may accept changed current helper but never changed froz
  }finally{assert.equal(path.dirname(root),path.resolve(tmpdir()));assert.ok(path.basename(root).startsWith("need2code-same-material-harness-"));await rm(root,{recursive:true,force:true});}
 });
 test("child env reuses current builder without inherited source/browser/alternate-provider secrets",()=>{
- const env=sameMaterialEnvironment({PATH:"fixture",OPENAI_API_KEY:"wrong-fake",DEEPSEEK_API_KEY:"no",XHS_COOKIE:"no",BROWSER_SIDECAR_TOKEN:"no",TAVILY_API_KEY:"no",NODE_OPTIONS:"--import=unsafe",HTTP_PROXY:"https://example.invalid"},{baseUrl:TARGET.endpoint,apiKey:"synthetic-provider-key"});
+ const env=sameMaterialEnvironment({PATH:"fixture",OPENAI_API_KEY:"wrong-fake",OPENAI_MODEL:"gpt-5.6-sol",RESEARCH_TRANSACTION_TIMING:"1",DEEPSEEK_API_KEY:"no",XHS_COOKIE:"no",BROWSER_SIDECAR_TOKEN:"no",TAVILY_API_KEY:"no",NODE_OPTIONS:"--import=unsafe",HTTP_PROXY:"https://example.invalid"},{baseUrl:TARGET.endpoint,apiKey:"synthetic-provider-key"});
  assert.equal(env.OPENAI_API_KEY,"synthetic-provider-key");assert.equal(env.OPENAI_MODEL,"gpt-6-luna");assert.equal(env.OPENAI_BASE_URL,TARGET.endpoint);
- for(const key of ["DEEPSEEK_API_KEY","XHS_COOKIE","BROWSER_SIDECAR_TOKEN","TAVILY_API_KEY","HTTP_PROXY","NEED2CODE_CURRENT_ACCEPTANCE"])assert.equal(env[key],undefined);
+ for(const key of ["DEEPSEEK_API_KEY","XHS_COOKIE","BROWSER_SIDECAR_TOKEN","TAVILY_API_KEY","HTTP_PROXY","NEED2CODE_CURRENT_ACCEPTANCE","RESEARCH_TRANSACTION_TIMING"])assert.equal(env[key],undefined);
  assert.equal(env.NODE_OPTIONS,`--require=${JSON.stringify(path.join(ROOT,"scripts/research-same-material-run-v07.preload.cjs"))}`);
  assert.equal(env.NEED2CODE_SAME_MATERIAL,"1");assert.equal(env.RESEARCH_MODEL_PRICES_JSON,"{}");
  assert.throws(()=>sameMaterialEnvironment({},{baseUrl:"https://example.invalid",apiKey:"synthetic-provider-key"}));
+ const selected=sameMaterialEnvironment({OPENAI_MODEL:TARGET.model,RESEARCH_TRANSACTION_TIMING:"0",TAVILY_API_KEY:"no"},{baseUrl:TARGET.endpoint,apiKey:"synthetic-provider-key"},ACCEPTANCE_EXECUTION_PROFILE);
+ assert.equal(selected.OPENAI_MODEL,"gpt-5.6-sol");assert.equal(selected.RESEARCH_TRANSACTION_TIMING,"1");assert.equal(selected.TAVILY_API_KEY,undefined);
 });
 test("manual resume distinguishes known transport/access failure from content and guessed names",()=>{
  assert.equal(resumeFailureAllowed(new APIConnectionError({})),true);assert.equal(resumeFailureAllowed(new APIUserAbortError({})),false);
@@ -86,6 +100,11 @@ async function dispatchFixture(){
  const deps={readCredentials:async()=>({baseUrl:TARGET.endpoint,apiKey:"synthetic-provider-key"}),checkIntegrity:async()=>{},inherited:{},spawnImpl:()=>{throw Error("must not spawn");}};
  return {...f,args,deps};
 }
+test("registered execution profile reaches the child without an ambient model override",async()=>{const f=await dispatchFixture();try{
+ const profile=acceptanceExecutionProfile(ACCEPTANCE_EXECUTION_PROFILE);Object.assign(f.args.manifest,{...profile,executionProfile:ACCEPTANCE_EXECUTION_PROFILE});
+ let childEnv;await dispatchSameMaterialAttempt(f.args,{...f.deps,inherited:{OPENAI_MODEL:"wrong",RESEARCH_TRANSACTION_TIMING:"0"},spawnImpl:(_bin,_args,options)=>{childEnv=options.env;const child=new EventEmitter();child.pid=123456;queueMicrotask(()=>child.emit("close",1,null));return child;}});
+ assert.equal(childEnv.OPENAI_MODEL,"gpt-5.6-sol");assert.equal(childEnv.OPENAI_BASE_URL,"https://sytokens.cn/v1");assert.equal(childEnv.RESEARCH_TRANSACTION_TIMING,"1");assert.equal(childEnv.NEED2CODE_SAME_MATERIAL,"1");
+ }finally{await f.cleanup();}});
 test("credential parsing failure is recorded as proven-not-started without a child",async()=>{const f=await dispatchFixture();try{
  let dispatched=false;const result=await dispatchSameMaterialAttempt(f.args,{...f.deps,readCredentials:async()=>{throw Object.assign(Error("must not print secret"),{code:"SYNTHETIC_CONFIG_ERROR"});},spawnImpl:()=>{dispatched=true;throw Error("unexpected");}});
  assert.equal(dispatched,false);assert.equal(result.childStarted,false);assert.equal(result.dispatchAttempted,false);
@@ -124,6 +143,18 @@ test("actual installed SDK retains policy code and retry headers without real ne
  const client=new OpenAI({baseURL:TARGET.endpoint,apiKey:"synthetic-provider-key",maxRetries:0});
  bindSameMaterialTransport({client,provider:"openai",model:TARGET.model,label:target.adapterModelLabel},target,async()=>{calls++;return new Response(JSON.stringify({error:{message:"Synthetic policy refusal",code:"content_filter"}}),{status:403,headers:{"retry-after":"7","x-should-retry":"false","content-type":"application/json"}});});
  await assert.rejects(client.chat.completions.create({model:TARGET.model,messages:[{role:"user",content:"Synthetic engineering only"}]}),error=>{assert.ok(error instanceof APIError);assert.equal(error.code,"content_filter");assert.equal(new Headers(error.headers).get("retry-after"),"7");assert.equal(resumeFailureAllowed(error,{configurationCorrected:true}),false);return true;});assert.equal(calls,1);
+});
+test("registered Sol transport sends the exact model and refuses Luna before dispatch",async()=>{
+ const selected=acceptanceExecutionProfile(ACCEPTANCE_EXECUTION_PROFILE).target;
+ const target={endpoint:selected.endpoint,gatewayDeclaredModel:selected.model,adapterModelLabel:`openai/${selected.model}`};let calls=0;
+ const client=new OpenAI({baseURL:selected.endpoint,apiKey:"synthetic-provider-key",maxRetries:0});
+ bindSameMaterialTransport({client,provider:"openai",model:selected.model,label:target.adapterModelLabel},target,async(_input,init)=>{
+  calls++;assert.equal(JSON.parse(init.body).model,"gpt-5.6-sol");
+  return new Response(JSON.stringify({id:"synthetic",object:"chat.completion",created:1,model:"gpt-5.6-sol",choices:[{index:0,message:{role:"assistant",content:'{"ok":true}'},finish_reason:"stop"}]}),{status:200,headers:{"content-type":"application/json"}});
+ });
+ const response=await client.chat.completions.create({model:selected.model,messages:[{role:"user",content:"Synthetic engineering only"}]});
+ assert.equal(response.choices[0].message.content,'{"ok":true}');assert.equal(calls,1);
+ await assert.rejects(client.chat.completions.create({model:TARGET.model,messages:[{role:"user",content:"Synthetic engineering only"}]}));assert.equal(calls,1);
 });
 test("boundary validation is latched separately from transport errors",async()=>{
  const target={endpoint:TARGET.endpoint,gatewayDeclaredModel:TARGET.model,adapterModelLabel:`openai/${TARGET.model}`},client=new OpenAI({baseURL:TARGET.endpoint,apiKey:"synthetic-provider-key",maxRetries:0});let violations=0,calls=0;

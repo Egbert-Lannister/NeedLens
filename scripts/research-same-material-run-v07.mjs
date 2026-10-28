@@ -5,27 +5,35 @@ import { cp, mkdir, readFile, readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { APIConnectionError, APIUserAbortError, APIError } from "openai";
-import { ROOT, HOME, TARGET, OWNER, FIXTURES, treeDigest, dependencies, executionEnvironment, fileHash, sha, writeNew, ensure, safeFolder, claimArm, assertNoSecrets, safeFailure } from "./current-agent-acceptance-v07.mjs";
+import { ROOT, HOME, TARGET, OWNER, FIXTURES, ACCEPTANCE_EXECUTION_PROFILE, acceptanceExecutionProfile, treeDigest, dependencies, executionEnvironment, fileHash, sha, writeNew, ensure, safeFolder, claimArm, assertNoSecrets, safeFailure } from "./current-agent-acceptance-v07.mjs";
 import { parseCredentials } from "./gateway-report-review-v07.mjs";
 import { inspectSameMaterialInput, SAME_MATERIAL_LANE } from "./research-same-material-input-v07.mjs";
 import { assertClientTarget } from "./continue-benchmark-v07.mjs";
 import { inspectClosedProcess } from "./research-sealed-process-v07.mjs";
-import { EFFICIENCY_RECOVERY_PROFILE, STATEMENT_SEMANTICS_PROFILE, REVIEW_COVERAGE_PROFILE, sameMaterialPolicyTransition } from "./research-same-material-driver-v07.mjs";
+import { EFFICIENCY_RECOVERY_PROFILE, STATEMENT_SEMANTICS_PROFILE, REVIEW_COVERAGE_PROFILE, QUALIFICATION_CHOICES_PROFILE, sameMaterialPolicyTransition } from "./research-same-material-driver-v07.mjs";
 
 export { ROOT, HOME, TARGET, OWNER, writeNew, ensure, sha, assertNoSecrets, safeFailure };
 export const RUN_PROTOCOL="same-material-bound-execution-v1";
 const PREFIX="same-material-bound-",ENTRY="research-same-material-run-v07",json=async file=>JSON.parse(await readFile(file,"utf8"));
 const exact=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export function runnerArguments(args){
- const out={};for(const value of args){const m=/^--(inspect|prepare|run|resume|batch|input-registration|execute-authorized|configuration-corrected|evaluation-policy)(?:=(.+))?$/.exec(value);ensure(m&&!Object.hasOwn(out,m[1]),"SAME_MATERIAL_ARGUMENT_INVALID");out[m[1]]=m[2]??true;}
+ const out={};for(const value of args){const m=/^--(inspect|prepare|run|resume|batch|input-registration|execute-authorized|configuration-corrected|evaluation-policy|execution-profile)(?:=(.+))?$/.exec(value);ensure(m&&!Object.hasOwn(out,m[1]),"SAME_MATERIAL_ARGUMENT_INVALID");out[m[1]]=m[2]??true;}
  const modes=["inspect","prepare","run","resume"].filter(mode=>out[mode]===true);ensure(modes.length===1,"SAME_MATERIAL_ONE_MODE_REQUIRED");const mode=modes[0];
  ensure(typeof out.batch==="string"&&/^same-material-bound-[\w-]+$/.test(out.batch),"SAME_MATERIAL_NEW_BATCH_REQUIRED");
  ensure(Boolean(out["execute-authorized"])===["run","resume"].includes(mode),"SAME_MATERIAL_EXPLICIT_EXECUTION_AUTHORIZATION_REQUIRED");
  ensure(!out["execute-authorized"]||out["execute-authorized"]===true,"SAME_MATERIAL_AUTHORIZATION_FLAG_INVALID");
  ensure(mode==="prepare"?typeof out["input-registration"]==="string":mode==="inspect"?out["input-registration"]===undefined||typeof out["input-registration"]==="string":out["input-registration"]===undefined,"SAME_MATERIAL_REGISTRATION_MODE_INVALID");
  ensure(out["configuration-corrected"]===undefined||mode==="resume"&&out["configuration-corrected"]===true,"SAME_MATERIAL_CONFIGURATION_CORRECTION_MODE_INVALID");
- ensure(out["evaluation-policy"]===undefined||mode==="prepare"&&[EFFICIENCY_RECOVERY_PROFILE,STATEMENT_SEMANTICS_PROFILE,REVIEW_COVERAGE_PROFILE].includes(out["evaluation-policy"]),"SAME_MATERIAL_POLICY_PREPARE_ONLY");
- return {mode,batch:out.batch,registration:out["input-registration"],configurationCorrected:out["configuration-corrected"]===true,...(out["evaluation-policy"]?{evaluationPolicy:out["evaluation-policy"]}:{})};
+ ensure(out["evaluation-policy"]===undefined||mode==="prepare"&&[EFFICIENCY_RECOVERY_PROFILE,STATEMENT_SEMANTICS_PROFILE,REVIEW_COVERAGE_PROFILE,QUALIFICATION_CHOICES_PROFILE].includes(out["evaluation-policy"]),"SAME_MATERIAL_POLICY_PREPARE_ONLY");
+ ensure(out["execution-profile"]===undefined||mode==="prepare"&&out["execution-profile"]===ACCEPTANCE_EXECUTION_PROFILE,"SAME_MATERIAL_EXECUTION_PROFILE_PREPARE_ONLY");
+ return {mode,batch:out.batch,registration:out["input-registration"],configurationCorrected:out["configuration-corrected"]===true,...(out["evaluation-policy"]?{evaluationPolicy:out["evaluation-policy"]}:{}),...(out["execution-profile"]?{executionProfile:out["execution-profile"]}:{})};
+}
+/** The prepared profile binds model selection and timing; history keeps its
+ * original default when the marker is absent. Ambient overrides are not used. */
+export function sameMaterialExecutionProfile(manifest){
+ const resolved=acceptanceExecutionProfile(manifest.executionProfile);
+ ensure(exact(manifest.target,resolved.target)&&(manifest.executionProfile===undefined?!Object.hasOwn(manifest,"transactionTiming"):manifest.transactionTiming===resolved.transactionTiming),"SAME_MATERIAL_EXECUTION_PROFILE_MISMATCH");
+ return resolved;
 }
 export async function readRegistration(relative){
  ensure(typeof relative==="string"&&relative.endsWith(".json")&&!path.isAbsolute(relative)&&!relative.split(/[\\/]/).some(p=>p===".."||/^\.env/i.test(p)),"SAME_MATERIAL_REGISTRATION_PATH_INVALID");
@@ -43,7 +51,8 @@ export async function scriptClosure(entries=[`${ENTRY}.mjs`,`${ENTRY}.worker.tes
  }
  return Object.fromEntries(Object.entries(files).sort(([a],[b])=>a.localeCompare(b)));
 }
-export async function prepareSameMaterial({batch,registration,evaluationPolicy}){
+export async function prepareSameMaterial({batch,registration,evaluationPolicy,executionProfile}){
+ const {target,transactionTiming}=acceptanceExecutionProfile(executionProfile);
  const inspected=await inspectSameMaterialInput(registration);ensure(Object.hasOwn(FIXTURES,inspected.identity.caseId)&&inspected.identity.owner===OWNER,"SAME_MATERIAL_CASE_OWNER_INVALID");
  const evaluationPolicyTransition=sameMaterialPolicyTransition(inspected,evaluationPolicy);
  const folder=await safeFolder(batch);ensure(batch.startsWith(PREFIX),"SAME_MATERIAL_NEW_BATCH_REQUIRED");await mkdir(folder);
@@ -56,7 +65,7 @@ export async function prepareSameMaterial({batch,registration,evaluationPolicy})
  await writeNew(path.join(folder,"input.json"),inspected);await writeNew(path.join(folder,"registration.json"),registration);
  await writeNew(path.join(folder,"public-evidence-manifest.json"),inspected.publicEvidenceManifest);
  ensure(sourceSha256===await treeDigest(ROOT)&&sourceSha256===await treeDigest(snapshot)&&exact(deps,await dependencies())&&exact(harness,await scriptClosure()),"SAME_MATERIAL_RUNTIME_CHANGED_DURING_FREEZE");
- const manifest={protocol:RUN_PROTOCOL,batch,caseId:inspected.identity.caseId,identity:inspected.identity,target:TARGET,acceptanceLane:SAME_MATERIAL_LANE,preparedAt:new Date().toISOString(),sourceSha256,dependencies:deps,harness,snapshotFiles,...(evaluationPolicyTransition?{evaluationPolicyTransition}:{}),migrationsSha256:await treeDigest(snapshot,"prisma/migrations"),registrationSha256:await fileHash(path.join(folder,"registration.json")),inputFileSha256:await fileHash(path.join(folder,"input.json")),inputSha256:inspected.inputSha256,publicEvidenceManifestSha256:inspected.publicEvidenceManifestSha256,publicManifestFileSha256:await fileHash(path.join(folder,"public-evidence-manifest.json")),
+ const manifest={protocol:RUN_PROTOCOL,batch,caseId:inspected.identity.caseId,identity:inspected.identity,target,...(executionProfile?{executionProfile,transactionTiming}:{}),acceptanceLane:SAME_MATERIAL_LANE,preparedAt:new Date().toISOString(),sourceSha256,dependencies:deps,harness,snapshotFiles,...(evaluationPolicyTransition?{evaluationPolicyTransition}:{}),migrationsSha256:await treeDigest(snapshot,"prisma/migrations"),registrationSha256:await fileHash(path.join(folder,"registration.json")),inputFileSha256:await fileHash(path.join(folder,"input.json")),inputSha256:inspected.inputSha256,publicEvidenceManifestSha256:inspected.publicEvidenceManifestSha256,publicManifestFileSha256:await fileHash(path.join(folder,"public-evidence-manifest.json")),
   scope:"Read-only same sealed public materials, original owner/run/revision review identity, new frozen formal prepare/next/render. Independent usage-only SQLite does not migrate run authority or cached reviews. No discovery, source calls, source credentials, browser sessions, private imports, or old output substitution.",retryPolicy:"Unmodified model per-call transport retries (at most two); format handling remains production behavior. No hidden execution retries. Explicit resume requires closed attempt and no unknown request/task in flight. Content-blocked work requires a new explicit reviewed batch, not resume.",nativeFreshRun:false,fairThreeEngineComparison:false,qualityAcceptance:false,humanReview:"not_performed",credentialReadAtPrepare:false};
  await mkdir(path.join(folder,"executions"));await writeNew(path.join(folder,"manifest.json"),manifest);await verifySameMaterial(manifest);return manifest;
 }
@@ -71,7 +80,8 @@ export async function verifySameMaterialHarness(manifest,folder,{requireCurrentH
  }
 }
 export async function verifySameMaterial(manifest,{requireCurrentHarness=true}={}){
- ensure(manifest.protocol===RUN_PROTOCOL&&manifest.batch.startsWith(PREFIX)&&exact(manifest.target,TARGET)&&manifest.identity.owner===OWNER&&Object.hasOwn(FIXTURES,manifest.caseId)&&manifest.identity.caseId===manifest.caseId,"SAME_MATERIAL_MANIFEST_INVALID");
+ sameMaterialExecutionProfile(manifest);
+ ensure(manifest.protocol===RUN_PROTOCOL&&manifest.batch.startsWith(PREFIX)&&manifest.identity.owner===OWNER&&Object.hasOwn(FIXTURES,manifest.caseId)&&manifest.identity.caseId===manifest.caseId,"SAME_MATERIAL_MANIFEST_INVALID");
  const folder=await safeFolder(manifest.batch),snapshot=path.join(folder,"current-source");
  ensure(await treeDigest(snapshot)===manifest.sourceSha256&&await treeDigest(snapshot,"prisma/migrations")===manifest.migrationsSha256,"SAME_MATERIAL_FROZEN_SOURCE_CHANGED");
  for(const [file,hash] of Object.entries(manifest.snapshotFiles))ensure(await fileHash(path.join(snapshot,file))===hash,"SAME_MATERIAL_FROZEN_CONFIG_CHANGED");
@@ -83,8 +93,8 @@ export async function verifySameMaterial(manifest,{requireCurrentHarness=true}={
  ensure(exact(manifest.evaluationPolicyTransition,sameMaterialPolicyTransition(input,manifest.evaluationPolicyTransition?.profile)),"SAME_MATERIAL_POLICY_MANIFEST_CHANGED");
  return {folder,snapshot,input};
 }
-export function sameMaterialEnvironment(inherited,credentials){
- const env=executionEnvironment(inherited,{},credentials);delete env.NEED2CODE_CURRENT_ACCEPTANCE;
+export function sameMaterialEnvironment(inherited,credentials,executionProfile){
+ const env=executionEnvironment(inherited,{},credentials,undefined,executionProfile);delete env.NEED2CODE_CURRENT_ACCEPTANCE;
  return {...env,NODE_OPTIONS:`--require=${JSON.stringify(path.join(ROOT,"scripts",`${ENTRY}.preload.cjs`))}`,NODE_ENV:"test",CI:"1",NEED2CODE_SAME_MATERIAL:"1",NEXT_TELEMETRY_DISABLED:"1",CHECKPOINT_DISABLE:"1",PRISMA_HIDE_UPDATE_MESSAGE:"1"};
 }
 export function resumeFailureKind(error){
@@ -183,7 +193,7 @@ export async function dispatchSameMaterialAttempt({dir,execution,options,manifes
  await writeNew(path.join(dir,"execution.json"),{execution,mode:options.mode,startedAt:new Date().toISOString(),pid:process.pid,previousExecution:previous?.execution||null,checkpointExecution:checkpoint?.execution||null,previousResultSha256:previous?await fileHash(path.join(previous.dir,"process-result.json")):null,sourceSha256:manifest.sourceSha256,inputSha256:manifest.inputSha256,configurationCorrected:options.configurationCorrected===true,executeAuthorized:true,authorization:"Explicit --execute-authorized; four fixed public cases only, no source sessions or credentials in context",nativeFreshRun:false});
  let childStarted=false,dispatchAttempted=false,provedNotStarted=true,result;
  try{
-  const env=sameMaterialEnvironment(inherited,await readCredentials());await checkIntegrity();
+  const env=sameMaterialEnvironment(inherited,await readCredentials(),manifest.executionProfile);await checkIntegrity();
   result=await new Promise((resolve,reject)=>{
    dispatchAttempted=true;provedNotStarted=false;let child;
    try{child=spawnImpl(process.execPath,[path.join(ROOT,"node_modules/vitest/vitest.mjs"),"run","--config",path.join(ROOT,"scripts",`${ENTRY}.config.ts`)],{cwd:dir,env:{...env,N2C_SAME_BATCH:options.batch,N2C_SAME_SNAPSHOT:verified.snapshot,N2C_SAME_EXECUTION:execution,N2C_SAME_PREVIOUS:checkpoint?.execution||""},stdio:"inherit",windowsHide:true});}

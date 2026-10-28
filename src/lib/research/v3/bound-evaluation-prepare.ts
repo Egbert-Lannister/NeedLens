@@ -4,7 +4,7 @@ import { currentQuoteFidelityFailure } from "./quote-fidelity-failure";
 import { currentSemanticReviewFailure } from "./semantic-review-failure";
 import { isExcluded } from "./types";
 import { boundHash, boundInputFingerprint, boundMarketKey, boundTextHash, sealBoundWork } from "./bound-evaluation-identity";
-import { BOUND_EVALUATION_PROTOCOL, BOUND_COUNTEREVIDENCE_POLICY, BOUND_REPORT_PRESENTATION_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, type BoundEvaluationInput, type BoundEvaluationWork, type BoundScope, type BoundSelection, type BoundTask } from "./bound-evaluation-types";
+import { BOUND_EVALUATION_PROTOCOL, BOUND_COUNTEREVIDENCE_POLICY, BOUND_REPORT_PRESENTATION_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, BOUND_QUALIFICATION_DRAFT_POLICY, type BoundEvaluationInput, type BoundEvaluationWork, type BoundScope, type BoundSelection, type BoundTask } from "./bound-evaluation-types";
 import { PROPOSITION_AUDIENCE_ROLE_POLICY } from "./audience-policy";
 import { applyConfirmedScopeReuse } from "./bound-evaluation-reuse";
 
@@ -35,6 +35,7 @@ export function prepareBoundEvaluation(input: BoundEvaluationInput): BoundEvalua
   if(input.reportPresentationPolicy!==undefined&&input.reportPresentationPolicy!==BOUND_REPORT_PRESENTATION_POLICY)throw Error("BOUND_EVALUATION_REPORT_POLICY");
   if(input.statementSemanticPolicy!==undefined&&(input.statementSemanticPolicy!==BOUND_STATEMENT_SEMANTIC_POLICY||reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_STATEMENT_SEMANTIC_POLICY");
   if(input.reviewContractPolicy!==undefined&&(input.reviewContractPolicy!=="registered-review-coverage-v1"||reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_REVIEW_CONTRACT_POLICY");
+  if(input.qualificationDraftPolicy!==undefined&&(input.qualificationDraftPolicy!==BOUND_QUALIFICATION_DRAFT_POLICY||input.statementSemanticPolicy!==BOUND_STATEMENT_SEMANTIC_POLICY||reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_QUALIFICATION_DRAFT_POLICY");
   if (input.audiencePolicy !== undefined && input.audiencePolicy !== PROPOSITION_AUDIENCE_ROLE_POLICY) throw Error("BOUND_EVALUATION_AUDIENCE_POLICY");
   const reviewInput = { plan, evidence, claims: input.claims, corrections: input.corrections, reviewScope, textPolicy:input.textPolicy,reviewFailurePolicy:input.reviewFailurePolicy,
     ...(input.audiencePolicy === PROPOSITION_AUDIENCE_ROLE_POLICY ? { audiencePolicy: input.audiencePolicy } : {}) };
@@ -94,5 +95,6 @@ export function prepareBoundEvaluation(input: BoundEvaluationInput): BoundEvalua
     ...(reviewProtocol === "locator-v2" ? { reviewProtocol } : {}), ...(input.audiencePolicy ? { audiencePolicy: input.audiencePolicy } : {}),
     ...(input.scopeReusePolicy?{scopeReusePolicy:input.scopeReusePolicy}:{}),...(input.sufficiencyPolicy?{sufficiencyPolicy:input.sufficiencyPolicy}:{}),...(input.textPolicy?{textPolicy:input.textPolicy}:{}),...(input.reviewFailurePolicy?{reviewFailurePolicy:input.reviewFailurePolicy}:{}),...(input.citationRolePolicy?{citationRolePolicy:input.citationRolePolicy}:{}),
     ...(input.counterevidencePolicy?{counterevidencePolicy:input.counterevidencePolicy}:{}),...(input.reportPresentationPolicy?{reportPresentationPolicy:input.reportPresentationPolicy}:{}),...(input.statementSemanticPolicy?{statementSemanticPolicy:input.statementSemanticPolicy}:{}),...(input.reviewContractPolicy?{reviewContractPolicy:input.reviewContractPolicy}:{}),
+    ...(input.qualificationDraftPolicy?{qualificationDraftPolicy:input.qualificationDraftPolicy}:{}),
     status: "working", stage: tasks[0].kind, sequence: 0, scopes, selections, tasks, statements: [], reviews: [], draftAudits: [], reviewAudits: [], scopeAssessments: [], gapReviews: [], scopeAudits: [], semanticReviewSummary: summary }));
 }

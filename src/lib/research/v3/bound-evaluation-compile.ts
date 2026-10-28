@@ -8,7 +8,7 @@ import { PROPOSITION_AUDIENCE_ROLE_POLICY } from "./audience-policy";
 import { ISOLATED_REVIEW_FAILURE_POLICY } from "./semantic-review-failure";
 import { BOUND_CITATION_ROLE_POLICY } from "./bound-citations";
 import { boundScopeCoverage, RESOLVED_ORIGINAL_COVERAGE_POLICY } from "./bound-sufficiency-policy";
-import { BOUND_EVALUATION_PROTOCOL, type BoundEvaluationInput, type BoundEvaluationSeal, type BoundEvaluationWork, type BoundResearchEvaluation, type BoundScope, type BoundStatement, type BoundUnknownReason } from "./bound-evaluation-types";
+import { BOUND_EVALUATION_PROTOCOL, BOUND_QUALIFICATION_DRAFT_POLICY, BOUND_STATEMENT_SEMANTIC_POLICY, type BoundEvaluationInput, type BoundEvaluationSeal, type BoundEvaluationWork, type BoundResearchEvaluation, type BoundScope, type BoundStatement, type BoundUnknownReason } from "./bound-evaluation-types";
 
 const unique = <T>(values: T[]) => [...new Set(values)];
 const originals = (statements: BoundStatement[]) => [...new Map(statements.flatMap(s => s.bindings).map(b => [boundHash([b.evidenceId, b.quote]), { evidenceId: b.evidenceId, quote: b.quote }])).values()];
@@ -151,6 +151,7 @@ export function compileBoundEvaluation(input: BoundEvaluationInput, work: BoundE
     ...(work.reviewFailurePolicy ? { reviewFailurePolicy: work.reviewFailurePolicy } : {}), ...(work.citationRolePolicy ? { citationRolePolicy: work.citationRolePolicy } : {}),
     ...(work.counterevidencePolicy ? { counterevidencePolicy: work.counterevidencePolicy } : {}), ...(work.reportPresentationPolicy ? { reportPresentationPolicy: work.reportPresentationPolicy } : {}),
     ...(work.statementSemanticPolicy?{statementSemanticPolicy:work.statementSemanticPolicy}:{}),...(work.reviewContractPolicy?{reviewContractPolicy:work.reviewContractPolicy}:{}),
+    ...(work.qualificationDraftPolicy?{qualificationDraftPolicy:work.qualificationDraftPolicy}:{}),
     scopes: work.scopes, selections: work.selections, statements: work.statements, reviews: work.reviews, scopeAssessments: work.scopeAssessments, gapReviews: work.gapReviews, selectedStatementIds: selectedSummary.map(s => s.id) };
   const proposed: ResearchEvaluation = { hypotheses,
     sufficiency: !factual.length ? "insufficient" : pending && work.aggregate.sufficiency === "sufficient" ? "partial" : work.aggregate.sufficiency,
@@ -188,6 +189,7 @@ export function assertBoundEvaluation(value: ResearchEvaluation, plan: ResearchP
   if(seal.counterevidencePolicy!==undefined&&(seal.counterevidencePolicy!=="visible-omission-witness-v1"||seal.reviewProtocol!=="locator-v2")||seal.reportPresentationPolicy!==undefined&&seal.reportPresentationPolicy!=="separate-audit-v1")throw Error("BOUND_EVALUATION_SEAL_POLICY");
   if(seal.statementSemanticPolicy!==undefined&&(seal.statementSemanticPolicy!=="evidence-use-qualifications-v1"||seal.reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_SEAL_POLICY");
   if(seal.reviewContractPolicy!==undefined&&(seal.reviewContractPolicy!=="registered-review-coverage-v1"||seal.reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_SEAL_POLICY");
+  if(seal.qualificationDraftPolicy!==undefined&&(seal.qualificationDraftPolicy!==BOUND_QUALIFICATION_DRAFT_POLICY||seal.statementSemanticPolicy!==BOUND_STATEMENT_SEMANTIC_POLICY||seal.reviewProtocol!=="locator-v2"))throw Error("BOUND_EVALUATION_SEAL_POLICY");
   const { compileHash: expected, ...proof } = seal;
   if (compileSeal(value, proof) !== expected) throw Error("BOUND_EVALUATION_COMPILE_CHANGED");
   assertScopeReceipts(seal, plan);

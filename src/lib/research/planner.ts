@@ -3,6 +3,7 @@ import { researchJson } from "./model";
 import { researchNarrativeText, type ResearchTextPolicy } from "./text-contract";
 import { sourceAcceptsUrl, sourceCatalog } from "./connectors/catalog";
 import { assertSafePublicHttpUrl } from "@/lib/discovery/url-safety";
+import { decisionFrameSchema } from "./decision-contract";
 import type { ClarificationQuestion, MarketScope, ResearchPlan, ResearchTaskSpec, SourceStatus, UsageRecord } from "./types";
 
 const nonempty = z.string().trim().min(1);
@@ -38,6 +39,7 @@ export const taskSchemaFor = (textPolicy?:ResearchTextPolicy) => z.object({
 export const taskSchema = taskSchemaFor();
 export const planSchemaFor = (textPolicy?:ResearchTextPolicy) => z.object({
   objective: planText(textPolicy), targetUsers: planText(textPolicy), markets: z.array(marketSchema).min(1).max(8),
+  decisionFrame: decisionFrameSchema.optional(),
   hypotheses: z.array(z.object({ id: nonempty, question: planText(textPolicy), importance: z.enum(["core", "supporting"]), requiresDirectFeedback: z.boolean() }).strict()).min(1).max(12),
   sourceIds: z.array(nonempty).min(1), tasks: z.array(taskSchemaFor(textPolicy)).max(INITIAL_PLAN_TASK_LIMIT), assumptions: z.array(planText(textPolicy)).max(20),
 }).strict().superRefine((plan, ctx) => {
@@ -158,6 +160,8 @@ Do not assert demand, payment intent or feasibility before evidence exists. Capt
 
 export type PlanResearchInput = {
   textPolicy?:ResearchTextPolicy;
+  /** Opt-in for newly created v3 runs, not inferred while resuming old work. */
+  decisionBriefEnabled?: boolean;
   userId: string;
   project: { title: string; ideaDescription: string; targetUsers?: string | null; problemStatement?: string | null; keyQuestions?: string | string[] | null };
   objective: string; answers: Record<string, string>; markets: MarketScope[]; sourceIds: string[];
@@ -176,7 +180,8 @@ export async function planResearch(input: PlanResearchInput): Promise<{ question
   const allowedTaskMarkets = markets.map(({ language, region }) => ({ language, ...(region ? { region } : {}) }));
   const marketContract = `\nCURRENT REQUEST'S EXACT ALLOWED TASK MARKETS: ${JSON.stringify(allowedTaskMarkets)}. Every task must copy one of these exact language/region pairs. No other language or region is allowed, even for an English-language website. Website language does not override the user's research scope. ${markets.every((market) => market.language === "zh") ? 'This request is Chinese-language research ONLY: never emit language:"en" tasks. Choose Chinese discussions/queries in the approved sources, or clarify unavailable coverage. Do not relabel an English-market query as Chinese to pass validation.' : ''}`;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await researchJson(input.userId, "research_planning", PLANNER_SYSTEM + marketContract, { ...input, userId: undefined, objective: input.objective.trim(), markets, allowedTaskMarkets, planningLimits: PLANNING_LIMITS, sourceDefinitions: (input.sourceDefinitions||sourceCatalog()).filter((source) => input.sourceIds.includes(source.id)), repair, previousInvalidOutput }, planningSchema);
+    const decisionContract = input.decisionBriefEnabled ? `\nDECISION FRAME: Include plan.decisionFrame={protocol:"decision-frame-v1",question,stage:"explore"|"validate"|"prototype"|"build",scope,investmentLimit,options:[{id,label,action:"public_research"|"user_validation"|"prototype"|"build"|"hold"}]}. This is a proposed decision frame for the user's plan approval, never a research conclusion. State the next investment being decided, realistic alternative actions and the user's known scope/constraints. Use 2-5 uniquely identified options; include a hold/defer alternative. Distinguish deciding to inspect real user projects from deciding to develop a product. Do not invent agreed money, time, sample sizes or validated thresholds; if no investment limit was given, state it remains to be agreed. Use the objective language. All options are future proposals, not authorization to contact people, spend money or build. Missing facts belong in assumptions, not invented commitments.` : "";
+    const response = await researchJson(input.userId, "research_planning", PLANNER_SYSTEM + marketContract + decisionContract, { ...input, userId: undefined, objective: input.objective.trim(), markets, allowedTaskMarkets, planningLimits: PLANNING_LIMITS, sourceDefinitions: (input.sourceDefinitions||sourceCatalog()).filter((source) => input.sourceIds.includes(source.id)), repair, previousInvalidOutput }, planningSchema);
     usage.push(response.usage);
     try {
       const result = planningSchema.parse(response.data);
@@ -188,6 +193,7 @@ export async function planResearch(input: PlanResearchInput): Promise<{ question
         return { ...result, usage };
       }
       const plan = result.plan;
+      if (input.decisionBriefEnabled && !plan.decisionFrame) throw new Error("Include the proposed decisionFrame for plan approval; never substitute a generic product opportunity score.");
       if (plan.objective !== input.objective.trim()) throw new Error("Do not change the requested objective");
       if (plan.sourceIds.some((id) => !input.sourceIds.includes(id))) throw new Error("Plan introduced an unavailable source");
       if (plan.markets.length !== markets.length || new Set(plan.markets.map(marketKey)).size !== markets.length || plan.markets.some((market) => !markets.some((allowed) => marketKey(allowed) === marketKey(market) && market.priority === allowed.priority))) throw new Error("Do not change approved markets or priorities");

@@ -1,5 +1,5 @@
 /** Explicit, append-only independent review of allowlisted completed production runs. No report writeback. */
-import { mkdir, readFile, readdir, realpath, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, realpath, rename, stat, lstat, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,7 +68,21 @@ function publicMetadata(value,depth=0){
 async function exactPath(file){ensure(lower(await realpath(file))===lower(file),"PATH_ALIAS_FORBIDDEN");return file;}
 async function homeFor(root){return exactPath(path.join(root,HOME));}
 const sourceBatchAllowed=value=>typeof value==="string"&&/^current-production-[0-9]{8}-r[1-9][0-9]*$/.test(value);
-async function sourceData({workspaceRoot=ROOT,source,allowedSourceBatch=SOURCE_BATCH}){
+/** Explicit read-only evidence of old helper bytes; never an execution override.
+ * The original producer's hash remains authoritative for every helper. */
+async function historicalHarnessFor(workspaceRoot,registration){
+  if(registration===undefined)return undefined;
+  ensure(registration&&Object.keys(registration).sort().join(",")==="directory,manifestSha256"&&typeof registration.directory==="string"&&/^prisma\/backups\/verification\/bench-v07\/same-material-bound-[\w-]+\/harness$/.test(registration.directory)&&/^[a-f0-9]{64}$/.test(registration.manifestSha256),"SOURCE_HISTORICAL_HARNESS_REGISTRATION_INVALID");
+  const directory=path.resolve(workspaceRoot,registration.directory),folder=path.dirname(directory),manifestFile=path.join(folder,"manifest.json");
+  await exactPath(folder);await exactPath(directory);
+  ensure((await lstat(directory)).isDirectory()&&!await exists(path.join(folder,".active-execution")),"SOURCE_HISTORICAL_HARNESS_NOT_SEALED");
+  const read=async file=>{await exactPath(file);const s=await lstat(file);ensure(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1,"SOURCE_HISTORICAL_HARNESS_FILE_INVALID");const data=await readFile(file);return {data,pin:{path:path.relative(workspaceRoot,file).replaceAll("\\","/"),sha256:sha256(data),bytes:data.length}};};
+  const loaded=await read(manifestFile);ensure(loaded.pin.sha256===registration.manifestSha256,"SOURCE_HISTORICAL_HARNESS_MANIFEST_CHANGED");
+  const manifest=JSON.parse(loaded.data);
+  ensure(manifest.protocol==="same-material-bound-execution-v1"&&manifest.batch===path.basename(folder)&&manifest.harness&&typeof manifest.harness==="object"&&!Array.isArray(manifest.harness),"SOURCE_HISTORICAL_HARNESS_MANIFEST_INVALID");
+  return {directory,manifest,read,proof:{directory:registration.directory,manifest:loaded.pin,files:[]}};
+}
+async function sourceData({workspaceRoot=ROOT,source,allowedSourceBatch=SOURCE_BATCH,historicalHarness}){
   ensure(sourceBatchAllowed(allowedSourceBatch),"INVALID_EXPLICIT_SOURCE_BATCH");
   const home=await homeFor(workspaceRoot),file=path.resolve(workspaceRoot,source);
   ensure(inside(path.join(home,allowedSourceBatch),file),"SOURCE_BATCH_NOT_EXPLICITLY_ALLOWED");
@@ -100,11 +114,19 @@ async function sourceData({workspaceRoot=ROOT,source,allowedSourceBatch=SOURCE_B
   for(const [name,hash] of Object.entries(manifest.snapshotFiles||{})){
     ensure(["package.json","package-lock.json","tsconfig.json","prisma/schema.prisma"].includes(name),"SOURCE_CONFIG_PATH_INVALID");const target=path.join(snapshot,name);await exactPath(target);ensure(sha256(await readFile(target))===hash,"SOURCE_CONFIG_CHANGED");
   }
+  const historical=await historicalHarnessFor(workspaceRoot,historicalHarness);
   for(const [name,hash] of Object.entries(manifest.harness||{})){
-    ensure(safeName(name),"SOURCE_HARNESS_PATH_INVALID");const target=path.join(workspaceRoot,"scripts",name);await exactPath(target);ensure(sha256(await readFile(target))===hash,"SOURCE_HARNESS_CHANGED");
+    ensure(safeName(name),"SOURCE_HARNESS_PATH_INVALID");const target=path.join(workspaceRoot,"scripts",name);
+    let current;try{await exactPath(target);current=sha256(await readFile(target));}catch(error){if(!historical||error.code!=="ENOENT")throw error;}
+    if(current===hash)continue;
+    ensure(historical,"SOURCE_HARNESS_CHANGED");
+    ensure(historical.manifest.harness[name]===hash,"SOURCE_HISTORICAL_HARNESS_PIN_MISMATCH");
+    const archived=await historical.read(path.join(historical.directory,name));
+    ensure(archived.pin.sha256===hash,"SOURCE_HISTORICAL_HARNESS_CHANGED");
+    historical.proof.files.push(archived.pin);
   }
   const built=buildIndependentReviewUnits(packet);
-  return {...built,packet,sourceFiles,caseId,sourceBatch:allowedSourceBatch,sourceManifestSha256:sourceFiles[path.relative(workspaceRoot,artifacts.manifest).replaceAll("\\","/")],sourceRelativePath:path.relative(workspaceRoot,file).replaceAll("\\","/"),sourceSha256:manifest.sourceSha256};
+  return {...built,packet,sourceFiles,caseId,sourceBatch:allowedSourceBatch,sourceManifestSha256:sourceFiles[path.relative(workspaceRoot,artifacts.manifest).replaceAll("\\","/")],sourceRelativePath:path.relative(workspaceRoot,file).replaceAll("\\","/"),sourceSha256:manifest.sourceSha256,...(historical?{historicalHarnessProof:historical.proof}:{})};
 }
 
 async function dependencies(root){return Object.fromEntries(await Promise.all(DEPENDENCIES.map(async name=>[name,sha256(await readFile(path.join(root,"scripts",name)))])));}
@@ -118,9 +140,9 @@ function selectUnits(units,unitIds){
   const selected=unitIds?units.filter(unit=>unitIds.includes(unit.id)):units;
   return {units:selected,selection:{mode:unitIds?"explicit":"all",selectedUnitIds:selected.map(unit=>unit.id),omittedUnitIds:all.filter(id=>!selected.some(unit=>unit.id===id)),totalUnits:all.length}};
 }
-export async function inspectReview({workspaceRoot=ROOT,source,allowedSourceBatch=SOURCE_BATCH}){
-  const input=await sourceData({workspaceRoot,source,allowedSourceBatch});
-  return {status:"inspected_no_writes_or_network_calls",sourceBatch:input.sourceBatch,sourceManifestSha256:input.sourceManifestSha256,caseId:input.caseId,unitCount:input.units.length,requestBytes:input.units.reduce((n,unit)=>n+unit.bytes.length,0),knownPricing:null,qualityAcceptance:false,scope:"Unit index for targeted diagnostics. No semantic reviews have run; selecting units does not imply full coverage.",units:input.units.map(unit=>({id:unit.id,kind:unit.context.kind,bytes:unit.bytes.length,originalIds:[...new Set(unit.context.passages.filter(p=>p.kind==="original").map(p=>p.evidenceId))],reportRanges:unit.context.passages.filter(p=>p.kind==="report").map(p=>({start:p.start,end:p.end})),companionBatch:unit.context.reportCompanionBatch,companionBatches:unit.context.reportCompanionBatches}))};
+export async function inspectReview({workspaceRoot=ROOT,source,allowedSourceBatch=SOURCE_BATCH,historicalHarness}){
+  const input=await sourceData({workspaceRoot,source,allowedSourceBatch,historicalHarness});
+  return {status:"inspected_no_writes_or_network_calls",sourceBatch:input.sourceBatch,sourceManifestSha256:input.sourceManifestSha256,caseId:input.caseId,unitCount:input.units.length,requestBytes:input.units.reduce((n,unit)=>n+unit.bytes.length,0),knownPricing:null,qualityAcceptance:false,...(input.historicalHarnessProof?{historicalHarnessProof:input.historicalHarnessProof}:{}),scope:"Unit index for targeted diagnostics. No semantic reviews have run; selecting units does not imply full coverage.",units:input.units.map(unit=>({id:unit.id,kind:unit.context.kind,bytes:unit.bytes.length,originalIds:[...new Set(unit.context.passages.filter(p=>p.kind==="original").map(p=>p.evidenceId))],reportRanges:unit.context.passages.filter(p=>p.kind==="report").map(p=>({start:p.start,end:p.end})),companionBatch:unit.context.reportCompanionBatch,companionBatches:unit.context.reportCompanionBatches}))};
 }
 export async function prepareReview({workspaceRoot=ROOT,source,batch,allowedSourceBatch=SOURCE_BATCH,unitIds}){
   const input=await sourceData({workspaceRoot,source,allowedSourceBatch}),destination=await destinationFor(workspaceRoot,batch),selected=selectUnits(input.units,unitIds);

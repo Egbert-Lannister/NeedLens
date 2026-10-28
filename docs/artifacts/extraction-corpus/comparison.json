@@ -1,0 +1,286 @@
+{
+  "timingScope": "Single TS call versus Python cold process including startup; not a throughput comparison",
+  "report": [
+    {
+      "name": "python-html",
+      "url": "https://docs.python.org/3/library/html.parser.html",
+      "finalUrl": "https://docs.python.org/3/library/html.parser.html",
+      "sha256": "e0f58c539183552a765835e64e14a7d1ec08c25c5944bf67b5b23da0d93b66c9",
+      "bytes": 55260,
+      "capturedAt": "2026-10-28T07:28:47.703423+00:00",
+      "ts": {
+        "characters": 12014,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": true
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": true
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 11402,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": true
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": true
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 6.496399999999994,
+      "pythonProcessMs": 207.50480000000002
+    },
+    {
+      "name": "hn-discussion",
+      "url": "https://news.ycombinator.com/item?id=1",
+      "finalUrl": "https://news.ycombinator.com/item?id=1",
+      "sha256": "37ff16ce9a937032f3528b46c87c3ec6c46cb5fdce929fbb3e39d7ac4bdf7475",
+      "bytes": 6418,
+      "capturedAt": "2026-10-28T07:28:48.975826+00:00",
+      "ts": {
+        "characters": 1265,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Is there anywhere to eat on Sandhill Road?",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 1006,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Is there anywhere to eat on Sandhill Road?",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 1.249499999999955,
+      "pythonProcessMs": 180.7876
+    },
+    {
+      "name": "python-html-zh",
+      "url": "https://docs.python.org/zh-cn/3/library/html.parser.html",
+      "finalUrl": "https://docs.python.org/zh-cn/3/library/html.parser.html",
+      "sha256": "d96d74ba7871cc8184ac31994aa087af20c8b78e9d0a07e945a4af5202189d2a",
+      "bytes": 56742,
+      "capturedAt": "2026-10-28T07:35:40.283339+00:00",
+      "ts": {
+        "characters": 8377,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "HTML 解析器的示例程序",
+            "retained": true
+          },
+          {
+            "phrase": "解析无效的 HTML",
+            "retained": true
+          },
+          {
+            "phrase": "可以将不完整的块喂给",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 7773,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "HTML 解析器的示例程序",
+            "retained": true
+          },
+          {
+            "phrase": "解析无效的 HTML",
+            "retained": true
+          },
+          {
+            "phrase": "可以将不完整的块喂给",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 4.756399999999985,
+      "pythonProcessMs": 212.86939999999993
+    },
+    {
+      "name": "python-html-unquoted",
+      "url": "https://docs.python.org/3/library/html.parser.html",
+      "sha256": "4bbadb991b2337dcf76298560bad259c12f3971ad431ccbe43de7a585e735897",
+      "bytes": 55306,
+      "kind": "derived",
+      "parentSha256": "e0f58c539183552a765835e64e14a7d1ec08c25c5944bf67b5b23da0d93b66c9",
+      "transformation": "Replace first quoted main role with unquoted role and insert comment containing fake div tags; not a new capture",
+      "ts": {
+        "characters": 12018,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": true
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": true
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 11404,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Parsing invalid HTML",
+            "retained": true
+          },
+          {
+            "phrase": "Feeding incomplete chunks",
+            "retained": true
+          },
+          {
+            "phrase": "Example HTML Parser Application",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 6.113500000000045,
+      "pythonProcessMs": 195.58939999999996
+    },
+    {
+      "name": "rfc-json",
+      "url": "https://www.rfc-editor.org/rfc/rfc8259.html",
+      "finalUrl": "https://www.rfc-editor.org/rfc/rfc8259.html",
+      "sha256": "5302d6ccb6cf221817bdd1f8cd7221661d4519372e0ac0b4cf641e11e8037de7",
+      "bytes": 37946,
+      "capturedAt": "2026-10-28T07:42:02.959835+00:00",
+      "ts": {
+        "characters": 27367,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Contributors",
+            "retained": true
+          },
+          {
+            "phrase": "Tim Bray",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 26623,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Contributors",
+            "retained": true
+          },
+          {
+            "phrase": "Tim Bray",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 2.942800000000034,
+      "pythonProcessMs": 171.5547999999999
+    },
+    {
+      "name": "sqlite-transactions",
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "finalUrl": "https://www.sqlite.org/lang_transaction.html",
+      "sha256": "b65dc308fd9e0ce471844c97366a4f5ad3a1f42833a3b19486ad7d6555a8e24e",
+      "bytes": 27068,
+      "capturedAt": "2026-10-28T07:42:06.944349+00:00",
+      "ts": {
+        "characters": 9207,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Response To Errors Within A Transaction",
+            "retained": true
+          },
+          {
+            "phrase": "SQLITE_NOMEM",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "python": {
+        "characters": 9058,
+        "retainedPhrases": 2,
+        "expectedPhrases": 2,
+        "coverage": [
+          {
+            "phrase": "Response To Errors Within A Transaction",
+            "retained": true
+          },
+          {
+            "phrase": "SQLITE_NOMEM",
+            "retained": true
+          }
+        ],
+        "remainingNoise": [],
+        "retainedLink": true
+      },
+      "tsMs": 0.741800000000012,
+      "pythonProcessMs": 156.37729999999988
+    }
+  ]
+}

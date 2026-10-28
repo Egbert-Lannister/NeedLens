@@ -76,6 +76,43 @@ test("inspect produces a no-write unit index; default preparation still includes
   assert.equal(indexed.qualityAcceptance,false);assert.deepEqual(await readdir(path.join(f.workspaceRoot,HOME)),before);
   const prepared=await prepareReview(f);assert.equal(prepared.manifest.selection.mode,"all");assert.equal(prepared.manifest.units.length,indexed.unitCount);
 });
+async function historicalFixture(t){
+  const f=await fixture(t),name="current-agent-acceptance-v07.worker.test.ts",batch="same-material-bound-frozen-fixture",directory=`${HOME}/${batch}/harness`,absolute=path.join(f.workspaceRoot,directory);
+  await mkdir(absolute,{recursive:true});await copyFile(path.join(f.workspaceRoot,"scripts",name),path.join(absolute,name));
+  const manifestFile=path.join(path.dirname(absolute),"manifest.json"),manifest={protocol:"same-material-bound-execution-v1",batch,harness:{[name]:f.manifest.harness[name]}};
+  await writeJson(manifestFile,manifest);
+  const historicalHarness={directory,manifestSha256:sha(await readFile(manifestFile))};
+  await writeFile(path.join(f.workspaceRoot,"scripts",name),"current helper evolved");
+  return {...f,name,absolute,manifestFile,historicalManifest:manifest,historicalHarness};
+}
+test("explicit frozen helper bytes preserve original source hashes without changing the strict default",async t=>{
+  const f=await historicalFixture(t),before=await readFile(f.source);
+  await assert.rejects(inspectReview({...f,historicalHarness:undefined}),/SOURCE_HARNESS_CHANGED/);
+  const result=await inspectReview(f),proof=result.historicalHarnessProof;
+  assert.equal(result.unitCount,2);assert.equal(proof.manifest.sha256,f.historicalHarness.manifestSha256);
+  assert.deepEqual(proof.files,[{path:`${f.historicalHarness.directory}/${f.name}`,sha256:f.manifest.harness[f.name],bytes:(await readFile(path.join(f.absolute,f.name))).length}]);
+  assert.ok(before.equals(await readFile(f.source)));
+  // Semantic-review execution/preparation has no historical override.
+  await assert.rejects(prepareReview(f),/SOURCE_HARNESS_CHANGED/);
+  await writeFile(path.join(f.snapshot,"src/fixture.ts"),"changed source");
+  await assert.rejects(inspectReview(f),/SOURCE_SNAPSHOT_CHANGED/);
+});
+test("historical helper registration rejects missing bytes, changed bytes, manifest and original-pin mismatches",async t=>{
+  for(const kind of ["missing","tampered","manifest","parent-pin","bad-directory","absolute-directory","other-helper"]){
+    const f=await historicalFixture(t);
+    if(kind==="missing")await rm(path.join(f.absolute,f.name));
+    if(kind==="tampered")await writeFile(path.join(f.absolute,f.name),"tampered frozen bytes");
+    if(kind==="manifest")f.historicalHarness.manifestSha256="0".repeat(64);
+    if(kind==="parent-pin"){f.historicalManifest.harness[f.name]="0".repeat(64);await writeJson(f.manifestFile,f.historicalManifest);f.historicalHarness.manifestSha256=sha(await readFile(f.manifestFile));}
+    if(kind==="bad-directory")f.historicalHarness.directory+="/../harness";
+    if(kind==="absolute-directory")f.historicalHarness.directory=f.absolute;
+    if(kind==="other-helper"){
+      const other="current-agent-acceptance-v07.mjs",file=path.join(f.workspaceRoot,"scripts",other);
+      f.manifest.harness[other]=sha(await readFile(file));await writeJson(path.join(f.folder,"manifest.json"),f.manifest);await writeFile(file,"different current helper");
+    }
+    await assert.rejects(inspectReview(f),error=>/ENOENT|SOURCE_HISTORICAL_HARNESS_/.test(error.code||error.message),kind);
+  }
+});
 test("explicit unit targeting is frozen, executes only that unit and discloses omitted coverage",async t=>{
   const f=await fixture(t),prepared=await prepareReview({...f,unitIds:["review-0002"]});
   assert.equal(prepared.manifest.selection.mode,"explicit");assert.deepEqual(prepared.manifest.selection.omittedUnitIds,["review-0001"]);let calls=0;

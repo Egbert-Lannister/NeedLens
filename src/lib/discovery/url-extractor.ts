@@ -39,7 +39,7 @@ async function getOrCreateExtractedEvidenceSource(projectId: string) {
       type: EXTRACTED_SOURCE_TYPE,
       name: EXTRACTED_SOURCE_NAME,
       description:
-        "Page content extracted from discovered URLs (builtin / Crawl4AI / optional Firecrawl)",
+        "Page content extracted from discovered URLs (builtin / Python / Crawl4AI / optional Firecrawl)",
     },
   });
 }

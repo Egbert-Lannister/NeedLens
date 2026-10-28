@@ -1,5 +1,5 @@
 import { beforeAll, afterAll, beforeEach, describe, it, expect, vi } from "vitest";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 import { APIError } from "openai";
 import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -8,7 +8,7 @@ import { z } from "zod";
 const h=vi.hoisted(()=>({db:null as unknown as PrismaClient,calls:0,response:{choices:[{message:{content:'{"answer":"synthetic"}'},finish_reason:"stop"}],usage:{prompt_tokens:2,completion_tokens:3,total_tokens:5}} as unknown,error:undefined as unknown,guardCalls:0}));
 vi.mock("@/lib/db",()=>({get prisma(){return h.db;}}));
 vi.mock("@/lib/ai/provider",()=>({getAiClient:async()=>({client:{baseURL:"https://model.example.invalid/v1",chat:{completions:{create:async()=>{h.calls++;if(h.error)throw h.error;return h.response;}}}},model:"synthetic-model",label:"synthetic-model"})}));
-import { beginPersistentModelAttempt, finishPersistentModelAttempt, nextPersistentModelCall, withResearchModelRecovery, researchLogicalTaskKey, purgeResearchModelResponses, pendingUnknownModelAttemptIds, registerSourceTransitionUnknown, type SourceTransitionPredecessor, type ModelRecoveryContext } from "./model-recovery";
+import { beginPersistentModelAttempt, finishPersistentModelAttempt, nextPersistentModelCall, withResearchModelRecovery, researchLogicalTaskKey, purgeResearchModelResponses, pendingUnknownModelAttemptIds, registerSourceTransitionUnknown, timeResearchTransactionPhase, type SourceTransitionPredecessor, type ModelRecoveryContext } from "./model-recovery";
 import { researchJson, withResearchModelGuard, withResearchUsage, withResearchResponseAudit, type ResearchResponseAudit } from "./model";
 import {INFLIGHT_WORK_PROTOCOL} from "./v3/inflight-work";
 const dir=mkdtempSync(path.join(process.cwd(),"prisma/backups/verification/model-recovery-")),url=`file:${path.join(dir,"test.db").replaceAll("\\","/")}`;
@@ -23,6 +23,48 @@ async function takeover(context:ModelRecoveryContext){await h.db.validationRun.u
 async function rows(context:ModelRecoveryContext){return h.db.researchMemoryOperation.findMany({where:{userId:context.ownerId,scope:{startsWith:`research-model:v1:${context.runId}:`}},orderBy:{key:"asc"}});}
 async function runModel(context:ModelRecoveryContext,input:unknown={synthetic:true}){return withResearchModelRecovery(context,()=>withResearchUsage(context.runId,context.revision,()=>withResearchModelGuard(async()=>{h.guardCalls++;},()=>researchJson(context.ownerId,"test","Synthetic test only",input,z.object({answer:z.string()})))));}
 describe("persistent physical-call recovery (real isolated SQLite; stub model only)",()=>{
+  it("passes the same transaction through nested guards and both completion authorizations, including replay",async()=>{
+    const f=await fixture(),parents:Array<Prisma.TransactionClient|undefined>=[],children:Array<Prisma.TransactionClient|undefined>=[],usageSeen:number[]=[];
+    const invoke=(context:ModelRecoveryContext)=>withResearchModelRecovery(context,()=>withResearchModelGuard(async c=>{parents.push(c.tx);},()=>withResearchModelGuard(async c=>{
+      children.push(c.tx);
+      if(c.tx)usageSeen.push(await c.tx.researchUsage.count({where:{runId:f.run.id}}));
+    },()=>researchJson(context.ownerId,"test","Synthetic test only",{synthetic:true},z.object({answer:z.string()})))));
+    await invoke(f.context);
+    expect(parents).toEqual(children);
+    expect(parents.filter(Boolean)).toHaveLength(3); // reserve, first/final completion authorization
+    expect(usageSeen).toEqual([0,0,1]); // second completion guard reads its own uncommitted usage
+    expect(children.at(-1)).toBe(children.at(-2));
+    const next=await takeover(f.context);await invoke(next);
+    expect(usageSeen).toEqual([0,0,1,1,1]); // replay reserve + finish still authorize, never charge
+    expect(h.calls).toBe(1);expect(await h.db.researchUsage.count({where:{runId:f.run.id}})).toBe(1);
+  });
+  it("rolls back usage and response together when the final lease fence fails after both authorization passes",async()=>{
+    const f=await fixture(),ticket=await beginPersistentModelAttempt(await callIdentity(f.context),requestSha,target);
+    const clients:Prisma.TransactionClient[]=[];const usageSeen:number[]=[];
+    await expect(finishPersistentModelAttempt(ticket,{retryable:false,response:{content:"synthetic body",finishReason:"stop",usage:null}},usage,async tx=>{
+      clients.push(tx);usageSeen.push(await tx.researchUsage.count({where:{runId:f.run.id}}));
+      if(clients.length===2)await tx.validationRun.update({where:{id:f.run.id},data:{leaseUntil:new Date(0)}});
+    })).rejects.toMatchObject({code:"MODEL_RECOVERY_STALE_LEASE"});
+    expect(clients).toHaveLength(2);expect(clients[0]).toBe(clients[1]);expect(usageSeen).toEqual([0,1]);
+    expect(JSON.parse((await rows(f.context))[0].result)).toMatchObject({status:"started",physicalAttempt:1});
+    expect(await h.db.researchUsage.count({where:{runId:f.run.id}})).toBe(0);
+    expect((await h.db.validationRun.findUniqueOrThrow({where:{id:f.run.id}})).leaseUntil!.getTime()).toBeGreaterThan(Date.now());
+  });
+  it("emits opt-in value-free stage timings without changing failures or logging bodies",async()=>{
+    const log=vi.spyOn(console,"info").mockImplementation(()=>undefined),secret=Error("synthetic-secret-and-source-body");
+    try{
+      vi.stubEnv("RESEARCH_TRANSACTION_TIMING","");
+      await expect(timeResearchTransactionPhase("model.finish.read",()=>{throw secret;})).rejects.toBe(secret);expect(log).not.toHaveBeenCalled();
+      vi.stubEnv("RESEARCH_TRANSACTION_TIMING","1");
+      await expect(timeResearchTransactionPhase("model.finish.read",()=>{throw secret;})).rejects.toBe(secret);
+      const receipt=JSON.parse(log.mock.calls[0][0]);
+      expect(Object.keys(receipt).sort()).toEqual(["durationMs","outcome","phase","protocol"]);
+      expect(receipt).toMatchObject({protocol:"research-transaction-timing-v1",phase:"model.finish.read",outcome:"error"});
+      expect(receipt.durationMs).toBeGreaterThanOrEqual(0);expect(JSON.stringify(log.mock.calls)).not.toContain(secret.message);
+      log.mockImplementation(()=>{throw Error("synthetic logging failure");});
+      await expect(timeResearchTransactionPhase("model.finish.save",()=>42)).resolves.toBe(42);
+    }finally{log.mockRestore();vi.unstubAllEnvs();}
+  });
   it("server retry embargo survives lease takeover and a backwards clock without consuming slots",async()=>{const f=await fixture(),call=await callIdentity(f.context),ticket=await beginPersistentModelAttempt(call,requestSha,target),now=Date.now(),deadline=now+60000;await finishPersistentModelAttempt(ticket,{retryable:true,httpStatus:429,retryNotBefore:new Date(deadline).toISOString()},usage);const next=await takeover(f.context);vi.useFakeTimers({toFake:["Date"]});try{vi.setSystemTime(now-10000);await expect(beginPersistentModelAttempt(await callIdentity(next),requestSha,target)).rejects.toMatchObject({code:"MODEL_RECOVERY_RETRY_NOT_BEFORE"});vi.setSystemTime(deadline-1);await expect(beginPersistentModelAttempt(await callIdentity(next),requestSha,target)).rejects.toMatchObject({code:"MODEL_RECOVERY_RETRY_NOT_BEFORE"});expect(await rows(next)).toHaveLength(1);vi.setSystemTime(deadline);const resumed=await beginPersistentModelAttempt(await callIdentity(next),requestSha,target);expect(resumed?.attempt.physicalAttempt).toBe(2);}finally{vi.useRealTimers();}});
   it("revoked in-flight response cannot leak into body-bearing step audit but preserves physical usage",async()=>{const f=await fixture(),audit:ResearchResponseAudit[]=[];await expect(withResearchModelRecovery(f.context,()=>withResearchResponseAudit(audit,()=>withResearchModelGuard(async()=>{if(h.calls>0)throw Error("MEMORY_ACCESS_REVOKED");},()=>researchJson(f.context.ownerId,"test","Synthetic test only",{synthetic:true},z.object({answer:z.string()})))))).rejects.toThrow("MEMORY_ACCESS_REVOKED");expect(h.calls).toBe(1);expect(audit).toEqual([]);expect((await rows(f.context)).every(r=>!r.result.includes('"synthetic"'))).toBe(true);expect(await h.db.researchUsage.count({where:{runId:f.run.id}})).toBe(1);});
   it("stable work keys exclude object field ordering but preserve selected work sequence",()=>{expect(researchLogicalTaskKey("analysis",{b:2,a:1})).toBe(researchLogicalTaskKey("analysis",{a:1,b:2}));expect(researchLogicalTaskKey("analysis",{work:["a","b"]})).not.toBe(researchLogicalTaskKey("analysis",{work:["b","a"]}));});
