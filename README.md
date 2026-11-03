@@ -2,49 +2,123 @@
 
 Need2Code 是一个用于开发前需求研究与验证的工具。它将公开反馈、问卷和用户提供的材料整理为可追溯的证据，辅助分析产品需求、制定验证计划，并生成研究报告、PRD 和开发提示词。
 
-功能范围与验证情况见[验收矩阵](docs/Python_Rewrite_Acceptance.md)。
+功能范围与验证情况见[验收矩阵](docs/Python_Rewrite_Acceptance.md)，其他资料见[文档导航](docs/README.md)。
+
+## 架构与模块
+
+项目使用 Python 3.12、Django、Uvicorn 和 SQLite，是按职责划分模块的单体应用。Django 渲染页面模板，浏览器通过 HTMX 和 JavaScript 提交操作、更新页面。
+
+```mermaid
+flowchart LR
+    browser["浏览器 · HTMX / JavaScript"] <--> web["Uvicorn / Django · 请求入口与路由"]
+    web <--> business["core / research · 业务处理"]
+    business --> tools["sources / parsers · 采集与解析"]
+    business <--> database[(SQLite)]
+```
+
+| 位置 | 职责 |
+| --- | --- |
+| `need2code/cli.py`、`manage.py` | 应用命令入口与 Django 管理入口；负责启动、初始化、检查和数据维护 |
+| `need2code/settings.py` | 配置路径、数据库、模板、静态文件和服务选项 |
+| `need2code/urls.py` | 将页面网址和 API 路径映射到处理函数 |
+| `need2code/core/` | 账户、项目、问卷、证据等业务及 HTTP 接口；数据库模型在 `models.py`，结构变更在 `migrations/` |
+| `need2code/research/` | 研究规划、执行、分析、评估、报告及进度恢复；通过 Django 模型保存状态 |
+| `need2code/sources/` | 外部信息来源适配、网络请求和浏览器采集 |
+| `need2code/parsers/` | 文档、网页和表格解析；文档与表格解析在受限子进程中运行 |
+| `templates/`、`need2code/core/static/` | 页面模板与 CSS、JavaScript 等静态资源源码 |
+
+例如访问 `/projects/<项目 ID>` 时，`urls.py` 将请求交给 `core/views.py` 的工作区处理函数，读取数据库后渲染 `templates/workspace.html`。接口也可以返回 JSON。网址由路由显式配置，与磁盘目录分别管理。
+
+研究页面在可见且没有请求执行时逐步推进；切到后台或关闭页面后停止发起新步骤，已发出的步骤仍可能完成并保存。进度保存在 SQLite，中断后按页面提示恢复。LangGraph 每次组织一个执行节点，应用没有后台研究调度器。
+
+## 数据目录与路径规则
+
+路径在 `need2code/settings.py` 中配置。`BASE_DIR = Path(__file__).resolve().parent.parent` 根据配置文件自身位置确定根目录；源码运行时就是项目根目录。`PACKAGE_DIR` 指向 `need2code/` 包目录，随代码位置变化。
+
+| 内容 | 默认位置 | 环境变量覆盖 |
+| --- | --- | --- |
+| 运行数据目录 | `<项目根目录>/data/` | `NEED2CODE_DATA_DIR` |
+| SQLite 数据库 | `<运行数据目录>/python.db` | `NEED2CODE_DATABASE` |
+| 收集后的静态文件 | `<运行数据目录>/staticfiles/` | 随数据目录变化 |
+| 页面模板 | `<项目根目录>/templates/`，再查找包内 `need2code/templates/` | — |
+
+默认数据路径不受启动目录影响。环境变量按以下规则覆盖：
+
+- `NEED2CODE_DATA_DIR` 修改数据目录，默认数据库和收集后的静态文件一起跟随。例如设为 `data/dev` 后，分别位于 `data/dev/python.db` 和 `data/dev/staticfiles/`。
+- `NEED2CODE_DATABASE` 单独指定数据库，优先于数据目录中的默认数据库；测试值 `:memory:` 表示 SQLite 内存数据库。
+- 两者都支持绝对路径和相对路径。相对路径统一以 `BASE_DIR` 为基准，包括单独指定的数据库路径。
+
+独立安装 wheel 时，路径基准随 Python 包的安装位置变化，应设置绝对的 `NEED2CODE_DATA_DIR` 指向可写的持久化目录。Docker 已将其设为 `/data`，由数据卷保存。
+
+命令行显式传入的 `--source`、`--target`、`--output-dir` 和 `--env-file` 仍按启动目录解释相对路径；从其他目录运行时可传绝对路径。临时输出放在 `data/` 或 `.tmp/`，避免散落在根目录。
+
+## 安装和运行
+
+要求 Python 3.12、uv。以下命令在项目根目录执行；首次安装和配置：
+
+```powershell
+uv sync --frozen
+Copy-Item .env.example .env.python
+uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+将生成的值填入 `.env.python` 的 `NEED2CODE_SECRET_KEY`。使用加密凭证时设置 `CREDENTIALS_ENCRYPTION_KEY`；导入历史凭证必须保留原密钥。应用通过 `uv run --env-file` 显式加载配置。确认配置后：
+
+```powershell
+uv run --env-file .env.python need2code init-db
+uv run --env-file .env.python need2code check
+uv run --env-file .env.python need2code collect-static
+uv run --env-file .env.python need2code serve
+```
+
+打开 `http://127.0.0.1:8000`。默认使用单个服务进程。Linux 使用相同 uv 命令，复制配置文件时使用 `cp`。
+
+需要浏览器采集时，可运行 `uv run need2code install-browser` 安装 Chromium；Windows 默认使用已有 Edge。交互式浏览器登录需要显示环境。容器配置见 `Dockerfile`、`compose.yaml` 和[部署说明](deployment/README.md)。独立安装包可用 `uv build --wheel` 构建，包含模板、静态文件、解析器和数据库迁移。
+
+## 数据迁移、备份与恢复
+
+```powershell
+uv run --env-file .env.python need2code migrate-legacy --source prisma/dev.db --target data/imported-python.db
+uv run need2code backup --source data/python.db --target data/backup.db
+uv run need2code restore --source data/backup.db --target data/restored.db
+```
+
+所有目标文件必须不存在。迁移从旧库的只读一致性快照导入新库，并检查数据、外键和 SQLite 完整性；备份与恢复使用 SQLite backup API，源库保持不变。
+
+迁移或恢复后，通过 `NEED2CODE_DATABASE` 显式选择新库，再运行 `need2code check`。历史数据的兼容范围与研究恢复限制见[验收矩阵](docs/Python_Rewrite_Acceptance.md)，过程记录见[迁移记录](docs/Python_Migration_Progress.md)。
+
+## 验证
+
+```powershell
+uv run pytest
+uv run ruff check need2code tests
+uv run ruff format --check need2code tests
+uv run --env-file .env.python mypy need2code
+uv run --env-file .env.python python manage.py makemigrations --check --dry-run
+```
+
+默认测试使用合成数据库和本地测试服务，不调用真实来源或付费模型。安装浏览器后，运行 `uv run pytest -m browser` 执行浏览器测试。
+
+完整验收在项目根目录执行，输出目录必须不存在：
+
+```powershell
+uv run need2code verify-local --browser --output-dir data/acceptance-new
+uv run need2code verify-wheel --browser --output-dir data/wheel-new
+uv run need2code verify-docker --output-dir data/docker-new
+```
+
+分别检查源码环境、独立 wheel 安装和 Docker 部署；验收结果与报告入口统一见[验收矩阵](docs/Python_Rewrite_Acceptance.md)。
+
+外部探测只在显式执行时发生，使用本人账户 ID；模型探测还需要所属项目和幂等键，可能产生费用：
+
+```powershell
+uv run --env-file .env.python need2code verify-source --owner-id OWNER --source-id youtube --url https://www.youtube.com/watch?v=VIDEO_ID --pages 3 --allow-network
+uv run --env-file .env.python need2code verify-model --owner-id OWNER --project-id PROJECT --idempotency-key probe-20261029 --allow-paid-call
+```
+
+模型探测重复使用同一键会重放保存结果；未知调用须显式添加 `--retry-unknown` 才能重试。这些命令检查连接与响应格式，不代表研究质量验收。
 
 ## 项目目录
-
-下面是目录总览；展开其后的完整文件树，可查看每个工程文件的中文用途说明。
-
-```text
-Need2Code/
-├── need2code/                    # 当前 Python 应用源码
-│   ├── core/                     # 账户、项目、问卷、证据和设置等业务
-│   ├── research/                 # 研究规划、执行、恢复、评估和报告
-│   │   └── legacy_bound/         # 仍在使用的原协议兼容逻辑
-│   ├── parsers/                  # 文档、网页和表格解析及资源限制
-│   └── sources/                  # 外部来源适配器和浏览器采集
-├── templates/                    # Django 页面模板
-├── tests/                        # 当前应用的自动化测试
-├── typings/                      # 第三方库的静态类型补充
-├── migration_baseline/           # 迁移契约、固定兼容向量和历史源码哈希
-├── deployment/                   # 容器浏览器沙箱配置及许可证
-├── docs/                         # 当前文档、验收与迁移记录
-│   ├── artifacts/                # 验收报告、日志和提取语料
-│   └── archive/                  # 历史版本说明、计划、案例和研究记录
-├── data/                         # 本机数据库、验收输出及参考源码
-├── prisma/                       # 保留的旧业务数据库和实验备份
-├── sidecars/                     # 保留的旧浏览器用户资料
-├── .github/                      # GitHub 自动验收配置
-├── .git/                         # Git 版本历史和仓库内部数据
-├── .venv/                        # 当前 Python 环境及第三方依赖
-├── .agents/                      # 代理工具预留目录
-├── .codex/                       # 本地工具预留目录
-├── manage.py                     # Django 管理命令入口
-├── pyproject.toml                # 依赖、打包、命令入口及检查配置
-├── uv.lock                       # 精确依赖版本锁定
-├── .python-version               # Python 版本要求
-├── Dockerfile                    # 应用容器镜像构建
-├── compose.yaml                  # 容器服务、端口、卷和资源配置
-├── .dockerignore                 # Docker 构建排除规则
-├── .gitignore                    # Git 排除规则
-├── .env.example                  # 当前环境配置示例
-├── .env                          # 保留的本机环境配置
-├── README.md                     # 当前中文版项目使用说明
-└── LICENSE                       # 项目许可证
-```
 
 完整树按 **2026-11-03** 的目录快照整理，逐项说明 **678 个工程文件**，包括本机保留的配置和归档文件。`.git/`、`.venv/`、`data/`、`prisma/` 和 `sidecars/` 的内部文件在本节折叠；本机逐文件清单位于 `data/project-file-inventory/ALL_FILES_TREE.txt`，该运行产物不提交 Git。忽略文件和本机目录不会全部出现在新克隆的仓库中。
 
@@ -772,70 +846,3 @@ Need2Code/
 ```
 
 </details>
-
-当前使用说明统一维护在本 README。历史文档仅供查阅；日常开发从本文件和[文档导航](docs/README.md)开始。临时输出放在 `data/` 或 `.tmp/`，避免在根目录新增临时脚本或报告。
-
-## 安装和运行
-
-要求 Python 3.12、uv。依赖已锁定；Windows 使用 PowerShell：
-
-```powershell
-uv sync --frozen
-Copy-Item .env.example .env.python
-uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
-将生成的值填入 `.env.python` 的 `NEED2CODE_SECRET_KEY`。使用加密凭证时设置 `CREDENTIALS_ENCRYPTION_KEY`；导入历史凭证必须保留原密钥。应用不自动加载旧 `.env`。确认配置后：
-
-```powershell
-uv run --env-file .env.python need2code init-db
-uv run --env-file .env.python need2code check
-uv run --env-file .env.python need2code collect-static
-uv run --env-file .env.python need2code serve
-```
-
-打开 `http://127.0.0.1:8000`。默认数据库为 `data/python.db`，默认单进程、16 个 ASGI 并发连接。表格和文档解析共享最多 2 个子进程、256 MiB 子进程内存预算；每个子进程受 128 MiB OS 限额约束。上传有独立并发、字节与超时限制。
-
-Linux 使用相同 uv 命令。Dockerfile 包含 Playwright Chromium 及系统依赖，以非 root 用户运行并收集静态资源；Compose 配置数据卷和健康检查。Windows／Linux 非 editable wheel 和真实 Chromium 均已在独立环境通过测试；Docker 非 root、沙箱、资源边界、备份恢复及数据卷重启已实际通过。完整报告见验收矩阵。交互式浏览器登录需要显示环境；Windows 默认使用已有 Edge，否则可安装 Chromium。
-
-## 数据迁移、备份与恢复
-
-```powershell
-uv run --env-file .env.python need2code migrate-legacy --source prisma/dev.db --target data/imported-python.db
-uv run need2code backup --source data/python.db --target data/backup.db
-uv run need2code restore --source data/backup.db --target data/restored.db
-```
-
-所有目标文件必须不存在。迁移器从旧库的只读一致性快照导入，逐行核对值、检查外键和 SQLite 完整性。旧整数毫秒日期转换为等价 UTC 毫秒文本；主键、关系、原始 JSON、历史哈希、检查点、密码及加密凭证保留。源库不原地升级。备份/恢复使用 SQLite backup API，不覆盖原库。恢复完成后由操作者显式选择新库；新系统产生数据后不得直接用旧备份覆盖。
-
-2026-10-29 已完成独立迁移演练；4 个研究可读取，2 个快照可导出。真实保存的 46 条判断审核、2 份 bound evaluation 和 1 份简报通过原协议只读校验。迁移不会自动批准研究、调用模型或切换入口；数据导入不等于任意 v3 检查点可续跑。无效历史内容可原样导出并明确标记验证失败。
-
-## 验证
-
-```powershell
-uv run need2code install-browser
-uv run need2code verify-local --browser --output-dir data/acceptance-new
-uv run need2code verify-wheel --browser --output-dir data/wheel-new
-uv run need2code verify-docker --output-dir data/docker-new
-uv run pytest
-uv run ruff check need2code tests
-uv run ruff format --check need2code tests
-uv run --env-file .env.python mypy need2code
-uv run --env-file .env.python python manage.py makemigrations --check --dry-run
-uv run pytest -m browser
-```
-
-默认测试使用合成数据库、本地 HTTP 站点和真实受限解析子进程，不调用真实来源或付费模型。浏览器测试使用独立临时库与 ASGI 进程。跨语言基线覆盖 JSON、UTF-16、日期、WHATWG URL、旧判断／简报和实验交接。完整状态见验收矩阵。
-
-外部探测只在显式执行时发生，使用本人账户 ID；模型探测还需要所属项目和幂等键，可能产生费用：
-
-```powershell
-uv run --env-file .env.python need2code verify-source --owner-id OWNER --source-id youtube --url https://www.youtube.com/watch?v=VIDEO_ID --pages 3 --allow-network
-uv run --env-file .env.python need2code verify-model --owner-id OWNER --project-id PROJECT --idempotency-key probe-20261029 --allow-paid-call
-```
-
-模型探测重复使用同一键会重放保存结果；未知调用须显式添加 `--retry-unknown` 才能重试。这些命令只检查受限连接与响应格式，不代表研究质量验收。
-
-Python wheel 包含模板、静态 HTMX、解析器和 migrations，可用 `uv build --wheel` 构建。`verify-local` 汇总静态检查、类型、数据库和测试结果；`verify-docker` 实际构建镜像并验证非 root、健康、持久卷、备份恢复和浏览器。输出目录必须不存在。首次浏览器验收前运行 `uv run need2code install-browser`。
-
-旧 Node 源码 ZIP、旧基线生成器及 `restore-reference` 入口已于 2026-11-03 退役。历史逐文件哈希和脚本替代矩阵保留在 `migration_baseline/`，当前迁移和测试继续使用固定 JSON 向量与 SQL。已有本机参考源码位于 `data/legacy-reference/`；旧说明见[历史文档目录](docs/archive/README.md)。

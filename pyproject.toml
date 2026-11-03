@@ -30,7 +30,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-django>=4", "pytest-playwright", "ruff", "mypy", "django-stubs", "types-openpyxl", "types-xlrd"]
+dev = ["pytest>=8", "pytest-django>=4", "ruff", "mypy", "django-stubs", "types-openpyxl", "types-xlrd"]
 
 [project.scripts]
 need2code = "need2code.cli:main"

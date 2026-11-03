@@ -71,19 +71,6 @@ def release_lease(run_id, token):
     )
 
 
-def renew_lease(run_id, token, seconds=180):
-    now = timezone.now()
-    return (
-        ValidationRun.objects.filter(
-            pk=run_id,
-            leaseToken=token,
-            leaseUntil__gt=now,
-            status__in=["pending", "running", "failed"],
-        ).update(leaseUntil=now + timedelta(seconds=seconds))
-        == 1
-    )
-
-
 def fence(run_id, owner_id, token, revision, *, allow_completed=False):
     excluded = (
         ["paused", "cancelled"]

@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from need2code.compat import js_trim, utf16_length, utf16_slice
+from need2code.compat import utf16_length, utf16_slice
 
 from ..recovery_contracts import timestamp
 from .common import array, digest, integer, object_fields, present, require, string
@@ -256,7 +256,3 @@ def failure(value):
         CODE,
     )
     attempts(value["attempts"], value["errorCode"], FIDELITY_PATHS, fidelity=True)
-
-
-def nonempty(value):
-    return isinstance(value, str) and bool(js_trim(value))

@@ -5,9 +5,8 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PACKAGE_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(
-    os.environ.get("NEED2CODE_DATA_DIR", str(Path.cwd() / "data"))
-).resolve()
+# Anchor runtime paths to the application location, regardless of the launch directory.
+DATA_DIR = (BASE_DIR / os.environ.get("NEED2CODE_DATA_DIR", "data")).resolve()
 SECRET_KEY = os.environ.get("NEED2CODE_SECRET_KEY", "")
 if not SECRET_KEY:
     from django.core.exceptions import ImproperlyConfigured
@@ -37,10 +36,15 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+_database = os.environ.get("NEED2CODE_DATABASE", str(DATA_DIR / "python.db"))
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": os.environ.get("NEED2CODE_DATABASE", str(DATA_DIR / "python.db")),
+        "NAME": (
+            _database
+            if _database == ":memory:"
+            else str((BASE_DIR / _database).resolve())
+        ),
         "OPTIONS": {"timeout": 15},
     }
 }
