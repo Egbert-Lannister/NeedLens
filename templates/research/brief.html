@@ -1,0 +1,17 @@
+{% load language %}{% with brief=run.research.artifacts.decisionBrief %}
+<article class="card" data-decision-brief>
+<h2>{% t '判断简报' 'Decision brief' %}</h2>
+<p>{{ brief.frame.question }}</p><h3>{{ brief.content.recommendation.headline }}</h3><p>{{ brief.content.recommendation.rationale }}</p>
+<p>{{ brief.frame.scope }} · {{ brief.frame.investmentLimit }}</p>
+<p>{% t '依据：' 'Basis: ' %}{{ brief.content.recommendation.statementIds|join:', ' }}</p>
+{% for item in brief.content.findings %}<h3>{{ item.title }}</h3><p>{{ item.implication }}</p><small>{{ item.statementIds|join:', ' }}</small>{% endfor %}
+{% for item in brief.content.alternatives %}<h3>{{ item.explanation }}</h3><p>{{ item.implication }}</p><small>{{ item.statementIds|join:', ' }}</small>{% endfor %}
+<h3>{% t '关键未知' 'Key unknowns' %}</h3>{% for item in brief.content.unknowns %}<p>{{ item.question }} — {{ item.decisionImpact }} · {{ item.method }}</p>{% endfor %}
+<h3>{{ brief.content.nextStep.title }}</h3><p>{% t '以下为待执行的建议，不是已完成的验证。' 'These are proposed actions, not completed validation.' %}</p>
+<h4>{% t '所需材料' 'Materials' %}</h4><ul>{% for item in brief.content.nextStep.materials %}<li>{{ item }}</li>{% endfor %}</ul>
+<ol>{% for item in brief.content.nextStep.steps %}<li>{{ item }}</li>{% endfor %}</ol>
+<h4>{% t '观察记录' 'Observations' %}</h4><ul>{% for item in brief.content.nextStep.observations %}<li>{{ item }}</li>{% endfor %}</ul>
+<h4>{% t '改变决定的条件' 'Conditions for changing the decision' %}</h4><ul>{% for item in brief.content.nextStep.changeConditions %}<li>{{ item.condition }} → {{ item.optionId }}</li>{% endfor %}</ul>
+<h4>{% t '适用限制' 'Limitations' %}</h4><ul>{% for item in brief.content.limitations %}<li>{{ item }}</li>{% endfor %}{% for item in brief.sourceLimitations %}<li>{{ item }}</li>{% endfor %}</ul>
+<p>{% t '模型核验不等于人工验收或原始事件已被独立核实。' 'Model review is not human acceptance or independent verification of the reported event.' %}</p>
+</article>{% endwith %}

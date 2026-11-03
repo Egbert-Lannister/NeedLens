@@ -1,0 +1,548 @@
+"""New-run source-bound evaluation: registered choices, review, sealed compile.
+
+Model prose never becomes a factual report by itself: every report observation
+selects an independently reviewed original quotation and grounded statement.
+"""
+
+import json
+from typing import Literal
+
+from django.utils import timezone
+from pydantic import Field, ValidationError
+
+from need2code.compat import iso_milliseconds, utf16_length, utf16_slice
+from need2code.core.models import (
+    AgentStep,
+    ResearchEvaluation,
+    ResearchGapV3,
+    ResearchProcessedEvidenceV3,
+    ResearchTask,
+)
+
+from . import analysis
+from .analysis import Strict, Text
+from .approval import enqueue, gaps
+from .collection import plan_row
+from .identity import bound_hash, stringify
+from .model_client import strict_json
+from .persistence import ResearchError
+from .plans import parse_plan
+
+PROTOCOL = "python-bound-evaluation-v1"
+
+
+class Judgment(Strict):
+    gapId: str
+    status: Literal["open", "answered", "user_required"]
+    observationRefs: list[str] = Field(max_length=24)
+
+
+class Omission(Strict):
+    ref: str
+    reason: Text
+
+
+class Draft(Strict):
+    judgments: list[Judgment] = Field(min_length=7, max_length=7)
+    consideredRefs: list[str]
+    omitted: list[Omission]
+    opportunity: Literal["promising", "mixed", "unpromising", "unknown"]
+    optionId: str
+    needsPublicEvidence: bool
+    needsUserEvidence: bool
+    suggestedTasks: list[dict] = Field(max_length=4)
+
+
+class Witness(Strict):
+    ref: str
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    text: Text
+
+
+class JudgmentReview(Strict):
+    gapId: str
+    verdict: Literal["passed", "rejected", "uncertain"]
+    witnesses: list[Witness] = Field(max_length=24)
+    reason: Text
+
+
+class Review(Strict):
+    judgments: list[JudgmentReview] = Field(min_length=7, max_length=7)
+    omissionsAccepted: bool
+    decisionAccepted: bool
+    reason: Text
+
+
+def observations(claims):
+    values = []
+    for row in claims:
+        claim = json.loads(row.data)
+        if claim.get("protocol") != analysis.PROTOCOL:
+            raise ResearchError("CLAIM_PROTOCOL_NOT_VERIFIED")
+        semantic, fidelity = claim.get("semanticReview"), claim.get("quoteFidelity")
+        if not semantic or not fidelity:
+            raise ResearchError("REVIEW_INCOMPLETE")
+        if semantic.get("status") == "technical_failed" or fidelity.get("status") in (
+            "technical_failed",
+            "blocked_by_semantic_failure",
+        ):
+            continue
+        if len(semantic.get("citations", [])) != len(claim["citations"]) or len(
+            fidelity.get("citations", [])
+        ) != len(claim["citations"]):
+            raise ResearchError("REVIEW_COVERAGE_MISMATCH")
+        for index, citation in enumerate(claim["citations"]):
+            first, second = semantic["citations"][index], fidelity["citations"][index]
+            if (
+                second["verdict"] != "passed"
+                or second["effectiveRole"] == "irrelevant"
+                or first["grounding"] == "unsupported"
+            ):
+                continue
+            values.append(
+                {
+                    "ref": f"{row.pk}:{index}",
+                    "claimId": row.pk,
+                    "hypothesisId": claim["hypothesisId"],
+                    "language": claim["language"],
+                    "region": claim.get("region"),
+                    "statement": first["groundedStatement"],
+                    "role": second["effectiveRole"],
+                    "audienceFit": second["audienceFit"],
+                    "hypothesisFit": second["hypothesisFit"],
+                    "citation": citation,
+                    "limitations": first["limitations"],
+                    "independentKeys": claim["independentKeys"],
+                    "reviewHash": bound_hash([semantic, fidelity]),
+                }
+            )
+    return values
+
+
+def inputs(run, state):
+    plan = json.loads(plan_row(run, state).data)
+    materials = analysis.originals(run, state)
+    processed = set(
+        ResearchProcessedEvidenceV3.objects.filter(
+            runId=run.pk, revision=state["revision"]
+        ).values_list("evidenceId", flat=True)
+    )
+    if any(
+        work["key"] not in processed
+        for work in analysis.works(run, state, plan, materials)
+    ):
+        raise ResearchError("ANALYSIS_INCOMPLETE")
+    claims = analysis.claim_rows(run, state)
+    return {
+        "protocol": PROTOCOL,
+        "runId": run.pk,
+        "revision": state["revision"],
+        "round": state["round"],
+        "plan": plan,
+        "evidence": materials,
+        "claims": [{"id": row.pk, "data": json.loads(row.data)} for row in claims],
+        "observations": observations(claims),
+        "technicalReviewFailures": [
+            {
+                "claimId": row.pk,
+                "hypothesisId": json.loads(row.data)["hypothesisId"],
+                "phase": key,
+                "errorCode": json.loads(row.data)[key]["errorCode"],
+            }
+            for row in claims
+            for key in ("semanticReview", "quoteFidelity")
+            if json.loads(row.data).get(key, {}).get("status") == "technical_failed"
+        ],
+        "sourceStatuses": state.get("sourceStatuses", []),
+        "corrections": state.get("corrections", []),
+        "processedKeys": sorted(processed),
+    }
+
+
+def prepare(run, state, target):
+    contract: type[Strict]
+    if state.get("evaluationProtocol") != PROTOCOL:
+        raise ResearchError("EVALUATION_PROTOCOL_NOT_VERIFIED")
+    source = inputs(run, state)
+    fingerprint = bound_hash(source)
+    saved = state.get("pythonEvaluationScopes", {})
+    if saved and saved.get("inputHash") != fingerprint:
+        raise ResearchError("EVALUATION_INPUT_CHANGED")
+    scopes = saved.get("scopes", [])
+    required = [
+        {"hypothesis": h, "market": m}
+        for h in source["plan"]["hypotheses"]
+        for m in source["plan"]["markets"]
+    ]
+    context = {
+        "protocol": PROTOCOL,
+        "inputs": source,
+        "inputHash": fingerprint,
+        "priorScopesHash": bound_hash(saved),
+        "phase": "compile",
+    }
+    for scope in required:
+        key = bound_hash(scope)
+        previous = next((entry for entry in scopes if entry["key"] == key), None)
+        if previous and "review" in previous:
+            continue
+        available = [
+            item
+            for item in source["observations"]
+            if item["hypothesisId"] == scope["hypothesis"]["id"]
+            and item["language"] == scope["market"]["language"]
+            and analysis.region(item.get("region"))
+            == analysis.region(scope["market"].get("region"))
+        ]
+        requirements = [
+            gap
+            for gap in gaps(source["plan"])
+            if gap["hypothesisId"] == scope["hypothesis"]["id"]
+            and gap["language"] == scope["market"]["language"]
+            and analysis.region(gap.get("region"))
+            == analysis.region(scope["market"].get("region"))
+        ]
+        context.update(
+            phase="review" if previous else "draft",
+            scope=scope,
+            key=key,
+            available=available,
+            gaps=requirements,
+            draft=previous["draft"] if previous else None,
+        )
+        payload = {
+            "objective": source["plan"]["objective"],
+            "targetUsers": source["plan"]["targetUsers"],
+            "decisionFrame": source["plan"].get("decisionFrame"),
+            "scope": scope,
+            "requiredGaps": requirements,
+            "observations": available,
+            "sourceStatuses": source["sourceStatuses"],
+            "corrections": source["corrections"],
+            "draft": context["draft"],
+        }
+        if previous:
+            contract = Review
+            prompt = (
+                analysis.COMMON
+                + " Independently verify each gap judgment against original quotations. Passed/answered requires a direct relevant quotation supporting an actual answer to that exact gap. Provide verbatim UTF-16 witnesses for each used observation. Verify all omissions including contrary observations; reject cherry-picking or ungrounded absence claims. Judge whether the recommended decision is warranted without treating a lack of evidence as no demand. Uncollected counterevidence, unknown audience, unverified payment, or a different market remains unresolved. Pass an open/user_required judgment only when it truthfully retains that uncertainty. Do not turn a model claim or a coverage acknowledgement into a source fact."
+            )
+        else:
+            contract = Draft
+            prompt = (
+                analysis.COMMON
+                + " Evaluate ONE hypothesis/market. Return all seven supplied gap IDs in the supplied order. observationRefs select server-owned reviewed original observations; never author substitute facts. consideredRefs must exactly acknowledge every supplied observation, including contrary ones. For each observation not used by any judgment, return one omitted entry explaining why. Answered requires actual relevant support or explicit opposition, not generic background. An unperformed counterevidence check stays open. Direct feedback, payment and actual user behavior cannot be inferred from marketing or public self-reports. Choose a decisionFrame option ID (empty string if absent). Propose at most four narrowly focused source tasks only within approved plan scope; no invented extraction URLs. If no more informative public checks are feasible, needsPublicEvidence=false and retain user-required gaps. Read permission is not authority to execute proposed experiments or spend money."
+            )
+        request = {
+            "model": target.model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": prompt
+                    + "\nSchema: "
+                    + stringify(contract.model_json_schema()),
+                },
+                {"role": "user", "content": stringify(payload)},
+            ],
+            "response_format": {"type": "json_object"},
+            "temperature": 0.2,
+        }
+        return {
+            "purpose": "research_evaluation_" + context["phase"],
+            "context": context,
+            "request": request,
+        }
+    return {
+        "purpose": "research_evaluation_compile",
+        "context": context,
+        "request": {"internal": "compile"},
+    }
+
+
+def authorize(run, state, work):
+    context = work["context"]
+    if (
+        context["protocol"] != PROTOCOL
+        or bound_hash(inputs(run, state)) != context["inputHash"]
+        or bound_hash(state.get("pythonEvaluationScopes", {}))
+        != context["priorScopesHash"]
+    ):
+        raise ResearchError("EVALUATION_INPUT_CHANGED")
+
+
+execute = analysis.execute
+
+
+def validate(raw, context):
+    contract = Draft if context["phase"] == "draft" else Review
+    try:
+        result = contract.model_validate(strict_json(raw)).model_dump()
+    except (ValueError, ValidationError):
+        raise ResearchError("INVALID_EVALUATION_OUTPUT", 422) from None
+    expected = [gap["id"] for gap in context["gaps"]]
+    if [gap["gapId"] for gap in result["judgments"]] != expected:
+        raise ResearchError("EVALUATION_SCOPE_COVERAGE", 422)
+    available = {item["ref"]: item for item in context["available"]}
+    if context["phase"] == "draft":
+        if result["consideredRefs"] != list(available):
+            raise ResearchError("EVALUATION_OMISSION_COVERAGE", 422)
+        used = set()
+        for judgment, requirement in zip(
+            result["judgments"], context["gaps"], strict=True
+        ):
+            refs = judgment["observationRefs"]
+            if len(refs) != len(set(refs)) or any(ref not in available for ref in refs):
+                raise ResearchError("EVALUATION_REFERENCE_CHANGED", 422)
+            used.update(refs)
+            relevant = [
+                available[ref]
+                for ref in refs
+                if available[ref]["role"] in ("support", "oppose")
+            ]
+            if judgment["status"] == "answered" and not relevant:
+                raise ResearchError("EVALUATION_UNGROUNDED_ANSWER", 422)
+            if (
+                requirement["kind"] == "counterevidence"
+                and judgment["status"] == "answered"
+                and not any(item["role"] == "oppose" for item in relevant)
+            ):
+                raise ResearchError("COUNTEREVIDENCE_NOT_COLLECTED", 422)
+        omitted = [item["ref"] for item in result["omitted"]]
+        if len(set(omitted)) != len(omitted) or set(omitted) != set(available) - used:
+            raise ResearchError("EVALUATION_OMISSION_COVERAGE", 422)
+        plan = context["inputs"]["plan"]
+        options = [
+            option["id"] for option in plan.get("decisionFrame", {}).get("options", [])
+        ]
+        if result["optionId"] not in (options or [""]):
+            raise ResearchError("DECISION_OPTION_CHANGED", 422)
+        tasks = parse_plan({**plan, "tasks": result["suggestedTasks"]})["tasks"]
+        known_urls = {item["url"] for item in context["inputs"]["evidence"]}
+        if any(
+            task["kind"] == "extract" and task["url"] not in known_urls
+            for task in tasks
+        ):
+            raise ResearchError("PLANNER_INVENTED_URL", 422)
+        result["suggestedTasks"] = tasks
+    else:
+        for item, draft in zip(
+            result["judgments"], context["draft"]["judgments"], strict=True
+        ):
+            witnessed = set()
+            for witness in item["witnesses"]:
+                if witness["ref"] not in draft["observationRefs"]:
+                    raise ResearchError("UNREGISTERED_REVIEW_WITNESS", 422)
+                quote = available[witness["ref"]]["citation"]["quote"]
+                if (
+                    witness["end"] > utf16_length(quote)
+                    or witness["start"] >= witness["end"]
+                    or utf16_slice(quote, witness["start"], witness["end"])
+                    != witness["text"]
+                ):
+                    raise ResearchError("QUOTE_LOCATOR_MISMATCH", 422)
+                witnessed.add(witness["ref"])
+            if (
+                item["verdict"] == "passed"
+                and draft["status"] == "answered"
+                and witnessed != set(draft["observationRefs"])
+            ):
+                raise ResearchError("UNWITNESSED_GAP_ANSWER", 422)
+    return result
+
+
+def commit(run, state, value):
+    context = json.loads(
+        AgentStep.objects.get(pk=state["foregroundWork"]["stepId"]).input
+    )["context"]
+    saved = state.setdefault(
+        "pythonEvaluationScopes", {"inputHash": context["inputHash"], "scopes": []}
+    )
+    if context["phase"] == "draft":
+        saved["scopes"].append(
+            {"key": context["key"], "scope": context["scope"], "draft": value}
+        )
+    elif context["phase"] == "review":
+        scope = next(item for item in saved["scopes"] if item["key"] == context["key"])
+        scope["review"] = value
+    else:
+        compile_result(run, state, context["inputs"], saved)
+
+
+def compile_result(run, state, source, saved):
+    material_ids = {item["id"] for item in source["evidence"]}
+    observation_map = {item["ref"]: item for item in source["observations"]}
+    results = []
+    suggested = []
+    required_gaps = []
+    for scope in saved["scopes"]:
+        draft, review = scope["draft"], scope["review"]
+        valid = (
+            review["omissionsAccepted"]
+            and review["decisionAccepted"]
+            and all(item["verdict"] == "passed" for item in review["judgments"])
+        )
+        judgments = []
+        for item, checked in zip(draft["judgments"], review["judgments"], strict=True):
+            status = (
+                item["status"] if valid and checked["verdict"] == "passed" else "open"
+            )
+            gap = {**item, "status": status}
+            judgments.append(gap)
+            row = ResearchGapV3.objects.get(
+                runId=run.pk, revision=state["revision"], gapKey=item["gapId"]
+            )
+            data = {
+                **json.loads(row.data),
+                "status": status,
+                "observationRefs": item["observationRefs"],
+                "reviewVerdict": checked["verdict"],
+            }
+            row.status, row.data, row.updatedAt = (
+                status,
+                stringify(data),
+                timezone.now(),
+            )
+            row.save(update_fields=["status", "data", "updatedAt"])
+            required_gaps.append(data)
+        selected = [
+            observation_map[ref]
+            for ref in dict.fromkeys(
+                ref for item in judgments for ref in item["observationRefs"]
+            )
+        ]
+        if any(item["citation"]["evidenceId"] not in material_ids for item in selected):
+            raise ResearchError("EVALUATION_ORIGINAL_CHANGED")
+        sufficient = valid and all(item["status"] == "answered" for item in judgments)
+        if scope["scope"]["hypothesis"]["requiresDirectFeedback"]:
+            direct = {
+                item["id"]
+                for item in source["evidence"]
+                if item["kind"] == "survey"
+                or item.get("metadata", {}).get("directFeedbackVerified") is True
+            }
+            sufficient &= any(
+                item["citation"]["evidenceId"] in direct for item in selected
+            )
+        results.append(
+            {
+                **scope["scope"],
+                "judgments": judgments,
+                "observations": selected,
+                "sufficiency": "sufficient" if sufficient else "insufficient",
+                "opportunity": draft["opportunity"] if valid else "unknown",
+                "optionId": draft["optionId"] if valid else None,
+                "needsPublicEvidence": draft["needsPublicEvidence"] if valid else False,
+                "needsUserEvidence": draft["needsUserEvidence"] or not sufficient,
+                "reviewAccepted": valid,
+            }
+        )
+        if valid and draft["needsPublicEvidence"]:
+            suggested.extend(draft["suggestedTasks"])
+    sufficient = bool(results) and all(
+        item["sufficiency"] == "sufficient"
+        for item in results
+        if item["hypothesis"]["importance"] == "core"
+    )
+    opportunities = {
+        item["opportunity"]
+        for item in results
+        if item["hypothesis"]["importance"] == "core"
+    }
+    opportunity = (
+        "promising"
+        if opportunities == {"promising"}
+        else "unpromising"
+        if opportunities == {"unpromising"}
+        else "unknown"
+        if opportunities <= {"unknown"}
+        else "mixed"
+    )
+    evaluation = {
+        "protocol": PROTOCOL,
+        "sufficiency": "sufficient" if sufficient else "insufficient",
+        "opportunity": opportunity,
+        "scopes": results,
+        "gaps": required_gaps,
+        "needsPublicEvidence": any(item["needsPublicEvidence"] for item in results),
+        "needsUserEvidence": any(item["needsUserEvidence"] for item in results),
+        "suggestedTasks": suggested,
+        "sourceStatuses": source["sourceStatuses"],
+        "createdAt": iso_milliseconds(timezone.now()),
+        "inputHash": bound_hash(source),
+        "planHash": bound_hash(source["plan"]),
+        "evidenceHash": bound_hash(source["evidence"]),
+        "reviews": saved,
+        "technicalReviewFailures": source["technicalReviewFailures"],
+        "auditProtocol": "python-evaluation-audit-v1",
+        "inputSnapshot": source,
+    }
+    evaluation["compileHash"] = bound_hash(evaluation)
+    new_count = max(
+        0,
+        len(
+            {
+                item["contentHash"]
+                for item in source["evidence"]
+                if item["kind"] != "search_snippet"
+            }
+        )
+        - state.get("lastEvidenceCount", 0),
+    )
+    ResearchEvaluation.objects.create(
+        runId=run,
+        revision=state["revision"],
+        round=state["round"],
+        data=stringify(evaluation),
+        newEvidenceCount=new_count,
+    )
+    state["lastEvidenceCount"] += new_count
+    state["noProgressRounds"] = 0 if new_count else state.get("noProgressRounds", 0) + 1
+    if (
+        evaluation["needsPublicEvidence"]
+        and suggested
+        and state["round"] < 3
+        and state["noProgressRounds"] < 2
+    ):
+        count = ResearchTask.objects.filter(
+            runId=run, revision=state["revision"]
+        ).count()
+        state["round"] += 1
+        enqueue(
+            run, state, parse_plan({**source["plan"], "tasks": suggested[:48]})["tasks"]
+        )
+        if (
+            ResearchTask.objects.filter(runId=run, revision=state["revision"]).count()
+            > count
+        ):
+            state.pop("pythonEvaluationScopes", None)
+            run.currentStage = "executing"
+            return
+        state["round"] -= 1
+    state["stopReason"] = (
+        "questions_answered"
+        if sufficient and not evaluation["needsPublicEvidence"]
+        else "no_new_evidence"
+        if state["noProgressRounds"] >= 2
+        else "foreground_round_limit"
+        if state["round"] >= 3
+        else "user_evidence_required"
+    )
+    run.currentStage = "reporting"
+
+
+def verify(value, plan, materials):
+    from . import evaluation_audit
+
+    if (
+        not isinstance(value, dict)
+        or value.get("protocol") != PROTOCOL
+        or value.get("compileHash")
+        != bound_hash(
+            {key: item for key, item in value.items() if key != "compileHash"}
+        )
+        or value.get("planHash") != bound_hash(plan)
+        or value.get("evidenceHash") != bound_hash(materials)
+    ):
+        raise ResearchError("EVALUATION_SEAL_MISMATCH")
+    return evaluation_audit.verify(value, plan, materials)

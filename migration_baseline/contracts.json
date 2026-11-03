@@ -1,0 +1,1304 @@
+{
+  "archiveSha256": "aef97d017144c59330d2a887225b660b86c41aa8e80302a2a99dc2f4312e1ba2",
+  "models": [
+    {
+      "table": "User",
+      "columns": [
+        "id",
+        "email",
+        "passwordHash",
+        "name",
+        "avatarUrl",
+        "llmProvider",
+        "llmApiKey",
+        "llmBaseUrl",
+        "llmModel",
+        "tavilyApiKey",
+        "firecrawlApiKey",
+        "githubToken",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "Project",
+      "columns": [
+        "id",
+        "userId",
+        "title",
+        "ideaDescription",
+        "targetUsers",
+        "problemStatement",
+        "currentAlternatives",
+        "expectedSolution",
+        "expectedPricing",
+        "keyQuestions",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "Hypothesis",
+      "columns": [
+        "id",
+        "projectId",
+        "hypothesis",
+        "whyItMatters",
+        "validationMethod",
+        "riskLevel",
+        "relatedQuestions",
+        "orderIndex",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "Survey",
+      "columns": [
+        "id",
+        "projectId",
+        "title",
+        "description",
+        "status",
+        "publicId",
+        "thankYouMessage",
+        "allowAnonymous",
+        "publishedAt",
+        "closedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "SurveyQuestion",
+      "columns": [
+        "id",
+        "surveyId",
+        "type",
+        "title",
+        "description",
+        "required",
+        "options",
+        "validationGoal",
+        "analysisHint",
+        "orderIndex",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "SurveyResponse",
+      "columns": [
+        "id",
+        "surveyId",
+        "respondentId",
+        "answers",
+        "source",
+        "referrer",
+        "ipHash",
+        "userAgent",
+        "submittedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ImportedResponseFile",
+      "columns": [
+        "id",
+        "projectId",
+        "surveyId",
+        "fileName",
+        "fileType",
+        "rowCount",
+        "preview",
+        "status",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "AiOutput",
+      "columns": [
+        "id",
+        "projectId",
+        "type",
+        "content",
+        "modelName",
+        "promptVersion",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "EvidenceSource",
+      "columns": [
+        "id",
+        "projectId",
+        "type",
+        "name",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "Competitor",
+      "columns": [
+        "id",
+        "projectId",
+        "name",
+        "url",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "PublicComment",
+      "columns": [
+        "id",
+        "projectId",
+        "sourceId",
+        "competitorId",
+        "sourceType",
+        "sourceName",
+        "content",
+        "author",
+        "rating",
+        "url",
+        "publishedAt",
+        "metadata",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ValidationInsight",
+      "columns": [
+        "id",
+        "projectId",
+        "sourceId",
+        "type",
+        "content",
+        "rawOutput",
+        "summary",
+        "confidence",
+        "modelName",
+        "promptVersion",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "SignalImportDraft",
+      "columns": [
+        "id",
+        "projectId",
+        "sourceType",
+        "sourceName",
+        "fileName",
+        "headers",
+        "previewRows",
+        "rows",
+        "guessedMapping",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "DiscoveryQuery",
+      "columns": [
+        "id",
+        "projectId",
+        "query",
+        "provider",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "DiscoveredSource",
+      "columns": [
+        "id",
+        "projectId",
+        "queryId",
+        "title",
+        "url",
+        "snippet",
+        "platform",
+        "sourceType",
+        "relevanceScore",
+        "selected",
+        "extracted",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "SearchDemandSignal",
+      "columns": [
+        "id",
+        "projectId",
+        "keyword",
+        "intent",
+        "strength",
+        "source",
+        "evidence",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ExtractedContent",
+      "columns": [
+        "id",
+        "projectId",
+        "discoveredSourceId",
+        "title",
+        "url",
+        "content",
+        "format",
+        "provider",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "AlternativeSignal",
+      "columns": [
+        "id",
+        "projectId",
+        "sourceId",
+        "description",
+        "toolOrMethod",
+        "painLevel",
+        "evidence",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ValidationRun",
+      "columns": [
+        "id",
+        "projectId",
+        "status",
+        "currentStage",
+        "objective",
+        "githubRepoUrl",
+        "config",
+        "result",
+        "error",
+        "approvalStatus",
+        "engineVersion",
+        "researchState",
+        "leaseToken",
+        "serverAdvance",
+        "leaseUntil",
+        "lastServerTickAt",
+        "startedAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchPlan",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "version",
+        "data",
+        "approvedAt",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchTask",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "taskKey",
+        "spec",
+        "round",
+        "status",
+        "attempts",
+        "result",
+        "error",
+        "nextAttemptAt",
+        "startedAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchEvidence",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "dedupeKey",
+        "contentHash",
+        "independentKey",
+        "sourceId",
+        "kind",
+        "url",
+        "data",
+        "hypothesisIds",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchEvaluation",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "round",
+        "data",
+        "newEvidenceCount",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchSnapshot",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "plan",
+        "evidence",
+        "evaluation",
+        "report",
+        "artifacts",
+        "approvedAt",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchUsage",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "purpose",
+        "model",
+        "inputTokens",
+        "outputTokens",
+        "totalTokens",
+        "durationMs",
+        "estimatedCostUsd",
+        "status",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchClaimV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "hypothesisId",
+        "language",
+        "region",
+        "semanticKey",
+        "statement",
+        "data",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchProcessedEvidenceV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "evidenceId",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchGapV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "gapKey",
+        "hypothesisId",
+        "kind",
+        "language",
+        "region",
+        "status",
+        "data",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "CollectionCheckpointV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "taskKey",
+        "sourceId",
+        "request",
+        "state",
+        "status",
+        "pagesRead",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchCorrectionV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "baseSnapshotId",
+        "version",
+        "data",
+        "status",
+        "operationKey",
+        "appliedRevision",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchExperimentV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "version",
+        "data",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchExperimentResultV3",
+      "columns": [
+        "id",
+        "experimentId",
+        "runId",
+        "revision",
+        "experimentVersion",
+        "kind",
+        "data",
+        "operationKey",
+        "appliedRevision",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchExperimentVersionV3",
+      "columns": [
+        "id",
+        "experimentId",
+        "runId",
+        "revision",
+        "version",
+        "data",
+        "status",
+        "thresholdsConfirmedAt",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchRevisionV3",
+      "columns": [
+        "id",
+        "runId",
+        "revision",
+        "parentRevision",
+        "baseSnapshotId",
+        "kind",
+        "changedHypothesisIds",
+        "data",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "AgentStep",
+      "columns": [
+        "id",
+        "runId",
+        "sequence",
+        "stage",
+        "tool",
+        "status",
+        "input",
+        "output",
+        "error",
+        "retryCount",
+        "startedAt",
+        "completedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "AgentDecision",
+      "columns": [
+        "id",
+        "runId",
+        "decision",
+        "rationale",
+        "confidence",
+        "evidenceIds",
+        "requiresApproval",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchDocument",
+      "columns": [
+        "id",
+        "userId",
+        "originProjectId",
+        "originKey",
+        "sourceUrl",
+        "visibility",
+        "kind",
+        "currentVersionId",
+        "revision",
+        "deletedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchDocumentVersion",
+      "columns": [
+        "id",
+        "documentId",
+        "contentHash",
+        "data",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchEvidenceLink",
+      "columns": [
+        "id",
+        "versionId",
+        "evidenceId",
+        "projectId",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchProjectGroup",
+      "columns": [
+        "id",
+        "userId",
+        "name",
+        "revision",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchGroupMembership",
+      "columns": [
+        "id",
+        "userId",
+        "projectId",
+        "groupId",
+        "revision",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchMemoryGrant",
+      "columns": [
+        "id",
+        "userId",
+        "documentId",
+        "groupId",
+        "explicitPrivate",
+        "revision",
+        "revokedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchPreference",
+      "columns": [
+        "id",
+        "userId",
+        "groupId",
+        "kind",
+        "text",
+        "confirmedAt",
+        "revision",
+        "revokedAt",
+        "createdAt",
+        "updatedAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchMemoryUsage",
+      "columns": [
+        "id",
+        "userId",
+        "documentId",
+        "versionId",
+        "targetProjectId",
+        "runId",
+        "rationale",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchMemoryOperation",
+      "columns": [
+        "id",
+        "userId",
+        "scope",
+        "key",
+        "requestHash",
+        "result",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    },
+    {
+      "table": "ResearchMemoryAudit",
+      "columns": [
+        "id",
+        "userId",
+        "action",
+        "targetId",
+        "data",
+        "createdAt"
+      ],
+      "status": "schema_and_import_verified",
+      "verification": "tests/test_migration.py: one record in every model; separate real-database rehearsal 2026-10-29. Not business workflow acceptance."
+    }
+  ],
+  "routes": [
+    {
+      "path": "/api/hypotheses",
+      "status": "implemented_local_checks",
+      "methods": [
+        "PUT"
+      ],
+      "implementation": "need2code/core/projects.py"
+    },
+    {
+      "path": "/api/projects",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/projects.py"
+    },
+    {
+      "path": "/api/ai/analyze-responses",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/ai/generate-coding-prompt",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/ai/generate-hypotheses",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tools.py: real local HTTP, response replay, usage/unknown budget, original quotation checks, immutable published survey"
+    },
+    {
+      "path": "/api/ai/generate-prd",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/ai/generate-survey",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tools.py: real local HTTP, response replay, usage/unknown budget, original quotation checks, immutable published survey"
+    },
+    {
+      "path": "/api/ai/status",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tools.py: real local HTTP, response replay, usage/unknown budget, original quotation checks, immutable published survey"
+    },
+    {
+      "path": "/api/auth/signup",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/views.py"
+    },
+    {
+      "path": "/api/auth/[...nextauth]",
+      "status": "explicit_replacement",
+      "replacement": [
+        "/login",
+        "/logout"
+      ],
+      "note": "Django session and CSRF; users log in again."
+    },
+    {
+      "path": "/api/cron/agent-advance",
+      "status": "explicit_replacement",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/urls.py",
+      "replacement": "Foreground advance only; GET/POST return 410 BACKGROUND_RESEARCH_DISABLED",
+      "verification": "tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/imports/responses",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/imports.py"
+    },
+    {
+      "path": "/api/imports/[importId]/confirm",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/imports.py"
+    },
+    {
+      "path": "/api/imports/[importId]/preview",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/imports.py"
+    },
+    {
+      "path": "/api/projects/[projectId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "PATCH",
+        "DELETE"
+      ],
+      "implementation": "need2code/core/projects.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/discovery.py; need2code/core/acquisition.py",
+      "verification": "tests/test_acquisition.py; tests/test_browser.py; tests/test_source_transport.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/evidence-board",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/evidence_board.py",
+      "verification": "tests/test_project_tools.py; tests/test_signals.py; tests/test_github_aggregation.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/public-signals",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/signals.py",
+      "verification": "tests/test_signals.py; real browser paste/import; real concurrent draft confirmation"
+    },
+    {
+      "path": "/api/projects/[projectId]/share-copy",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/share.py",
+      "verification": "tests/test_project_tools.py: all six original zh/en share templates and ownership"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_bound.py; tests/test_insight_contracts.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/advance",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/approve",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/approve-plan",
+      "status": "implemented_local_checks",
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/cancel",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_bound.py; tests/test_insight_contracts.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/clarify",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/insights",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/pause",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_bound.py; tests/test_insight_contracts.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/plan",
+      "status": "implemented_local_checks",
+      "methods": [
+        "PUT"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/resume",
+      "status": "implemented_local_checks",
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_browser.py; tests/test_legacy_revision_execution.py; tests/test_legacy_evaluation_execution.py; tests/test_legacy_inflight.py; tests/test_legacy_replan_execution.py; tests/test_legacy_approval_execution.py; tests/test_legacy_experiment_execution.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/upgrade",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_bound.py; tests/test_insight_contracts.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/agent/runs/[runId]/snapshots/[snapshotId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/research_views.py",
+      "verification": "tests/test_foreground.py; tests/test_research_browser.py; tests/test_legacy_bound.py; tests/test_insight_contracts.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/analyze-search-demand",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/extract",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/discovery.py; need2code/core/acquisition.py",
+      "verification": "tests/test_acquisition.py; tests/test_browser.py; tests/test_source_transport.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/extract-alternatives",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/generate-keywords",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/github",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/discovery.py; need2code/core/acquisition.py",
+      "verification": "tests/test_acquisition.py; tests/test_browser.py; tests/test_source_transport.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/search",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/discovery.py; need2code/core/acquisition.py",
+      "verification": "tests/test_acquisition.py; tests/test_browser.py; tests/test_source_transport.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/sources",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/discovery.py",
+      "verification": "tests/test_discovery.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/queries/[queryId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "DELETE"
+      ],
+      "implementation": "need2code/core/discovery.py",
+      "verification": "tests/test_acquisition.py; tests/test_browser.py; tests/test_source_transport.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/discovery/sources/[sourceId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "PATCH"
+      ],
+      "implementation": "need2code/core/discovery.py",
+      "verification": "tests/test_discovery.py; real browser selection"
+    },
+    {
+      "path": "/api/projects/[projectId]/evidence-board/summarize",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tool_flows.py; tests/test_project_tools.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/public-signals/analyze",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/business_ai.py",
+      "verification": "tests/test_project_tools.py: real local HTTP, response replay, usage/unknown budget, original quotation checks, immutable published survey"
+    },
+    {
+      "path": "/api/projects/[projectId]/public-signals/import",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/signals.py",
+      "verification": "tests/test_signals.py; actual isolated CSV parser"
+    },
+    {
+      "path": "/api/projects/[projectId]/public-signals/import/confirm",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/signals.py",
+      "verification": "tests/test_signals.py; tests/test_concurrent_recovery.py"
+    },
+    {
+      "path": "/api/projects/[projectId]/public-signals/import/preview",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/signals.py",
+      "verification": "tests/test_signals.py; real browser column mapping"
+    },
+    {
+      "path": "/api/public/surveys/[publicId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/public/surveys/[publicId]/responses",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/research/groups",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/memory_views.py"
+    },
+    {
+      "path": "/api/research/memory",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/memory_views.py; need2code/research/memory_query.py",
+      "verification": "tests/test_memory.py; tests/test_memory_execution.py; tests/test_research_browser.py"
+    },
+    {
+      "path": "/api/research/sources",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/source_views.py; need2code/sources/browser.py",
+      "verification": "tests/test_browser_source_service.py; tests/test_source_configuration.py; tests/test_specialist_sources.py; tests/test_forum_sources.py; tests/test_deep_sources.py; tests/test_store_github_sources.py; tests/test_youtube_source.py",
+      "externalAcceptance": "Not run against real services. Local HTTP/DOM fixtures verify bounded collection, access states, pagination and session isolation; no claim of full source coverage."
+    },
+    {
+      "path": "/api/research/groups/[groupId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "implementation": "need2code/core/memory_views.py"
+    },
+    {
+      "path": "/api/research/sources/[sourceId]/session",
+      "status": "implemented_local_checks",
+      "implementation": "need2code/core/source_views.py; need2code/sources/browser.py",
+      "verification": "tests/test_browser_source_service.py; tests/test_source_configuration.py; tests/test_specialist_sources.py; tests/test_forum_sources.py; tests/test_deep_sources.py; tests/test_store_github_sources.py; tests/test_youtube_source.py",
+      "externalAcceptance": "Not run against real services. Local HTTP/DOM fixtures verify bounded collection, access states, pagination and session isolation; no claim of full source coverage."
+    },
+    {
+      "path": "/api/settings/api-keys",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "implementation": "need2code/core/settings_api.py"
+    },
+    {
+      "path": "/api/surveys/[surveyId]",
+      "status": "implemented_local_checks",
+      "methods": [
+        "PATCH",
+        "GET"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/surveys/[surveyId]/close",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/surveys/[surveyId]/export",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/surveys/[surveyId]/publish",
+      "status": "implemented_local_checks",
+      "methods": [
+        "POST"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    },
+    {
+      "path": "/api/surveys/[surveyId]/responses/export",
+      "status": "implemented_local_checks",
+      "methods": [
+        "GET"
+      ],
+      "implementation": "need2code/core/surveys.py"
+    }
+  ],
+  "sourceArchive": {
+    "path": "migration_baseline/legacy-source.zip",
+    "manifest": "migration_baseline/legacy-source-manifest.json",
+    "status": "removed",
+    "removedAt": "2026-11-03",
+    "note": "Historical archive paths and hashes are retained for provenance only. ZIP archives and their restore command were removed at the user's request."
+  },
+  "executionBoundary": "v1/v2 read/export only. v3 and v4 saved policies are validated without rehashing historical receipts; unverifiable or changed request identities fail explicitly. Default checks never call paid models or external sources."
+}

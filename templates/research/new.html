@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load language %}{% block content %}
+<p><a href="/projects/{{ project.id }}">{% t '返回项目' 'Back to project' %}</a></p>
+<h1>{% t '开始研究' 'Start research' %}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="operation_key" value="{{ operation_key }}">
+<label>{% t '研究目标' 'Research objective' %}<textarea name="objective" rows="5" required maxlength="50000">{{ project.ideaDescription }}</textarea></label>
+<label>{% t '研究类型' 'Research type' %}<select name="input_kind"><option value="idea">{% t '验证想法' 'Validate an idea' %}</option><option value="question">{% t '回答问题' 'Answer a question' %}</option></select></label>
+<fieldset><legend>{% t '允许使用的来源' 'Approved sources' %}</legend>{% for source in sources %}<label class="choice"><input type="checkbox" name="source_ids" value="{{ source.id }}" {% if source.id == 'hackernews' or source.id == 'stackoverflow' %}checked{% endif %}>{{ source.name }}</label>{% endfor %}</fieldset>
+<p>{% t '研究使用已配置的模型；每次请求推进一个步骤。隐藏或关闭页面后不再发起下一步，已发出的步骤可以完成保存。来源是否可访问会单独记录。' 'Research uses your configured model, one step per request. Hiding or closing this page stops subsequent requests; an issued step may finish saving. Source access is recorded separately.' %}</p>
+<button>{% t '创建并开始研究' 'Create and start research' %}</button></form>{% endblock %}

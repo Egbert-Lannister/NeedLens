@@ -1,4 +1,30 @@
-# Python 渐进迁移记录
+# Python 迁移记录
+
+## 2026-11-03：移除旧本机配置和源码 ZIP
+
+已移除 `.env.local`、`migration_baseline/legacy-source.zip`、`migration_baseline/before-root-rewrite.zip` 和 `prisma/backups/verification/bench-v07/baseline-1008d3a.zip`；依赖归档的 `restore-reference` 命令同时退役。迁移契约、兼容向量、历史源码哈希清单和 2026-10-29 验收报告继续保留。下方记录中的归档与恢复结果描述当时操作，不表示这些 ZIP 现在仍然存在；当时的源码哈希和验收结论不自动覆盖后续清理修改。
+
+## 2026-10-29：全项目根目录替换与验收
+
+当前状态以 [验收矩阵](Python_Rewrite_Acceptance.md) 和 migration_baseline/contracts.json 为准。活跃运行器已统一 Python；57 个旧业务 API 已实现并有本地检查，2 个明确替代。原 v3／v4 的非终态执行、继承 inflightWork、纠错／实验结果版本和终态交接均已接入；损坏或不明检查点继续明确拒绝。
+
+原源码 1027 文件（包含未提交修改）已逐文件校验归档并恢复验证，退出活跃目录。最终独立 wheel 验收：Windows 默认 1708 项通过；Linux 默认 1707 项通过、1 项 Windows 专用检查跳过；两端分别 4 项真实浏览器流程通过。319 个验收文件哈希与该轮验收源码一致。Docker 9 项实际部署检查、Ruff、两端 mypy、Django 检查及迁移无漂移均通过。完整报告见 [acceptance-results.json](acceptance-results.json)。真实来源与付费模型未执行，原业务库未改写、未自动批准研究，也未进行生产切换。
+
+以下为历史记录，描述当时阶段，不代表当前实现边界。
+
+## 2026-10-29：较早的基础迁移记录
+
+用户要求已改为全项目 Python 重写，代码直接置于仓库根目录；以下旧日期记录保留当时决策，不能作为当前完成证明。新约定中 v1/v2 仅保留历史读取与导出，不再迁移其执行入口。
+
+当前可运行范围包括 Django Session/CSRF、46 模型与独立旧库迁移、账户/项目/问卷/材料导入、公开反馈导入、研究历史、记忆授权/撤回/清除、Discovery 历史管理，以及保存中的 v3 澄清和未批准计划编辑。计划编辑保留历史版本与未知协议字段；控制事务校验所有权、revision、毫秒更新时间、租约和幂等键。API 请求拒绝非 JSON 的 NaN/Infinity；UTF-16 长度、JavaScript 空白与整数表示有针对性兼容检查。
+
+公开评论支持粘贴、CSV/XLS/XLSX 预览和字段映射；确认草稿与插入评论同事务完成。实际 8 线程并发确认只插入一次。修复浏览器表单 CRLF 导致空行分隔失效的问题。来源列表只读取各来源最新分析，不加载所有历史分析正文。
+
+HN、Stack Exchange、V2EX、Reddit 原生适配器已用本地 HTTP 服务验证分页、父评论关系和检查点。Reddit 默认拒绝未明确批准的 API 访问；缺失分支和删除记录不作为“没有反馈”。这些适配器尚未接入整条研究推进事务，真实来源未验收。
+
+本阶段验证：默认 Python 套件 **61 项通过**；真实浏览器流程 **1 项通过**，覆盖注册、项目、移动端问卷、文件导入、公开反馈、保存的 v3 计划编辑/澄清、Discovery 来源选择/删除、记忆偏好及项目删除。Ruff、mypy（61 个源码文件）、Django migrations 无漂移、git diff --check 通过。浏览器测试使用合成检查点，不能替代模型驱动的整条研究验收。
+
+迁移矩阵 59 个旧 API 路由中，26 个具有实现及本地验证、7 个部分实现、1 个明确替代、25 个待迁移。这不是整项目完成。完整 v3 创建/推进/恢复、bound evaluation/判断简报校验、其余来源及浏览器服务、证据板/AI/纠错/实验、Linux Docker 等仍须完成，详见 `Python_Rewrite_Acceptance.md`。原业务库未改写，未切换入口。
 
 ## 2026-10-28：第一轮边界与离线试验
 
@@ -184,3 +210,55 @@ Python 服务 **5 项测试通过**：鉴权、输入结构、HTML/请求体限�
 验证：Python 服务 **8 项通过**（其中祖先排除用例含 7 组子场景），环境隔离 **2 项通过**（含实际子进程确认），Node/FastAPI 与固定语料 **20 项通过**。JavaScript 语法、Python 编译检查通过。本轮没有 TypeScript 代码变更，未重复执行全量类型或研究测试。
 
 已核对先前启动器和 Python 子进程身份后，仅重启该提取服务。真实运行实例的健康检查与隐藏模板回归请求均通过：保留 REAL EVIDENCE，排除 HIDDEN TEMPLATE，正确选择可见标题。正常应用进程和业务数据未修改。
+
+## 2026-10-29：CSV／Excel 导入解析迁入 Python 独立进程
+
+按用户要求，首个继续迁移的模块为表格导入解析。生产 `parseImportTable` 现在通过 stdin/stdout 调用 `sidecars/table-import/worker.py`，每文件一个可强杀的独立 Python 进程；不进入现有 FastAPI 的解析线程。接口仍返回 `{headers, rows}`，现有上传、预览、列映射、确认导入和评论归一化调用保持原入口，权限和数据库写入归属不变。
+
+### 实现与兼容处理
+
+- CSV 使用 Python csv；XLSX 使用 openpyxl 只读和缓存值模式；XLS 使用 xlrd；数值表头使用 SSF 格式化。固定直接及传递依赖，已安装到本项目忽略的 `.venv`，没有升级全局 Python 环境。
+- 保留 UTF-8/BOM、UTF-16 LE/BE、GB18030 回退，CSV 与 Excel 各自的重名表头规则，第一工作表选择、空字符串/缺失单元格、布尔、数字、缓存公式、日期序列数与整数表头排序。
+- 对照中发现并修复 Excel 显式空字符串丢失、内置日期格式 14 差异、日期序列 60、偏移区域以及裸 CP936 BIFF5 不被 xlrd 直接接受的问题。BIFF5 通过补充最小工作簿容器交由 xlrd 解析，未回退 Node。
+- 保留 10 MiB 文件、11 MiB 请求、10 秒解析、10,000 行、200 列、64,000 UTF-16 单元格长度及 8 Mi UTF-16 JSON 输出限制。保留 ZIP 条目数、单项/累计解压和压缩比限制，并独立验证真实 deflate 长度，防止伪造目录尺寸绕过。
+- Windows Job Object 限制 128 MiB 进程提交内存，POSIX 使用 RLIMIT_AS；相比旧 Node 的 128 MiB 堆上限更严格。限制建立失败即终止。父进程限 stdout、超时 SIGKILL、处理 EPIPE/启动失败/异常退出/协议错误。
+- Python 使用 `-I` 和环境白名单，模型密钥、数据库连接、应用密钥与侧车令牌不传入解析器。Next 文件追踪改为包含 Python worker/requirements，排除本地虚拟环境。旧 Node worker 仅作为测试基准保留。
+
+### 验证
+
+- Node 导入相关 **57 项通过**：完整导入套件 55 项通过后，新增启动失败和协议错误两项，进程生命周期子集 6 项复验通过。
+- Python **3 项通过**：实际子进程申请超限内存被 OS 拒绝、伪造 ZIP 展开大小拒绝、超压缩比拒绝。
+- 对照材料包含中文 CSV、多编码、转义引号与多行、空行、重复/数字表头、XLSX/XLS、CP936 BIFF5、空单元格、首表选择、偏移区域、数值/布尔/日期、1904 日期系统、公式缓存和缺失缓存、行列/单元格/输出边界。
+- 流程测试调用真实 Python worker，覆盖 CSV/XLSX 上传→预览→映射确认→重复确认；数据库和会话使用 mock，没有写入用户业务数据。
+- 全量 ESLint 0 错误，保留其他文件既有 8 条警告；本次导入文件定向 lint 无警告。TypeScript noEmit、git diff --check 通过。沙箱中 Vitest 临时文件 rename 出现 EPERM，按相同测试命令在获准环境运行通过。
+
+当前验证平台是 Windows / Python 3.12。POSIX 内存限制代码尚未在 Linux/macOS 实机验证；没有做新的并发容量或吞吐结论，也不声称覆盖任意 Excel 文件。运行说明见 `sidecars/table-import/README.md`：部署时必须安装 Python 环境及 requirements，可用 `TABLE_IMPORT_PYTHON` 指定解释器；无需启动新的常驻服务。现有 FastAPI 提取服务没有改动。
+
+## 2026-10-29：CSV／Excel 迁移审阅修复
+
+- 修复 CSV 兼容性：Python strict csv 会拒绝旧解析器接受的闭合引号后空格。现在仅移除引号外、分隔符/行末前的空白，保留字段内空格、转义引号与换行；新增与旧 Node worker 的对照回归。
+- 修复 XLSX 缺少 dimension 时的列丢失：原 read-only 迭代行宽不固定，后续首次出现的列会被与表头 zip 的操作丢弃。现在扫描实际范围，使用固定行列边界，包含偏移起点的无 dimension 文件。扫描过程中释放行元素，避免保留整棵空单元格 XML 树。
+- dimension 过小的对照确认旧 Node 实现同样会静默截断。对此有意收紧行为：声明范围与实际单元格冲突时明确拒绝，提示重新保存文件，不将截断数据作为成功导入。
+- 加固父进程协议校验：复核每行列名、危险键、基础值类型、有限数字、列数和单元格长度，使用 Set 校验列归属；忽略进程已结束后的迟到输出。新增超长单元格、嵌套值、null 和危险行键回归，避免仅依赖 Python 自检。
+
+验证：导入完整套件 **65 项通过**；Python 实际 OS 内存限制、ZIP 假展开大小、超压缩比 **3 项通过**。定向 ESLint 与全项目 TypeScript noEmit 通过。仍未验证 POSIX 实机限制，也未增加整站并发配额；128 MiB 是每子进程限制，不是所有导入请求的合计限制。
+
+## 2026-10-29：并发进程预算与 Linux 实机验证
+
+### 已实施
+
+- 新增同一个 Node 进程内跨导入路由、重复模块加载共享的准入计数器。默认 `TABLE_IMPORT_MAX_PROCESSES=2`、`TABLE_IMPORT_MEMORY_BUDGET_MIB=256`，每个解析任务固定预留 128 MiB，进程数与内存预算同时校验。配置可下调/上调，设定有效范围并拒绝无效配置。
+- 在读取 File.arrayBuffer 前预留名额，不创建文件等待队列。读文件失败、同步 spawn 失败释放名额；实际子进程存在时仅在 close 后释放。超时/超输出 kill 后先返回错误但保留名额，避免旧进程尚未退出时启动新进程超过预算。
+- `TABLE_IMPORT_MAX_UPLOADS=2` 独立限制正在读取的请求体数量，沿用单请求 11 MiB 与 30 秒限额。满额快速拒绝；问卷上传、确认、评论导入和预览接口统一返回 503 与 Retry-After: 1，避免忙碌被误报为文件格式错误。
+- 新增并发拒绝且不读文件/不启动进程、超时后等待 close、同步启动/读文件失败释放、内存预算优先、模块重载共享状态、上传槽释放、真实接口过载不落库等回归。新增跨平台真实 Python 子进程测试，包括并发 CSV、XLSX 日期序列和 CP936 BIFF5。
+
+### 验证结果
+
+- Node 导入套件 **73 项通过**；定向 ESLint 与全项目 TypeScript noEmit 通过。
+- Windows Python **6 项通过，1 项 POSIX 专属检查跳过**。
+- 在可用的 UbuntuRecovered / WSL2（Linux 6.18.33.2-microsoft-standard-WSL2、Python 3.12.3）运行真实 POSIX 检查：RLIMIT_AS 软硬值均为 128 MiB，8 MiB 普通分配成功，140 MiB 分配被拒绝。原生 Linux 文件系统上的完整 Python 套件 **7 项通过，耗时 0.393 秒**，涵盖真实 CSV/XLS/XLSX 子进程。没有将 Windows 模拟或静态检查视为 POSIX 验证。
+- 首次 Linux 集成执行早于依赖安装完成，随后在 `/mnt/d` 上安装完成后，XLSX 冷启动仍触发 10 秒超时。改用 Linux 原生临时目录、相同固定依赖与代码后通过。保留原来的 10 秒期限；README 明确 WSL 虚拟环境应位于原生文件系统。没有修复或更改磁盘缺失的另一 Ubuntu 注册项，也没有修改现有 FastAPI 服务。
+
+### 预算作用域
+
+256 MiB 是单个 Node 实例下 Python 解析进程的合计预算，不是 Node/整站 RSS 上限。上传缓冲、stdout、JSON 解析对象分别受并发及大小上限约束，但 Node 和后续业务对象仍有额外开销。PM2 cluster/多个容器各有独立计数器，多实例需分摊预算；若要求整个服务树硬性总内存/CPU 上限，部署层需额外使用容器/cgroup 配额。本轮没有把进程内计数器宣称为跨实例或跨主机限额。Linux 已实机验证，macOS 尚未验证。

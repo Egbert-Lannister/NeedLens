@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% load language %}{% block content %}
+<a href="/projects/{{ project.id }}">{{ project.title }}</a>
+<h1>{% t '公开反馈与竞品评论' 'Public feedback and reviews' %}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="paste">
+<h2>{% t '粘贴反馈' 'Paste feedback' %}</h2>
+<label>{% t '来源名称' 'Source name' %}<input name="source_name" required maxlength="4000"></label>
+<label>{% t '来源类型' 'Source type' %}<select name="source_type">{% for kind in source_types %}<option>{{ kind }}</option>{% endfor %}</select></label>
+<label>{% t '原始评论（空行分隔）' 'Original comments (separate with blank lines)' %}<textarea name="text" rows="6" required></textarea></label>
+<button>{% t '保存反馈' 'Save feedback' %}</button></form>
+<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="action" value="upload">
+<h2>{% t '导入评论表格' 'Import review table' %}</h2>
+<label>{% t '文件来源名称' 'File source name' %}<input name="source_name" required></label>
+<label>{% t '文件来源类型' 'File source type' %}<select name="source_type">{% for kind in source_types %}<option>{{ kind }}</option>{% endfor %}</select></label>
+<label>{% t '表格文件' 'Table file' %}<input type="file" name="file" accept=".csv,.xls,.xlsx" required></label>
+<p>CSV / XLSX / XLS · 10 MB · {% t '最多 10000 行' 'Up to 10000 rows' %}</p>
+<button>{% t '预览评论文件' 'Preview review file' %}</button></form>
+{% for draft in drafts %}<article><h2>{{ draft.name }}</h2>
+<div style="overflow:auto"><table><thead><tr>{% for header in draft.headers %}<th>{{ header }}</th>{% endfor %}</tr></thead><tbody>{% for row in draft.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm"><input type="hidden" name="draft_id" value="{{ draft.id }}">
+{% for field in draft.mapping %}<label>{{ field.key }}<select name="{{ field.key }}" {% if field.key == 'content' %}required{% endif %}><option value="">—</option>{% for header in draft.headers %}<option {% if field.selected == header %}selected{% endif %}>{{ header }}</option>{% endfor %}</select></label>{% endfor %}
+<button>{% t '确认映射并导入评论' 'Confirm mapping and import reviews' %}</button></form></article>{% endfor %}
+<h2>{% t '已保存来源' 'Saved sources' %}</h2>
+{% for source in sources %}<article><h3><a href="?source={{ source.id|urlencode }}">{{ source.name }}</a></h3><p>{{ source.type }}</p>{% for insight in source.validationInsights %}<details><summary>{% t '已保存分析' 'Saved analysis' %}</summary><pre>{{ insight.content }}</pre></details>{% endfor %}</article>{% empty %}<p>{% t '暂无公开反馈' 'No public feedback yet' %}</p>{% endfor %}
+<h2>{% t '原始评论' 'Original comments' %} ({{ comments.paginator.count }})</h2>
+{% for comment in comments %}<article><p>{{ comment.sourceName }} · {{ comment.author|default:'—' }} · {{ comment.publishedAt|default:'—' }}</p><pre>{{ comment.content }}</pre>{% if comment.url %}<p>{{ comment.url }}</p>{% endif %}</article>{% empty %}<p>{% t '暂无评论' 'No comments yet' %}</p>{% endfor %}
+<nav aria-label="Pagination">{% if comments.has_previous %}<a href="?page={{ comments.previous_page_number }}&source={{ request.GET.source|urlencode }}">{% t '上一页' 'Previous' %}</a>{% endif %}<span>{{ comments.number }} / {{ comments.paginator.num_pages }}</span>{% if comments.has_next %}<a href="?page={{ comments.next_page_number }}&source={{ request.GET.source|urlencode }}">{% t '下一页' 'Next' %}</a>{% endif %}</nav>
+{% endblock %}

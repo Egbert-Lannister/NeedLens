@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load language %}{% block content %}
+<p><a href="/projects/{{ project.id }}">{{ project.title }}</a></p><h1>{% t '导入问卷回复' 'Import survey responses' %}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}
+<label>{% t '问卷' 'Survey' %}<select name="survey_id">{% for survey in surveys %}<option value="{{ survey.id }}">{{ survey.title }}</option>{% empty %}<option value="">{% t '请先创建问卷' 'Create a survey first' %}</option>{% endfor %}</select></label>
+<label>{% t 'CSV / Excel 文件（最大 10 MiB）' 'CSV / Excel file (maximum 10 MiB)' %}<input name="file" type="file" accept=".csv,.xls,.xlsx" required></label><button>{% t '上传并预览' 'Upload and preview' %}</button></form>
+{% for item in records %}<article><h2>{{ item.record.fileName }}</h2><p>{{ item.record.rowCount }} {% t '行' 'rows' %} · {{ item.record.status }}</p>
+{% if item.record.status == 'preview' %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="confirm"><input type="hidden" name="import_id" value="{{ item.record.id }}">
+<div style="overflow:auto"><table><thead><tr>{% for header in item.headers %}<th>{{ header }}<select name="column_{{ forloop.counter0 }}"><option value="{{ header }}">{{ header }}</option>{% for q in item.questions %}<option value="{{ q.id }}">{{ q.title }}</option>{% endfor %}</select></th>{% endfor %}</tr></thead><tbody>{% for row in item.rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<button>{% t '确认列映射并导入' 'Confirm mapping and import' %}</button></form>{% endif %}</article>{% empty %}<p>{% t '暂无导入记录。' 'No imports yet.' %}</p>{% endfor %}{% endblock %}

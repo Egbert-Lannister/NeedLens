@@ -1,60 +1,58 @@
-# dependencies
+# Python environments, bytecode and tooling caches
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+/htmlcov/
+*.egg-info/
+/dist/
+/build/
+
+# Local data and generated artifacts
+/data/
+/staticfiles/
+/.tmp/
+/coverage/
+/tmp-*
+/pytest-*/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+.DS_Store
+
+# Retained legacy databases, browser profiles and local archives
+/prisma/*.db
+/prisma/*.db-*
+/prisma/backups/
+sidecars/**/.profiles/
+/migration_baseline/*.zip
+docs/**/xhs-playwright-dump.html
+
+# Historical Node/Python sidecar artifacts (never part of the active app)
 /node_modules
 /.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
+/.yarn/
 /scripts/.vite-*/
-/.tmp/decision-*/
-
-# next.js
 /.next/
 /out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-
-# env files
-.env
-.env*.local
-
-# sidecar local Python envs
 sidecars/**/.venv/
 sidecars/document-extract/.runtime/
 sidecars/**/node_modules/
-sidecars/**/__pycache__/
+sidecars/**/.venv-posix/
 sidecars/**/_debug*
-docs/artifacts/xhs-playwright-dump.html
-*.pyc
-tmp-*.ts
-pytest-timesplat-jul25-audit/
-
-# vercel
 .vercel
-
-# typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# prisma
-prisma/dev.db
-prisma/dev.db-journal
-prisma/backups/
-sidecars/**/.profiles/
 need2code-node_modules-*.tgz

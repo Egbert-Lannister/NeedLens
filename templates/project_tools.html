@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block content %}<h1>{{ project.title }} · 项目工具 / Project tools</h1><p><a href="/projects/{{ project.id }}">返回项目 / Project</a></p>
+{% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+<form class="card" method="post">{% csrf_token %}<input type="hidden" name="idempotencyKey" value="{{ idempotency_key }}">
+<label>操作 / Operation<select name="feature">{% for key,label in feature_choices %}<option value="{{ key }}" {% if selected_feature == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>问卷（分析时选择） / Survey for analysis<select name="survey_id"><option value="">请选择 / Select</option>{% for survey in surveys %}<option value="{{ survey.id }}" {% if selected_survey == survey.id %}selected{% endif %}>{{ survey.title }} · {{ survey.createdAt }}</option>{% endfor %}</select></label>
+<label>开发方式 / Development mode<select name="development_mode"><option value="greenfield" {% if selected_mode == 'greenfield' %}selected{% endif %}>新项目 / New project</option><option value="patch_existing" {% if selected_mode == 'patch_existing' %}selected{% endif %}>修改已有项目 / Existing project</option></select></label>
+<label>工具 / Tool<select name="tool"><option value="cursor" {% if selected_tool == 'cursor' %}selected{% endif %}>Cursor</option><option value="claude" {% if selected_tool == 'claude' %}selected{% endif %}>Claude Code</option></select></label>
+<label class="choice"><input type="checkbox" name="retryUnknown">仅在上次结果未知时：确认再次请求模型，可能重复产生费用。 / Retry an unknown call; another charge is possible.</label><button>执行所选操作 / Run selected tool</button></form>
+<h2>已保存输出 / Saved outputs</h2>{% for output in outputs %}<article><h3>{{ output.type }} · {{ output.createdAt }}</h3><p>{{ output.modelName }} · {{ output.promptVersion }}</p><details><summary>查看 / View</summary><pre>{{ output.content }}</pre></details></article>{% empty %}<p>暂无生成内容 / No generated output yet.</p>{% endfor %}{% endblock %}

@@ -1,0 +1,22 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      NEED2CODE_SECRET_KEY: ${NEED2CODE_SECRET_KEY:?Set a stable Django session secret}
+      CREDENTIALS_ENCRYPTION_KEY: ${CREDENTIALS_ENCRYPTION_KEY:-}
+      NEED2CODE_DATABASE: /data/python.db
+      TABLE_IMPORT_MAX_PROCESSES: "2"
+      TABLE_IMPORT_MEMORY_BUDGET_MIB: "256"
+      TABLE_IMPORT_MAX_UPLOADS: "2"
+    volumes:
+      - need2code-data:/data
+    mem_limit: 2g
+    shm_size: 256m
+    pids_limit: 128
+    init: true
+    security_opt:
+      - seccomp=./deployment/chromium-seccomp.json
+volumes:
+  need2code-data:

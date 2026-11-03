@@ -1,0 +1,2359 @@
+[
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "multiple_repository_issue_or_pr_references"
+      ],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Daily report from a maintainer",
+      "text": "I fixed these bugs myself today, and would like feedback.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "I fixed these bugs myself today, and would like feedback.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 174,
+            "urlStart": 60,
+            "urlEnd": 97
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "I fixed these bugs myself today, and would like feedback.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 174,
+            "urlStart": 100,
+            "urlEnd": 136
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Daily update",
+      "text": "I use AI to draft notes, but this is my issue.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "I use AI to draft notes, but this is my issue.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 163,
+            "urlStart": 49,
+            "urlEnd": 86
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "I use AI to draft notes, but this is my issue.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 163,
+            "urlStart": 89,
+            "urlEnd": 125
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "日报功能需求",
+      "text": "我们计划开发日报，讨论自动生成器和 AI 的误判。\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "我们计划开发日报，讨论自动生成器和 AI 的误判。\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 142,
+            "urlStart": 28,
+            "urlEnd": 65
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "我们计划开发日报，讨论自动生成器和 AI 的误判。\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 142,
+            "urlStart": 68,
+            "urlEnd": 104
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Daily digest",
+      "text": "Generated at: 2026-10-04\nhttps://github.com/alpha/one/issues/1\nhttps://github.com/alpha/one/issues/2\nhttps://github.com/alpha/one/pull/3",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Generated at: 2026-10-04\nhttps://github.com/alpha/one/issues/1\nhttps://github.com/alpha/one/issues/2\nhttps://github.com/alpha/one/pull/3",
+            "start": 0,
+            "end": 136,
+            "urlStart": 25,
+            "urlEnd": 62
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/2",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Generated at: 2026-10-04\nhttps://github.com/alpha/one/issues/1\nhttps://github.com/alpha/one/issues/2\nhttps://github.com/alpha/one/pull/3",
+            "start": 0,
+            "end": 136,
+            "urlStart": 63,
+            "urlEnd": 100
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 1,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Bug in report renderer",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Digest",
+      "text": "No generation metadata here.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "No generation metadata here.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 145,
+            "urlStart": 31,
+            "urlEnd": 68
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "No generation metadata here.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 145,
+            "urlStart": 71,
+            "urlEnd": 107
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Daily digest incorrectly closes issues",
+      "text": "This report is automatically generated by our bot, but since upgrading it closes unrelated issues. I disabled it because it duplicates manual triage and wastes our maintainers time.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": " report is automatically generated by our bot, but since upgrading it closes unrelated issues. I disabled it because it duplicates manual triage and wastes our maintainers time.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 4,
+            "end": 298,
+            "urlStart": 184,
+            "urlEnd": 221
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "r bot, but since upgrading it closes unrelated issues. I disabled it because it duplicates manual triage and wastes our maintainers time.\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 44,
+            "end": 298,
+            "urlStart": 224,
+            "urlEnd": 260
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Daily digest incorrectly closes issues",
+      "text": "# Daily digest incorrectly closes issues\n> Issues: 6 | PRs: 9 | Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Daily digest incorrectly closes issues\n> Issues: 6 | PRs: 9 | Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 205,
+            "urlStart": 91,
+            "urlEnd": 128
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Daily digest incorrectly closes issues\n> Issues: 6 | PRs: 9 | Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 205,
+            "urlStart": 131,
+            "urlEnd": 167
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest",
+      "text": "# Ecosystem daily digest\nThis report is automatically generated by our bot.\n> Issues: 6 | PRs: 9\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\nThis report is automatically generated by our bot.\n> Issues: 6 | PRs: 9\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 213,
+            "urlStart": 99,
+            "urlEnd": 136
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\nThis report is automatically generated by our bot.\n> Issues: 6 | PRs: 9\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 213,
+            "urlStart": 139,
+            "urlEnd": 175
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest",
+      "text": "# Ecosystem daily digest\n> Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n> Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 168,
+            "urlStart": 54,
+            "urlEnd": 91
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n> Generated at: 2026-10-04\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 168,
+            "urlStart": 94,
+            "urlEnd": 130
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest",
+      "text": "I disabled this bot because it closes unrelated issues. Here is the offending report:\n# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "I disabled this bot because it closes unrelated issues. Here is the offending report:\n# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 279,
+            "urlStart": 165,
+            "urlEnd": 202
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "se it closes unrelated issues. Here is the offending report:\n# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 25,
+            "end": 279,
+            "urlStart": 205,
+            "urlEnd": 241
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "manual_import",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "interview",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "web",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10#issuecomment-123",
+      "sourceId": "github",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10#issue-10",
+      "sourceId": "github",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/pull/10",
+      "sourceId": "github",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com.evil.example/publisher/reports/issues/10",
+      "sourceId": "github",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "sourceId": "github",
+      "metadata": {
+        "sourceId": "github",
+        "sourceMaterialProfile": {
+          "discoveryOnly": true
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "生态日报",
+      "text": "# 生态日报\n> Issues: 50 | PRs: 30 | 覆盖项目: 8 个 | 生成时间: 2026-10-04 04:00 UTC\n\nhttps://github​.com/alpha/one/issues/1\nhttps://github​.com/beta/two/pull/2",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "declared_multi_project_activity_counts"
+      ],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 2
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n> Issues: 30 | PRs: 20 | Projects covered: 4 | Generated: 2026-10-04 04:00 UTC\nhttps://github​.com/a/one/issues/1",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "declared_multi_project_activity_counts"
+      ],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 1
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github",
+      "metadata": {
+        "sourceMaterialProfile": {
+          "discoveryOnly": false
+        },
+        "directFeedbackVerified": true
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "multiple_repository_issue_or_pr_references"
+      ],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n",
+            "start": 0,
+            "end": 193,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "I lost work and need a reproducible fix.",
+      "metadata": {
+        "sourceMaterialProfile": {
+          "discoveryOnly": true,
+          "classification": "generated_aggregate"
+        }
+      }
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\n\n---\n> ⚠️ 内容超过 GitHub Issue 上限，完整报告见提交的 Markdown 文件。",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "multiple_repository_issue_or_pr_references",
+        "explicit_upstream_truncation_disclosure"
+      ],
+      "upstreamTruncated": true,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\n\n---\n> ⚠️ 内容超过 GitHub Issue 上限，完整报告见提交的 Markdown 文件。",
+            "start": 0,
+            "end": 246,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\n\n---\n> ⚠️ 内容超过 GitHub Issue 上限，完整报告见提交的 Markdown 文件。",
+            "start": 0,
+            "end": 246,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds the GitHub issue limit. The full report is available in the committed Markdown file.",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "multiple_repository_issue_or_pr_references",
+        "explicit_upstream_truncation_disclosure"
+      ],
+      "upstreamTruncated": true,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds the GitHub issue limit. The full report is available in the committed Markdown file.",
+            "start": 0,
+            "end": 294,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds the GitHub issue limit. The full report is available in the committed Markdown file.",
+            "start": 0,
+            "end": 294,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "title": "Ecosystem daily digest 2026-10-04",
+      "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds GitHub Issue limit. See the committed Markdown file for the full report.",
+      "url": "https://github.com/publisher/reports/issues/10",
+      "sourceId": "github"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "generated_aggregate",
+      "discoveryOnly": true,
+      "reasons": [
+        "github_issue_body_scope",
+        "own_report_title_and_heading",
+        "structured_generation_timestamp",
+        "structured_issue_and_pr_counts",
+        "multiple_repository_issue_or_pr_references",
+        "explicit_upstream_truncation_disclosure"
+      ],
+      "upstreamTruncated": true,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/alpha/one/issues/1",
+          "owner": "alpha",
+          "repository": "one",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds GitHub Issue limit. See the committed Markdown file for the full report.",
+            "start": 0,
+            "end": 282,
+            "urlStart": 79,
+            "urlEnd": 116
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/beta/two/issues/2",
+          "owner": "beta",
+          "repository": "two",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "# Ecosystem daily digest\n\n> Issues: 6 | PRs: 9 | 生成时间: 2026-10-04 04:00 UTC\n\n- https://github.com/alpha/one/issues/1\n- https://github.com/beta/two/issues/2\n- https://github.com/beta/two/pull/3\n\nContent exceeds GitHub Issue limit. See the committed Markdown file for the full report.",
+            "start": 0,
+            "end": 282,
+            "urlStart": 119,
+            "urlEnd": 155
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 2,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 2,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "Full report available in Markdown. This short introduction is complete."
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "This issue discusses GitHub issue size limits. No data was omitted."
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 0
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "https://github​.com/a/b/issues/1\nhttps://github.com/a/b/issues/​2\nhttps://github.com/a/b/issues/3​\nhttps://github.com.evil.example/a/b/issues/4\nhttps://github.com@evil.example/a/b/issues/5\nhttps://evil.example/?next=https://github.com/a/b/issues/6\njavascript:https://github.com/a/b/issues/7\nhttps://github.com/a/b/../c/issues/8\nhttps://github.com/a/b/issues/%39\nhttps://github.com/a/b/issues/10?token=secret\nhttp://github.com/a/b/issues/11\nhttps://github.com/a/b/issues/12;alert(1)\nhttps://github.com/a/b"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [],
+      "counts": {
+        "issueUrls": 0,
+        "pullRequestUrls": 0,
+        "referencedRepositories": 0,
+        "rejectedGithubUrls": 12
+      }
+    }
+  },
+  {
+    "input": {
+      "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo/issues/40\nhttps://github.com/org/repo/issues/1#issuecomment-123\nhttps://github.com/org/repo/pull/90\nContext ends.",
+      "url": "https://github.com/org/repo/issues/40"
+    },
+    "expected": {
+      "policyVersion": "original-source-material-profile-v1",
+      "classification": "unclassified",
+      "discoveryOnly": false,
+      "reasons": [],
+      "upstreamTruncated": false,
+      "upstreamLeads": [
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/1",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "1",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/iss",
+            "start": 0,
+            "end": 232,
+            "urlStart": 16,
+            "urlEnd": 52
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/2",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "2",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/iss",
+            "start": 0,
+            "end": 269,
+            "urlStart": 53,
+            "urlEnd": 89
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/3",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "3",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/iss",
+            "start": 0,
+            "end": 306,
+            "urlStart": 90,
+            "urlEnd": 126
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/4",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "4",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/iss",
+            "start": 0,
+            "end": 343,
+            "urlStart": 127,
+            "urlEnd": 163
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/5",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "5",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "Context begins.\nhttps://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/iss",
+            "start": 0,
+            "end": 380,
+            "urlStart": 164,
+            "urlEnd": 200
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/6",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "6",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "://github.com/org/repo/issues/1\nhttps://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/is",
+            "start": 21,
+            "end": 417,
+            "urlStart": 201,
+            "urlEnd": 237
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/7",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "7",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "://github.com/org/repo/issues/2\nhttps://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/i",
+            "start": 58,
+            "end": 454,
+            "urlStart": 238,
+            "urlEnd": 274
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/8",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "8",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "://github.com/org/repo/issues/3\nhttps://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/",
+            "start": 95,
+            "end": 491,
+            "urlStart": 275,
+            "urlEnd": 311
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/9",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "9",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "://github.com/org/repo/issues/4\nhttps://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo",
+            "start": 132,
+            "end": 528,
+            "urlStart": 312,
+            "urlEnd": 348
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/10",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "10",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "://github.com/org/repo/issues/5\nhttps://github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo",
+            "start": 169,
+            "end": 566,
+            "urlStart": 349,
+            "urlEnd": 386
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/11",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "11",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "//github.com/org/repo/issues/6\nhttps://github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo",
+            "start": 207,
+            "end": 604,
+            "urlStart": 387,
+            "urlEnd": 424
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/12",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "12",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "/github.com/org/repo/issues/7\nhttps://github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo",
+            "start": 245,
+            "end": 642,
+            "urlStart": 425,
+            "urlEnd": 462
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/13",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "13",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "github.com/org/repo/issues/8\nhttps://github.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo",
+            "start": 283,
+            "end": 680,
+            "urlStart": 463,
+            "urlEnd": 500
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/14",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "14",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "ithub.com/org/repo/issues/9\nhttps://github.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo",
+            "start": 321,
+            "end": 718,
+            "urlStart": 501,
+            "urlEnd": 538
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/15",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "15",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/10\nhttps://github.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo",
+            "start": 359,
+            "end": 756,
+            "urlStart": 539,
+            "urlEnd": 576
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/16",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "16",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/11\nhttps://github.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo",
+            "start": 397,
+            "end": 794,
+            "urlStart": 577,
+            "urlEnd": 614
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/17",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "17",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/12\nhttps://github.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo",
+            "start": 435,
+            "end": 832,
+            "urlStart": 615,
+            "urlEnd": 652
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/18",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "18",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/13\nhttps://github.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo",
+            "start": 473,
+            "end": 870,
+            "urlStart": 653,
+            "urlEnd": 690
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/19",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "19",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/14\nhttps://github.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo",
+            "start": 511,
+            "end": 908,
+            "urlStart": 691,
+            "urlEnd": 728
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/20",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "20",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/15\nhttps://github.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo",
+            "start": 549,
+            "end": 946,
+            "urlStart": 729,
+            "urlEnd": 766
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/21",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "21",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/16\nhttps://github.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo",
+            "start": 587,
+            "end": 984,
+            "urlStart": 767,
+            "urlEnd": 804
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/22",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "22",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/17\nhttps://github.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo",
+            "start": 625,
+            "end": 1022,
+            "urlStart": 805,
+            "urlEnd": 842
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/23",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "23",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/18\nhttps://github.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo",
+            "start": 663,
+            "end": 1060,
+            "urlStart": 843,
+            "urlEnd": 880
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/24",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "24",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/19\nhttps://github.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo",
+            "start": 701,
+            "end": 1098,
+            "urlStart": 881,
+            "urlEnd": 918
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/25",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "25",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/20\nhttps://github.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo",
+            "start": 739,
+            "end": 1136,
+            "urlStart": 919,
+            "urlEnd": 956
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/26",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "26",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/21\nhttps://github.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo",
+            "start": 777,
+            "end": 1174,
+            "urlStart": 957,
+            "urlEnd": 994
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/27",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "27",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/22\nhttps://github.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo",
+            "start": 815,
+            "end": 1212,
+            "urlStart": 995,
+            "urlEnd": 1032
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/28",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "28",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/23\nhttps://github.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo",
+            "start": 853,
+            "end": 1250,
+            "urlStart": 1033,
+            "urlEnd": 1070
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/29",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "29",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/24\nhttps://github.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo",
+            "start": 891,
+            "end": 1288,
+            "urlStart": 1071,
+            "urlEnd": 1108
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/30",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "30",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/25\nhttps://github.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo",
+            "start": 929,
+            "end": 1326,
+            "urlStart": 1109,
+            "urlEnd": 1146
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/31",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "31",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/26\nhttps://github.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo",
+            "start": 967,
+            "end": 1364,
+            "urlStart": 1147,
+            "urlEnd": 1184
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/32",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "32",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/27\nhttps://github.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo",
+            "start": 1005,
+            "end": 1402,
+            "urlStart": 1185,
+            "urlEnd": 1222
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/33",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "33",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/28\nhttps://github.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo",
+            "start": 1043,
+            "end": 1440,
+            "urlStart": 1223,
+            "urlEnd": 1260
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/34",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "34",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/29\nhttps://github.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo",
+            "start": 1081,
+            "end": 1478,
+            "urlStart": 1261,
+            "urlEnd": 1298
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/35",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "35",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/30\nhttps://github.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo",
+            "start": 1119,
+            "end": 1516,
+            "urlStart": 1299,
+            "urlEnd": 1336
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/36",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "36",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/31\nhttps://github.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo/issues/40\nhttps://github.com/org/repo",
+            "start": 1157,
+            "end": 1554,
+            "urlStart": 1337,
+            "urlEnd": 1374
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/37",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "37",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/32\nhttps://github.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo/issues/40\nhttps://github.com/org/repo/issues/1#issuecomment-123\nhttps://git",
+            "start": 1195,
+            "end": 1592,
+            "urlStart": 1375,
+            "urlEnd": 1412
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/38",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "38",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/33\nhttps://github.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo/issues/40\nhttps://github.com/org/repo/issues/1#issuecomment-123\nhttps://github.com/org/repo/pull/90\nContext ends.",
+            "start": 1233,
+            "end": 1630,
+            "urlStart": 1413,
+            "urlEnd": 1450
+          }
+        },
+        {
+          "sourceId": "github",
+          "kind": "issue",
+          "url": "https://github.com/org/repo/issues/39",
+          "owner": "org",
+          "repository": "repo",
+          "issueNumber": "39",
+          "verified": false,
+          "discoveryMethod": "embedded_original_issue_link",
+          "context": {
+            "text": "thub.com/org/repo/issues/34\nhttps://github.com/org/repo/issues/35\nhttps://github.com/org/repo/issues/36\nhttps://github.com/org/repo/issues/37\nhttps://github.com/org/repo/issues/38\nhttps://github.com/org/repo/issues/39\nhttps://github.com/org/repo/issues/40\nhttps://github.com/org/repo/issues/1#issuecomment-123\nhttps://github.com/org/repo/pull/90\nContext ends.",
+            "start": 1271,
+            "end": 1630,
+            "urlStart": 1451,
+            "urlEnd": 1488
+          }
+        }
+      ],
+      "counts": {
+        "issueUrls": 39,
+        "pullRequestUrls": 1,
+        "referencedRepositories": 1,
+        "rejectedGithubUrls": 0
+      }
+    }
+  }
+]

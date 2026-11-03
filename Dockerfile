@@ -1,47 +1,31 @@
-# Need2Code — production image for public free trial (Railway / Render / Fly)
-# Uses full Next start (not standalone) so Prisma CLI works reliably on boot.
-FROM node:20-alpine AS deps
+FROM python:3.12-slim-bookworm AS dependencies
+RUN pip install --no-cache-dir uv==0.13.6
 WORKDIR /app
-RUN apk add --no-cache libc6-compat openssl
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-dev --no-install-project
 
-FROM node:20-alpine AS builder
+FROM dependencies AS build
+COPY need2code ./need2code
+COPY templates ./templates
+COPY migration_baseline/contracts.json ./migration_baseline/contracts.json
+RUN uv sync --frozen --no-dev --no-editable
+
+FROM python:3.12-slim-bookworm AS browser-runtime
 WORKDIR /app
-RUN apk add --no-cache libc6-compat openssl
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV DATABASE_URL="file:./build-placeholder.db"
-RUN npx prisma generate
-RUN npm run build
-RUN npm prune --omit=dev
+RUN groupadd --gid 10001 need2code && useradd --uid 10001 --gid need2code --create-home need2code && mkdir /data && chown need2code:need2code /data
+RUN apt-get update && apt-get install -y --no-install-recommends libicu72 && rm -rf /var/lib/apt/lists/*
+COPY --from=dependencies /app/.venv /app/.venv
+ENV PATH="/app/.venv/bin:$PATH" \
+    NEED2CODE_DATA_DIR=/data \
+    PLAYWRIGHT_BROWSERS_PATH=/opt/playwright \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+RUN python -m playwright install --with-deps chromium && chmod -R a+rX /opt/playwright
 
-FROM node:20-alpine AS runner
-WORKDIR /app
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
-ENV HOSTNAME=0.0.0.0
-
-RUN apk add --no-cache libc6-compat openssl \
-  && addgroup --system --gid 1001 nodejs \
-  && adduser --system --uid 1001 nextjs
-
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/package-lock.json ./package-lock.json
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/prisma ./prisma
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/next.config.ts ./next.config.ts
-COPY docker/entrypoint.sh ./entrypoint.sh
-
-RUN chmod +x ./entrypoint.sh \
-  && mkdir -p /data \
-  && chown -R nextjs:nodejs /app /data
-
-USER nextjs
-EXPOSE 3000
+FROM browser-runtime AS runtime
+COPY --from=build /app/.venv /app/.venv
+USER need2code
+EXPOSE 8000
 VOLUME ["/data"]
-ENTRYPOINT ["./entrypoint.sh"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3).read()"
+ENTRYPOINT ["python", "-m", "need2code.container_entrypoint"]

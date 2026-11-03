@@ -1,182 +1,841 @@
-# Need2Code (问需 Code)
+# Need2Code
 
-[中文阅读](README_zh.md)
+Need2Code 是一个用于开发前需求研究与验证的工具。它将公开反馈、问卷和用户提供的材料整理为可追溯的证据，辅助分析产品需求、制定验证计划，并生成研究报告、PRD 和开发提示词。
 
-**Validate demand before you Vibe Code.**
+功能范围与验证情况见[验收矩阵](docs/Python_Rewrite_Acceptance.md)。
 
-Need2Code is a local research workspace for product ideas and concrete demand questions. It combines public sources, user-provided materials and surveys into traceable conclusions, validation actions, and optional PRDs / coding prompts.
+## 项目目录
 
-## Current version
-
-**`0.7.0-alpha.0` — traceable research, corrections, validation experiments and scoped memory.**
-
-This release implements the six-module upgrade on the fixed `1008d3a` v0.6 baseline. Implementation, fixture regression, live source checks and human semantic acceptance are separate evidence levels; **the release is not an all-source or completed real-outcome acceptance claim**. See the [v0.7 implementation and acceptance record](docs/Need2Code_v0.7_Implementation_Record.md) for verified checks and outstanding user/credential-dependent work.
+下面是目录总览；展开其后的完整文件树，可查看每个工程文件的中文用途说明。
 
 ```text
-Idea or question → clarification → editable plan → your approval
-→ multi-source research → evaluate evidence gaps → targeted follow-up research ↺
-→ report and frozen evidence snapshot → your approval → chosen artifacts
+Need2Code/
+├── need2code/                    # 当前 Python 应用源码
+│   ├── core/                     # 账户、项目、问卷、证据和设置等业务
+│   ├── research/                 # 研究规划、执行、恢复、评估和报告
+│   │   └── legacy_bound/         # 仍在使用的原协议兼容逻辑
+│   ├── parsers/                  # 文档、网页和表格解析及资源限制
+│   └── sources/                  # 外部来源适配器和浏览器采集
+├── templates/                    # Django 页面模板
+├── tests/                        # 当前应用的自动化测试
+├── typings/                      # 第三方库的静态类型补充
+├── migration_baseline/           # 迁移契约、固定兼容向量和历史源码哈希
+├── deployment/                   # 容器浏览器沙箱配置及许可证
+├── docs/                         # 当前文档、验收与迁移记录
+│   ├── artifacts/                # 验收报告、日志和提取语料
+│   └── archive/                  # 历史版本说明、计划、案例和研究记录
+├── data/                         # 本机数据库、验收输出及参考源码
+├── prisma/                       # 保留的旧业务数据库和实验备份
+├── sidecars/                     # 保留的旧浏览器用户资料
+├── .github/                      # GitHub 自动验收配置
+├── .git/                         # Git 版本历史和仓库内部数据
+├── .venv/                        # 当前 Python 环境及第三方依赖
+├── .agents/                      # 代理工具预留目录
+├── .codex/                       # 本地工具预留目录
+├── manage.py                     # Django 管理命令入口
+├── pyproject.toml                # 依赖、打包、命令入口及检查配置
+├── uv.lock                       # 精确依赖版本锁定
+├── .python-version               # Python 版本要求
+├── Dockerfile                    # 应用容器镜像构建
+├── compose.yaml                  # 容器服务、端口、卷和资源配置
+├── .dockerignore                 # Docker 构建排除规则
+├── .gitignore                    # Git 排除规则
+├── .env.example                  # 当前环境配置示例
+├── .env                          # 保留的本机环境配置
+├── README.md                     # 当前中文版项目使用说明
+└── LICENSE                       # 项目许可证
 ```
 
-The new engine uses **LangGraph.js** for execution and **Prisma / SQLite as its single durable checkpoint**. It reuses existing model settings and collection services. There is no separate LangGraph checkpoint store, LangSmith service, Worker, Redis or research scheduler.
+完整树按 **2026-11-03** 的目录快照整理，逐项说明 **678 个工程文件**，包括本机保留的配置和归档文件。`.git/`、`.venv/`、`data/`、`prisma/` 和 `sidecars/` 的内部文件在本节折叠；本机逐文件清单位于 `data/project-file-inventory/ALL_FILES_TREE.txt`，该运行产物不提交 Git。忽略文件和本机目录不会全部出现在新克隆的仓库中。
 
-New v3 runs now use `bound-statements-v1`: bind each factual statement to its original evidence, independently review it, then derive the report and development handoff from those reviewed objects. Historical unmarked runs retain their original path. See the [system-remediation acceptance ledger](docs/research-validation-v07/system-remediation-20261015.md) for the preserved failures, engineering checks and ongoing real-case validation; this is not a release-wide acceptance claim.
+`legacy_*` 和 `legacy_bound/` 是当前 Python 应用仍使用的协议兼容代码。历史文档与验收记录保留当时的含义，不代表当前功能或验收状态。
 
-Research defaults to separate Chinese- and English-language investigation; explicit user scope takes priority. Language is not assumed to establish geography. Research has no fixed whole-run cost, time or round cap, but each call has bounded execution and retries. The Agent stops when questions are answered, useful collection is exhausted, two rounds add no useful evidence, or only first-hand materials can close the remaining gaps.
-
-Closing or hiding the page stops new advance requests; an already running request may finish and persist. Reopen to continue. Legacy cron does not advance new runs. The Agent does not execute generated code, send outreach, publish questionnaires, or decide your investment for you.
-
-## Capabilities
-
-| Area | Available workflow |
-|---|---|
-| Research Agent | Clarification, editable/versioned plan, gap-directed collection, evidence evaluation, two approval checkpoints |
-| Research controls | Pause, continue, cancel, failed-task retry, persisted progress and revision history |
-| Research artifacts | Report and validation actions by default; MVP materials when sufficiently supported; explicit **unvalidated experiment** PRD / prompt when chosen |
-| Evidence | Source URLs/IDs, original excerpts, content type, collection time/method, language/market, duplicates, support and counterevidence |
-| Surveys — manual workflow retained | AI hypotheses, survey generation, editing/publishing, mobile `/s/{publicId}` forms and saved responses |
-| Manual material import | Paste comments, CSV / Excel with column mapping; imported evidence and survey results can inform research |
-| Manual Discovery | AI keywords, built-in web search, URL extraction, site adapters, search-demand and alternatives analysis |
-| GitHub manual import | Public repository Issues/comments; batch repository input and deduplication retained |
-| Evidence Board / documents | Existing multi-signal board, bias warnings, manual PRD and coding-prompt generation retained |
-| Bring your own keys | User LLM / optional GitHub key in Settings; optional source keys and local-browser sessions |
-| v3 research depth | Gap-linked challenge tasks, paged collection checkpoints, immutable content versions and claim-level information gain |
-| Corrections and experiments | Traceable conclusion cards, draft corrections followed by a new revision, editable experiment cards and self-reported/observed results |
-| Scoped research memory | Explicit project groups, per-item private sharing, authorization-first Chinese/English FTS retrieval, inspect/edit/revoke preferences and deletion impact preview |
-
-Evidence sufficiency and opportunity judgment are separate. A blocked source or empty result is not a “do not build” verdict. Product descriptions and search snippets are not customer reviews; public statements alone do not prove willingness to pay. Existing Worth Score is not the new engine's sole stopping or document-generation rule.
-
-## Source coverage: capability is not verified access
-
-The catalog includes 27 connectors, including generic web. The Agent chooses relevant sources rather than forcing every study through GitHub or every platform.
-
-| Group | Collection paths and limits |
-|---|---|
-| GitHub, Stack Exchange, Hacker News | Native/API discovery and bounded discussion extraction; HN discovery uses Algolia |
-| App Store, Google Play, Product Hunt | Store/API or existing structured adapters; access, storefront and credentials matter; descriptions remain separate from reviews |
-| YouTube | Data API search, video description and bounded comments; requires `YOUTUBE_API_KEY`; no transcript claim |
-| V2EX, public Discourse, RSS/Atom | Topic APIs, supplied public forum/feed URLs; RSS entries are articles, not comments |
-| Zhihu | Official search when configured, otherwise site-restricted search; exact-URL extraction is verified separately |
-| Xiaohongshu, Bilibili, Weibo, Douban, Tieba | Site discovery and reachable public text / optional isolated local-browser session; no promised structured replies |
-| Juejin, CSDN, public WeChat articles | Site discovery and publicly accessible article text; no paywall bypass |
-| Reddit, X, LinkedIn, Indie Hackers | Restricted public access paths; login is not API permission; Reddit Data API eligibility is separate |
-| G2, Capterra, Chrome Web Store | Public HTML / optional browser fallback; v2 does not claim page descriptions are verified reviews |
-| Generic web / supplied links | Competitor sites, pricing, help centers and communities; retained provenance and completeness |
-
-Discovery, detail, replies and credentials/readiness are reported independently. `needs_configuration`, `needs_login`, `access_denied`, `rate_limited`, `blocked`, `partial`, `empty` and failure are preserved. A connector's presence or a successful discovery call does not certify full platform access.
-
-Live observations: [source-probes](docs/source-probes/). Reports are dated, reproducible observations, not an all-platform pass. Some providers remain key-, login-, permission- or network-dependent. The new run never substitutes mock model research for missing configuration.
-
-Optional local sidecars use loopback-only HTTP and a bearer token, with isolated per-user/per-source browser profiles for manual login. See [SIDECARS.md](docs/SIDECARS.md). They serve requests on demand, not background research jobs.
-
-## Quick start (local)
-
-Use Node.js **20.18.1+** (Node 22 recommended) and npm.
-
-```bash
-npm install
-```
-
-Copy `.env.example` to `.env` (PowerShell: `Copy-Item .env.example .env`) and set a strong `NEXTAUTH_SECRET`. Never commit keys, cookies, browser profiles or local databases.
-
-```bash
-node scripts/migrate-research.mjs
-npx prisma generate
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000), register a local account and configure a real model in **Settings**. The new engine refuses mock output. Existing compatible model settings are retained.
-
-For an existing database, stop the dev server / Prisma Studio before migration. The script backs up SQLite into `prisma/backups/`, reconciles only fully verified historical schema entries, then applies incremental migrations. It also handles a fresh database. Do not replace this upgrade with `prisma db push` or reset your database. Windows `query_engine-windows.dll.node` EPERM usually requires stopping a process holding Prisma's engine before retrying generation.
-
-### Main configuration
-
-| Variable | Purpose |
-|---|---|
-| `DATABASE_URL` | SQLite URL, default `file:./dev.db` |
-| `NEXTAUTH_URL` / `NEXTAUTH_SECRET` | Local app address and authentication secret |
-| `CREDENTIALS_ENCRYPTION_KEY` | Encrypt stored user BYOK secrets; keep stable and backed up securely |
-| `AI_PROVIDER`, `DEEPSEEK_*`, `OPENAI_*` | Optional local fallback; user model settings remain preferred |
-| `WEB_SEARCH_PROVIDER` | `auto`, `duckduckgo`, `searxng`, or `tavily` |
-| `SEARXNG_URL` / `TAVILY_API_KEY` | Optional alternate search backend; choose the corresponding provider |
-| `WEB_SCRAPE_PROVIDER`, `CRAWL4AI_URL`, `FIRECRAWL_API_KEY` | Existing manual discovery scrape configuration |
-| `GITHUB_TOKEN`, `STACKEXCHANGE_KEY`, `PRODUCTHUNT_TOKEN` | Optional source credentials |
-| `ZHIHU_ACCESS_SECRET`, `YOUTUBE_API_KEY`, `V2EX_TOKEN` | Optional platform access; YouTube native tools need a key |
-| `DISCOURSE_BASE_URL` | Optional public forum base for discovery |
-| `BROWSER_SIDECAR_URL` / `BROWSER_SIDECAR_TOKEN` | Local isolated-browser helper and shared random token (24+ characters) |
-| `RESEARCH_MODEL_PRICES_JSON` | Optional per-million-token input/output rates; unknown prices stay unknown |
-| `RESEARCH_MODEL_TIMEOUT_MS` | Whole model-call timeout including response-body reading; integer 1,000–600,000 ms, default 120,000. Invalid configuration is rejected; no whole-research time cap. |
-| `RESEARCH_AGENT_ENGINE` | `v3` by default; `v2` or `legacy` only changes newly created runs |
-
-The `.env.example` lists additional legacy adapter options. No new source keys should be pasted into research text or published reports.
-
-### Typical use
-
-1. Create a project with an idea **or** a question. Add known details; leave unknowns explicit.
-2. Answer essential clarifications, then review/edit targets, market scope, assumptions, sources and initial tasks.
-3. Confirm the plan and keep the research view open. Inspect progress, reasons for follow-up tasks and source failures.
-4. Review the cited report and frozen evidence snapshot. Choose report/actions, supported MVP materials or an explicitly unvalidated experiment.
-5. Add materials later to create a new research revision; prior approved snapshots and artifacts remain available.
-
-You can still use the manual flow: hypotheses/survey → responses or comment/file/GitHub import → Discovery/analysis → Evidence Board → PRD → coding prompt. Copy a generated prompt into your coding tool only when you decide to proceed; Need2Code does not execute it.
-
-Header **EN / 中文** toggles the interface language independently of research market scope.
-
-## Architecture and compatibility
+<details>
+<summary>展开完整文件用途树（678 个文件）</summary>
 
 ```text
-src/lib/research/        # LangGraph nodes, controller, planner, evaluator, artifacts, connectors
-src/lib/agent/           # Legacy v1 fixed workflow, leases and legacy-only cron queue
-src/lib/discovery/       # Existing search, extraction, adapters and GitHub services
-src/components/agent/   # v3 insights/memory, v2 + preserved legacy panels
-prisma/                 # Business data, durable run state and incremental migrations
-sidecars/               # Optional request-driven browser helpers, no scheduler
+Need2Code/
+├── .agents/  # 代理工具预留目录，当前为空
+├── .codex/  # Codex 本地工具预留目录，当前为空
+├── .git/  # Git 版本历史、对象库、引用和本机仓库配置（本机目录，内部文件未在本节展开）
+├── .github/  # GitHub 仓库自动化配置
+│   └── workflows/  # 自动验收工作流
+│       └── python-acceptance.yml  # Windows／Linux、wheel 与 Docker 自动验收工作流
+├── .venv/  # 当前 Python 虚拟环境及已安装第三方依赖（本机目录，内部文件未在本节展开）
+├── data/  # 本机运行数据、历史验收记录、源码副本和一次性维护工具（本机目录，内部文件未在本节展开）
+├── deployment/  # 容器浏览器沙箱及其来源和许可证说明
+│   ├── chromium-seccomp.json  # 容器 Chromium 沙箱所需的系统调用安全配置
+│   ├── Playwright.LICENSE  # 随部署沙箱配置保留的 Playwright 许可证
+│   └── README.md  # 容器 Chromium 沙箱、配置来源及部署验证说明
+├── docs/  # 当前文档导航、Python 迁移验收以及归档资料
+│   ├── archive/  # 历史版本资料，不作为当前 Python 安装运行说明
+│   │   ├── alpha/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── previews/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── astral-sh_uv_VA_Preview.md  # 历史：面向 uv 维护者分享的仓库分析预览
+│   │   │   │   └── continuedev_continue_VA_Preview.md  # 历史：面向 Continue 维护者分享的分析预览
+│   │   │   ├── Async_Maintainer_Feedback_Form.md  # 历史：维护者异步试用反馈表模板
+│   │   │   ├── Async_Maintainer_Validation_Plan.md  # 历史：维护者异步需求验证计划
+│   │   │   ├── Async_Outreach_Batch_2026-07-23.md  # 历史：维护者异步邀请批次与准备材料记录
+│   │   │   ├── Maintainer_Alpha_Agent_Rehearsal.md  # 历史：维护者场景的 Agent 演练记录
+│   │   │   ├── Maintainer_Alpha_Candidate_List.md  # 历史：维护者试用候选人与联系状态清单
+│   │   │   ├── Maintainer_Alpha_Outreach.md  # 历史：维护者试用招募方式与邀请文案记录
+│   │   │   ├── Maintainer_Alpha_Session_Template.md  # 历史：维护者试用会话记录模板
+│   │   │   └── Repo_Analysis_Share_Template.md  # 历史：向维护者分享仓库分析结果的模板
+│   │   ├── artifacts/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── frontend-demo/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── 01-home.png  # 历史：首页的验证截图
+│   │   │   │   ├── 02-signup.png  # 历史：注册页面的验证截图
+│   │   │   │   ├── 03-after-signup.png  # 历史：注册完成状态的验证截图
+│   │   │   │   ├── 04-new-project.png  # 历史：新建项目页面的验证截图
+│   │   │   │   ├── 05-new-project-filled.png  # 历史：项目表单填入状态的验证截图
+│   │   │   │   ├── 06-project-overview.png  # 历史：项目总览的验证截图
+│   │   │   │   ├── 06b-project-loaded.png  # 历史：项目加载完成状态的验证截图
+│   │   │   │   ├── 07-hypotheses.png  # 历史：假设页面的验证截图
+│   │   │   │   ├── 07b-hypotheses.png  # 历史：假设页面续验的验证截图
+│   │   │   │   ├── 07c-hypotheses-generated.png  # 历史：生成假设后状态的验证截图
+│   │   │   │   ├── 08-discovery.png  # 历史：来源发现页面的验证截图
+│   │   │   │   ├── 08b-discovery.png  # 历史：来源发现续验的验证截图
+│   │   │   │   ├── 09-discovery-keywords.png  # 历史：发现关键词页面的验证截图
+│   │   │   │   ├── 09b-keywords.png  # 历史：关键词续验的验证截图
+│   │   │   │   ├── 10b-search-results.png  # 历史：来源搜索结果的验证截图
+│   │   │   │   ├── 10c-github-import.png  # 历史：GitHub 导入的验证截图
+│   │   │   │   ├── 11-public-signals.png  # 历史：公开信号页面的验证截图
+│   │   │   │   ├── 11b-public.png  # 历史：公开信号续验的验证截图
+│   │   │   │   ├── 12-evidence-board.png  # 历史：证据板的验证截图
+│   │   │   │   ├── 12b-evidence.png  # 历史：证据板续验的验证截图
+│   │   │   │   ├── 12c-evidence-after.png  # 历史：证据处理后状态的验证截图
+│   │   │   │   ├── 13-agent.png  # 历史：验证 Agent 页面的验证截图
+│   │   │   │   ├── 13b-agent.png  # 历史：Agent 研究续验的验证截图
+│   │   │   │   ├── 13c-prd.png  # 历史：生成 PRD 后状态的验证截图
+│   │   │   │   ├── 14-dashboard.png  # 历史：项目仪表盘的验证截图
+│   │   │   │   ├── 99-error.png  # 历史：演示错误状态的验证截图
+│   │   │   │   ├── CONTINUE_SUMMARY.md  # 历史：前端演示续跑步骤与页面观察摘要
+│   │   │   │   ├── demo-report.json  # 历史：前端演示步骤、错误与执行结果机器记录
+│   │   │   │   └── DEMO_SUMMARY.md  # 历史：前端功能演示步骤和实际结果摘要
+│   │   │   ├── data-source-smoke-latest.json  # 历史：数据源冒烟探测的逐项机器结果
+│   │   │   ├── scraper-matrix-latest.json  # 历史：采集能力矩阵的逐项机器结果
+│   │   │   └── xhs-playwright-dump.html  # 历史：小红书页面抓取调试快照（本机忽略文件）
+│   │   ├── benchmark-v07/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── reviews-20260929/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── audit-4a9c82bc107a.md  # 历史：独立模型语义复核记录（模型审阅）
+│   │   │   │   ├── audit-5bc959845fe3.md  # 历史：盲化模型复核记录（模型审阅）
+│   │   │   │   ├── audit-7f380ff7b75a8f13253c64a4.md  # 历史：盲化语义复核记录（模型审阅）
+│   │   │   │   ├── audit-8b7420b3c557.md  # 历史：独立语义复核记录（模型审阅）
+│   │   │   │   ├── audit-dbd2365f0d36c001e2935584.md  # 历史：盲化语义审核记录（模型审阅）
+│   │   │   │   ├── blind-2105833006fa.md  # 历史：盲化语义复核记录（模型审阅）
+│   │   │   │   ├── blind-58016b2f7dab.md  # 历史：盲化模型复核记录（模型审阅）
+│   │   │   │   ├── blind-7fcc38bf6b3e.md  # 历史：盲化模型复核记录（模型审阅）
+│   │   │   │   ├── blind-8c3b31df52d4.md  # 历史：盲化模型复核记录（模型审阅）
+│   │   │   │   ├── blind-ef994b93f798.md  # 历史：独立盲化模型复核记录（模型审阅）
+│   │   │   │   ├── information-gain-consumer-versioned-r1.md  # 历史：Consumer versioned-r1 信息增量与停止依据审计记录（模型审阅）
+│   │   │   │   └── probe-af934e7ba3780fab4a201672.md  # 历史：固定新内容切片盲审记录（模型审阅）
+│   │   │   ├── reviews-20261003/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── audit-34e03c0eecff551963ee2c22.md  # 历史：固定切片盲化语义审查记录（模型审阅）
+│   │   │   │   ├── report-538a6cbc31e74d19dbd4461c.md  # 历史：独立模型复核记录（模型审阅）
+│   │   │   │   ├── report-855955d503d312700b0feb7f.md  # 历史：独立模型内容审阅记录（模型审阅）
+│   │   │   │   ├── review-670c3ee67edb1f74eba96d17.md  # 历史：独立盲审记录（模型审阅）
+│   │   │   │   ├── review-d2f8e99351eec97cbb3bbe57.md  # 历史：固定材料解释保真独立盲审记录（模型审阅）
+│   │   │   │   └── semantic-fidelity-probe-20261003-r1-blind-packet-provenance.json  # 历史：语义保真盲审材料的来源、映射与哈希
+│   │   │   ├── acceptance-tavily-20260928-r1.json  # 历史：Tavily 来源对照批次的实际执行结果
+│   │   │   ├── applicability-independent-review-20261004.md  # 历史：独立 applicability / effectiveRole 工程审查
+│   │   │   ├── applicability-input-expectation-apicat-20261004.md  # 历史：输入独立预期：Apicat记录
+│   │   │   ├── applicability-input-expectation-bookmarks-reminder-20261004.md  # 历史：输入独立预期：Bookmarks reminders记录
+│   │   │   ├── applicability-input-expectation-cubox-20261004.md  # 历史：输入独立预期：Cubox记录
+│   │   │   ├── applicability-input-expectation-v2ex-bruno-discovery-20261004.md  # 历史：输入独立预期：V2EX / Bruno discovery记录
+│   │   │   ├── applicability-probe-independent-review-20261004.md  # 历史：四单元 applicability probe：独立语义复核
+│   │   │   ├── consumer-hypothesis-coverage-diagnosis-20261003.md  # 历史：消费产品 H2/H4 候选覆盖缺口：只读诊断与最小修复建议
+│   │   │   ├── consumer-legacy-engineering-review.md  # 历史：已完成消费案例：工程核对（非盲审、非人工验收记录
+│   │   │   ├── developer-model-continuation-20261003-r1-single-summary.json  # 历史：开发者案例模型续跑结果摘要（机器数据）
+│   │   │   ├── developer-model-continuation-20261003-r1-single-summary.md  # 历史：开发者案例模型续跑结果摘要
+│   │   │   ├── developer-triad-r1.json  # 历史：开发者案例三引擎第一轮执行结果
+│   │   │   ├── developer-v3-r2.json  # 历史：开发者案例 v3 第二轮执行结果
+│   │   │   ├── experiment-region-export-regression-20261004.md  # 历史：实验地域归属与材料导出回归记录
+│   │   │   ├── fidelity-diagnostic-independent-review-20261004.md  # 历史：原文分句失败诊断通道：独立工程审阅
+│   │   │   ├── field-repair-continuation-20261003-r1-single-summary.json  # 历史：字段修复后的消费案例续跑结果摘要（机器数据）
+│   │   │   ├── field-repair-continuation-20261003-r1-single-summary.md  # 历史：字段修复后的消费案例续跑结果摘要
+│   │   │   ├── fresh-comparison-r1-preflight-20261004.md  # 历史：Fresh 对照 R1：启动前拒绝与独立安装记录
+│   │   │   ├── fresh-r2-closed-baseline-failure-review-20261005.md  # 历史：Fresh R2：已自然停止的旧引擎失败原因复核
+│   │   │   ├── fresh-r2-specific-execution-20261005.md  # 历史：新对照 R2 指定案例的执行观察记录
+│   │   │   ├── gateway-luna-acceptance-20261004.md  # 历史：sytokens.cn / gpt-6-luna 验收续跑记录
+│   │   │   ├── gateway-luna-effects-20261004.md  # 历史：Luna 网关本轮实跑产出与效果边界记录
+│   │   │   ├── information-progress-replay-20261003.json  # 历史：信息增量历史回放：离线工程验证（机器数据）
+│   │   │   ├── information-progress-replay-20261003.md  # 历史：信息增量历史回放：离线工程验证
+│   │   │   ├── interruption-recovery-20261004-1615.md  # 历史：R5 执行中断后的恢复核查记录
+│   │   │   ├── legacy-ui-selection-repair-20261004.md  # 历史：Legacy 新研究选择错误：修复与离线回归记录
+│   │   │   ├── market-reference-repair-independent-review-20261004.md  # 历史：R6 稀缺案例：市场引用局部修复独立核对记录
+│   │   │   ├── policy-transition-continuation-20261003-r1-summary.json  # 历史：核验策略切换后的续跑结果摘要（机器数据）
+│   │   │   ├── policy-transition-continuation-20261003-r1-summary.md  # 历史：核验策略切换后的续跑结果摘要
+│   │   │   ├── probe-full-continuation-20261003-r1-summary.json  # 历史：单项探针通过后完整续跑的结果摘要（机器数据）
+│   │   │   ├── probe-full-continuation-20261003-r1-summary.md  # 历史：单项探针通过后完整续跑的结果摘要
+│   │   │   ├── production-agent-acceptance-20261004.md  # 历史：正式 Agent 修复与当前代码实跑记录
+│   │   │   ├── provider-change-20260929.md  # 历史：新接口续跑记录（非同模型对照
+│   │   │   ├── provider-continuation-20260929-r5-summary.json  # 历史：更换模型接口后的第五轮续跑摘要（机器数据）
+│   │   │   ├── provider-continuation-20260929-r5-summary.md  # 历史：更换模型接口后的第五轮续跑摘要
+│   │   │   ├── provider-repair-20260929-r1-summary.json  # 历史：运行层修复后的模型接口续跑摘要（机器数据）
+│   │   │   ├── provider-repair-20260929-r1-summary.md  # 历史：运行层修复后的模型接口续跑摘要
+│   │   │   ├── provider-versioned-repair-20260929-r1-summary.json  # 历史：版本化修复后的多案例续跑摘要（机器数据）
+│   │   │   ├── provider-versioned-repair-20260929-r1-summary.md  # 历史：版本化修复后的多案例续跑摘要
+│   │   │   ├── provider-versioned-repair-20260929-specific-r1-summary.json  # 历史：版本化修复后的指定案例续跑摘要（机器数据）
+│   │   │   ├── provider-versioned-repair-20260929-specific-r1-summary.md  # 历史：版本化修复后的指定案例续跑摘要
+│   │   │   ├── quote-audience-probe-independent-review-20261004.md  # 历史：Bookmarks 人群适用性单项重测：独立语义复核
+│   │   │   ├── r11-sparse-preparation-audit-20261004.json  # 历史：R11 稀缺案例续跑准备的审计回执
+│   │   │   ├── r5-consumer-postpause-audit-20261004.json  # 历史：R5 消费案例正式暂停后的状态审计
+│   │   │   ├── r5-consumer-specific-duplicate-prepause-audit-20261004.json  # 历史：R5 失败与跨案例重复响应的暂停前审计（机器数据）
+│   │   │   ├── r5-consumer-specific-duplicate-prepause-audit-20261004.md  # 历史：R5 失败与跨案例重复响应的暂停前审计
+│   │   │   ├── r5-high-risk-phase-one-review-20261004.md  # 历史：R5 高风险引用独立工程观察记录
+│   │   │   ├── r8-prepause-audit-20261004.json  # 历史：R8 失败状态与暂停前检查回执
+│   │   │   ├── r9-r10-continuation-launch-20261004.md  # 历史：R9/R10 固定失败状态的续跑启动记录
+│   │   │   ├── README.md  # 历史：v0.7 三引擎效果对照的范围与结果索引
+│   │   │   ├── repair-20260929-summary.json  # 历史：余额恢复后的真实对照续跑记录（机器数据）
+│   │   │   ├── repair-20260929-summary.md  # 历史：余额恢复后的真实对照续跑记录
+│   │   │   ├── repair-20260929.md  # 历史：真实续跑后的修复与重测记录
+│   │   │   ├── repair-final-20260929-summary.json  # 历史：余额恢复后的真实对照续跑记录（机器数据）
+│   │   │   ├── repair-final-20260929-summary.md  # 历史：余额恢复后的真实对照续跑记录
+│   │   │   ├── repair-r4-source-limits.md  # 历史：完整修复批次 r4：来源限制只读诊断
+│   │   │   ├── repair-v3-20260929-diagnostics.md  # 历史：v3 修复快照真实重测诊断
+│   │   │   ├── repair-v3-20260929-r1.json  # 历史：v3 修复版第一轮多案例执行结果
+│   │   │   ├── repair-v3-20260929-r4-diagnostics.md  # 历史：四案例 v3 第四轮修复实跑诊断
+│   │   │   ├── repair-v3-20260929-r4.json  # 历史：v3 修复版第四轮多案例执行结果
+│   │   │   ├── replay-evaluation-20260929-r6-diagnostics.md  # 历史：第六轮仅评价阶段恢复结果诊断
+│   │   │   ├── replay-semantic-20260929-r3-diagnostics.md  # 历史：r3：已有材料的 AI 语义核验与评价重放记录
+│   │   │   ├── replay-semantic-20260929-r4-diagnostics.md  # 历史：第四轮保存材料的语义及评价重放诊断
+│   │   │   ├── replay-semantic-20260929-r5-diagnostics.md  # 历史：第五轮部分恢复与评价重放诊断
+│   │   │   ├── resume-20260929-summary.json  # 历史：余额恢复后的真实对照续跑记录（机器数据）
+│   │   │   ├── resume-20260929-summary.md  # 历史：余额恢复后的真实对照续跑记录
+│   │   │   ├── resume-baselines-20260929-diagnostics.md  # 历史：基线真实对照续跑诊断
+│   │   │   ├── resume-baselines-20260929-r1.json  # 历史：旧引擎基线恢复执行的机器结果
+│   │   │   ├── resume-consumer-v2-20260929-r1.json  # 历史：消费案例 v2 恢复执行的机器结果
+│   │   │   ├── resume-v3-20260929-diagnostics.md  # 历史：v3 冻结基线续跑诊断
+│   │   │   ├── resume-v3-20260929-r1.json  # 历史：v3 冻结基线恢复执行的机器结果
+│   │   │   ├── retry-sparse-legacy-20260929-r1.json  # 历史：旧引擎稀缺证据案例重试的机器结果
+│   │   │   ├── selection-protocol-continuation-20261003-r1-single-summary.json  # 历史：审核选择协议调整后的续跑结果摘要（机器数据）
+│   │   │   ├── selection-protocol-continuation-20261003-r1-single-summary.md  # 历史：审核选择协议调整后的续跑结果摘要
+│   │   │   ├── semantic-fidelity-probe-20261003-r1-review-summary.md  # 历史：语义保真对照：独立标签隐藏复核结果
+│   │   │   ├── semantic-fidelity-probe-20261003-r1-verified-summary.json  # 历史：语义保真定点对照：独立终态核验记录（机器数据）
+│   │   │   ├── semantic-fidelity-probe-20261003-r1-verified-summary.md  # 历史：语义保真定点对照：独立终态核验记录
+│   │   │   ├── semantic-fidelity-v4-retest-20261003-r1-review-summary.md  # 历史：固定材料 v3/v4 复测：解盲与质量结论记录
+│   │   │   ├── semantic-fidelity-v4-retest-20261003-r1-verified-summary.json  # 历史：v3 / v4 语义保真定点复测：独立终态核验记录（机器数据）
+│   │   │   ├── semantic-fidelity-v4-retest-20261003-r1-verified-summary.md  # 历史：v3 / v4 语义保真定点复测：独立终态核验记录
+│   │   │   ├── smoke.json  # 历史：基线运行器冒烟结果，不是效果验收
+│   │   │   ├── source-projection-replay-20261003-r1-summary.json  # 历史：固定语料来源投影与评价重放诊断（机器数据）
+│   │   │   ├── source-projection-replay-20261003-r1-summary.md  # 历史：固定语料来源投影与评价重放诊断
+│   │   │   ├── v3-final-freeze-20260928-r2.json  # 历史：v3 基线待执行冻结快照与受阻状态回执
+│   │   │   ├── v3-final-freeze-20260928-r3.json  # 历史：v3 基线待执行冻结快照与受阻状态回执
+│   │   │   ├── v3-postfix-freeze-20260928.json  # 历史：v3 基线待执行冻结快照与受阻状态回执
+│   │   │   ├── v3-repair-freeze-20260929-r1.json  # 历史：v3 修复版待执行冻结快照与受阻状态回执
+│   │   │   ├── v3-repair-freeze-20260929-r2.json  # 历史：v3 修复版待执行冻结快照与受阻状态回执
+│   │   │   ├── v3-repair-freeze-20260929-r3.json  # 历史：v3 修复版待执行冻结快照与受阻状态回执
+│   │   │   └── v3-repair-freeze-20260929-r4.json  # 历史：v3 修复版待执行冻结快照与受阻状态回执
+│   │   ├── cases/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── artifacts/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── Case_05_Final_Coding_Prompt.md  # 历史：开发者维护工具案例产出的开发提示词
+│   │   │   │   ├── Case_05_Final_PRD.md  # 历史：开发者维护工具案例产出的产品需求文档
+│   │   │   │   ├── Case_05_Final_Report.json  # 历史：维护工具案例的证据聚合与交付检查结果
+│   │   │   │   ├── Maintainer_Alpha_Agent_Rehearsal_Report.json  # 历史：维护者场景 Agent 演练的机器结果
+│   │   │   │   ├── VA_Controlled_Run_astral_uv.json  # 历史：uv 仓库受控研究的状态、证据与日志导出
+│   │   │   │   ├── VA_Controlled_Run_continuedev_continue.json  # 历史：Continue 仓库受控研究的结果导出
+│   │   │   │   ├── VA_Preview_Export_cmrx80yap0001hv40kfn62yeu.json  # 历史：uv 案例预览、替代方案与交付摘录
+│   │   │   │   └── VA_Preview_Export_cmrx8afa60001hv8sz0kkjijd.json  # 历史：Continue 案例预览与交付摘录
+│   │   │   ├── Case_01_Need2Code_Meta_Validation.md  # 历史：Case 01：Need2Code 自身需求验证（Meta Validation
+│   │   │   ├── Case_05_Developer_Maintainer_Tool.md  # 历史：Case 05：开发者 / Maintainer 工具需求验证
+│   │   │   └── Case_05_H4_B_Group_DeepSeek.md  # 历史：Case 05 H4 B 组：Direct AI 输出（DeepSeek记录
+│   │   ├── research-validation/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── live-vertical.json  # 历史：单一真实来源研究流程的有界验证结果
+│   │   │   ├── model-protocol.json  # 历史：研究模型协议多案例验证的机器结果
+│   │   │   ├── README.md  # 历史：v0.6 研究流程验收状态与证据索引
+│   │   │   ├── ui-conclusion.png  # 历史：v0.6 研究结论页面的验证截图
+│   │   │   ├── ui-plan.png  # 历史：v0.6 研究计划页面的验证截图
+│   │   │   └── v07-revisions.md  # 历史：v0.7 纠错与实验版本后端实现说明
+│   │   ├── research-validation-v07/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── registrations/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   ├── r13-sparse-same-material.json  # 历史：R13 稀缺案例同材料验证的固定输入登记
+│   │   │   │   └── system-remediation-public-sources-20261015.json  # 历史：系统整改实跑允许使用的公开来源配置
+│   │   │   ├── screenshots/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   │   └── revision-history.png  # 历史：研究修订历史页面的验证截图
+│   │   │   ├── acceptance-gates-20261005.md  # 历史：v0.7 当前验收闸门记录
+│   │   │   ├── applicability-engineering-20261004.md  # 历史：假设适用性修复：工程验证检查点
+│   │   │   ├── blocker-diagnosis-20261020.md  # 历史：两处验收阻断的原因诊断
+│   │   │   ├── blocker-remediation-20261020.md  # 历史：事务耗时与草稿限定引用整改
+│   │   │   ├── bound-locator-review-v2-20261015.md  # 历史：最终论断审核：服务器定位协议 v2
+│   │   │   ├── current-acceptance-results-20261015.md  # 历史：v0.7 本轮实际结果（持续更新
+│   │   │   ├── current-queue-diagnosis-20261015.md  # 历史：R9 / R10 / R14 队列只读诊断
+│   │   │   ├── current-r9-r10-r11-readonly-recovery-audit-20261015.md  # 历史：R9 / R10 / R11 续跑前只读核查
+│   │   │   ├── database.json  # 历史：旧 Prisma 新库及快照升级的迁移验证
+│   │   │   ├── efficiency-recovery-remediation-20261015.md  # 历史：v0.7 执行效率、复核校准与恢复整改
+│   │   │   ├── evaluation-envelope-repair-20261004.md  # 历史：评价输出结构修复与验证记录
+│   │   │   ├── experiment-handoff-checkpoint-20261004.md  # 历史：实验交接与地域声明：工程检查点
+│   │   │   ├── experiment-market-projection-20261004.md  # 历史：实验地域归属字段的语义与导出修复记录
+│   │   │   ├── explicit-followup-transport-recovery-20261015.md  # 历史：Fresh R2：显式后续 transport 续跑协议
+│   │   │   ├── explicit-timeout-continuation-20261015.md  # 历史：Fresh R2：原生模型超时的显式续跑协议
+│   │   │   ├── final-round-stop-20261016.md  # 历史：v0.7 本轮收口：修复、实际重跑与停止记录
+│   │   │   ├── fresh-comparison-r2-launch-20261005.md  # 历史：Fresh R2：剩余对照启动记录（UTC
+│   │   │   ├── fresh-comparison-r2-recovery-20261005.md  # 历史：新对照 R2 中断审计与恢复准备
+│   │   │   ├── fresh-comparison-r2-setup-20261004.md  # 历史：新对照 R2 隔离环境的准备记录
+│   │   │   ├── fresh-r2-interim-coverage-20261005.md  # 历史：Fresh R2：四案例 V3 中途计划与采集范围核对
+│   │   │   ├── fresh-r2-resume-inventory-20261015.md  # 历史：Fresh R2 v3：只读续跑盘点记录
+│   │   │   ├── interruption-r3-stop-20261016.md  # 历史：v0.7 中断恢复 r3：准备失败与本轮停止记录
+│   │   │   ├── live-acceptance-sol-20261020.md  # 历史：v0.7 / GPT-5.6 Sol 真实验收记录
+│   │   │   ├── memory-move-revocation-ui-review-20261004.md  # 历史：项目组移动与共享撤销：只读验收缺口审查
+│   │   │   ├── quote-check-technical-failure-downstream-20261004.md  # 历史：引文核验技术失败的下游传播验证
+│   │   │   ├── quote-fidelity-r2-independent-review-20261004.md  # 历史：六项固定引文核验的独立工程复核
+│   │   │   ├── quote-fidelity-scope-review-20261004.md  # 历史：引文保真与假设适用性的有界验证
+│   │   │   ├── r11-action-length-repair-20261015.md  # 历史：R11 评估字段长度修复记录
+│   │   │   ├── r11-sparse-interim-sample-20261005.md  # 历史：R11 sparse：中途语义目的性抽样记录
+│   │   │   ├── r12-market-dependency-repair-20261015.md  # 历史：R12 市场引用依赖修复与后续验收入口记录
+│   │   │   ├── r13-actual-before-after-20261015.md  # 历史：R12 → R13：同案例真实结果与新发现
+│   │   │   ├── r5-developer-superseded-pause-audit-20261005.md  # 历史：R5 developer：旧策略中间检查点正式暂停的独立只读复核
+│   │   │   ├── r5-specific-failure-20261004.md  # 历史：R5 specific 失败、正式暂停与单案例公开库存审计
+│   │   │   ├── r5-specific-failure-prepause-20261004.json  # 历史：R5 指定案例失败后暂停前的只读审计
+│   │   │   ├── r5-specific-formal-pause-20261004.json  # 历史：R5 指定案例正式暂停的状态核验
+│   │   │   ├── r5-specific-github-verification-20261004.json  # 历史：R5 指定案例 GitHub 库存的审计核验
+│   │   │   ├── r6-sparse-failure-20261004.md  # 历史：R6 稀缺案例：真实失败与受控续跑准备记录
+│   │   │   ├── r7-quote-fragment-diagnostics-20261004.md  # 历史：R7 稀缺证据案例：逐字片段诊断修复
+│   │   │   ├── r7-sparse-failure-20261004.md  # 历史：R7 稀缺证据案例失败封存与 R8 续跑准备记录
+│   │   │   ├── r8-sparse-technical-failure-20261004.md  # 历史：R8 稀缺案例：真实失败与技术终态回放记录
+│   │   │   ├── r9-r10-restart-20261005.md  # 历史：R9 / R10 中断后原生恢复 — UTC记录
+│   │   │   ├── README.md  # 历史：v0.7 工程、来源与内容验证分层索引
+│   │   │   ├── remaining-gates-stop-20261016.md  # 历史：v0.7 本轮收口：仍未验收项目记录
+│   │   │   ├── repair-checkpoint-20261004-1738.md  # 历史：v0.7 修复检查点：旧版新建与精确诊断
+│   │   │   ├── repair-checkpoint-20261004-1823.md  # 历史：旧版新建、诊断和交接修复的工程检查点
+│   │   │   ├── resume-checkpoint-20261005-0132.md  # 历史：中断恢复检查点
+│   │   │   ├── resume-checkpoint-20261015.md  # 历史：v0.7 续验检查点
+│   │   │   ├── review-unit-expansion-20261015.md  # 历史：封存稀缺证据案例：独立复核单元膨胀诊断
+│   │   │   ├── revision-result-review-runtime-20261015.md  # 历史：原生修订结果的独立内容复核接口
+│   │   │   ├── revision-runtime-plan-20261015.md  # 历史：当前纠错／实验闭环与统一 revision 验收方案
+│   │   │   ├── revoked-failure-audit-20261015.md  # 历史：共享撤权后失败审计正文阻写：同例前后回归
+│   │   │   ├── root-cause-remediation-20261016.md  # 历史：审核漏项与在途请求承接的整改记录
+│   │   │   ├── runtime-progress-diagnosis-20261015.md  # 历史：R5 四案例长跑进展的只读诊断
+│   │   │   ├── same-material-bound-input-20261015.md  # 历史：同材料绑定评价输入的离线契约说明
+│   │   │   ├── same-material-call2-review-observation-20261015.md  # 历史：同材料 R2：反证枚举与说明不一致的只读核查
+│   │   │   ├── source-capability-status-20261015.md  # 历史：九源能力状态核对记录
+│   │   │   ├── statement-semantics-actual-comparison-20261016.md  # 历史：证据用途限制整改的局部真实对照与 R6 终态
+│   │   │   ├── system-remediation-20261015.md  # 历史：v0.7 系统整改与验收账本
+│   │   │   ├── system-remediation-matrix-inventory-20261015.md  # 历史：v0.7 系统整改：四案例 × 三引擎真实验收盘点
+│   │   │   ├── system-remediation-r1-actual-20261015.md  # 历史：同材料系统整改 R1：实际失败与机制定位
+│   │   │   ├── systematic-coverage-audit-20261015.md  # 历史：v0.7 系统性回归覆盖核对记录
+│   │   │   ├── timeout-acceptance-entry-draft-20261015.md  # 历史：Timeout-history 验收新入口（未验收草稿记录
+│   │   │   ├── ui-controls-20261004.md  # 历史：合成数据下研究控制按钮的浏览器验证
+│   │   │   ├── ui-crash-recovery-20261004.png  # 历史：研究崩溃恢复状态的验证截图
+│   │   │   ├── ui-engine-rollback-20261004.md  # 历史：三引擎回退：真实浏览器检查与已发现故障记录
+│   │   │   ├── ui-inflight-cancel-20261004.jpg  # 历史：在途研究取消状态的验证截图
+│   │   │   ├── ui-memory-preference-revoked-20261004.png  # 历史：记忆偏好撤销状态的验证截图
+│   │   │   ├── ui-memory-preference-revoked-final-20261004.png  # 历史：记忆偏好撤销最终状态的验证截图
+│   │   │   ├── ui-memory-purge-20261004.json  # 历史：合成数据下研究记忆清除的机器核验
+│   │   │   ├── ui-memory-stale-confirmation-20261004.png  # 历史：过期记忆确认请求状态的验证截图
+│   │   │   ├── ui-purge-report-20261004.jpg  # 历史：记忆清除后的研究报告的验证截图
+│   │   │   ├── ui-quote-failure-after-20261004.jpg  # 历史：引文核验失败修复后状态的验证截图
+│   │   │   ├── ui-quote-failure-before-20261004.jpg  # 历史：引文核验失败修复前状态的验证截图
+│   │   │   ├── ui-quote-failure-independent-audit-20261005.md  # 历史：技术复核失败 → 新版本重试：实际 UI 与只读独审
+│   │   │   ├── ui-rollback-legacy-failure-20261004.jpg  # 历史：旧引擎回退失败状态的验证截图
+│   │   │   ├── ui-rollback-r3-legacy-created-20261004.jpg  # 历史：回退第三轮旧引擎研究创建状态的验证截图
+│   │   │   ├── ui-rollback-r3-v2-keyless-20261004.jpg  # 历史：回退第三轮 v2 未配置密钥状态的验证截图
+│   │   │   ├── ui-rollback-r3-v3-keyless-20261004.jpg  # 历史：回退第三轮 v3 未配置密钥状态的验证截图
+│   │   │   ├── ui-rollback-v2-keyless-20261004.jpg  # 历史：v2 回退未配置密钥状态的验证截图
+│   │   │   ├── ui-rollback-v3-keyless-20261004.jpg  # 历史：v3 回退未配置密钥状态的验证截图
+│   │   │   ├── ui.json  # 历史：v0.7 浏览器界面实测范围与结果
+│   │   │   ├── unified-recovery-20261015.md  # 历史：统一恢复封装的离线候选方案
+│   │   │   ├── unified-recovery-readonly-20261015.md  # 历史：统一恢复读取器的只读检查记录
+│   │   │   ├── unified-sealed-result-review-20261015.md  # 历史：统一封存结果独立复核
+│   │   │   ├── v3-duplicate-json-keys-20261004.md  # 历史：v3 模型响应重复 JSON 键拒绝规则验证
+│   │   │   ├── versioned-acceptance-runtime-20261015.md  # 历史：可版本化验收运行层 v1记录
+│   │   │   └── xhs-cookie-compatibility-offline-20261005.md  # 历史：小红书已配置 Cookie 的离线兼容验证
+│   │   ├── security-v07/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── audit-baseline.json  # 历史：Node 基线依赖 npm 安全审计原始结果
+│   │   │   ├── audit-compat-investigation-20261004.json  # 历史：依赖兼容调查时的 npm 安全审计结果
+│   │   │   ├── audit-patched.json  # 历史：隔离修复候选的 npm 安全审计结果
+│   │   │   ├── audit-resume-20261004.json  # 历史：续验时根 Node 依赖的安全审计结果
+│   │   │   ├── audit-resume-20261015.md  # 历史：在线安全审计刷新（根依赖未修改
+│   │   │   ├── braces-reachability-20261015.md  # 历史：braces 残余漏洞：官方状态与实际可达性（，只读记录
+│   │   │   ├── current-source-candidate-r3-20261015.md  # 历史：R3：当前源码与已审核安全锁的独立兼容验证
+│   │   │   ├── prisma6-scoped-override-validation-plan.md  # 历史：Prisma 6 局部依赖修复的隔离验证计划
+│   │   │   ├── README.md  # 历史：Node 依赖安全审计与兼容验证索引
+│   │   │   ├── registered-candidate-runtime-20261015.md  # 历史：登记式安全候选兼容运行器准备说明
+│   │   │   ├── root-integration-ready-20261015.md  # 历史：根依赖整合准备记录（尚未执行，也不授权现在执行
+│   │   │   ├── root-security-integration-checklist.md  # 历史：尚未执行的根依赖整合与回退清单
+│   │   │   └── root-security-integration-execution-review-20261005.md  # 历史：根依赖安全整合：最小执行与回退审阅（未执行记录
+│   │   ├── source-probes/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── duckduckgo.json  # 历史：使用 DuckDuckGo 的逐源搜索及抽取探测
+│   │   │   ├── README.md  # 历史：九类来源的实际接入探测记录说明
+│   │   │   └── tavily.json  # 历史：使用 Tavily 的逐源搜索及抽取探测
+│   │   ├── source-probes-v07/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── acceptance-20261004.md  # 历史：公开来源深度补验记录
+│   │   │   ├── latest.json  # 历史：2026-09-28 逐源深度采集实测基线
+│   │   │   ├── r14-runtime-environment-audit-20261015.md  # 历史：R14 运行环境与公开材料边界核查
+│   │   │   ├── README.md  # 历史：v0.7 深度采集的逐源实测记录索引
+│   │   │   ├── xhs-owner-live-20261015.md  # 历史：小红书账户绑定与真实会话验收记录
+│   │   │   └── zhihu-official-20261005.md  # 历史：知乎官方搜索正文独立实测记录
+│   │   ├── test-data/  # 历史资料分组，内容不代表当前验收状态
+│   │   │   ├── public_comments_conflict.csv  # 历史：公开评论导入与冲突证据测试样例
+│   │   │   ├── public_comments_noise.csv  # 历史：公开评论导入与噪声过滤测试样例
+│   │   │   └── public_comments_positive.csv  # 历史：公开评论导入与正向信号测试样例
+│   │   ├── DEPLOY_PUBLIC_TRIAL.md  # 历史：旧 Node 应用公网试用的部署指南
+│   │   ├── IMPROVEMENT_PLAN_v1.md  # 历史：Need2Code 改造计划 v1
+│   │   ├── Legacy_Node_ENV.example  # 历史：旧 Node 项目的环境变量配置示例
+│   │   ├── Legacy_Node_README.md  # 历史：旧 Node 版本英文安装及功能说明
+│   │   ├── Legacy_Node_README_zh.md  # 历史：旧 Node 版本中文安装及功能说明
+│   │   ├── Need2Code_Maintainer_Alpha_Plan.md  # 历史：早期维护者试用范围、目标与执行计划
+│   │   ├── Need2Code_Product_Development_Doc.md  # 历史：MVP v0.1 产品需求与技术实现设计
+│   │   ├── Need2Code_Product_Guide.md  # 历史：MVP v0.1 功能及使用指南
+│   │   ├── Need2Code_Research_Decisions.md  # 历史：旧研究引擎的需求决策与实施记录
+│   │   ├── Need2Code_v0.2_beta_QA_Checklist.md  # 历史：v0.2 问卷与公开信号联动验收清单
+│   │   ├── Need2Code_v0.3_beta_Alpha_Readiness_Checklist.md  # 历史：v0.3 邀请维护者试用前的准备清单
+│   │   ├── Need2Code_v0.3_beta_Case_Test_Template.md  # 历史：Need2Code v0.3-beta 真实案例测试记录模板
+│   │   ├── Need2Code_v0.3_beta_Demo_Cases.md  # 历史：Need2Code v0.3-beta 预置 Demo 案例记录
+│   │   ├── Need2Code_v0.3_beta_QA_Checklist.md  # 历史：v0.3 采集、导入与证据板手工验收清单
+│   │   ├── Need2Code_v0.3_beta_User_Guide.md  # 历史：Need2Code v0.3-beta 用户使用指南
+│   │   ├── Need2Code_v0.3_beta_Validation_Summary.md  # 历史：v0.3 功能验证与案例验证状态汇总
+│   │   ├── Need2Code_v0.7_Implementation_Record.md  # 历史：v0.7 功能实施、整改与验收状态索引
+│   │   ├── Need2Code_Validation_Agent_Spec.md  # 历史：研究 Agent 流程、证据与审批协议规格
+│   │   ├── Need2Code_Version_Upgrade_Full_Roadmap.md  # 历史：旧版本产品能力升级的完整路线图
+│   │   ├── README.md  # 历史资料导航与旧版本说明适用边界
+│   │   ├── SIDECARS.md  # 历史：旧 Node 侧车服务配置、会话与实测说明
+│   │   └── WORKLOG_DATA_SOURCES.md  # 历史：旧数据源改造与联网验证工作记录
+│   ├── artifacts/  # 当前文档引用的验收证据与固定语料
+│   │   ├── extraction-corpus/  # 文档提取对照语料及其历史测试结果
+│   │   │   ├── comparison-before-fixes.json  # 修复前 Node/Python 正文抽取对照结果
+│   │   │   ├── comparison.json  # 修复后 Node/Python 正文抽取对照结果
+│   │   │   ├── hn-discussion.html  # 正文提取测试用的 Hacker News 讨论原始页面
+│   │   │   ├── manifest.json  # 正文提取对照语料的来源与材料清单
+│   │   │   ├── persistent-benchmark.json  # 正文提取常驻处理器基准结果与源码哈希
+│   │   │   ├── python-html-unquoted.html  # 正文提取测试用的未加引号属性 HTML 样例
+│   │   │   ├── python-html-zh.html  # 正文提取测试用的中文 HTML 样例
+│   │   │   ├── python-html.html  # 正文提取测试用的英文 Python 介绍页面
+│   │   │   ├── rfc-json.html  # 正文提取对照用的 JSON RFC 原始页面
+│   │   │   └── sqlite-transactions.html  # 正文提取对照用的 SQLite 事务原始页面
+│   │   └── python-acceptance/  # Windows、Linux、Docker 的历史验收报告和日志
+│   │       └── 2026-10-29/  # 相关文件分组目录
+│   │           ├── django-check.txt  # Python Django 配置检查的保存结果
+│   │           ├── docker-report.json  # Python Docker 部署、资源和浏览器验收报告
+│   │           ├── format.txt  # Python Ruff 格式检查的保存结果
+│   │           ├── linux-browser.log  # Linux 真实浏览器验收的测试日志
+│   │           ├── linux-report.json  # Linux 独立 wheel 验收结果与文件哈希
+│   │           ├── linux-tests.log  # Linux Python 默认测试套件执行日志
+│   │           ├── migration-drift.txt  # Django 数据模型迁移漂移检查的保存结果
+│   │           ├── mypy-linux.txt  # Linux Python 静态类型检查的保存结果
+│   │           ├── mypy-windows.txt  # Windows Python 静态类型检查的保存结果
+│   │           ├── ruff.txt  # Python Ruff 代码静态检查的保存结果
+│   │           ├── windows-browser.log  # Windows 真实浏览器验收的测试日志
+│   │           ├── windows-report.json  # Windows 独立 wheel 验收结果与文件哈希
+│   │           └── windows-tests.log  # Windows Python 默认测试套件执行日志
+│   ├── acceptance-results.json  # Python 版跨平台验收结果、源码哈希及完成边界
+│   ├── Python_Migration_Progress.md  # Python 重写过程、阶段决策与最终迁移记录
+│   ├── Python_Rewrite_Acceptance.md  # Python 版实现范围、验收证据和外部验证边界
+│   └── README.md  # 当前文档入口及各类资料的存放约定
+├── migration_baseline/  # 当前迁移和兼容测试依赖的契约、固定向量、SQL 及历史哈希记录
+│   ├── analysis-scope-vectors.json  # 旧实现的分析作用域及完成来源固定测试向量
+│   ├── bound-failure-vectors.json  # 旧实现的绑定评估终止失败固定测试向量
+│   ├── bound-model-vectors.json  # 旧实现的限定条件草稿与字段修复固定测试向量
+│   ├── bound-reuse-vectors.json  # 旧实现的已确认评估作用域复用固定测试向量
+│   ├── bound-review-vectors.json  # 旧实现的绑定评估、引文定位与审核固定测试向量
+│   ├── bound-transition-vectors.json  # 旧实现的绑定评估任务状态转换固定测试向量
+│   ├── bound-work-vectors.json  # 旧实现的绑定评估任务准备与指纹固定测试向量
+│   ├── brief-model-vectors.json  # 旧实现的判断简报请求及渲染固定测试向量
+│   ├── collation-vectors.json  # 旧实现的Intl 字符串排序固定测试向量
+│   ├── contracts.json  # 46 个旧模型、59 条路由及 Python 迁移契约矩阵
+│   ├── experiment-result-vectors.json  # 旧实现的实验结果结构校验固定测试向量
+│   ├── github-aggregation-vectors.json  # 旧实现的GitHub 跨仓库反馈聚合固定测试向量
+│   ├── identity-vectors.json  # 旧实现的JSON、Unicode、哈希、URL 与日期固定测试向量
+│   ├── inflight-vectors.json  # 旧实现的未完成任务继承与上下文身份固定测试向量
+│   ├── information-progress-vectors.json  # 旧实现的信息进展与事实计分固定测试向量
+│   ├── insight-projection-vectors.json  # 旧实现的洞察引用上下文及修订差异固定测试向量
+│   ├── legacy-claims-vectors.json  # 旧实现的候选判断提取及响应诊断固定测试向量
+│   ├── legacy-experiment-vectors.json  # 旧实现的实验设计及输出修复固定测试向量
+│   ├── legacy-fidelity-vectors.json  # 旧实现的引文忠实性审核固定测试向量
+│   ├── legacy-handoff-vectors.json  # 旧实现的MVP 设计复核及 PRD／Prompt 交接固定测试向量
+│   ├── legacy-memory-vectors.json  # 旧实现的记忆检索与适用性审核固定测试向量
+│   ├── legacy-planning-vectors.json  # 旧实现的研究规划请求与输出校验固定测试向量
+│   ├── legacy-review-failure-vectors.json  # 旧实现的语义与引文审核终止失败固定测试向量
+│   ├── legacy-semantic-vectors.json  # 旧实现的候选判断语义审核固定测试向量
+│   ├── legacy-source-manifest.json  # 已删除旧源码归档的历史总哈希与逐文件哈希记录
+│   ├── legacy_schema.sql  # 旧 SQLite 数据库冻结结构，用于迁移兼容性验证
+│   ├── README.md  # 迁移基线用途、旧源码恢复及历史生成器使用说明
+│   ├── replanning-vectors.json  # 旧实现的重规划任务与发现窗口固定测试向量
+│   ├── report-vectors.json  # 旧实现的报告渲染、采集披露与来源追溯固定测试向量
+│   ├── revision-vectors.json  # 旧实现的修订引用重映射与完成记录转移固定测试向量
+│   ├── script-matrix.json  # 旧命令和脚本职责到当前 Python 验证入口的映射
+│   └── source-profile-vectors.json  # 旧实现的来源材料类型及适用角色识别固定测试向量
+├── need2code/  # 当前 Python 应用源码
+│   ├── core/  # 账户、项目、问卷、证据、Discovery、设置等业务接入
+│   │   ├── migrations/  # Django 数据库结构及数据迁移版本
+│   │   │   ├── 0001_initial.py  # 创建初始业务表、字段、关系和索引
+│   │   │   ├── 0002_memory_fts.py  # 创建研究记忆的 SQLite FTS5 全文检索表
+│   │   │   ├── 0003_nullable_usage.py  # 允许未知模型用量字段为空，保留调用状态
+│   │   │   ├── 0004_extracted_provenance.py  # 为抽取内容增加来源追溯元数据字段
+│   │   │   └── __init__.py  # Django 数据库迁移包标记
+│   │   ├── static/  # 应用直接提供给浏览器的脚本资源
+│   │   │   ├── vendor/  # 随应用分发的 HTMX 及许可证和来源记录
+│   │   │   │   ├── htmx-2.0.11.min.js  # 随应用分发的 HTMX 页面局部更新库
+│   │   │   │   ├── HTMX-LICENSE.txt  # HTMX 第三方代码许可证
+│   │   │   │   └── htmx-provenance.json  # HTMX 版本、来源地址、校验值及许可记录
+│   │   │   └── research.js  # 研究页前台单步推进及页面隐藏时的停止控制
+│   │   ├── templatetags/  # Django 模板语言辅助功能
+│   │   │   ├── __init__.py  # Django 自定义模板标签包标记
+│   │   │   └── language.py  # 根据会话语言选择中英文模板文案
+│   │   ├── __init__.py  # 核心业务应用包标记
+│   │   ├── acquisition.py  # Discovery 有界采集、持久化重放和提交校验
+│   │   ├── action_plan.py  # 按旧版确定性规则生成验证行动计划
+│   │   ├── apps.py  # 注册 Django 核心业务应用
+│   │   ├── auth.py  # 账户认证及旧 bcrypt 密码校验、升级
+│   │   ├── business_ai.py  # 项目 AI 工具的页面、请求编排和结果保存
+│   │   ├── business_calls.py  # 项目工具模型调用的持久化记录、重放和用量处理
+│   │   ├── business_contracts.py  # 假设、问卷、分析等项目工具的严格输出结构
+│   │   ├── discovery.py  # 发现来源、查询历史、选择和删除的页面与 API
+│   │   ├── evidence_board.py  # 汇总项目证据板、来源归属及证据计数
+│   │   ├── forms.py  # 项目创建和用户注册表单校验
+│   │   ├── github_aggregation.py  # 归纳跨 GitHub 仓库的主题与启发式共同模式
+│   │   ├── github_patterns.json  # GitHub 反馈主题匹配规则及对应产品用途
+│   │   ├── http.py  # API 异常、JSON 请求及响应序列化公共工具
+│   │   ├── imports.py  # 问卷回复文件上传、预览、确认导入的页面与 API
+│   │   ├── memory_views.py  # 项目分组、研究记忆和授权管理的页面与 API
+│   │   ├── models.py  # 账户、项目、问卷、证据、研究与记忆的 ORM 模型
+│   │   ├── pages.py  # 语言切换、注册、新建项目和设置页面处理
+│   │   ├── projects.py  # 项目、假设及项目详情的 API 操作
+│   │   ├── research_views.py  # 研究创建、推进、批准、恢复、导出等 HTTP 接口
+│   │   ├── settings_api.py  # 账户模型及来源设置的 JSON API
+│   │   ├── settings_service.py  # 设置读写及凭据隐藏、加密处理
+│   │   ├── share.py  # 生成中英文分享文案，不自动发送消息
+│   │   ├── share_templates.json  # 社区分享、私信与访谈邀请的双语文案模板
+│   │   ├── signals.py  # 公开反馈粘贴、文件映射、预览和幂等导入
+│   │   ├── source_views.py  # 来源能力目录及浏览器登录会话管理接口
+│   │   ├── survey_service.py  # 问卷编辑、结构读取和回复导出服务
+│   │   ├── surveys.py  # 问卷发布、关闭、公开填答和导出入口
+│   │   ├── views.py  # 登录注册、会话退出、项目列表与工作区页面
+│   │   └── worth_score.py  # 按历史证据数量规则计算项目评分
+│   ├── parsers/  # 受限文档、网页和表格解析及子进程资源控制
+│   │   ├── __init__.py  # 受限文件和内容解析器包标记
+│   │   ├── document.py  # 在受限子进程中提取 HTML 文档正文
+│   │   ├── document_worker.py  # 单份 HTML 文档的独立解析子进程入口
+│   │   ├── html_extract.py  # 离线 HTML 正文、标题和结构提取实现
+│   │   ├── review_extract.py  # 专门评论页面的有界 HTML 解码和抽取
+│   │   ├── source_worker.py  # 来源响应解码子进程，不访问网络或应用状态
+│   │   ├── table.py  # 表格解析父进程：并发、内存、超时及结果校验
+│   │   ├── table_worker.py  # CSV、XLS、XLSX 解析和压缩文件边界检查
+│   │   └── windows_job.py  # 用 Windows Job Object 限制并回收解析进程树
+│   ├── research/  # 研究规划、授权、执行、恢复、评估、报告、记忆和实验
+│   │   ├── legacy_bound/  # 当前仍使用的原 v3 协议兼容模型、规则及核验器
+│   │   │   ├── __init__.py  # 原 v3 证据绑定与审核契约实现包标记
+│   │   │   ├── analysis_scope.py  # 登记原文分析范围、分块、完成身份及调度
+│   │   │   ├── bound_model.py  # 原绑定评估模型任务序列及受限选择修复
+│   │   │   ├── bound_model_contract.json  # 原绑定判断、复核、汇总及缺口任务的冻结协议
+│   │   │   ├── bound_repair_contract.json  # 原绑定评估字段修复指令和允许变更范围
+│   │   │   ├── bound_reuse.py  # 核对确认范围内依赖并应用历史复用凭据
+│   │   │   ├── bound_tasks.py  # 构造原绑定评估模型任务、上下文和校验要求
+│   │   │   ├── bound_transition.py  # 将已校验评估任务结果确定性写入检查点
+│   │   │   ├── bound_work.py  # 登记绑定评估输入、工作身份和完成指纹
+│   │   │   ├── brief.py  # 校验并读取原 decision-brief-v1 判断简报
+│   │   │   ├── brief_model.py  # 原判断简报的证据综合、独立复核和渲染
+│   │   │   ├── brief_model_contract.json  # 原判断简报生成及复核的冻结模型协议
+│   │   │   ├── claims_model.py  # 原文片段选择模型契约及来源绑定判断身份
+│   │   │   ├── claims_model_contract.json  # 原判断抽取的版本化提示与响应结构
+│   │   │   ├── collection_disclosure.py  # 汇总服务器采集计数、覆盖范围和限制说明
+│   │   │   ├── common.py  # 原协议字段、哈希、市场和范围的公共校验
+│   │   │   ├── compile.py  # 将通过审核的原协议绑定结果编译为评估
+│   │   │   ├── coverage.py  # 计算原文审核覆盖和范围复用凭据
+│   │   │   ├── evaluation.py  # 验证原绑定评估封印，不重签历史结果
+│   │   │   ├── experiment_model.py  # 构造原实验模型请求、诊断与修复输入
+│   │   │   ├── experiment_model_contract.json  # 原实验设计的冻结提示、结构及修复规则
+│   │   │   ├── experiment_result.py  # 校验旧实验回填结果及自述证据结构
+│   │   │   ├── experiments.py  # 验证旧实验卡片并按原指纹规则渲染
+│   │   │   ├── failures.py  # 保留原模型失败尝试并校验确定失败凭据
+│   │   │   ├── fidelity.py  # 旧引文忠实性审核结构与 UTF-16 位置校验
+│   │   │   ├── fidelity_model.py  # 执行原协议第二阶段引文定位与忠实性核验
+│   │   │   ├── fidelity_model_contract.json  # 原引文忠实性核验的冻结模型协议
+│   │   │   ├── guardrails.py  # 评估后证据限制及独立上游来源计数规则
+│   │   │   ├── handoff_model.py  # 原证据支持的拟议设计、独立复核与交接渲染
+│   │   │   ├── handoff_model_contract.json  # 原实验与 MVP 交接设计、复核的冻结协议
+│   │   │   ├── identity_collation.json  # 原协议身份排序的语言及主排序配置
+│   │   │   ├── inflight.py  # 精确选择继承中的原工作，防止扩展授权批次
+│   │   │   ├── locators.py  # 登记并规范化原绑定评估的 UTF-16 原文位置
+│   │   │   ├── memory_model.py  # 原记忆适用性提示、输入、响应和结果投影
+│   │   │   ├── memory_model_contract.json  # 原记忆适用性判断的冻结系统提示与结构
+│   │   │   ├── planning_model.py  # 原 v3 规划输入、结构诊断和语义修复流程
+│   │   │   ├── planning_model_contract.json  # 原研究规划提示、市场模板、限制及响应结构
+│   │   │   ├── progress.py  # 追加原 v3 信息增量、里程碑和历史基线记录
+│   │   │   ├── qualification_repair.py  # 仅修复已登记失败的证据限定条件组合
+│   │   │   ├── qualification_templates.json  # 服务器定义的证据使用限定说明模板
+│   │   │   ├── qualifications.py  # 登记、生成并核验证据限定说明与引文身份
+│   │   │   ├── references.py  # 验证旧评估引用、语义审核和失败审核范围
+│   │   │   ├── replanning_contract.json  # 旧研究缺口驱动重规划的冻结模型协议
+│   │   │   ├── replanning_model.py  # 原缺口驱动重规划和受范围约束的来源选择
+│   │   │   ├── report.py  # 从已验证旧评估渲染报告及完整审核附件
+│   │   │   ├── report_provenance.py  # 保存并展示原来源关系和追溯信息
+│   │   │   ├── review_sequence.py  # 执行原双阶段审核序列并保留失败审核记录
+│   │   │   ├── reviews.py  # 重新验证已保存判断审核及其引用选择
+│   │   │   ├── revision.py  # 迁移修订内的引用身份，保留原历史封印
+│   │   │   ├── semantic_model.py  # 原 v3 语义审核单元选择、指纹和模型响应校验
+│   │   │   └── semantic_model_contract.json  # 原语义审核的版本化冻结提示与响应结构
+│   │   ├── __init__.py  # 研究协议、持久化及执行服务包标记
+│   │   ├── access.py  # 检查当前材料授权，防止历史快照替代访问权限
+│   │   ├── analysis.py  # 新协议原文判断提取及独立语义、引文核验
+│   │   ├── approval.py  # 原子批准研究计划和结论，登记任务与材料边界
+│   │   ├── collection.py  # 新协议前台单页采集、响应重放与证据提交
+│   │   ├── controls.py  # 停止或取消研究，并撤销活动执行租约
+│   │   ├── decision_brief.py  # 从已核验评估确定性生成并验证判断简报
+│   │   ├── evaluation.py  # 新协议绑定原文的判断、复核和评估结果编译
+│   │   ├── evaluation_audit.py  # 从原文绑定与审核记录离线复核已保存评估
+│   │   ├── evidence.py  # 创建证据身份及不可变原始材料版本关联
+│   │   ├── experiments.py  # 新协议实验卡片设计、结果结构和版本化交接
+│   │   ├── foreground.py  # 每次前台请求执行一步，支持持久化工作恢复
+│   │   ├── graph.py  # 封装单节点 LangGraph 调用，状态由 SQLite 保存
+│   │   ├── identity.py  # 兼容旧 ECMAScript JSON 序列化与内容哈希
+│   │   ├── insight_projection.py  # 只读投影判断引用上下文和修订版本差异
+│   │   ├── insights.py  # 处理判断纠错、实验结果及新研究修订
+│   │   ├── intake.py  # 按账户与幂等键原子创建研究任务
+│   │   ├── ledger.py  # 记录真实模型调用尝试、用量与未知结果
+│   │   ├── legacy_analysis.py  # 按原 v3 协议执行判断抽取并保存来源关系
+│   │   ├── legacy_approval.py  # 按原协议确认计划和冻结记忆适用性判断
+│   │   ├── legacy_collection.py  # 执行原 v3 采集任务并保存可恢复的分页记录
+│   │   ├── legacy_evaluation.py  # 前台单步执行原协议绑定评估及持久化重放
+│   │   ├── legacy_execution.py  # 原模型序列的准备、调用、恢复和尝试对账
+│   │   ├── legacy_experiment_design.py  # 按原协议显式设计实验并持久化模型调用
+│   │   ├── legacy_experiment_execution.py  # 执行和恢复原实验、MVP 交接产物生成流程
+│   │   ├── legacy_inflight.py  # 验证导入中途工作与原调用额度的准确映射
+│   │   ├── legacy_materials.py  # 原 v3 采集材料关联及来源变化后的撤回处理
+│   │   ├── legacy_planning.py  # 依据冻结的原模型协议继续旧研究规划
+│   │   ├── legacy_recovery.py  # 校验并恢复原协议终态处理和历史快照
+│   │   ├── legacy_replanning.py  # 针对研究缺口按原协议重规划并保护批准范围
+│   │   ├── legacy_reporting.py  # 完成原 v3 修订、审核简报并保存不可变快照
+│   │   ├── legacy_revisions.py  # 追加原 v3 纠错和实验结果修订，保留历史
+│   │   ├── legacy_source_retry.py  # 显式重试旧来源采集并保留此前分页记录
+│   │   ├── memory.py  # 研究记忆版本、项目分组、授权及偏好管理
+│   │   ├── memory_deletion.py  # 预览并执行材料清除及关联派生内容失效
+│   │   ├── memory_query.py  # 评估已授权历史材料对当前研究问题的适用性
+│   │   ├── model_client.py  # 冻结请求的真实模型调用、用量计费与事务提交
+│   │   ├── persistence.py  # 研究写入租约、乐观并发检查及单调时间戳
+│   │   ├── plan_commands.py  # 在所有权、版本和租约检查下保存人工计划编辑
+│   │   ├── planning.py  # 新 Python 协议的研究规划请求及结果校验
+│   │   ├── plans.py  # 研究计划、决策框架和任务身份的结构契约
+│   │   ├── policies.py  # 检查保存的执行策略和前台运行约束
+│   │   ├── reads.py  # 只读查询研究详情、证据、用量并导出快照
+│   │   ├── recovery_contracts.py  # 校验持久化检查点、中途工作和调用尝试结构
+│   │   ├── reporting.py  # 新协议核验报告及拟议 PRD、Prompt 等产物生成
+│   │   ├── request.py  # 解析研究写请求的版本、时间戳和幂等身份
+│   │   ├── revisions.py  # 新协议显式重规划，保留旧检查点及调用记录
+│   │   ├── source_profile.py  # 识别原始来源形态与链接位置，保留 UTF-16 定位
+│   │   ├── upgrade.py  # 用历史材料创建新研究，保留原研究不变
+│   │   └── urls.py  # 兼容旧 WHATWG URL 与查询参数的规范化身份
+│   ├── sources/  # 外部来源适配器、受限 HTTP 访问及浏览器会话
+│   │   ├── __init__.py  # 外部来源采集适配器包标记
+│   │   ├── browser.py  # Python Playwright 登录、可见页面采集及会话隔离
+│   │   ├── catalog.json  # 来源列表、域名、鉴权要求、能力和限制配置
+│   │   ├── catalog.py  # 读取来源目录并校验 URL 与资源类型匹配
+│   │   ├── configuration.py  # 研究与 Discovery 共用的采集器配置及状态
+│   │   ├── deep.py  # 原生单页采集分发及 HN、Reddit、V2EX、Stack Exchange 适配
+│   │   ├── forums.py  # Discourse 公开帖子与知乎官方搜索内容采集
+│   │   ├── github.py  # GitHub 仓库、issue、评论采集及响应归属核验
+│   │   ├── language.py  # 保守识别来源正文语言并附加语言标记
+│   │   ├── services.py  # 请求操作者显式配置的 Python HTTP 服务
+│   │   ├── specialists.py  # 专门评论网站和 Product Hunt 的有界内容采集
+│   │   ├── stores.py  # Apple App Store 与 Google Play 评论分页采集
+│   │   ├── transport.py  # 带 DNS 固定、逐跳授权和响应限制的 HTTP 传输
+│   │   ├── web.py  # 搜索引擎、有界网页正文及 RSS 来源采集
+│   │   └── youtube.py  # YouTube 视频、评论串及回复的有界 API 分页
+│   ├── __init__.py  # Python 应用包标记及包级说明
+│   ├── acceptance.py  # 隔离执行本地、wheel 和 Docker 验收并汇总报告
+│   ├── asgi.py  # Django ASGI 入口，接入上传资源限制中间件
+│   ├── cli.py  # 安装、启动、迁移、备份恢复及验收命令入口
+│   ├── collation.py  # 调用系统 ICU，兼容旧 JavaScript 英文排序规则
+│   ├── compat.py  # 兼容旧协议的 UTF-16 切片、空白和毫秒日期
+│   ├── container_entrypoint.py  # 容器启动入口：初始化数据库后启动服务
+│   ├── credentials.py  # 加解密模型及来源凭据，兼容历史 enc:v1 格式
+│   ├── deployment_probe.py  # 部署环境的合成解析、进程和资源边界探测
+│   ├── legacy.py  # SQLite 一致性快照、数据清点与无损备份恢复
+│   ├── migrate_legacy.py  # 将旧 SQLite 快照导入全新 Django 数据库
+│   ├── settings.py  # Django 数据库、模板、会话、静态资源及安全配置
+│   ├── upload_gate.py  # 在 Django 落盘前限制上传体积、并发和时间
+│   ├── urls.py  # 全站页面和 API 路由、健康检查及退役入口
+│   └── verification.py  # 需显式启用的真实来源连接和付费模型探测
+├── prisma/  # 旧数据库及历史实验备份；当前应用不运行 Prisma（本机目录，内部文件未在本节展开）
+├── sidecars/  # 只保留旧浏览器用户资料，已不含旧侧车运行环境（本机目录，内部文件未在本节展开）
+├── templates/  # Django 服务端渲染页面模板
+│   ├── memory/  # 对应业务的 Django 页面模板
+│   │   └── project.html  # 研究记忆版本、分组和材料授权管理页面
+│   ├── research/  # 对应业务的 Django 页面模板
+│   │   ├── brief.html  # 研究判断简报及其证据依据展示片段
+│   │   ├── envelope.html  # 研究表单共用的 CSRF、版本和幂等隐藏字段
+│   │   ├── insights.html  # 判断、证据引用、研究缺口及实验纠错界面
+│   │   ├── legacy_controls.html  # 旧协议研究恢复、补充材料和重新规划控件
+│   │   ├── new.html  # 新建研究目标和研究参数表单页面
+│   │   ├── progress.html  # 研究状态、计划、推进批准及结果展示片段
+│   │   └── run.html  # 研究记录页面容器及前台推进脚本加载
+│   ├── surveys/  # 问卷填写和管理页面模板
+│   │   ├── editor.html  # 问卷编辑、发布、关闭及回复查看页面
+│   │   └── public.html  # 公开问卷填写、提交与关闭状态页面
+│   ├── base.html  # 共享页面布局、样式、导航及基础静态资源
+│   ├── dashboard.html  # 账户下研究项目列表及新建入口
+│   ├── discovery.html  # 来源搜索、发现历史和来源选择页面
+│   ├── evidence_board.html  # 项目证据板、旧规则评分和来源说明页面
+│   ├── imports.html  # 问卷回复文件上传、预览及确认导入页面
+│   ├── login.html  # 账户邮箱密码登录页面
+│   ├── new_project.html  # 新建研究项目表单页面
+│   ├── project_tools.html  # 假设、问卷、分析等项目 AI 工具操作页面
+│   ├── settings.html  # 模型提供商及来源凭据设置页面
+│   ├── share.html  # 选择类型和语言并预览项目分享文案
+│   ├── signals.html  # 公开反馈粘贴、表格导入及来源展示页面
+│   ├── signup.html  # 新账户注册表单页面
+│   ├── sources.html  # 来源能力、状态及浏览器登录管理页面
+│   └── workspace.html  # 项目工作区及问卷、材料、证据、研究功能入口
+├── tests/  # 当前 Python 应用的单元、集成、兼容及浏览器测试
+│   ├── conftest.py  # 测试公共配置、隔离数据库迁移及安装包路径校验
+│   ├── fixture_model.py  # 测试专用的确定性本地 HTTP 模型模拟服务
+│   ├── test_acceptance.py  # 验证验收失败报告、配置隔离及缺失 Docker 的处理
+│   ├── test_acquisition.py  # 验证来源采集、仓库导入、分页重放与删除保护
+│   ├── test_browser.py  # 真实浏览器验证注册、项目、问卷、导入及移动界面
+│   ├── test_browser_source_service.py  # 验证浏览器采集会话隔离、记录标识与 SSRF 防护
+│   ├── test_collation.py  # 对照旧 Intl 实现验证字符串排序行为
+│   ├── test_compatibility_vectors.py  # 验证旧 JSON、哈希、UTF-16、URL 与日期兼容性
+│   ├── test_concurrent_recovery.py  # 真实进程和 SQLite 下验证并发租约、幂等与恢复
+│   ├── test_deep_sources.py  # 验证深度采集、论坛回复树、分页及检查点原子提交
+│   ├── test_deployment.py  # 验证 CLI 启动、静态资源、数据库备份与恢复
+│   ├── test_discovery.py  # 验证搜索历史选择、批次删除及项目间访问隔离
+│   ├── test_foreground.py  # 本地模型与真实 SQLite 下验证研究前台执行和恢复
+│   ├── test_forum_sources.py  # 验证 Discourse、知乎及多原文链接的采集边界
+│   ├── test_foundation.py  # 验证 UTF-16 偏移、时间戳与无损迁移暂存
+│   ├── test_github_aggregation.py  # 对照旧实现验证跨仓库反馈聚合
+│   ├── test_insight_contracts.py  # 验证七类纠错、历史保留及实验确认约束
+│   ├── test_insight_projection.py  # 对照旧实现验证引用上下文及修订差异投影
+│   ├── test_legacy_analysis_execution.py  # 验证旧分析作用域登记与提交丢失后的重放
+│   ├── test_legacy_analysis_scope.py  # 验证旧分析范围选择及完成记录的来源信息
+│   ├── test_legacy_approval_execution.py  # 验证旧计划确认、记忆授权与恢复流程
+│   ├── test_legacy_bound.py  # 验证旧评估、简报、定位、审核及实验交接协议
+│   ├── test_legacy_bound_compile.py  # 验证旧评估结果编译及校验封印
+│   ├── test_legacy_bound_failures.py  # 验证旧绑定评估的终止失败记录
+│   ├── test_legacy_bound_model.py  # 验证旧限定条件草稿的注册字段修复协议
+│   ├── test_legacy_bound_reuse.py  # 验证旧评估仅复用已确认且未改变的作用域
+│   ├── test_legacy_bound_tasks.py  # 验证旧绑定评估任务请求、响应及检查点转换
+│   ├── test_legacy_bound_work.py  # 验证旧绑定评估任务准备与工作指纹
+│   ├── test_legacy_brief_model.py  # 验证旧判断简报的模型请求、结果与渲染
+│   ├── test_legacy_browser.py  # 真实浏览器验证旧研究纠错、恢复和报告流程
+│   ├── test_legacy_claims_model.py  # 验证旧候选判断提取请求及输出诊断
+│   ├── test_legacy_collection_execution.py  # 验证旧采集任务在提交崩溃后的续跑语义
+│   ├── test_legacy_continuation_execution.py  # 验证旧重规划保留已存游标和重试截止时间
+│   ├── test_legacy_evaluation_execution.py  # 验证旧评估执行的持久重放与内容失败处理
+│   ├── test_legacy_experiment_execution.py  # 验证旧实验设计修复及崩溃后的精确重放
+│   ├── test_legacy_experiment_model.py  # 验证旧实验设计请求、结构校验与修复契约
+│   ├── test_legacy_experiment_result.py  # 验证旧实验结果输入的结构和边界
+│   ├── test_legacy_fidelity_model.py  # 验证旧引文忠实性审核请求与响应契约
+│   ├── test_legacy_handoff_execution.py  # 验证旧 MVP 复核、崩溃恢复与交接原子发布
+│   ├── test_legacy_handoff_model.py  # 验证旧交接请求、逻辑身份、结构及 PRD 渲染
+│   ├── test_legacy_inflight.py  # 验证旧未完成任务继承及上下文哈希
+│   ├── test_legacy_information_progress.py  # 验证旧研究信息增量与重叠事实计分
+│   ├── test_legacy_memory_model.py  # 验证旧记忆查询及适用性评估的模型契约
+│   ├── test_legacy_planning_execution.py  # 验证旧计划生成修复及原步骤恢复
+│   ├── test_legacy_planning_model.py  # 验证旧研究规划请求与响应契约
+│   ├── test_legacy_replan_execution.py  # 验证旧重规划保留历史、未完成工作并重审范围
+│   ├── test_legacy_replanning.py  # 验证旧重规划任务及来源发现窗口范围
+│   ├── test_legacy_report.py  # 验证旧报告、审计包、采集披露和来源追溯
+│   ├── test_legacy_review_failures.py  # 验证旧审核终止失败的任务绑定与范围
+│   ├── test_legacy_revision.py  # 验证旧修订引用重映射与分析完成记录转移
+│   ├── test_legacy_revision_execution.py  # 验证旧研究纠错、实验结果修订及撤权材料限制
+│   ├── test_legacy_semantic_model.py  # 验证旧候选判断语义审核请求与响应契约
+│   ├── test_legacy_source_retry.py  # 验证旧来源显式重试保留尝试记录并限制窗口
+│   ├── test_memory.py  # 验证记忆分组、授权、隐私、清除与偏好版本冲突
+│   ├── test_memory_execution.py  # 验证记忆适用性结果重放及请求期间撤权
+│   ├── test_migration.py  # 验证完整旧数据库结构的逐表导入与数据保持
+│   ├── test_model_client.py  # 验证模型 HTTP 调用重放、未知用量及事务边界
+│   ├── test_parser_boundaries.py  # 验证解析子进程内存、超时、压缩炸弹与进程回收
+│   ├── test_plan_commands.py  # 验证计划修改幂等、租约、版本冲突和时间戳 CAS
+│   ├── test_product_flows.py  # 验证项目、问卷、上传、记忆和停止研究的业务流程
+│   ├── test_project_tool_flows.py  # 验证项目 AI 工具的 HTTP、原子提交及幂等重放
+│   ├── test_project_tools.py  # 验证证据板、分享、价值评分及项目模型调用边界
+│   ├── test_recovery.py  # 验证租约恢复、请求重放、未知调用预算及用量统计
+│   ├── test_report_opposition.py  # 验证报告保留未采纳或未选中的反对证据
+│   ├── test_research_browser.py  # 真实浏览器验证新研究关闭、恢复、纠错与实验
+│   ├── test_research_graph.py  # 验证研究图每次只执行一个操作并传播失败
+│   ├── test_review_failures.py  # 验证引文审核失败仅在显式新修订中重试
+│   ├── test_signals.py  # 验证反馈粘贴、上传映射、原子确认及输出转义
+│   ├── test_source_configuration.py  # 验证来源采集不依赖无关加密凭证
+│   ├── test_source_profile.py  # 对照旧实现验证材料类型识别及 UTF-16 引导片段
+│   ├── test_source_retirement.py  # 验证原文变化重开相关问题并保留旧版本
+│   ├── test_source_transport.py  # 验证 DNS 绑定、重定向、SSRF、响应与上传限额
+│   ├── test_specialist_sources.py  # 验证专业评论站和 Product Hunt 的隔离解析边界
+│   ├── test_store_github_sources.py  # 验证 Apple、Google Play 与 GitHub 的分页及身份
+│   ├── test_upgrade.py  # 验证旧研究升级保留原记录并要求新计划
+│   ├── test_web.py  # 验证账户、项目权限、CSRF、加密凭证与问卷接口
+│   ├── test_web_sources.py  # 验证搜索、网页、订阅源子进程与地址安全约束
+│   └── test_youtube_source.py  # 验证 YouTube 评论分页、缺失回复及游标循环限制
+├── typings/  # 第三方库的本地静态类型补充
+│   └── ssf/  # SSF 表格格式化库的类型补充
+│       └── __init__.pyi  # SSF 表格数值格式化库的本地类型声明，供 mypy 使用
+├── .dockerignore  # 限定 Docker 构建上下文，只纳入当前 Python 工程所需文件
+├── .env  # 保留的本机环境配置；当前 Python 应用不自动加载
+├── .env.example  # 当前 Python 应用环境变量示例，复制后显式加载
+├── .gitignore  # 排除本机数据、密钥、依赖、缓存和旧构建产物
+├── .python-version  # 固定项目使用的 Python 3.12 版本系列
+├── compose.yaml  # 本机容器服务、端口、持久卷及资源与沙箱配置
+├── Dockerfile  # 构建含 Python 应用和 Chromium 的非 root 运行镜像
+├── LICENSE  # 项目源码使用与分发的许可证
+├── manage.py  # Django 管理命令入口，如检查和数据库迁移
+├── pyproject.toml  # 项目依赖、打包、命令入口、pytest 和 mypy 配置
+├── README.md  # 当前 Python 项目的目录、安装、运行、迁移与验证说明
+└── uv.lock  # uv 解析后的依赖版本、来源与校验信息锁定文件
 ```
 
-Stack: Next.js 15 / React 19, TypeScript, Tailwind CSS 4, NextAuth, Prisma / SQLite, existing OpenAI-compatible model client, LangGraph.js. LangChain components are used only as needed. LangSmith is not enabled as a service.
+</details>
 
-Set `RESEARCH_AGENT_ENGINE=v2` or `legacy` and restart to select the engine for new runs. Existing runs retain their original engine version; rollback never deletes new evidence. The old optional cron endpoint only advances engine v1.
+当前使用说明统一维护在本 README。历史文档仅供查阅；日常开发从本文件和[文档导航](docs/README.md)开始。临时输出放在 `data/` 或 `.tmp/`，避免在根目录新增临时脚本或报告。
 
-Nine sources receive deeper collection in v3: Zhihu, Xiaohongshu, Reddit, App Store, Google Play, GitHub, V2EX, Stack Exchange and Hacker News. Pagination or a visible-page reader is not proof of complete platform access. [Dated v0.7 probes](docs/source-probes-v07/latest.json) retain configuration, qualification, session, detail and replies outcomes separately.
+## 安装和运行
 
-Research memory stays within the current project unless you explicitly join a project group. Public materials are shared after joining; interviews, surveys and private imports require per-item authorization. Revocation stops new reuse; permanent purge invalidates dependent application records. Deleting a project previews impact and retains already shared public materials by default. Independently exported files, backups and external provider copies are outside application deletion.
+要求 Python 3.12、uv。依赖已锁定；Windows 使用 PowerShell：
 
-## Verification and historical results
-
-Run regression tests and database-contract checks:
-
-```bash
-npm test
-node scripts/verify-research-db.mjs
-node scripts/verify-v07-db.mjs
-node --test sidecars/browser-scrape/security.test.mjs
-npm run build
+```powershell
+uv sync --frozen
+Copy-Item .env.example .env.python
+uv run python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Live source probes are opt-in and may consume configured provider quotas; instructions and result interpretation are in [SIDECARS.md](docs/SIDECARS.md). A completed probe suite is not equivalent to every source passing.
+将生成的值填入 `.env.python` 的 `NEED2CODE_SECRET_KEY`。使用加密凭证时设置 `CREDENTIALS_ENCRYPTION_KEY`；导入历史凭证必须保留原密钥。应用不自动加载旧 `.env`。确认配置后：
 
-Case 01 and Case 05 remain historical **v0.3-beta** validation records: Case 01 reported a 4.0 vs 1.7 comparison score; Case 05 collected 147 GitHub records across lazygit and Bruno. These are not claims about v2 performance or a completed new-engine real-case comparison. See the [baseline validation summary](docs/Need2Code_v0.3_beta_Validation_Summary.md).
+```powershell
+uv run --env-file .env.python need2code init-db
+uv run --env-file .env.python need2code check
+uv run --env-file .env.python need2code collect-static
+uv run --env-file .env.python need2code serve
+```
 
-## Documentation and commands
+打开 `http://127.0.0.1:8000`。默认数据库为 `data/python.db`，默认单进程、16 个 ASGI 并发连接。表格和文档解析共享最多 2 个子进程、256 MiB 子进程内存预算；每个子进程受 128 MiB OS 限额约束。上传有独立并发、字节与超时限制。
 
-| Document / command | Purpose |
-|---|---|
-| [Validation Agent Spec](docs/Need2Code_Validation_Agent_Spec.md) | Current architecture, API, evidence rules and legacy history |
-| [Research Decisions](docs/Need2Code_Research_Decisions.md) | Confirmed requirements, migration record and acceptance status |
-| [v0.7 implementation record](docs/Need2Code_v0.7_Implementation_Record.md) | Six-module scope, compatibility, actual checks and pending real acceptance |
-| [v0.6 validation archive](docs/research-validation/README.md) | Historical regression and live-model/source checks; not v0.7 acceptance |
-| [v0.7 live comparison](docs/benchmark-v07/README.md) | Historical failures retained; gateway continuations and semantic-quality retests remain in progress, not yet accepted |
-| [SIDECARS.md](docs/SIDECARS.md) | Local login, credentials, probes and access limitations |
-| [v0.3-beta User Guide](docs/Need2Code_v0.3_beta_User_Guide.md) | Retained manual workflow |
-| [Product Development Doc](docs/Need2Code_Product_Development_Doc.md) | Historical product/data/API design |
-| [Public Trial Deploy Guide](docs/DEPLOY_PUBLIC_TRIAL.md) | Existing optional hosting guide, not this release's local-first scope |
-| `npm run dev` / `npm run build` / `npm start` | Development, build and local production server |
-| `npm test` / `npm run test:watch` / `npm run lint` | Tests and lint |
-| `npm run db:migrate:research` | Backup-aware incremental database upgrade |
-| `npm run db:studio` | Inspect local data |
+Linux 使用相同 uv 命令。Dockerfile 包含 Playwright Chromium 及系统依赖，以非 root 用户运行并收集静态资源；Compose 配置数据卷和健康检查。Windows／Linux 非 editable wheel 和真实 Chromium 均已在独立环境通过测试；Docker 非 root、沙箱、资源边界、备份恢复及数据卷重启已实际通过。完整报告见验收矩阵。交互式浏览器登录需要显示环境；Windows 默认使用已有 Edge，否则可安装 Chromium。
 
-This release does not deploy, add billing or production quotas, or certify public multi-tenant readiness. Existing hosting documentation remains available for separate work. Research outputs are decision support, not proof of market demand.
+## 数据迁移、备份与恢复
 
-## License
+```powershell
+uv run --env-file .env.python need2code migrate-legacy --source prisma/dev.db --target data/imported-python.db
+uv run need2code backup --source data/python.db --target data/backup.db
+uv run need2code restore --source data/backup.db --target data/restored.db
+```
 
-See [LICENSE](LICENSE).
+所有目标文件必须不存在。迁移器从旧库的只读一致性快照导入，逐行核对值、检查外键和 SQLite 完整性。旧整数毫秒日期转换为等价 UTC 毫秒文本；主键、关系、原始 JSON、历史哈希、检查点、密码及加密凭证保留。源库不原地升级。备份/恢复使用 SQLite backup API，不覆盖原库。恢复完成后由操作者显式选择新库；新系统产生数据后不得直接用旧备份覆盖。
+
+2026-10-29 已完成独立迁移演练；4 个研究可读取，2 个快照可导出。真实保存的 46 条判断审核、2 份 bound evaluation 和 1 份简报通过原协议只读校验。迁移不会自动批准研究、调用模型或切换入口；数据导入不等于任意 v3 检查点可续跑。无效历史内容可原样导出并明确标记验证失败。
+
+## 验证
+
+```powershell
+uv run need2code install-browser
+uv run need2code verify-local --browser --output-dir data/acceptance-new
+uv run need2code verify-wheel --browser --output-dir data/wheel-new
+uv run need2code verify-docker --output-dir data/docker-new
+uv run pytest
+uv run ruff check need2code tests
+uv run ruff format --check need2code tests
+uv run --env-file .env.python mypy need2code
+uv run --env-file .env.python python manage.py makemigrations --check --dry-run
+uv run pytest -m browser
+```
+
+默认测试使用合成数据库、本地 HTTP 站点和真实受限解析子进程，不调用真实来源或付费模型。浏览器测试使用独立临时库与 ASGI 进程。跨语言基线覆盖 JSON、UTF-16、日期、WHATWG URL、旧判断／简报和实验交接。完整状态见验收矩阵。
+
+外部探测只在显式执行时发生，使用本人账户 ID；模型探测还需要所属项目和幂等键，可能产生费用：
+
+```powershell
+uv run --env-file .env.python need2code verify-source --owner-id OWNER --source-id youtube --url https://www.youtube.com/watch?v=VIDEO_ID --pages 3 --allow-network
+uv run --env-file .env.python need2code verify-model --owner-id OWNER --project-id PROJECT --idempotency-key probe-20261029 --allow-paid-call
+```
+
+模型探测重复使用同一键会重放保存结果；未知调用须显式添加 `--retry-unknown` 才能重试。这些命令只检查受限连接与响应格式，不代表研究质量验收。
+
+Python wheel 包含模板、静态 HTMX、解析器和 migrations，可用 `uv build --wheel` 构建。`verify-local` 汇总静态检查、类型、数据库和测试结果；`verify-docker` 实际构建镜像并验证非 root、健康、持久卷、备份恢复和浏览器。输出目录必须不存在。首次浏览器验收前运行 `uv run need2code install-browser`。
+
+旧 Node 源码 ZIP、旧基线生成器及 `restore-reference` 入口已于 2026-11-03 退役。历史逐文件哈希和脚本替代矩阵保留在 `migration_baseline/`，当前迁移和测试继续使用固定 JSON 向量与 SQL。已有本机参考源码位于 `data/legacy-reference/`；旧说明见[历史文档目录](docs/archive/README.md)。

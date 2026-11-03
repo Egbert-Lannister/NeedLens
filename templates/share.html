@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}
+<h1>{{ project.title }} · 分享文案 / Share copy</h1>
+<p><a href="/projects/{{ project.id }}">返回项目 / Project</a></p>
+<form method="get"><label>类型 / Type<select name="type"><option value="moments">朋友圈、社群 / Community</option><option value="dm">私信 / Direct message</option><option value="interview">访谈邀请 / Interview</option></select></label><label>语言 / Language<select name="lang"><option value="zh">中文</option><option value="en">English</option></select></label><button>生成文案 / Generate copy</button></form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if result %}<article><h2>{{ result.label }}</h2><label>复制后自行分享 / Copy and share<textarea rows="16" readonly>{{ result.copy }}</textarea></label></article>{% endif %}
+{% endblock %}

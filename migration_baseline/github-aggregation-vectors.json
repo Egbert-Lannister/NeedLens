@@ -1,0 +1,1143 @@
+[
+  {
+    "variant": "empty",
+    "sources": [],
+    "result": null
+  },
+  {
+    "variant": "single",
+    "sources": [
+      {
+        "id": "source-0",
+        "name": "jesseduffield/lazygit Issues",
+        "description": "Imported https://github.com/jesseduffield/lazygit/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"Manual triage labels and roadmap\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"high\"}"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "repo_count": 1,
+      "total_record_count": 3,
+      "total_issue_body_count": 1,
+      "total_comment_count": 1,
+      "attribution_line": "3 GitHub records across 1 repo(s) — jesseduffield/lazygit: 3 records (1 issue bodies + 1 comments)",
+      "per_repo": [
+        {
+          "repo_name": "jesseduffield/lazygit",
+          "repo_url": "https://github.com/jesseduffield/lazygit",
+          "evidence_source_id": "source-0",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "high",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "Manual triage labels and roadmap"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        }
+      ],
+      "cross_repo_common_patterns": [],
+      "lazygit_signals": {
+        "repo_name": "jesseduffield/lazygit",
+        "repo_url": "https://github.com/jesseduffield/lazygit",
+        "evidence_source_id": "source-0",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "high",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          {
+            "theme": "Manual triage labels and roadmap"
+          }
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "bruno_signals": null,
+      "repo_specific_noise": [],
+      "bug_noise": [],
+      "disclaimer": "Use per-repo counts in github_repos_summary. Never attribute total_record_count to a single repo. Records include issue bodies and comments — do not call them all 'issues'."
+    }
+  },
+  {
+    "variant": "multiple",
+    "sources": [
+      {
+        "id": "source-0",
+        "name": "jesseduffield/lazygit Issues",
+        "description": "Imported https://github.com/jesseduffield/lazygit/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"Manual triage labels and roadmap\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"high\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-1",
+        "name": "usebruno/bruno Issues",
+        "description": "Imported https://github.com/usebruno/bruno/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"Manual triage labels and roadmap\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-2",
+        "name": "third/tool Issues",
+        "description": "Imported https://github.com/third/tool/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"unrelated\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "repo_count": 3,
+      "total_record_count": 9,
+      "total_issue_body_count": 3,
+      "total_comment_count": 3,
+      "attribution_line": "9 GitHub records across 3 repo(s) — jesseduffield/lazygit: 3 records (1 issue bodies + 1 comments); usebruno/bruno: 3 records (1 issue bodies + 1 comments); third/tool: 3 records (1 issue bodies + 1 comments)",
+      "per_repo": [
+        {
+          "repo_name": "jesseduffield/lazygit",
+          "repo_url": "https://github.com/jesseduffield/lazygit",
+          "evidence_source_id": "source-0",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "high",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "Manual triage labels and roadmap"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "usebruno/bruno",
+          "repo_url": "https://github.com/usebruno/bruno",
+          "evidence_source_id": "source-1",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "Manual triage labels and roadmap"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "third/tool",
+          "repo_url": "https://github.com/third/tool",
+          "evidence_source_id": "source-2",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "unrelated"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        }
+      ],
+      "cross_repo_common_patterns": [
+        {
+          "pattern": "Manual triage with labels / GitHub Projects",
+          "category": "common_maintainer_pain",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Manual triage labels and roadmap"
+          ],
+          "prd_usage": "Supports issue classification and roadmap draft MVP."
+        },
+        {
+          "pattern": "Manual workaround / copy-paste / custom scripts",
+          "category": "workaround_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Workflow friction and custom scripts",
+            "Manual triage labels and roadmap",
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Supports workaround extraction and triage automation."
+        },
+        {
+          "pattern": "Feature request clustering / enhancement backlog",
+          "category": "feature_request_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Export enhancement",
+            "Export enhancement",
+            "Export enhancement"
+          ],
+          "prd_usage": "Supports feature vs bug vs noise classification."
+        },
+        {
+          "pattern": "Workflow friction / performance pain",
+          "category": "workflow_friction",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Illustrates maintainer pain but not a Need2Code feature by itself."
+        },
+        {
+          "pattern": "Roadmap / prioritization discussion",
+          "category": "roadmap_signal",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Manual triage labels and roadmap"
+          ],
+          "prd_usage": "Supports narrow AI roadmap prototype scope."
+        }
+      ],
+      "lazygit_signals": {
+        "repo_name": "jesseduffield/lazygit",
+        "repo_url": "https://github.com/jesseduffield/lazygit",
+        "evidence_source_id": "source-0",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "high",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          {
+            "theme": "Manual triage labels and roadmap"
+          }
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "bruno_signals": {
+        "repo_name": "usebruno/bruno",
+        "repo_url": "https://github.com/usebruno/bruno",
+        "evidence_source_id": "source-1",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "low",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          {
+            "theme": "Manual triage labels and roadmap"
+          }
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "repo_specific_noise": [],
+      "bug_noise": [],
+      "disclaimer": "Use per-repo counts in github_repos_summary. Never attribute total_record_count to a single repo. Records include issue bodies and comments — do not call them all 'issues'."
+    }
+  },
+  {
+    "variant": "noisy",
+    "sources": [
+      {
+        "id": "source-0",
+        "name": "jesseduffield/lazygit Issues",
+        "description": "Imported https://github.com/jesseduffield/lazygit/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"Manual triage labels and roadmap\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[{\"reason\":\"segfault crash and flatpak keybind\"}],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"high\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-1",
+        "name": "usebruno/bruno Issues",
+        "description": "Imported https://github.com/usebruno/bruno/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"Manual triage labels and roadmap\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[{\"reason\":\"segfault crash and flatpak keybind\"}],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-2",
+        "name": "third/tool Issues",
+        "description": "Imported https://github.com/third/tool/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[{\"theme\":\"unrelated\"}],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[{\"reason\":\"segfault crash and flatpak keybind\"}],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "repo_count": 3,
+      "total_record_count": 9,
+      "total_issue_body_count": 3,
+      "total_comment_count": 3,
+      "attribution_line": "9 GitHub records across 3 repo(s) — jesseduffield/lazygit: 3 records (1 issue bodies + 1 comments); usebruno/bruno: 3 records (1 issue bodies + 1 comments); third/tool: 3 records (1 issue bodies + 1 comments)",
+      "per_repo": [
+        {
+          "repo_name": "jesseduffield/lazygit",
+          "repo_url": "https://github.com/jesseduffield/lazygit",
+          "evidence_source_id": "source-0",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "high",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "Manual triage labels and roadmap"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [
+            {
+              "reason": "segfault crash and flatpak keybind"
+            }
+          ],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "usebruno/bruno",
+          "repo_url": "https://github.com/usebruno/bruno",
+          "evidence_source_id": "source-1",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "Manual triage labels and roadmap"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [
+            {
+              "reason": "segfault crash and flatpak keybind"
+            }
+          ],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "third/tool",
+          "repo_url": "https://github.com/third/tool",
+          "evidence_source_id": "source-2",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            {
+              "theme": "unrelated"
+            }
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [
+            {
+              "reason": "segfault crash and flatpak keybind"
+            }
+          ],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        }
+      ],
+      "cross_repo_common_patterns": [
+        {
+          "pattern": "Manual triage with labels / GitHub Projects",
+          "category": "common_maintainer_pain",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Manual triage labels and roadmap"
+          ],
+          "prd_usage": "Supports issue classification and roadmap draft MVP."
+        },
+        {
+          "pattern": "Manual workaround / copy-paste / custom scripts",
+          "category": "workaround_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Workflow friction and custom scripts",
+            "Manual triage labels and roadmap",
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Supports workaround extraction and triage automation."
+        },
+        {
+          "pattern": "Feature request clustering / enhancement backlog",
+          "category": "feature_request_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Export enhancement",
+            "Export enhancement",
+            "Export enhancement"
+          ],
+          "prd_usage": "Supports feature vs bug vs noise classification."
+        },
+        {
+          "pattern": "Workflow friction / performance pain",
+          "category": "workflow_friction",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Illustrates maintainer pain but not a Need2Code feature by itself."
+        },
+        {
+          "pattern": "Roadmap / prioritization discussion",
+          "category": "roadmap_signal",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno"
+          ],
+          "evidence": [
+            "Manual triage labels and roadmap",
+            "Manual triage labels and roadmap"
+          ],
+          "prd_usage": "Supports narrow AI roadmap prototype scope."
+        }
+      ],
+      "lazygit_signals": {
+        "repo_name": "jesseduffield/lazygit",
+        "repo_url": "https://github.com/jesseduffield/lazygit",
+        "evidence_source_id": "source-0",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "high",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          {
+            "theme": "Manual triage labels and roadmap"
+          }
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [
+          {
+            "reason": "segfault crash and flatpak keybind"
+          }
+        ],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "bruno_signals": {
+        "repo_name": "usebruno/bruno",
+        "repo_url": "https://github.com/usebruno/bruno",
+        "evidence_source_id": "source-1",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "low",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          {
+            "theme": "Manual triage labels and roadmap"
+          }
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [
+          {
+            "reason": "segfault crash and flatpak keybind"
+          }
+        ],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "repo_specific_noise": [
+        "jesseduffield/lazygit: segfault crash and flatpak keybind",
+        "usebruno/bruno: segfault crash and flatpak keybind",
+        "third/tool: segfault crash and flatpak keybind"
+      ],
+      "bug_noise": [
+        "jesseduffield/lazygit: segfault crash and flatpak keybind",
+        "usebruno/bruno: segfault crash and flatpak keybind",
+        "third/tool: segfault crash and flatpak keybind"
+      ],
+      "disclaimer": "Use per-repo counts in github_repos_summary. Never attribute total_record_count to a single repo. Records include issue bodies and comments — do not call them all 'issues'."
+    }
+  },
+  {
+    "variant": "missing",
+    "sources": [
+      {
+        "id": "source-0",
+        "name": "jesseduffield/lazygit Issues",
+        "description": "Imported https://github.com/jesseduffield/lazygit/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": []
+      },
+      {
+        "id": "source-1",
+        "name": "usebruno/bruno Issues",
+        "description": "Imported https://github.com/usebruno/bruno/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": []
+      },
+      {
+        "id": "source-2",
+        "name": "third/tool Issues",
+        "description": "Imported https://github.com/third/tool/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": []
+      }
+    ],
+    "result": {
+      "repo_count": 3,
+      "total_record_count": 9,
+      "total_issue_body_count": 3,
+      "total_comment_count": 3,
+      "attribution_line": "9 GitHub records across 3 repo(s) — jesseduffield/lazygit: 3 records (1 issue bodies + 1 comments); usebruno/bruno: 3 records (1 issue bodies + 1 comments); third/tool: 3 records (1 issue bodies + 1 comments)",
+      "per_repo": [
+        {
+          "repo_name": "jesseduffield/lazygit",
+          "repo_url": "https://github.com/jesseduffield/lazygit",
+          "evidence_source_id": "source-0",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "No reliable public comment analysis is available yet.",
+          "top_pain_points": [],
+          "feature_requests": [],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "usebruno/bruno",
+          "repo_url": "https://github.com/usebruno/bruno",
+          "evidence_source_id": "source-1",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "No reliable public comment analysis is available yet.",
+          "top_pain_points": [],
+          "feature_requests": [],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "third/tool",
+          "repo_url": "https://github.com/third/tool",
+          "evidence_source_id": "source-2",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "No reliable public comment analysis is available yet.",
+          "top_pain_points": [],
+          "feature_requests": [],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        }
+      ],
+      "cross_repo_common_patterns": [],
+      "lazygit_signals": {
+        "repo_name": "jesseduffield/lazygit",
+        "repo_url": "https://github.com/jesseduffield/lazygit",
+        "evidence_source_id": "source-0",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "low",
+        "summary": "No reliable public comment analysis is available yet.",
+        "top_pain_points": [],
+        "feature_requests": [],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "bruno_signals": {
+        "repo_name": "usebruno/bruno",
+        "repo_url": "https://github.com/usebruno/bruno",
+        "evidence_source_id": "source-1",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "low",
+        "summary": "No reliable public comment analysis is available yet.",
+        "top_pain_points": [],
+        "feature_requests": [],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "repo_specific_noise": [],
+      "bug_noise": [],
+      "disclaimer": "Use per-repo counts in github_repos_summary. Never attribute total_record_count to a single repo. Records include issue bodies and comments — do not call them all 'issues'."
+    }
+  },
+  {
+    "variant": "strings",
+    "sources": [
+      {
+        "id": "source-0",
+        "name": "jesseduffield/lazygit Issues",
+        "description": "Imported https://github.com/jesseduffield/lazygit/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[\"Manual triage labels\"],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"high\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-1",
+        "name": "usebruno/bruno Issues",
+        "description": "Imported https://github.com/usebruno/bruno/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[\"Manual triage labels\"],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      },
+      {
+        "id": "source-2",
+        "name": "third/tool Issues",
+        "description": "Imported https://github.com/third/tool/issues",
+        "publicComments": [
+          {
+            "metadata": "{\"kind\":\"github_issue\"}"
+          },
+          {
+            "metadata": "{\"kind\":\"github_issue_comment\"}"
+          },
+          {
+            "metadata": "broken"
+          }
+        ],
+        "validationInsights": [
+          {
+            "content": "{\"pain_points\":[\"Manual triage labels\"],\"feature_requests\":[{\"feature\":\"Export enhancement\"}],\"low_priority_noise\":[],\"summary\":\"Workflow friction and custom scripts\",\"confidence\":\"low\"}"
+          }
+        ]
+      }
+    ],
+    "result": {
+      "repo_count": 3,
+      "total_record_count": 9,
+      "total_issue_body_count": 3,
+      "total_comment_count": 3,
+      "attribution_line": "9 GitHub records across 3 repo(s) — jesseduffield/lazygit: 3 records (1 issue bodies + 1 comments); usebruno/bruno: 3 records (1 issue bodies + 1 comments); third/tool: 3 records (1 issue bodies + 1 comments)",
+      "per_repo": [
+        {
+          "repo_name": "jesseduffield/lazygit",
+          "repo_url": "https://github.com/jesseduffield/lazygit",
+          "evidence_source_id": "source-0",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "high",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            "Manual triage labels"
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "usebruno/bruno",
+          "repo_url": "https://github.com/usebruno/bruno",
+          "evidence_source_id": "source-1",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            "Manual triage labels"
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        },
+        {
+          "repo_name": "third/tool",
+          "repo_url": "https://github.com/third/tool",
+          "evidence_source_id": "source-2",
+          "record_count": 3,
+          "issue_body_count": 1,
+          "comment_count": 1,
+          "confidence": "low",
+          "summary": "Workflow friction and custom scripts",
+          "top_pain_points": [
+            "Manual triage labels"
+          ],
+          "feature_requests": [
+            {
+              "feature": "Export enhancement"
+            }
+          ],
+          "switching_signals": [],
+          "mvp_opportunities": [],
+          "low_priority_noise": [],
+          "risks_and_caveats": [
+            "Repo-specific issues are not universal market demand.",
+            "Do not treat comments/records as paid demand proof."
+          ]
+        }
+      ],
+      "cross_repo_common_patterns": [
+        {
+          "pattern": "Manual triage with labels / GitHub Projects",
+          "category": "common_maintainer_pain",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Manual triage labels",
+            "Manual triage labels",
+            "Manual triage labels"
+          ],
+          "prd_usage": "Supports issue classification and roadmap draft MVP."
+        },
+        {
+          "pattern": "Manual workaround / copy-paste / custom scripts",
+          "category": "workaround_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Manual triage labels",
+            "Workflow friction and custom scripts",
+            "Manual triage labels",
+            "Workflow friction and custom scripts",
+            "Manual triage labels",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Supports workaround extraction and triage automation."
+        },
+        {
+          "pattern": "Feature request clustering / enhancement backlog",
+          "category": "feature_request_pattern",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Export enhancement",
+            "Export enhancement",
+            "Export enhancement"
+          ],
+          "prd_usage": "Supports feature vs bug vs noise classification."
+        },
+        {
+          "pattern": "Workflow friction / performance pain",
+          "category": "workflow_friction",
+          "repos": [
+            "jesseduffield/lazygit",
+            "usebruno/bruno",
+            "third/tool"
+          ],
+          "evidence": [
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts",
+            "Workflow friction and custom scripts"
+          ],
+          "prd_usage": "Illustrates maintainer pain but not a Need2Code feature by itself."
+        }
+      ],
+      "lazygit_signals": {
+        "repo_name": "jesseduffield/lazygit",
+        "repo_url": "https://github.com/jesseduffield/lazygit",
+        "evidence_source_id": "source-0",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "high",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          "Manual triage labels"
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "bruno_signals": {
+        "repo_name": "usebruno/bruno",
+        "repo_url": "https://github.com/usebruno/bruno",
+        "evidence_source_id": "source-1",
+        "record_count": 3,
+        "issue_body_count": 1,
+        "comment_count": 1,
+        "confidence": "low",
+        "summary": "Workflow friction and custom scripts",
+        "top_pain_points": [
+          "Manual triage labels"
+        ],
+        "feature_requests": [
+          {
+            "feature": "Export enhancement"
+          }
+        ],
+        "switching_signals": [],
+        "mvp_opportunities": [],
+        "low_priority_noise": [],
+        "risks_and_caveats": [
+          "Repo-specific issues are not universal market demand.",
+          "Do not treat comments/records as paid demand proof."
+        ]
+      },
+      "repo_specific_noise": [],
+      "bug_noise": [],
+      "disclaimer": "Use per-repo counts in github_repos_summary. Never attribute total_record_count to a single repo. Records include issue bodies and comments — do not call them all 'issues'."
+    }
+  }
+]

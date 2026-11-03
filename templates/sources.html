@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% load language %}{% block content %}<h1>{% t '来源与浏览器登录' 'Sources and browser login' %}</h1>
+<p>{% t '能力声明不代表真实来源已验收。登录窗口由你手动操作；状态检查不会启动研究。' 'Capabilities do not establish real-source acceptance. Operate the login window manually; checking its status does not start research.' %}</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if result %}<p role="status">{{ result.sourceId }} · {{ result.session }} · {% t '当前页面访问资格仍需实际采集验证' 'Actual target access remains unverified until collection' %}</p>{% endif %}
+{% for source in sources %}<section class="card"><h2>{{ source.name }}</h2><p>{{ source.capability.reason }}</p><p>{% t '发现' 'Discovery' %}: {{ source.capability.discovery }} · {% t '正文' 'Detail' %}: {{ source.capability.detail }}</p><ul>{% for limitation in source.limitations %}<li>{{ limitation }}</li>{% endfor %}</ul>
+{% if source.auth == 'browser' %}<form method="post">{% csrf_token %}<input type="hidden" name="source" value="{{ source.id }}"><button name="action" value="login">{% t '打开手动登录窗口' 'Open manual login window' %}</button><button name="action" value="status">{% t '检查登录状态并保存' 'Check and save session' %}</button><button name="action" value="logout">{% t '清除本账户的来源会话' 'Clear this account’s source session' %}</button></form>{% endif %}</section>{% endfor %}{% endblock %}

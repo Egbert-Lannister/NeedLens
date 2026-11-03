@@ -1,0 +1,21 @@
+{% load language %}
+{% if run.status == 'completed' or run.status == 'awaiting_approval' %}
+<form method="post" class="card">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="resume"><input type="hidden" name="research_again" value="true"><label>{% t '补充材料并重新规划（保留历史版本）' 'Add material and replan (retain historical revisions)' %}<textarea name="supplement" maxlength="200000"></textarea></label><label><input type="checkbox" name="direct_feedback_confirmed" value="true">{% t '我确认补充内容为亲自收集的一手反馈' 'I attest that this is first-hand feedback I collected' %}</label><button>{% t '创建新研究版本' 'Create a new research revision' %}</button></form>
+{% endif %}
+{% if run.status == 'awaiting_plan' %}
+<form method="post" class="card">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="approve-plan"><input type="hidden" name="plan_version" value="{{ run.research.planVersion }}"><p>{% t '确认后按当前计划使用项目材料、已授权记忆和允许的来源。' 'Approval uses project materials, currently authorized memory and approved sources.' %}</p><button>{% t '确认计划并继续' 'Approve plan and continue' %}</button></form>
+{% endif %}
+{% if run.status == 'awaiting_approval' %}
+<form method="post" class="card">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="approve"><input type="hidden" name="snapshot_id" value="{{ run.research.snapshotId }}">
+<label>{% t '确认后的下一步' 'Next step after confirmation' %}<select name="mode"><option value="report">{% t '保存报告与行动计划' 'Save report and action plan' %}</option>{% if run.research.legacyExperimentSupported %}<option value="experiment">{% t '生成未验证实验及 PRD／Prompt' 'Generate unvalidated experiments and PRD/prompt' %}</option>{% endif %}{% if run.research.legacyMvpSupported %}<option value="mvp">{% t '生成并复核 MVP 交接草案' 'Draft and review an MVP handoff' %}</option>{% endif %}</select></label>
+<p>{% t '历史报告已通过原协议校验。仅保存报告不调用模型；选择实验时复用已有卡片，缺少卡片则按原任务请求和剩余额度生成。' 'The historical report passed its original protocol checks. Saving only the report requires no model call. Experiment mode reuses saved cards, or drafts them using the original request and remaining call budget.' %}</p>
+{% if run.research.legacyMvpSupported %}<p>{% t 'MVP 模式沿用原任务的设计和独立复核请求；设计仍是提案，不代表已实现或获得人工验收。' 'MVP mode retains the original design and independent review requests. Designs remain proposals, not completed work or human acceptance.' %}</p>{% endif %}
+<button>{% t '确认并保存历史报告' 'Confirm and save historical report' %}</button></form>
+{% elif run.research.needsResume %}
+<form method="post">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="resume"><p>{% t '恢复会核对原请求并重放已保存响应；未知调用可能使用剩余额度重试。' 'Resume verifies original requests and replays saved responses. Unknown calls may use their remaining retry budget.' %}</p><button>{% t '核对并恢复历史任务' 'Verify and resume historical work' %}</button></form>
+{% elif run.status == 'running' %}
+<form data-advance-form hidden method="post">{% include 'research/envelope.html' %}<input name="action" value="advance"></form>
+<p data-advance-notice hidden role="status">{% t '正在推进已确认的历史任务；隐藏页面停止后续推进。' 'Advancing the confirmed historical work; hiding this page stops subsequent steps.' %}</p>
+{% elif run.status == 'paused' or run.status == 'failed' %}
+<form method="post">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="resume"><button>{% t '核对并恢复报告步骤' 'Verify and resume the report step' %}</button></form>
+{% endif %}

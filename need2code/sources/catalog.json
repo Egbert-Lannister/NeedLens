@@ -1,0 +1,455 @@
+[
+  {
+    "id": "web",
+    "name": "Public web pages",
+    "domains": [],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "product_description",
+      "search_snippet"
+    ],
+    "auth": "none",
+    "limitations": [
+      "General web search and public page text. No direct-feedback or comment structure is inferred."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "domains": [
+      "github.com"
+    ],
+    "discover": "native",
+    "extractKinds": [
+      "discussion",
+      "product_description"
+    ],
+    "auth": "optional_key",
+    "limitations": [
+      "API quotas apply; repository descriptions are not customer feedback."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "stackoverflow",
+    "name": "Stack Overflow / Stack Exchange",
+    "domains": [
+      "stackoverflow.com",
+      "stackexchange.com",
+      "superuser.com",
+      "serverfault.com",
+      "askubuntu.com"
+    ],
+    "discover": "native",
+    "extractKinds": [
+      "discussion"
+    ],
+    "auth": "optional_key",
+    "limitations": [
+      "Search defaults to Stack Overflow; questions and answers are not product ratings."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "reddit",
+    "name": "Reddit",
+    "domains": [
+      "reddit.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "discussion"
+    ],
+    "auth": "approval",
+    "limitations": [
+      "Public JSON access may be denied. Search snippets do not establish access to comments."
+    ],
+    "replies": "partial"
+  },
+  {
+    "id": "producthunt",
+    "name": "Product Hunt",
+    "domains": [
+      "producthunt.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "product_description",
+      "discussion"
+    ],
+    "auth": "optional_key",
+    "limitations": [
+      "HTML extraction may contain descriptions only; comments require structured records."
+    ],
+    "replies": "partial"
+  },
+  {
+    "id": "appstore",
+    "name": "Apple App Store",
+    "domains": [
+      "apps.apple.com",
+      "itunes.apple.com"
+    ],
+    "discover": "native",
+    "extractKinds": [
+      "review"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Reviews are storefront-specific and bounded to the returned RSS page."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "googleplay",
+    "name": "Google Play",
+    "domains": [
+      "play.google.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "review",
+      "product_description"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Unofficial review adapter; regional availability and blocking vary."
+    ],
+    "replies": "partial"
+  },
+  {
+    "id": "twitter",
+    "name": "X / Twitter",
+    "domains": [
+      "x.com",
+      "twitter.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Public page text only; no promised thread/reply coverage."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "linkedin",
+    "name": "LinkedIn",
+    "domains": [
+      "linkedin.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Login or access restrictions are reported; no automatic private-profile access."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "zhihu",
+    "name": "知乎",
+    "domains": [
+      "zhihu.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "discussion",
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Optional official search key supplies partial original content at each returned URL. Browser login is separate for page completion/replies; unrelated search hits never substitute for a requested target."
+    ],
+    "replies": "partial"
+  },
+  {
+    "id": "xiaohongshu",
+    "name": "小红书",
+    "domains": [
+      "xiaohongshu.com",
+      "xhslink.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "A valid original note/share URL may be required. Missing tokens never select another note."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "g2",
+    "name": "G2",
+    "domains": [
+      "g2.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "product_description"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Public HTML only; structured reviews are not implemented. Anti-bot restrictions are common."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "capterra",
+    "name": "Capterra",
+    "domains": [
+      "capterra.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "product_description"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Public HTML only; structured reviews are not implemented. Page summaries are not reviews."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "chromestore",
+    "name": "Chrome Web Store",
+    "domains": [
+      "chromewebstore.google.com",
+      "chrome.google.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "product_description"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Public product page only; this connector does not implement structured review retrieval."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "indiehackers",
+    "name": "Indie Hackers",
+    "domains": [
+      "indiehackers.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Public HTML text only; structured discussion/reply extraction is not implemented."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "hackernews",
+    "name": "Hacker News",
+    "domains": [
+      "news.ycombinator.com"
+    ],
+    "discover": "native",
+    "extractKinds": [
+      "discussion"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Algolia provides discovery; Firebase provides detail. Replies are bounded."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "youtube",
+    "name": "YouTube",
+    "domains": [
+      "youtube.com",
+      "youtu.be"
+    ],
+    "discover": "native",
+    "extractKinds": [
+      "product_description",
+      "discussion"
+    ],
+    "auth": "api_key",
+    "limitations": [
+      "YOUTUBE_API_KEY required. Comments can be disabled; API returns only a bounded page."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "v2ex",
+    "name": "V2EX",
+    "domains": [
+      "v2ex.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "discussion"
+    ],
+    "auth": "optional_key",
+    "limitations": [
+      "No official keyword-search API; discovery uses site search. V2EX_TOKEN enables v2 detail API."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "discourse",
+    "name": "Discourse forums",
+    "domains": [],
+    "discover": "native",
+    "extractKinds": [
+      "discussion"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Supply a public forum base URL in urls, or DISCOURSE_BASE_URL. Private forums are not accessed."
+    ],
+    "replies": "native"
+  },
+  {
+    "id": "rss",
+    "name": "RSS / Atom",
+    "domains": [],
+    "discover": "url_only",
+    "extractKinds": [
+      "article"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Supply public RSS/Atom feed URLs. Feed summaries are partial articles, never comments."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "bilibili",
+    "name": "哔哩哔哩",
+    "domains": [
+      "bilibili.com",
+      "b23.tv"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Public page extraction only; no claim of video transcription, danmaku or comment coverage."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "weibo",
+    "name": "微博",
+    "domains": [
+      "weibo.com",
+      "weibo.cn"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Public post text only; login or anti-bot pages are reported."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "douban",
+    "name": "豆瓣",
+    "domains": [
+      "douban.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Public page text only; review/comment structure is not inferred."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "tieba",
+    "name": "百度贴吧",
+    "domains": [
+      "tieba.baidu.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "browser",
+    "limitations": [
+      "Public page text only; replies may be incomplete."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "juejin",
+    "name": "掘金",
+    "domains": [
+      "juejin.cn"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Article text is secondary evidence, not customer review data."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "csdn",
+    "name": "CSDN",
+    "domains": [
+      "csdn.net"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Article text is secondary evidence; paywalls/login gates are not bypassed."
+    ],
+    "replies": "unsupported"
+  },
+  {
+    "id": "wechat",
+    "name": "微信公众号公开文章",
+    "domains": [
+      "mp.weixin.qq.com"
+    ],
+    "discover": "site_search",
+    "extractKinds": [
+      "article",
+      "search_snippet"
+    ],
+    "auth": "none",
+    "limitations": [
+      "Only publicly reachable article URLs; no account-wide search or private content."
+    ],
+    "replies": "unsupported"
+  }
+]

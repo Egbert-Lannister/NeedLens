@@ -1,0 +1,397 @@
+{
+  "protocol": "legacy-identity-vectors-v1",
+  "runtime": "v24.15.0",
+  "json": [
+    {
+      "name": "json-0",
+      "input": "null",
+      "serialized": "null",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "name": "json-1",
+      "input": "true",
+      "serialized": "true",
+      "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    {
+      "name": "json-2",
+      "input": "false",
+      "serialized": "false",
+      "sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+    },
+    {
+      "name": "json-3",
+      "input": "0",
+      "serialized": "0",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "name": "json-4",
+      "input": "0",
+      "serialized": "0",
+      "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+    },
+    {
+      "name": "json-5",
+      "input": "1",
+      "serialized": "1",
+      "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+    },
+    {
+      "name": "json-6",
+      "input": "-1",
+      "serialized": "-1",
+      "sha256": "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464"
+    },
+    {
+      "name": "json-7",
+      "input": "1e-7",
+      "serialized": "1e-7",
+      "sha256": "5b33e02f2c5103a05d32f6ba9cb058294452bfbf393967f68bb30c1bdcbbab22"
+    },
+    {
+      "name": "json-8",
+      "input": "0.000001",
+      "serialized": "0.000001",
+      "sha256": "159fb29a827ad04b260aa6c8ab6d8637f8f2b38af5c4f3cb49d6a21205e040f8"
+    },
+    {
+      "name": "json-9",
+      "input": "100000000000000000000",
+      "serialized": "100000000000000000000",
+      "sha256": "c344e9487bfbd5c4e03c9fb90d62a5dde5e00b54d55c46e9f4a803aea162b80c"
+    },
+    {
+      "name": "json-10",
+      "input": "1e+21",
+      "serialized": "1e+21",
+      "sha256": "241c4643fa70b1dcde1205b71be4e3bebb17e9f880c8e1a33d0ead6c27271d3c"
+    },
+    {
+      "name": "json-11",
+      "input": "9007199254740991",
+      "serialized": "9007199254740991",
+      "sha256": "f40b423c2dd95ff2b2f027e22208f438cf7242862e5e746860e697308c9add26"
+    },
+    {
+      "name": "json-12",
+      "input": "1.7976931348623157e+308",
+      "serialized": "1.7976931348623157e+308",
+      "sha256": "c2784e1abd6317452708f3fbf9641c16b959561bc621a1d408c23a20aa2cb585"
+    },
+    {
+      "name": "json-13",
+      "input": "5e-324",
+      "serialized": "5e-324",
+      "sha256": "c46e7ca1be4c8734f373a56530787288fa2058d73d07855e9247e949f811a42a"
+    },
+    {
+      "name": "json-14",
+      "input": "333333333.3333333",
+      "serialized": "333333333.3333333",
+      "sha256": "6bd9be1c141028789cc35db62f1b43e80d5d4ee24d6d542e775deb16799ff4c7"
+    },
+    {
+      "name": "json-15",
+      "input": "1000000000000000100",
+      "serialized": "1000000000000000100",
+      "sha256": "8fa4a0cdb0a98b4d9a79cc496f69b1d9ea172390094239961266446383d2988b"
+    },
+    {
+      "name": "json-16",
+      "input": "1.2345678901234568e-10",
+      "serialized": "1.2345678901234568e-10",
+      "sha256": "195caf685fe7d72c01beef1eb5c3edea3201e5f52541359c4cce78833dd3fe45"
+    },
+    {
+      "name": "json-17",
+      "input": "\"中文 English 😀\"",
+      "serialized": "\"中文 English 😀\"",
+      "sha256": "21c943f1981844dfd1a087c486e3c7b014e429dfc6c6f7bc08952d494f472648"
+    },
+    {
+      "name": "json-18",
+      "input": "\"a\\ud800b\"",
+      "serialized": "\"a\\ud800b\"",
+      "sha256": "27432a872192a56508c32189524a5bd0968069cc88370a7e73c775b971a077df"
+    },
+    {
+      "name": "json-19",
+      "input": "\"😀\"",
+      "serialized": "\"😀\"",
+      "sha256": "7a0c50b92434b015545fe93ab723db2d4b2cdd14a441405624a9ce8be29f1d5a"
+    },
+    {
+      "name": "json-20",
+      "input": "\"a\\u0000\\n\\t\\\"\\\\b\"",
+      "serialized": "\"a\\u0000\\n\\t\\\"\\\\b\"",
+      "sha256": "f3bf51849208eb0298ad31ef690032b838114fdc0fb672ac4f1d62dd8fc1888e"
+    },
+    {
+      "name": "json-21",
+      "input": "\"𠮷研究 café K\"",
+      "serialized": "\"𠮷研究 café K\"",
+      "sha256": "50ccfc4b0dde1433e8763c514c01983a1f721d790a894cf409237d46ff6c51f5"
+    },
+    {
+      "name": "json-22",
+      "input": "\"  \"",
+      "serialized": "\"  \"",
+      "sha256": "e3a0e2262ac7790f4df36b522a8fbdd4ee3370d568eb15dc25c5f1775f14ed6c"
+    },
+    {
+      "name": "json-23",
+      "input": "{\"2\":\"two\",\"10\":\"ten\",\"4294967294\":\"index\",\"01\":\"one\",\"4294967295\":\"not-index\",\"x\":null}",
+      "serialized": "{\"2\":\"two\",\"10\":\"ten\",\"4294967294\":\"index\",\"01\":\"one\",\"4294967295\":\"not-index\",\"x\":null}",
+      "sha256": "bf16af53b6dffdeb6fd1a77c2da417cee7308133504a6a358379b28971c51dbc"
+    },
+    {
+      "name": "json-24",
+      "input": "{\"present\":1,\"array\":[null,null,null,null,null]}",
+      "serialized": "{\"present\":1,\"array\":[null,null,null,null,null]}",
+      "sha256": "6eeec2a75ab0a1b3e780ae82ffb476be1cc99fe062f5f3236e2c85496f49cbc1"
+    }
+  ],
+  "omission": {
+    "serialized": "{\"present\":1,\"array\":[null,null,null,null,null]}"
+  },
+  "strings": [
+    {
+      "value": "中文 English 😀",
+      "length": 13,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": "😀"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": "中"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": "文 "
+        },
+        {
+          "start": 0,
+          "end": 13,
+          "value": "中文 English 😀"
+        }
+      ],
+      "sha256": "11fcc6cd8a003645a3675ecc026d5253fc8f15a284a557ae27810ac6ff9fe17b"
+    },
+    {
+      "value": "a\ud800b",
+      "length": 3,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": "\ud800b"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": "a"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": "\ud800b"
+        },
+        {
+          "start": 0,
+          "end": 3,
+          "value": "a\ud800b"
+        }
+      ],
+      "sha256": "05087813392efc16fe8ff448920c6328e53af865df39419436659d9ffda90f7b"
+    },
+    {
+      "value": "😀",
+      "length": 2,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": "😀"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": "\ud83d"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": "\ude00"
+        },
+        {
+          "start": 0,
+          "end": 2,
+          "value": "😀"
+        }
+      ],
+      "sha256": "f0443a342c5ef54783a111b51ba56c938e474c32324d90c3a60c9c8e3a37e2d9"
+    },
+    {
+      "value": "a\u0000\n\t\"\\b",
+      "length": 7,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": "\\b"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": "a"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": "\u0000\n"
+        },
+        {
+          "start": 0,
+          "end": 7,
+          "value": "a\u0000\n\t\"\\b"
+        }
+      ],
+      "sha256": "c99e9e8daba784d5eaa3a83c17755ec1ac1ddc970e05722c8c0d7cb568f2f3c4"
+    },
+    {
+      "value": "𠮷研究 café K",
+      "length": 12,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": " K"
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": "\ud842"
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": "\udfb7研"
+        },
+        {
+          "start": 0,
+          "end": 12,
+          "value": "𠮷研究 café K"
+        }
+      ],
+      "sha256": "b403defb62b7ca884e51c6961709d90cf442d6930f4077c48e1cb275245406eb"
+    },
+    {
+      "value": "  ",
+      "length": 2,
+      "slices": [
+        {
+          "start": -2,
+          "end": null,
+          "value": "  "
+        },
+        {
+          "start": 0,
+          "end": 1,
+          "value": " "
+        },
+        {
+          "start": 1,
+          "end": 3,
+          "value": " "
+        },
+        {
+          "start": 0,
+          "end": 2,
+          "value": "  "
+        }
+      ],
+      "sha256": "790bf6b279a63b3d1b766f545a7ed1321f714d3c8015bca2d9033112bba05220"
+    }
+  ],
+  "urls": [
+    {
+      "value": "HTTPS://EXAMPLE.com:443/a/../b/?z=2&utm_source=x&a=hello%20world#frag",
+      "task": "https://example.com/b/?a=hello+world&z=2",
+      "memory": "https://example.com/b/?z=2&a=hello+world"
+    },
+    {
+      "value": "https://例子.测试/中文?x=~&q=中文",
+      "task": "https://xn--fsqu00a.xn--0zwm56d/%E4%B8%AD%E6%96%87?q=%E4%B8%AD%E6%96%87&x=%7E",
+      "memory": "https://xn--fsqu00a.xn--0zwm56d/%E4%B8%AD%E6%96%87?x=~&q=%E4%B8%AD%E6%96%87"
+    },
+    {
+      "value": "https://example.com/?a=1&a=2&gclid=x&UTM_TAG=2",
+      "task": "https://example.com/?a=1&a=2",
+      "memory": "https://example.com/?a=1&a=2"
+    },
+    {
+      "value": "https://example.com/?b=1&😀=v&中=w&a=2",
+      "task": "https://example.com/?a=2&b=1&%E4%B8%AD=w&%F0%9F%98%80=v",
+      "memory": "https://example.com/?b=1&%F0%9F%98%80=v&%E4%B8%AD=w&a=2"
+    },
+    {
+      "value": "https://example.com/?x=a%2fb&y=a+b",
+      "task": "https://example.com/?x=a%2Fb&y=a+b",
+      "memory": "https://example.com/?x=a%2fb&y=a+b"
+    },
+    {
+      "value": "https://example.com/?",
+      "task": "https://example.com",
+      "memory": "https://example.com/?"
+    },
+    {
+      "value": "https://example.com",
+      "task": "https://example.com",
+      "memory": "https://example.com/"
+    },
+    {
+      "value": "https://user:pass@example.com/path",
+      "task": "https://user:pass@example.com/path",
+      "memory": "https://user:pass@example.com/path"
+    },
+    {
+      "value": "private:import-1",
+      "task": "private:import-1",
+      "memory": "private:import-1"
+    },
+    {
+      "value": "https://example.com/a/%2e%2e/z",
+      "task": "https://example.com/z",
+      "memory": "https://example.com/z"
+    }
+  ],
+  "dates": [
+    {
+      "value": "2026-10-29T15:30:00.123456Z",
+      "iso": "2026-10-29T15:30:00.123Z",
+      "milliseconds": 1793287800123
+    },
+    {
+      "value": "2026-10-29T10:00:00.999-04:00",
+      "iso": "2026-10-29T14:00:00.999Z",
+      "milliseconds": 1793282400999
+    },
+    {
+      "value": "1970-01-01T00:00:00.000Z",
+      "iso": "1970-01-01T00:00:00.000Z",
+      "milliseconds": 0
+    },
+    {
+      "value": "1969-12-31T23:59:59.999Z",
+      "iso": "1969-12-31T23:59:59.999Z",
+      "milliseconds": -1
+    }
+  ]
+}

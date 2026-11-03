@@ -1,0 +1,43 @@
+{
+  "kind": "docker",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "engine",
+      "status": "passed"
+    },
+    {
+      "name": "image-build",
+      "status": "passed"
+    },
+    {
+      "name": "health",
+      "status": "passed"
+    },
+    {
+      "name": "non-root",
+      "status": "passed"
+    },
+    {
+      "name": "configuration-and-icu",
+      "status": "passed"
+    },
+    {
+      "name": "parser-resource-boundaries",
+      "status": "passed"
+    },
+    {
+      "name": "backup-restore",
+      "status": "passed"
+    },
+    {
+      "name": "sandboxed-browser",
+      "status": "passed"
+    },
+    {
+      "name": "persistent-volume-restart",
+      "status": "passed"
+    }
+  ],
+  "paidCalls": false
+}

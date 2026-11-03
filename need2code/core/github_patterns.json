@@ -1,0 +1,75 @@
+[
+  {
+    "pattern": "Manual triage with labels / GitHub Projects",
+    "category": "common_maintainer_pain",
+    "prd_usage": "Supports issue classification and roadmap draft MVP.",
+    "matchers": [
+      "label",
+      "github projects?",
+      "triage",
+      "priorit"
+    ]
+  },
+  {
+    "pattern": "Manual workaround / copy-paste / custom scripts",
+    "category": "workaround_pattern",
+    "prd_usage": "Supports workaround extraction and triage automation.",
+    "matchers": [
+      "workaround",
+      "copy.?paste",
+      "script",
+      "manual",
+      "pre-request"
+    ]
+  },
+  {
+    "pattern": "Feature request clustering / enhancement backlog",
+    "category": "feature_request_pattern",
+    "prd_usage": "Supports feature vs bug vs noise classification.",
+    "matchers": [
+      "feature request",
+      "enhancement",
+      "setnextrequest",
+      "commit search",
+      "jwt",
+      "export"
+    ]
+  },
+  {
+    "pattern": "Workflow friction / performance pain",
+    "category": "workflow_friction",
+    "prd_usage": "Illustrates maintainer pain but not a Need2Code feature by itself.",
+    "matchers": [
+      "workflow",
+      "friction",
+      "unresponsive",
+      "performance",
+      "freeze",
+      "lag"
+    ]
+  },
+  {
+    "pattern": "Switching / competitor comparison signal",
+    "category": "switching_signal",
+    "prd_usage": "Background switching context only — not payment proof.",
+    "matchers": [
+      "postman",
+      "switch",
+      "competitor",
+      "voiden",
+      "alternative tool"
+    ]
+  },
+  {
+    "pattern": "Roadmap / prioritization discussion",
+    "category": "roadmap_signal",
+    "prd_usage": "Supports narrow AI roadmap prototype scope.",
+    "matchers": [
+      "roadmap",
+      "milestone",
+      "release",
+      "priorit",
+      "next version"
+    ]
+  }
+]

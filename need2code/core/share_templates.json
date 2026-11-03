@@ -1,0 +1,12 @@
+{
+  "en": {
+    "moments": "I'm validating a small product idea and looking for a few real users to fill out a 3-minute survey.\n\nTopic: ${productDirection}\n\nIf you're ${targetUsers}, or you've recently faced ${coreProblem}, I'd really appreciate your help.\nThis isn't an ad or a launch — I just want to confirm demand exists before I start building.\n\nSurvey link:\n${surveyUrl}\n\nThanks! You can leave contact info at the end if you're open to a quick chat.",
+    "dm": "Hi — I'm validating a product idea related to ${userScenario}.\n\nI thought you might have run into ${coreProblem}, and I'd love if you could take a 3-minute survey.\nI haven't started building yet — just checking whether the need is real.\n\nSurvey link:\n${surveyUrl}\n\nThanks — happy to share results and MVP direction if helpful.",
+    "interview": "I'm validating an idea about ${productDirection} and looking for 3–5 people for 15-minute interviews.\n\nIf you've recently faced ${coreProblem}, I'd love to hear your real experience.\nNot selling anything — just figuring out if this problem is worth solving.\n\nReply if you're willing — I'll send a few questions."
+  },
+  "zh": {
+    "moments": "我最近在验证一个小产品想法，想找几位真实用户帮忙填一份 3 分钟问卷。\n\n方向是：${productDirection}\n\n如果你是 ${targetUsers}，或者最近遇到过 ${coreProblem}，欢迎帮我填一下。\n这不是广告，也不是正式产品，只是想在动手开发前确认需求是否真实存在。\n\n问卷链接：\n${surveyUrl}\n\n感谢！如果你愿意进一步聊聊，也可以在问卷最后留下联系方式。",
+    "dm": "你好，我最近在验证一个产品想法，和 ${userScenario} 有关。\n\n我注意到你可能也遇到过 ${coreProblem}，想请你帮忙填一份 3 分钟问卷。\n我现在还没开始正式开发，主要是想先确认这个需求是不是真的存在，避免闭门造车。\n\n问卷链接：\n${surveyUrl}\n\n感谢，如果你愿意，我也可以后续把结果和 MVP 发你看看。",
+    "interview": "我正在验证一个关于 ${productDirection} 的产品想法，想找 3 到 5 位真实用户做 15 分钟访谈。\n\n如果你最近遇到过 ${coreProblem}，我很想听听你的真实经历。\n现在还不是卖产品，只是想先弄清楚问题是否值得解决。\n\n愿意的话可以回复我，我发你几个问题。"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "context_not_observation": {
+    "en": "This statement is used only as context; this use does not credit it as observed target-user behavior, adoption, outcomes or payment.",
+    "zh": "本条仅作为背景使用；这种用途不将其计为目标人群的行为、使用、结果或支付观察。"
+  },
+  "supplier_claim_not_verified": {
+    "en": "This statement records an attributed source claim; this review does not independently verify the claimed product performance, adoption, outcomes or payment.",
+    "zh": "本条记录有来源归属的主张；本次核验不独立验证其声称的产品表现、使用、结果或支付。"
+  },
+  "quote_lacks_target_observation": {
+    "en": "Only the selected quotation for this qualification lacks an observation of the target users; this says nothing about other passages, the full source, other markets or real-world absence.",
+    "zh": "本限制仅指其绑定的选中引文未提供目标人群观察；不据此判断其他片段、全文、其他市场或现实中是否存在。"
+  },
+  "quote_lacks_payment_observation": {
+    "en": "Only the selected quotation for this qualification lacks an observation of actual payment; this says nothing about other passages, the full source, other markets or real-world willingness to pay.",
+    "zh": "本限制仅指其绑定的选中引文未提供实际支付观察；不据此判断其他片段、全文、其他市场或现实中的付费意愿。"
+  }
+}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load language %}{% block content %}
+<h1>{{ survey.title }}</h1><p>{{ survey.description|default:'' }}</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if thank_you %}<article role="status">{{ thank_you }}</article>
+{% elif survey.status == 'closed' %}<article>{% t '问卷已关闭，感谢关注。' 'This survey is closed. Thank you for your interest.' %}</article>
+{% else %}<form method="post" class="card">{% csrf_token %}
+{% for q in survey.questions %}<fieldset><legend>{{ forloop.counter }}. {{ q.title }} {% if q.required %}*{% endif %}</legend>
+{% if q.description %}<p>{{ q.description }}</p>{% endif %}
+{% if q.type == 'single_choice' or q.type == 'multiple_choice' %}
+{% for option in q.options %}<label class="choice"><input type="{% if q.type == 'multiple_choice' %}checkbox{% else %}radio{% endif %}" name="{{ q.id }}" value="{{ option }}" {% if q.required and q.type == 'single_choice' %}required{% endif %}>{{ option }}</label>{% endfor %}
+{% elif q.type == 'rating' %}<input aria-label="{{ q.title }}" type="number" name="{{ q.id }}" min="1" max="5" {% if q.required %}required{% endif %}>
+{% elif q.type == 'number' %}<input aria-label="{{ q.title }}" type="number" step="any" name="{{ q.id }}" {% if q.required %}required{% endif %}>
+{% else %}<textarea aria-label="{{ q.title }}" name="{{ q.id }}" maxlength="64000" rows="3" {% if q.required %}required{% endif %}></textarea>{% endif %}</fieldset>
+{% empty %}<p>{% t '此问卷尚未添加问题。' 'This survey has no questions yet.' %}</p>{% endfor %}
+{% if survey.questions %}<button>{% t '提交反馈' 'Submit feedback' %}</button>{% endif %}</form>{% endif %}{% endblock %}
