@@ -11,25 +11,35 @@ Need2Code 是一个用于开发前需求研究与验证的工具。它将公开�
 ```mermaid
 flowchart LR
     browser["浏览器 · HTMX / JavaScript"] <--> web["Uvicorn / Django · 请求入口与路由"]
-    web <--> business["core / research · 业务处理"]
-    business --> tools["sources / parsers · 采集与解析"]
-    business <--> database[(SQLite)]
+    web --> core["core · 账户、项目与业务数据"]
+    web --> runs["agent_runs · 任务操作与调度"]
+    worker["独立 worker"] --> runs
+    runs --> research["research · 研究 Agent 与阶段能力"]
+    research --> harness["harness · 模型与工具执行循环"]
+    research --> tools["sources / parsers · 采集与解析"]
+    core <--> database[(SQLite)]
+    runs <--> database
+    research <--> database
 ```
 
 | 位置 | 职责 |
 | --- | --- |
 | `need2code/cli.py`、`manage.py` | 应用命令入口与 Django 管理入口；负责启动、初始化、检查和数据维护 |
-| `need2code/settings.py` | 配置路径、数据库、模板、静态文件和服务选项 |
+| `need2code/settings.py`、`need2code/asgi.py` | 配置路径、数据库、模板、静态文件和服务选项；提供 ASGI Web 入口 |
 | `need2code/urls.py` | 将页面网址和 API 路径映射到处理函数 |
 | `need2code/core/` | 账户、项目、问卷、证据等业务及 HTTP 接口；数据库模型在 `models.py`，结构变更在 `migrations/` |
-| `need2code/research/` | 研究规划、执行、分析、评估、报告及进度恢复；通过 Django 模型保存状态 |
+| `need2code/harness/` | 不依赖 Django 的执行内核：统一动作和结果、适配模型、注册与校验工具、组织上下文、检查权限和执行上限 |
+| `need2code/agent_runs/` | Django 集成：创建任务、接收输入、审批、暂停与恢复、HTTP 接口和 worker 调度；`AgentRunJob` 只保存排队与领取状态 |
+| `need2code/research/` | `agent.py` 组装研究 Agent，`tools.py` 接入阶段处理与提交工具，`acceptance.py` 对接结果校验；复用规划、采集、分析、评估、报告和恢复能力 |
 | `need2code/sources/` | 外部信息来源适配、网络请求和浏览器采集 |
 | `need2code/parsers/` | 文档、网页和表格解析；文档与表格解析在受限子进程中运行 |
 | `templates/`、`need2code/core/static/` | 页面模板与 CSS、JavaScript 等静态资源源码 |
 
 例如访问 `/projects/<项目 ID>` 时，`urls.py` 将请求交给 `core/views.py` 的工作区处理函数，读取数据库后渲染 `templates/workspace.html`。接口也可以返回 JSON。网址由路由显式配置，与磁盘目录分别管理。
 
-研究页面在可见且没有请求执行时逐步推进；切到后台或关闭页面后停止发起新步骤，已发出的步骤仍可能完成并保存。进度保存在 SQLite，中断后按页面提示恢复。LangGraph 每次组织一个执行节点，应用没有后台研究调度器。
+研究任务经 `agent_runs.services` 进入研究执行层，再由 `harness.Runtime` 协调模型适配器和工具。内核不导入 Django 或研究模块，通过适配器和工具回调接入业务。当前研究适配器沿用既有阶段与计划，根据阶段调用模型、采集来源或执行本地转换，校验结果后通过 `research_commit` 工具保存。研究状态、步骤、响应和用量继续使用 `core` 中的模型与现有调用账本；新增调度表不复制这些业务数据。LangGraph 保留现有单步命令边界，恢复仍依据数据库中的冻结请求与检查点。
+
+默认选择“当前页面推进”：页面可见时逐步提交请求，隐藏或关闭后停止发起新步骤，已发出的步骤仍可能完成并保存。选择“后台执行”后，由独立 worker 领取明确排队的任务，页面只读取进度；两种方式都会在澄清、计划确认和报告审批处等待操作。历史任务不会因启动 worker 自动运行。
 
 ## 数据目录与路径规则
 
@@ -48,9 +58,11 @@ flowchart LR
 - `NEED2CODE_DATABASE` 单独指定数据库，优先于数据目录中的默认数据库；测试值 `:memory:` 表示 SQLite 内存数据库。
 - 两者都支持绝对路径和相对路径。相对路径统一以 `BASE_DIR` 为基准，包括单独指定的数据库路径。
 
-独立安装 wheel 时，路径基准随 Python 包的安装位置变化，应设置绝对的 `NEED2CODE_DATA_DIR` 指向可写的持久化目录。Docker 已将其设为 `/data`，由数据卷保存。
+独立安装 wheel 时，路径基准随 Python 包的安装位置变化，应设置绝对的 `NEED2CODE_DATA_DIR` 指向可写的持久化目录。
 
 命令行显式传入的 `--source`、`--target`、`--output-dir` 和 `--env-file` 仍按启动目录解释相对路径；从其他目录运行时可传绝对路径。临时输出放在 `data/` 或 `.tmp/`，避免散落在根目录。
+
+`data/legacy/original.db` 是迁移前的原始业务库备份，当前应用不会自动使用。
 
 ## 安装和运行
 
@@ -71,14 +83,36 @@ uv run --env-file .env.python need2code collect-static
 uv run --env-file .env.python need2code serve
 ```
 
-打开 `http://127.0.0.1:8000`。默认使用单个服务进程。Linux 使用相同 uv 命令，复制配置文件时使用 `cp`。
+打开 `http://127.0.0.1:8000`。默认使用单个服务进程。Linux 使用相同 uv 命令，复制配置文件时使用 `cp`，并需安装系统 ICU 库（libicu）。
 
-需要浏览器采集时，可运行 `uv run need2code install-browser` 安装 Chromium；Windows 默认使用已有 Edge。交互式浏览器登录需要显示环境。容器配置见 `Dockerfile`、`compose.yaml` 和[部署说明](deployment/README.md)。独立安装包可用 `uv build --wheel` 构建，包含模板、静态文件、解析器和数据库迁移。
+需要浏览器采集时，可运行 `uv run need2code install-browser` 安装 Chromium；Linux 可添加 `--with-deps` 同时安装浏览器的系统依赖，Windows 默认使用已有 Edge。交互式浏览器登录需要显示环境。独立安装包可用 `uv build --wheel` 构建，包含模板、静态文件、解析器和数据库迁移。
+
+### 后台研究
+
+更新已有 Python 数据库时，先停止服务并执行 `uv run --env-file .env.python need2code init-db` 应用迁移。随后启动 Web 服务，在另一个终端使用相同配置和数据库启动 worker：
+
+```powershell
+uv run --env-file .env.python python manage.py run_agent_worker
+```
+
+`--once` 领取并处理至多一个步骤后退出，`--poll-interval 2` 将空闲轮询间隔设为 2 秒。创建研究时选择“后台执行”；未启动 worker 时任务保持排队。worker 每次领取一个步骤，正常完成后继续排队，等待用户输入或审批时停止推进。
+
+每个后台任务默认最多累计执行 100 步，可通过显式操作提高 `step_limit`，最大为 1000；失败尝试也计入步数。超限后暂停排队，需提高上限再继续。执行异常或领取超时会标记中断，须按页面提示核对检查点并恢复；结果未知的模型调用沿用现有账本与重试授权规则，不会由 worker 自动重试。暂停、取消会撤销当前执行资格。
+
+API 继续使用原研究路径，新增调度参数与查询入口：
+
+| 操作 | 路径与参数 |
+| --- | --- |
+| 创建研究 | `POST /api/projects/{project_id}/agent/runs`；`execution_mode` 为 `foreground`（默认）或 `worker`，可指定 `step_limit` |
+| 将兼容的研究排队或调整累计上限后继续 | `POST /api/projects/{project_id}/agent/runs/{run_id}/queue`；携带 `expectedRevision`、`expectedUpdatedAt`、`idempotencyKey`，可指定 `step_limit` |
+| 读取执行方式与调度状态 | `GET /api/projects/{project_id}/agent/runs/{run_id}/execution` |
+
+这些接口沿用当前登录用户、项目归属和 CSRF 检查。已交给 worker 的研究不能同时由前台 `advance` 推进；旧 `/api/cron/agent-advance` 入口仍返回 410。
 
 ## 数据迁移、备份与恢复
 
 ```powershell
-uv run --env-file .env.python need2code migrate-legacy --source prisma/dev.db --target data/imported-python.db
+uv run --env-file .env.python need2code migrate-legacy --source data/legacy/original.db --target data/imported-python.db
 uv run need2code backup --source data/python.db --target data/backup.db
 uv run need2code restore --source data/backup.db --target data/restored.db
 ```
@@ -104,10 +138,9 @@ uv run --env-file .env.python python manage.py makemigrations --check --dry-run
 ```powershell
 uv run need2code verify-local --browser --output-dir data/acceptance-new
 uv run need2code verify-wheel --browser --output-dir data/wheel-new
-uv run need2code verify-docker --output-dir data/docker-new
 ```
 
-分别检查源码环境、独立 wheel 安装和 Docker 部署；验收结果与报告入口统一见[验收矩阵](docs/Python_Rewrite_Acceptance.md)。
+分别检查源码环境和独立 wheel 安装；验收结果与报告入口统一见[验收矩阵](docs/Python_Rewrite_Acceptance.md)。
 
 外部探测只在显式执行时发生，使用本人账户 ID；模型探测还需要所属项目和幂等键，可能产生费用：
 
@@ -120,12 +153,12 @@ uv run --env-file .env.python need2code verify-model --owner-id OWNER --project-
 
 ## 项目目录
 
-完整树按 **2026-11-03** 的目录快照整理，逐项说明 **678 个工程文件**，包括本机保留的配置和归档文件。`.git/`、`.venv/`、`data/`、`prisma/` 和 `sidecars/` 的内部文件在本节折叠；本机逐文件清单位于 `data/project-file-inventory/ALL_FILES_TREE.txt`，该运行产物不提交 Git。忽略文件和本机目录不会全部出现在新克隆的仓库中。
+完整树按 **2026-11-04** 的目录快照整理，逐项说明 **694 个工程文件**，包括本机保留的配置和归档文件。`.git/`、`.venv/` 和 `data/` 的内部文件在本节折叠；本机逐文件清单位于 `data/project-file-inventory/ALL_FILES_TREE.txt`，该运行产物不提交 Git。忽略文件和本机目录不会全部出现在新克隆的仓库中。
 
 `legacy_*` 和 `legacy_bound/` 是当前 Python 应用仍使用的协议兼容代码。历史文档与验收记录保留当时的含义，不代表当前功能或验收状态。
 
 <details>
-<summary>展开完整文件用途树（678 个文件）</summary>
+<summary>展开完整文件用途树（694 个文件）</summary>
 
 ```text
 Need2Code/
@@ -134,13 +167,9 @@ Need2Code/
 ├── .git/  # Git 版本历史、对象库、引用和本机仓库配置（本机目录，内部文件未在本节展开）
 ├── .github/  # GitHub 仓库自动化配置
 │   └── workflows/  # 自动验收工作流
-│       └── python-acceptance.yml  # Windows／Linux、wheel 与 Docker 自动验收工作流
+│       └── python-acceptance.yml  # Windows／Linux 源码与 wheel 自动验收工作流
 ├── .venv/  # 当前 Python 虚拟环境及已安装第三方依赖（本机目录，内部文件未在本节展开）
-├── data/  # 本机运行数据、历史验收记录、源码副本和一次性维护工具（本机目录，内部文件未在本节展开）
-├── deployment/  # 容器浏览器沙箱及其来源和许可证说明
-│   ├── chromium-seccomp.json  # 容器 Chromium 沙箱所需的系统调用安全配置
-│   ├── Playwright.LICENSE  # 随部署沙箱配置保留的 Playwright 许可证
-│   └── README.md  # 容器 Chromium 沙箱、配置来源及部署验证说明
+├── data/  # 本机运行数据、历史归档、验收记录和参考资料（本机目录，内部文件未在本节展开）
 ├── docs/  # 当前文档导航、Python 迁移验收以及归档资料
 │   ├── archive/  # 历史版本资料，不作为当前 Python 安装运行说明
 │   │   ├── alpha/  # 历史资料分组，内容不代表当前验收状态
@@ -495,7 +524,7 @@ Need2Code/
 │   ├── Python_Migration_Progress.md  # Python 重写过程、阶段决策与最终迁移记录
 │   ├── Python_Rewrite_Acceptance.md  # Python 版实现范围、验收证据和外部验证边界
 │   └── README.md  # 当前文档入口及各类资料的存放约定
-├── migration_baseline/  # 当前迁移和兼容测试依赖的契约、固定向量、SQL 及历史哈希记录
+├── migration_baseline/  # 当前迁移和兼容测试依赖的契约、固定向量及 SQL 结构
 │   ├── analysis-scope-vectors.json  # 旧实现的分析作用域及完成来源固定测试向量
 │   ├── bound-failure-vectors.json  # 旧实现的绑定评估终止失败固定测试向量
 │   ├── bound-model-vectors.json  # 旧实现的限定条件草稿与字段修复固定测试向量
@@ -520,15 +549,30 @@ Need2Code/
 │   ├── legacy-planning-vectors.json  # 旧实现的研究规划请求与输出校验固定测试向量
 │   ├── legacy-review-failure-vectors.json  # 旧实现的语义与引文审核终止失败固定测试向量
 │   ├── legacy-semantic-vectors.json  # 旧实现的候选判断语义审核固定测试向量
-│   ├── legacy-source-manifest.json  # 已删除旧源码归档的历史总哈希与逐文件哈希记录
 │   ├── legacy_schema.sql  # 旧 SQLite 数据库冻结结构，用于迁移兼容性验证
-│   ├── README.md  # 迁移基线用途、旧源码恢复及历史生成器使用说明
+│   ├── README.md  # 固定兼容数据、迁移契约和 SQL 基线的用途与维护规则
 │   ├── replanning-vectors.json  # 旧实现的重规划任务与发现窗口固定测试向量
 │   ├── report-vectors.json  # 旧实现的报告渲染、采集披露与来源追溯固定测试向量
 │   ├── revision-vectors.json  # 旧实现的修订引用重映射与完成记录转移固定测试向量
-│   ├── script-matrix.json  # 旧命令和脚本职责到当前 Python 验证入口的映射
 │   └── source-profile-vectors.json  # 旧实现的来源材料类型及适用角色识别固定测试向量
 ├── need2code/  # 当前 Python 应用源码
+│   ├── agent_runs/  # 研究任务的 Django 集成、HTTP 接口与后台调度
+│   │   ├── management/  # 应用提供的 Django 管理命令
+│   │   │   ├── commands/  # 可由 manage.py 调用的任务命令
+│   │   │   │   ├── __init__.py  # Django 管理命令包标记
+│   │   │   │   └── run_agent_worker.py  # 启动后台 worker，支持单步领取与轮询间隔设置
+│   │   │   └── __init__.py  # Django 管理功能包标记
+│   │   ├── migrations/  # 后台任务调度表的结构迁移
+│   │   │   ├── 0001_initial.py  # 创建 AgentRunJob 调度表、索引和约束
+│   │   │   └── __init__.py  # 研究任务迁移包标记
+│   │   ├── __init__.py  # 研究任务 Django 应用包标记
+│   │   ├── apps.py  # 注册 Django 研究任务应用
+│   │   ├── models.py  # 记录任务排队、领取租约、累计步数和执行上限
+│   │   ├── services.py  # 协调创建、排队、输入、审批、暂停、取消和恢复操作
+│   │   ├── store.py  # ORM 状态同步、独占领取、执行资格校验和超时中断
+│   │   ├── urls.py  # 研究运行 API 与排队、执行状态路由
+│   │   ├── views.py  # 研究任务 HTTP 接口及认证、所有权和错误边界
+│   │   └── worker.py  # 领取显式排队任务，每次推进一步并保存调度结果
 │   ├── core/  # 账户、项目、问卷、证据、Discovery、设置等业务接入
 │   │   ├── migrations/  # Django 数据库结构及数据迁移版本
 │   │   │   ├── 0001_initial.py  # 创建初始业务表、字段、关系和索引
@@ -541,7 +585,7 @@ Need2Code/
 │   │   │   │   ├── htmx-2.0.11.min.js  # 随应用分发的 HTMX 页面局部更新库
 │   │   │   │   ├── HTMX-LICENSE.txt  # HTMX 第三方代码许可证
 │   │   │   │   └── htmx-provenance.json  # HTMX 版本、来源地址、校验值及许可记录
-│   │   │   └── research.js  # 研究页前台单步推进及页面隐藏时的停止控制
+│   │   │   └── research.js  # 前台单步推进、后台进度轮询及页面隐藏时的停止控制
 │   │   ├── templatetags/  # Django 模板语言辅助功能
 │   │   │   ├── __init__.py  # Django 自定义模板标签包标记
 │   │   │   └── language.py  # 根据会话语言选择中英文模板文案
@@ -558,13 +602,13 @@ Need2Code/
 │   │   ├── forms.py  # 项目创建和用户注册表单校验
 │   │   ├── github_aggregation.py  # 归纳跨 GitHub 仓库的主题与启发式共同模式
 │   │   ├── github_patterns.json  # GitHub 反馈主题匹配规则及对应产品用途
-│   │   ├── http.py  # API 异常、JSON 请求及响应序列化公共工具
+│   │   ├── http.py  # 通用 API 异常、研究错误响应及 JSON 请求与响应序列化
 │   │   ├── imports.py  # 问卷回复文件上传、预览、确认导入的页面与 API
 │   │   ├── memory_views.py  # 项目分组、研究记忆和授权管理的页面与 API
 │   │   ├── models.py  # 账户、项目、问卷、证据、研究与记忆的 ORM 模型
 │   │   ├── pages.py  # 语言切换、注册、新建项目和设置页面处理
 │   │   ├── projects.py  # 项目、假设及项目详情的 API 操作
-│   │   ├── research_views.py  # 研究创建、推进、批准、恢复、导出等 HTTP 接口
+│   │   ├── research_views.py  # 研究页面与表单，任务及洞察操作接入 agent_runs 服务
 │   │   ├── settings_api.py  # 账户模型及来源设置的 JSON API
 │   │   ├── settings_service.py  # 设置读写及凭据隐藏、加密处理
 │   │   ├── share.py  # 生成中英文分享文案，不自动发送消息
@@ -575,6 +619,14 @@ Need2Code/
 │   │   ├── surveys.py  # 问卷发布、关闭、公开填答和导出入口
 │   │   ├── views.py  # 登录注册、会话退出、项目列表与工作区页面
 │   │   └── worth_score.py  # 按历史证据数量规则计算项目评分
+│   ├── harness/  # 独立于 Django 的通用 Agent 执行内核
+│   │   ├── __init__.py  # 通用 Agent 执行内核包标记
+│   │   ├── context.py  # 组织模型消息和工具结果，校验 JSON 上下文与体积
+│   │   ├── contracts.py  # 定义工具调用、结果、模型回复和运行上下文
+│   │   ├── model_adapter.py  # 定义模型适配协议并接入已有调用函数
+│   │   ├── policy.py  # 工具权限、模型与工具调用预算、上下文上限和取消检查
+│   │   ├── runtime.py  # 执行有界模型与工具循环，预检调用并保留异常语义
+│   │   └── tools.py  # 工具注册、参数严格校验与受控执行
 │   ├── parsers/  # 受限文档、网页和表格解析及子进程资源控制
 │   │   ├── __init__.py  # 受限文件和内容解析器包标记
 │   │   ├── document.py  # 在受限子进程中提取 HTML 文档正文
@@ -639,17 +691,19 @@ Need2Code/
 │   │   │   ├── semantic_model.py  # 原 v3 语义审核单元选择、指纹和模型响应校验
 │   │   │   └── semantic_model_contract.json  # 原语义审核的版本化冻结提示与响应结构
 │   │   ├── __init__.py  # 研究协议、持久化及执行服务包标记
+│   │   ├── acceptance.py  # 接入已有研究结果校验并检查执行回执结构
 │   │   ├── access.py  # 检查当前材料授权，防止历史快照替代访问权限
+│   │   ├── agent.py  # 组装研究 Agent，连接冻结请求、调用账本与执行内核
 │   │   ├── analysis.py  # 新协议原文判断提取及独立语义、引文核验
 │   │   ├── approval.py  # 原子批准研究计划和结论，登记任务与材料边界
-│   │   ├── collection.py  # 新协议前台单页采集、响应重放与证据提交
+│   │   ├── collection.py  # 新协议单页采集、响应重放与证据提交
 │   │   ├── controls.py  # 停止或取消研究，并撤销活动执行租约
 │   │   ├── decision_brief.py  # 从已核验评估确定性生成并验证判断简报
 │   │   ├── evaluation.py  # 新协议绑定原文的判断、复核和评估结果编译
 │   │   ├── evaluation_audit.py  # 从原文绑定与审核记录离线复核已保存评估
 │   │   ├── evidence.py  # 创建证据身份及不可变原始材料版本关联
 │   │   ├── experiments.py  # 新协议实验卡片设计、结果结构和版本化交接
-│   │   ├── foreground.py  # 每次前台请求执行一步，支持持久化工作恢复
+│   │   ├── foreground.py  # 前台与 worker 共用的单步事务、执行租约与检查点恢复
 │   │   ├── graph.py  # 封装单节点 LangGraph 调用，状态由 SQLite 保存
 │   │   ├── identity.py  # 兼容旧 ECMAScript JSON 序列化与内容哈希
 │   │   ├── insight_projection.py  # 只读投影判断引用上下文和修订版本差异
@@ -686,6 +740,7 @@ Need2Code/
 │   │   ├── request.py  # 解析研究写请求的版本、时间戳和幂等身份
 │   │   ├── revisions.py  # 新协议显式重规划，保留旧检查点及调用记录
 │   │   ├── source_profile.py  # 识别原始来源形态与链接位置，保留 UTF-16 定位
+│   │   ├── tools.py  # 选择研究阶段处理器并注册结果提交工具
 │   │   ├── upgrade.py  # 用历史材料创建新研究，保留原研究不变
 │   │   └── urls.py  # 兼容旧 WHATWG URL 与查询参数的规范化身份
 │   ├── sources/  # 外部来源适配器、受限 HTTP 访问及浏览器会话
@@ -705,22 +760,18 @@ Need2Code/
 │   │   ├── web.py  # 搜索引擎、有界网页正文及 RSS 来源采集
 │   │   └── youtube.py  # YouTube 视频、评论串及回复的有界 API 分页
 │   ├── __init__.py  # Python 应用包标记及包级说明
-│   ├── acceptance.py  # 隔离执行本地、wheel 和 Docker 验收并汇总报告
+│   ├── acceptance.py  # 隔离执行本地和 wheel 验收并汇总报告
 │   ├── asgi.py  # Django ASGI 入口，接入上传资源限制中间件
 │   ├── cli.py  # 安装、启动、迁移、备份恢复及验收命令入口
 │   ├── collation.py  # 调用系统 ICU，兼容旧 JavaScript 英文排序规则
 │   ├── compat.py  # 兼容旧协议的 UTF-16 切片、空白和毫秒日期
-│   ├── container_entrypoint.py  # 容器启动入口：初始化数据库后启动服务
 │   ├── credentials.py  # 加解密模型及来源凭据，兼容历史 enc:v1 格式
-│   ├── deployment_probe.py  # 部署环境的合成解析、进程和资源边界探测
 │   ├── legacy.py  # SQLite 一致性快照、数据清点与无损备份恢复
 │   ├── migrate_legacy.py  # 将旧 SQLite 快照导入全新 Django 数据库
 │   ├── settings.py  # Django 数据库、模板、会话、静态资源及安全配置
 │   ├── upload_gate.py  # 在 Django 落盘前限制上传体积、并发和时间
 │   ├── urls.py  # 全站页面和 API 路由、健康检查及退役入口
 │   └── verification.py  # 需显式启用的真实来源连接和付费模型探测
-├── prisma/  # 旧数据库及历史实验备份；当前应用不运行 Prisma（本机目录，内部文件未在本节展开）
-├── sidecars/  # 只保留旧浏览器用户资料，已不含旧侧车运行环境（本机目录，内部文件未在本节展开）
 ├── templates/  # Django 服务端渲染页面模板
 │   ├── memory/  # 对应业务的 Django 页面模板
 │   │   └── project.html  # 研究记忆版本、分组和材料授权管理页面
@@ -752,8 +803,9 @@ Need2Code/
 ├── tests/  # 当前 Python 应用的单元、集成、兼容及浏览器测试
 │   ├── conftest.py  # 测试公共配置、隔离数据库迁移及安装包路径校验
 │   ├── fixture_model.py  # 测试专用的确定性本地 HTTP 模型模拟服务
-│   ├── test_acceptance.py  # 验证验收失败报告、配置隔离及缺失 Docker 的处理
+│   ├── test_acceptance.py  # 验证验收失败报告和配置隔离
 │   ├── test_acquisition.py  # 验证来源采集、仓库导入、分页重放与删除保护
+│   ├── test_agent_runs.py  # 验证任务归属、排队幂等、并发领取、恢复、取消和累计步数
 │   ├── test_browser.py  # 真实浏览器验证注册、项目、问卷、导入及移动界面
 │   ├── test_browser_source_service.py  # 验证浏览器采集会话隔离、记录标识与 SSRF 防护
 │   ├── test_collation.py  # 对照旧 Intl 实现验证字符串排序行为
@@ -766,6 +818,7 @@ Need2Code/
 │   ├── test_forum_sources.py  # 验证 Discourse、知乎及多原文链接的采集边界
 │   ├── test_foundation.py  # 验证 UTF-16 偏移、时间戳与无损迁移暂存
 │   ├── test_github_aggregation.py  # 对照旧实现验证跨仓库反馈聚合
+│   ├── test_harness.py  # 验证通用内核的工具循环、权限、参数、预算和取消边界
 │   ├── test_insight_contracts.py  # 验证七类纠错、历史保留及实验确认约束
 │   ├── test_insight_projection.py  # 对照旧实现验证引用上下文及修订差异投影
 │   ├── test_legacy_analysis_execution.py  # 验证旧分析作用域登记与提交丢失后的重放
@@ -814,7 +867,8 @@ Need2Code/
 │   ├── test_project_tools.py  # 验证证据板、分享、价值评分及项目模型调用边界
 │   ├── test_recovery.py  # 验证租约恢复、请求重放、未知调用预算及用量统计
 │   ├── test_report_opposition.py  # 验证报告保留未采纳或未选中的反对证据
-│   ├── test_research_browser.py  # 真实浏览器验证新研究关闭、恢复、纠错与实验
+│   ├── test_research_agent.py  # 验证研究内核适配、结果提交、调用计费和 worker 审批等待
+│   ├── test_research_browser.py  # 真实浏览器验证前台与后台研究、关闭页面、恢复和审批流程
 │   ├── test_research_graph.py  # 验证研究图每次只执行一个操作并传播失败
 │   ├── test_review_failures.py  # 验证引文审核失败仅在显式新修订中重试
 │   ├── test_signals.py  # 验证反馈粘贴、上传映射、原子确认及输出转义
@@ -831,13 +885,10 @@ Need2Code/
 ├── typings/  # 第三方库的本地静态类型补充
 │   └── ssf/  # SSF 表格格式化库的类型补充
 │       └── __init__.pyi  # SSF 表格数值格式化库的本地类型声明，供 mypy 使用
-├── .dockerignore  # 限定 Docker 构建上下文，只纳入当前 Python 工程所需文件
 ├── .env  # 保留的本机环境配置；当前 Python 应用不自动加载
 ├── .env.example  # 当前 Python 应用环境变量示例，复制后显式加载
 ├── .gitignore  # 排除本机数据、密钥、依赖、缓存和旧构建产物
 ├── .python-version  # 固定项目使用的 Python 3.12 版本系列
-├── compose.yaml  # 本机容器服务、端口、持久卷及资源与沙箱配置
-├── Dockerfile  # 构建含 Python 应用和 Chromium 的非 root 运行镜像
 ├── LICENSE  # 项目源码使用与分发的许可证
 ├── manage.py  # Django 管理命令入口，如检查和数据库迁移
 ├── pyproject.toml  # 项目依赖、打包、命令入口、pytest 和 mypy 配置

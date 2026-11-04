@@ -1,5 +1,5 @@
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .core import (
@@ -33,7 +33,7 @@ def retired_queue(request):
         {
             "error": "BACKGROUND_RESEARCH_DISABLED",
             "code": "BACKGROUND_RESEARCH_DISABLED",
-            "message": "Research advances one controlled step from its foreground page. No background scheduler is configured.",
+            "message": "This legacy cron endpoint is retired. Background runs use the explicit agent worker.",
         },
         status=410,
     )
@@ -139,55 +139,9 @@ urlpatterns = [
     path("api/imports/<str:import_id>/preview", imports.preview),
     path("api/imports/<str:import_id>/confirm", imports.confirm),
     path("s/<str:public_id>", surveys.public_page),
-    path("api/projects/<str:project_id>/agent/runs", research_views.runs),
     path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/upgrade",
-        research_views.upgrade,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/insights",
-        research_views.insight_api,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/approve",
-        research_views.approve,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/approve-plan",
-        research_views.approve_plan,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/advance",
-        research_views.advance,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/resume",
-        research_views.resume,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>", research_views.detail
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/snapshots/<str:snapshot_id>",
-        research_views.snapshot,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/pause",
-        research_views.stop,
-        {"action": "pause"},
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/cancel",
-        research_views.stop,
-        {"action": "cancel"},
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/clarify",
-        research_views.clarify,
-    ),
-    path(
-        "api/projects/<str:project_id>/agent/runs/<str:run_id>/plan",
-        research_views.edit_plan,
+        "api/projects/<str:project_id>/agent/",
+        include("need2code.agent_runs.urls"),
     ),
     path("projects/<str:project_id>/research/<str:run_id>", research_views.page),
     path("api/surveys/<str:survey_id>", surveys.detail),

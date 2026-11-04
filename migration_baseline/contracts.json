@@ -1,5 +1,4 @@
 {
-  "archiveSha256": "aef97d017144c59330d2a887225b660b86c41aa8e80302a2a99dc2f4312e1ba2",
   "models": [
     {
       "table": "User",
@@ -1293,12 +1292,5 @@
       "implementation": "need2code/core/surveys.py"
     }
   ],
-  "sourceArchive": {
-    "path": "migration_baseline/legacy-source.zip",
-    "manifest": "migration_baseline/legacy-source-manifest.json",
-    "status": "removed",
-    "removedAt": "2026-11-03",
-    "note": "Historical archive paths and hashes are retained for provenance only. ZIP archives and their restore command were removed at the user's request."
-  },
   "executionBoundary": "v1/v2 read/export only. v3 and v4 saved policies are validated without rehashing historical receipts; unverifiable or changed request identities fail explicitly. Default checks never call paid models or external sources."
 }

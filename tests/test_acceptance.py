@@ -41,10 +41,3 @@ def test_local_failure_is_reported_without_touching_configured_database(
     assert production.read_bytes() == b"untouched original"
     with pytest.raises(FileExistsError):
         acceptance.run_local(root, output)
-
-
-def test_missing_docker_is_unavailable_never_passed(tmp_path, monkeypatch):
-    monkeypatch.setattr(acceptance.shutil, "which", lambda _: None)
-    assert acceptance.run_docker(tmp_path, tmp_path / "report") == 2
-    report = json.loads((tmp_path / "report/report.json").read_text("utf-8"))
-    assert report["status"] == "unavailable" and report["checks"] == []

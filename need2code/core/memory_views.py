@@ -10,8 +10,7 @@ from django.views.decorators.http import require_http_methods
 from need2code.research import memory, memory_deletion
 from need2code.research.persistence import ResearchError
 
-from .http import api_errors, read_json
-from .research_views import research_errors
+from .http import api_errors, read_json, research_errors
 from .views import api_user
 
 

@@ -1,4 +1,4 @@
-/* Foreground only: one issued request, no timers that advance hidden pages. */
+/* Foreground advances with POST; worker mode only polls saved progress with GET. */
 (() => {
   let active = false;
   let halted = false;
@@ -9,16 +9,17 @@
     if (halted || active || document.hidden) return;
     const form = root()?.querySelector('[data-advance-form]');
     if (form) timer = setTimeout(() => advance(form), 500);
+    else if (root()?.dataset.workerActive === 'true') timer = setTimeout(() => advance(), 2000);
   }
   async function advance(form) {
-    if (halted || active || document.hidden || !form.isConnected) return;
+    if (halted || active || document.hidden || (form && !form.isConnected)) return;
     active = true;
     const notice = root()?.querySelector('[data-advance-notice]');
     if (notice) notice.hidden = false;
     try {
       const response = await fetch(window.location.pathname, {
-        method: 'POST', credentials: 'same-origin',
-        headers: {'HX-Request': 'true'}, body: new FormData(form)
+        method: form ? 'POST' : 'GET', credentials: 'same-origin',
+        headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined
       });
       const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = documentResult.getElementById('research-progress');

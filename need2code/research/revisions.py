@@ -30,6 +30,7 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
         "expectedRevision",
         "expectedUpdatedAt",
         "idempotencyKey",
+        "step_limit",
     }
     if set(body) - allowed or any(
         type(body[key]) is not bool

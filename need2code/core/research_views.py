@@ -1,187 +1,18 @@
 import json
 import secrets
-from functools import wraps
 
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from need2code.research import (
-    approval,
-    controls,
-    foreground,
-    insights,
-    intake,
-    plan_commands,
-    reads,
-)
+from need2code.agent_runs import services
+from need2code.research import insights, reads
 from need2code.research.persistence import ResearchError
 from need2code.sources.catalog import source_catalog
 
-from .http import read_json
-from .models import Project, ValidationRun
-from .views import api_user
-
-
-def research_errors(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        try:
-            return view(*args, **kwargs)
-        except ResearchError as error:
-            return JsonResponse(
-                {"error": error.code, "code": error.code}, status=error.status
-            )
-
-    return wrapped
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def upgrade(request, project_id, run_id):
-    from need2code.research.upgrade import create
-
-    created = create(request.user.pk, project_id, run_id, read_json(request))
-    return JsonResponse(
-        {"run": reads.run_detail(request.user.pk, project_id, created)}, status=201
-    )
-
-
-@api_user
-@research_errors
-@never_cache
-@require_http_methods(["GET", "POST"])
-def runs(request, project_id):
-    get_object_or_404(Project, pk=project_id, userId=request.user)
-    if request.method == "POST":
-        run_id = intake.create(request.user.pk, project_id, read_json(request))
-        return JsonResponse(
-            {"run": reads.run_detail(request.user.pk, project_id, run_id)}, status=201
-        )
-    fields = (
-        "id",
-        "projectId",
-        "engineVersion",
-        "status",
-        "currentStage",
-        "approvalStatus",
-        "createdAt",
-        "updatedAt",
-        "error",
-    )
-    return JsonResponse(
-        {
-            "default_engine": 3,
-            "runs": [
-                reads.summary(r)
-                for r in ValidationRun.objects.filter(projectId_id=project_id)
-                .only(*fields)
-                .order_by("-createdAt")[:10]
-            ],
-        }
-    )
-
-
-@api_user
-@research_errors
-@never_cache
-@require_http_methods(["GET"])
-def detail(request, project_id, run_id):
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@never_cache
-@require_http_methods(["GET"])
-def snapshot(request, project_id, run_id, snapshot_id):
-    data = reads.snapshot_export(request.user.pk, project_id, run_id, snapshot_id)
-    response = JsonResponse(data)
-    response["Content-Disposition"] = (
-        f'attachment; filename="research-r{data["revision"]}-audit.json"'
-    )
-    return response
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def stop(request, project_id, run_id, action):
-    controls.stop(request.user.pk, project_id, run_id, action, read_json(request))
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def clarify(request, project_id, run_id):
-    plan_commands.mutate(
-        request.user.pk, project_id, run_id, "clarify", read_json(request)
-    )
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["PUT"])
-def edit_plan(request, project_id, run_id):
-    plan_commands.mutate(
-        request.user.pk, project_id, run_id, "plan", read_json(request)
-    )
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def advance(request, project_id, run_id):
-    foreground.advance(request.user.pk, project_id, run_id, read_json(request))
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def resume(request, project_id, run_id):
-    foreground.resume(request.user.pk, project_id, run_id, read_json(request))
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def approve_plan(request, project_id, run_id):
-    approval.approve_plan(request.user.pk, project_id, run_id, read_json(request))
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@require_http_methods(["POST"])
-def approve(request, project_id, run_id):
-    approval.approve_conclusion(request.user.pk, project_id, run_id, read_json(request))
-    return JsonResponse({"run": reads.run_detail(request.user.pk, project_id, run_id)})
-
-
-@api_user
-@research_errors
-@never_cache
-@require_http_methods(["GET", "POST"])
-def insight_api(request, project_id, run_id):
-    result = None
-    if request.method == "POST":
-        result = insights.mutate(
-            request.user.pk, project_id, run_id, read_json(request, maximum=512000)
-        )
-    data = {"insights": insights.read(request.user.pk, project_id, run_id)}
-    if result is not None:
-        data.update(
-            result=result, run=reads.run_detail(request.user.pk, project_id, run_id)
-        )
-    return JsonResponse(data)
+from .models import Project
 
 
 @login_required
@@ -192,12 +23,13 @@ def new_page(request, project_id):
     error, status = "", 200
     if request.method == "POST":
         try:
-            run_id = intake.create(
+            run_id = services.create(
                 request.user.pk,
                 project_id,
                 {
                     "objective": request.POST.get("objective", ""),
                     "input_kind": request.POST.get("input_kind", "idea"),
+                    "execution_mode": request.POST.get("execution_mode", "foreground"),
                     "source_ids": request.POST.getlist("source_ids"),
                     "idempotencyKey": request.POST.get("operation_key"),
                 },
@@ -288,7 +120,7 @@ def insight_form(request, project_id, run_id, body, action):
             "limitations": request.POST.get("limitations", "").splitlines(),
             "attested": request.POST.get("attested") == "yes",
         }
-    return insights.mutate(request.user.pk, project_id, run_id, body)
+    return services.insight(request.user.pk, project_id, run_id, body)
 
 
 @login_required
@@ -299,6 +131,7 @@ def page(request, project_id, run_id):
     status = 200
     run = None
     insight_data = None
+    execution = None
     try:
         reads.owned_run(request.user.pk, project_id, run_id)
         if request.method == "POST":
@@ -315,21 +148,23 @@ def page(request, project_id, run_id):
                     if key.startswith("answer_") and value.strip()
                 }
                 body["message"] = request.POST.get("message", "")
-                plan_commands.mutate(request.user.pk, project_id, run_id, action, body)
+                services.input(request.user.pk, project_id, run_id, action, body)
             elif action == "plan":
                 body["plan"] = json.loads(request.POST.get("plan", "{}"))
-                plan_commands.mutate(request.user.pk, project_id, run_id, action, body)
+                services.input(request.user.pk, project_id, run_id, action, body)
             elif action == "approve-plan":
                 body["version"] = int(request.POST.get("plan_version", "0"))
-                approval.approve_plan(request.user.pk, project_id, run_id, body)
+                services.approve_plan(request.user.pk, project_id, run_id, body)
             elif action == "approve":
                 body.update(
                     snapshotId=request.POST.get("snapshot_id"),
                     mode=request.POST.get("mode"),
                     approved=True,
                 )
-                approval.approve_conclusion(request.user.pk, project_id, run_id, body)
+                services.approve_conclusion(request.user.pk, project_id, run_id, body)
             elif action in ("advance", "resume"):
+                if action == "resume" and request.POST.get("step_limit"):
+                    body["step_limit"] = int(request.POST["step_limit"])
                 if action == "resume" and request.POST.get("research_again") == "true":
                     body.update(
                         research_again=True,
@@ -339,7 +174,11 @@ def page(request, project_id, run_id):
                         )
                         == "true",
                     )
-                getattr(foreground, action)(request.user.pk, project_id, run_id, body)
+                getattr(services, action)(request.user.pk, project_id, run_id, body)
+            elif action == "queue":
+                if request.POST.get("step_limit"):
+                    body["step_limit"] = int(request.POST["step_limit"])
+                services.enqueue(request.user.pk, project_id, run_id, body)
             elif action in (
                 "draftCorrections",
                 "applyCorrections",
@@ -350,13 +189,19 @@ def page(request, project_id, run_id):
             ):
                 insight_form(request, project_id, run_id, body, action)
             else:
-                controls.stop(request.user.pk, project_id, run_id, action, body)
+                services.stop(request.user.pk, project_id, run_id, action, body)
             if request.headers.get("HX-Request") != "true":
                 return redirect(request.path)
-        run = reads.run_detail(request.user.pk, project_id, run_id)
-        research = run.get("research", {})
-        if research.get("executionSupported") or research.get("legacyReportSupported"):
-            insight_data = insights.read(request.user.pk, project_id, run_id)
+        # Read one SQLite snapshot so polling cannot combine an old run with a
+        # completed job and stop before displaying the committed result.
+        with transaction.atomic():
+            run = reads.run_detail(request.user.pk, project_id, run_id)
+            execution = services.execution(request.user.pk, project_id, run_id)
+            research = run.get("research", {})
+            if research.get("executionSupported") or research.get(
+                "legacyReportSupported"
+            ):
+                insight_data = insights.read(request.user.pk, project_id, run_id)
     except ResearchError as exc:
         error = exc.code
         status = exc.status
@@ -374,6 +219,12 @@ def page(request, project_id, run_id):
         {
             "run": run,
             "insights": insight_data,
+            "execution": execution,
+            "worker_active": bool(
+                execution
+                and execution["mode"] == "worker"
+                and execution["status"] in ("queued", "running")
+            ),
             "project_id": project_id,
             "run_id": run_id,
             "error": error,

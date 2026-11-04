@@ -20,7 +20,7 @@ from need2code.core.models import (
     ValidationRun,
 )
 
-from . import graph, ledger, model_client
+from . import agent, graph, ledger, model_client
 from .identity import bound_hash, stringify, text_hash
 from .persistence import (
     ResearchError,
@@ -32,38 +32,7 @@ from .persistence import (
 from .policies import FOREGROUND_PROTOCOL, assert_foreground
 from .reads import owned_run
 from .request import mutation_identity
-
-
-def handler_for(stage):
-    if stage == "planning":
-        from . import planning
-
-        return planning
-    if stage == "executing":
-        from . import collection
-
-        return collection
-    if stage == "analyzing":
-        from . import analysis
-
-        return analysis
-    if stage == "evaluating":
-        from . import evaluation
-
-        return evaluation
-    if stage in ("reporting", "artifacts"):
-        from . import reporting
-
-        return reporting
-    if stage == "experiment_design":
-        from . import experiments
-
-        return experiments
-    if stage == "memory":
-        from . import memory_query
-
-        return memory_query
-    raise ResearchError("RESEARCH_STAGE_EXECUTOR_NOT_VERIFIED")
+from .tools import handler_for
 
 
 def _locked_run(
@@ -87,6 +56,10 @@ def _locked_run(
         if prior.requestHash != bound_hash(body):
             raise ResearchError("IDEMPOTENCY_CONFLICT")
         return run, state, prior, True
+    if action == "advance":
+        from need2code.agent_runs.store import assert_execution_allowed
+
+        assert_execution_allowed(run_id)
     if legacy_contract:
         legacy_contract(run, state)
     elif legacy_terminal:
@@ -266,24 +239,7 @@ def advance(owner, project_id, run_id, body):
             projectId__userId_id=owner,
         ).exists()
 
-    def execute():
-        result = getattr(handler, "execute", model_client.execute)(
-            ledger.Call(
-                owner,
-                run_id,
-                revision,
-                token,
-                work["logicalTaskKey"],
-                0,
-                work["purpose"],
-                tuple(state.get("allowedUnknownAttemptIds", [])),
-            ),
-            work["request"],
-            target=target,
-            authorize=authorize,
-            validate=lambda raw: handler.validate(raw, work["context"]),
-            cancelled=cancelled,
-        )
+    def commit(result):
         with transaction.atomic():
             current = fence(run_id, owner, token, revision)
             current_state = json.loads(current.researchState)
@@ -326,6 +282,36 @@ def advance(owner, project_id, run_id, body):
                 result=stringify({"runId": run_id, "status": "completed"})
             )
             fence(run_id, owner, token, revision, allow_completed=True)
+
+    def execute():
+        return agent.execute_work(
+            call=ledger.Call(
+                owner,
+                run_id,
+                revision,
+                token,
+                work["logicalTaskKey"],
+                0,
+                work["purpose"],
+                tuple(state.get("allowedUnknownAttemptIds", [])),
+            ),
+            work=work,
+            target=target,
+            handler=handler,
+            authorize=authorize,
+            cancelled=cancelled,
+            commit=commit,
+            runtime_cancelled=lambda: (
+                not ValidationRun.objects.filter(
+                    pk=run_id,
+                    leaseToken=token,
+                    leaseUntil__gt=timezone.now(),
+                    projectId__userId_id=owner,
+                )
+                .exclude(status__in=["paused", "cancelled"])
+                .exists()
+            ),
+        )
 
     try:
         graph.command(run_id, run.currentStage, execute)

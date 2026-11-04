@@ -15,6 +15,4 @@
 | 旧运行与部署说明 | [侧车服务](SIDECARS.md)、[公网试用](DEPLOY_PUBLIC_TRIAL.md) |
 | 旧截图、机器报告与样例数据 | [artifacts](artifacts/)、[test-data](test-data/) |
 
-2026-11-03 清理时已移除 `migration_baseline/legacy-source.zip`、`migration_baseline/before-root-rewrite.zip` 和旧对照实验的 `baseline-1008d3a.zip`，依赖归档的 `restore-reference` 命令同时退役。旧源码内容清单及哈希仍保留在 [manifest](../../migration_baseline/legacy-source-manifest.json)，用于解释历史记录，不表示 ZIP 文件仍在本机。
-
-以下历史文档中的原源码路径只作出处记录；对应 ZIP 归档已经移除。2026-10-29 的验收报告及原始哈希保持原样，代表当时的验收版本。
+历史文档中的原源码路径只作出处记录，对应源码 ZIP 已移除。2026-10-29 曾完成原源码归档和恢复验证；当轮验收报告及原始哈希保持原样，代表当时的验收版本。

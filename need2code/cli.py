@@ -27,11 +27,6 @@ def main():
     wheel.add_argument("--output-dir", type=Path, required=True)
     wheel.add_argument("--uv", default="uv")
     wheel.add_argument("--browser", action="store_true")
-    docker = commands.add_parser(
-        "verify-docker",
-        help="Build and test an isolated non-root Docker deployment with synthetic data",
-    )
-    docker.add_argument("--output-dir", type=Path, required=True)
     stage = commands.add_parser(
         "stage-legacy", help="Verified lossless staging copy; not application cutover"
     )
@@ -100,14 +95,12 @@ def main():
             )
         except (ValueError, FileExistsError) as error:
             parser.error(str(error))
-    if args.command in ("verify-local", "verify-docker"):
-        from .acceptance import run_docker, run_local
+    if args.command == "verify-local":
+        from .acceptance import run_local
 
         try:
             raise SystemExit(
                 run_local(Path.cwd(), args.output_dir, browser=args.browser)
-                if args.command == "verify-local"
-                else run_docker(Path.cwd(), args.output_dir)
             )
         except (ValueError, FileExistsError) as error:
             parser.error(str(error))

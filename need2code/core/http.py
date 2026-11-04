@@ -17,6 +17,21 @@ class ApiError(ValueError):
         self.code = code
 
 
+def research_errors(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        from need2code.research.persistence import ResearchError
+
+        try:
+            return view(*args, **kwargs)
+        except ResearchError as error:
+            return JsonResponse(
+                {"error": error.code, "code": error.code}, status=error.status
+            )
+
+    return wrapped
+
+
 def api_errors(view):
     @wraps(view)
     def wrapped(*args, **kwargs):

@@ -306,7 +306,7 @@ def new_revision(
     return revision
 
 
-def mutate(owner, project_id, run_id, body):
+def mutate(owner, project_id, run_id, body, *, defer_execution=False):
     key, revision, action = (
         body.get("idempotencyKey"),
         body.get("expectedRevision"),
@@ -533,7 +533,7 @@ def mutate(owner, project_id, run_id, body):
                 "idempotencyKey": "experiment-design:"
                 + bound_hash([operation.pk, key]),
             }
-    if start_design:
+    if start_design and not defer_execution:
         foreground.advance(owner, project_id, run_id, advance_body)
         operation.refresh_from_db()
         return json.loads(operation.result)

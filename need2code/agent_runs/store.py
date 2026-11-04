@@ -1,0 +1,260 @@
+"""ORM scheduling and claim fences; never performs model or source requests."""
+
+import json
+import re
+import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import timedelta
+
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from need2code.compat import iso_milliseconds
+from need2code.core.models import AgentStep, ValidationRun
+from need2code.research.persistence import ResearchError
+
+from .models import AgentRunJob
+
+CLAIM_SECONDS = 900  # Exceeds the existing 660-second research execution lease.
+execution_claim: ContextVar[tuple[str, str] | None] = ContextVar(
+    "agent_execution_claim", default=None
+)
+
+
+@contextmanager
+def claim_context(job_id, token):
+    reset = execution_claim.set((str(job_id), token))
+    try:
+        yield
+    finally:
+        execution_claim.reset(reset)
+
+
+def assert_execution_allowed(run_id, claim=None):
+    """Called after obtaining the research write lock, before preparing any work."""
+    claim = execution_claim.get() if claim is None else claim
+    job = AgentRunJob.objects.filter(run_id=run_id).first()
+    if job is None:
+        if claim is not None:
+            raise ResearchError("STALE_AGENT_CLAIM")
+        return
+    if claim is None:
+        raise ResearchError("RUN_SCHEDULED")
+    if (
+        claim != (str(job.pk), job.claim_token)
+        or job.status != "running"
+        or job.claim_until is None
+        or job.claim_until <= timezone.now()
+    ):
+        raise ResearchError("STALE_AGENT_CLAIM")
+
+
+def owned_run(owner, project_id, run_id, *, lock=False):
+    query = ValidationRun.objects.filter(
+        pk=run_id, projectId_id=project_id, projectId__userId_id=owner
+    )
+    if lock:
+        query.update(status=F("status"))
+    run = query.select_related("projectId").first()
+    if run is None:
+        raise ResearchError("NOT_FOUND", 404)
+    return run
+
+
+def state(run):
+    try:
+        result = json.loads(run.researchState)
+    except (ValueError, TypeError):
+        raise ResearchError("INVALID_CHECKPOINT") from None
+    if not isinstance(result, dict) or type(result.get("revision")) is not int:
+        raise ResearchError("INVALID_CHECKPOINT")
+    return result
+
+
+def step_limit(value):
+    if type(value) is not int or not 1 <= value <= 1000:
+        raise ResearchError("INVALID_AGENT_STEP_LIMIT", 400)
+    return value
+
+
+def summary(job):
+    return {
+        "mode": "worker",
+        "job_id": str(job.pk),
+        "status": job.status,
+        "revision": job.revision,
+        "steps": job.steps,
+        "step_limit": job.step_limit,
+        "error": job.error,
+        "available_at": iso_milliseconds(job.available_at),
+        "updated_at": iso_milliseconds(job.updated_at),
+    }
+
+
+def execution(owner, project_id, run_id):
+    run = owned_run(owner, project_id, run_id)
+    job = AgentRunJob.objects.filter(run=run).first()
+    return summary(job) if job else {"mode": "foreground", "status": run.status}
+
+
+def status_for(run, job):
+    if run.status == "running":
+        return (
+            ("queued", None)
+            if job.steps < job.step_limit
+            else ("waiting", "AGENT_STEP_LIMIT_REACHED")
+        )
+    if run.status in {"paused", "cancelled", "completed", "failed"}:
+        return run.status, "RESEARCH_FAILED" if run.status == "failed" else None
+    return "waiting", None
+
+
+def safe_error(error):
+    code = getattr(error, "code", None)
+    return (
+        code
+        if isinstance(code, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,127}", code)
+        else "AGENT_EXECUTION_INTERRUPTED"
+    )
+
+
+def sync_job(run, *, limit=None):
+    """Synchronize after an explicit user mutation, inside its transaction."""
+    job = AgentRunJob.objects.filter(run=run).first()
+    if job is None:
+        return None
+    if limit is not None:
+        job.step_limit = step_limit(limit)
+    job.revision = state(run)["revision"]
+    job.status, job.error = status_for(run, job)
+    job.claim_token = job.claim_until = None
+    job.available_at = job.updated_at = timezone.now()
+    job.save()
+    return job
+
+
+def interrupt_expired():
+    """Unknown in-flight work requires human resume, never automatic retry."""
+    now = timezone.now()
+    candidates = list(
+        AgentRunJob.objects.filter(status="running", claim_until__lte=now).values_list(
+            "pk", "run_id"
+        )[:100]
+    )
+    for job_id, run_id in candidates:
+        with transaction.atomic():
+            ValidationRun.objects.filter(pk=run_id).update(status=F("status"))
+            AgentRunJob.objects.filter(
+                pk=job_id, status="running", claim_until__lte=now
+            ).update(
+                status="interrupted",
+                claim_token=None,
+                claim_until=None,
+                error="AGENT_WORKER_INTERRUPTED",
+                updated_at=now,
+            )
+
+
+def claim_next():
+    interrupt_expired()
+    candidates = list(
+        AgentRunJob.objects.filter(status="queued", available_at__lte=timezone.now())
+        .order_by("available_at", "created_at", "pk")
+        .values_list("pk", "run_id")[:100]
+    )
+    for job_id, run_id in candidates:
+        with transaction.atomic():
+            ValidationRun.objects.filter(pk=run_id).update(status=F("status"))
+            job = (
+                AgentRunJob.objects.select_related("run__projectId")
+                .filter(pk=job_id, status="queued", available_at__lte=timezone.now())
+                .first()
+            )
+            if job is None:
+                continue
+            run = job.run
+            run_state = state(run)
+            status, error = status_for(run, job)
+            if status != "queued":
+                job.status, job.error, job.updated_at = status, error, timezone.now()
+                job.save(update_fields=["status", "error", "updated_at"])
+                continue
+            work = run_state.get("foregroundWork")
+            pending = not work or (
+                isinstance(work, dict)
+                and AgentStep.objects.filter(
+                    pk=work.get("stepId"), runId=run, status="pending"
+                ).exists()
+            )
+            if run_state["revision"] != job.revision or not pending:
+                job.status, job.error, job.updated_at = (
+                    "interrupted",
+                    "MODEL_RECOVERY_RESUME_REQUIRED",
+                    timezone.now(),
+                )
+                job.save(update_fields=["status", "error", "updated_at"])
+                continue
+            now = timezone.now()
+            if run.leaseUntil and run.leaseUntil > now:
+                continue
+            token = uuid.uuid4().hex
+            if AgentRunJob.objects.filter(
+                pk=job.pk, status="queued", steps__lt=F("step_limit")
+            ).update(
+                status="running",
+                claim_token=token,
+                claim_until=now + timedelta(seconds=CLAIM_SECONDS),
+                steps=F("steps") + 1,
+                error=None,
+                updated_at=now,
+            ):
+                job.refresh_from_db()
+                return job
+    return None
+
+
+def finish_claim(job_id, token, *, error=None):
+    # Resolve identity outside the transaction so SQLite can wait for its first
+    # write lock instead of trying to upgrade a stale read transaction.
+    run_id = (
+        AgentRunJob.objects.filter(pk=job_id).values_list("run_id", flat=True).first()
+    )
+    if run_id is None:
+        return False
+    with transaction.atomic():
+        ValidationRun.objects.filter(pk=run_id).update(status=F("status"))
+        job = (
+            AgentRunJob.objects.select_related("run")
+            .filter(
+                pk=job_id,
+                status="running",
+                claim_token=token,
+                claim_until__gt=timezone.now(),
+            )
+            .first()
+        )
+        if job is None:
+            return False
+        status, code = (
+            ("interrupted", safe_error(error))
+            if error is not None
+            else status_for(job.run, job)
+        )
+        return (
+            AgentRunJob.objects.filter(
+                pk=job_id,
+                status="running",
+                claim_token=token,
+                claim_until__gt=timezone.now(),
+            ).update(
+                status=status,
+                error=code,
+                claim_token=None,
+                claim_until=None,
+                available_at=timezone.now(),
+                updated_at=timezone.now(),
+            )
+            == 1
+        )

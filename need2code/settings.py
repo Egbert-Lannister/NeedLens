@@ -23,6 +23,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "need2code.core",
+    "need2code.agent_runs",
 ]
 AUTH_USER_MODEL = "core.User"
 AUTHENTICATION_BACKENDS = ["need2code.core.auth.LegacyBackend"]

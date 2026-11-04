@@ -16,7 +16,8 @@ from playwright.sync_api import expect, sync_playwright
 
 
 @pytest.mark.browser
-def test_research_foreground_close_resume_corrections_and_experiments(tmp_path):
+@pytest.mark.parametrize("execution_mode", ["foreground", "worker"])
+def test_research_close_resume_corrections_and_experiments(tmp_path, execution_mode):
     reached = threading.Event()
     release = threading.Event()
 
@@ -66,6 +67,7 @@ print(project.pk)
         creationflags=flags,
     )
     project_id = seeded.stdout.decode().strip()
+    worker_process = None
     with (tmp_path / "server.log").open("wb") as log:
         process = subprocess.Popen(
             [sys.executable, "-m", "need2code.cli", "serve", "--port", str(port)],
@@ -76,6 +78,10 @@ print(project.pk)
         )
         try:
             for _ in range(100):
+                if process.poll() is not None:
+                    raise AssertionError(
+                        (tmp_path / "server.log").read_text("utf-8", errors="replace")
+                    )
                 try:
                     if (
                         httpx.get(
@@ -89,6 +95,20 @@ print(project.pk)
             else:
                 raise AssertionError(
                     (tmp_path / "server.log").read_text("utf-8", errors="replace")
+                )
+            if execution_mode == "worker":
+                worker_process = subprocess.Popen(
+                    [
+                        sys.executable,
+                        "manage.py",
+                        "run_agent_worker",
+                        "--poll-interval",
+                        "0.1",
+                    ],
+                    env=env,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    creationflags=flags,
                 )
             with sync_playwright() as playwright:
                 channel = (
@@ -110,26 +130,29 @@ print(project.pk)
                 page.get_by_role("button", name="登录", exact=True).click()
                 page.get_by_role("button", name="English", exact=True).click()
                 page.goto(base + f"/projects/{project_id}/research/new")
+                page.locator("[name=execution_mode]").select_option(execution_mode)
                 page.locator("[name=source_ids][value=hackernews]").uncheck()
                 page.locator("[name=source_ids][value=stackoverflow]").uncheck()
                 page.locator("[name=source_ids][value=reddit]").check()
                 page.get_by_role("button", name="Create and start research").click()
                 expect(
                     page.get_by_role("button", name="Approve plan and continue")
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 run_url = page.url
+                if execution_mode == "worker":
+                    assert page.locator("[data-advance-form]").count() == 0
                 page.get_by_role("button", name="Approve plan and continue").click()
                 assert reached.wait(15), "The first analysis call was not issued"
                 page.close()
                 release.set()
-                # The already-issued step may finish. With no page there must be
-                # no next model request or autonomous server continuation.
-                for _ in range(100):
-                    if len(SlowModel.calls) == 2:
+                # Only explicitly queued jobs continue after closing the page.
+                expected_calls = 2 if execution_mode == "foreground" else 6
+                for _ in range(900):
+                    if len(SlowModel.calls) == expected_calls:
                         break
                     time.sleep(0.1)
                 time.sleep(1.5)
-                assert len(SlowModel.calls) == 2
+                assert len(SlowModel.calls) == expected_calls
                 page = context.new_page()
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(run_url)
@@ -142,7 +165,7 @@ print(project.pk)
                     page.reload()
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 expect(
                     page.get_by_role("heading", name="Saved report", exact=True)
                 ).to_be_visible()
@@ -154,7 +177,7 @@ print(project.pk)
                 page.get_by_role("button", name="Confirm conclusion").click()
                 expect(
                     page.get_by_role("heading", name="PRD", exact=True)
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 assert len(SlowModel.calls) == 7
                 expect(
                     page.get_by_text("UNVALIDATED EXPERIMENT", exact=False).first
@@ -162,6 +185,10 @@ print(project.pk)
                 page.get_by_role(
                     "button", name="Draft four validation experiments"
                 ).click()
+                if execution_mode == "worker":
+                    expect(page.locator("#research-progress")).not_to_have_attribute(
+                        "data-worker-active", "true", timeout=90000
+                    )
                 card = (
                     page.locator("details")
                     .filter(has=page.locator("summary", has_text="Proposed interview"))
@@ -189,7 +216,7 @@ print(project.pk)
                 ).click()
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 correction = (
                     page.locator("details")
                     .filter(
@@ -205,12 +232,12 @@ print(project.pk)
                 page.get_by_role("button", name="Apply correction and reassess").click()
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 page.locator("[name=mode]").select_option("report")
                 page.get_by_role("button", name="Confirm conclusion").click()
                 expect(
                     page.get_by_text("completed · complete · v3", exact=True)
-                ).to_be_visible(timeout=30000)
+                ).to_be_visible(timeout=90000)
                 assert (
                     page.get_by_role("link", name="Export full snapshot").count() == 3
                 )
@@ -221,6 +248,13 @@ print(project.pk)
                 browser.close()
         finally:
             release.set()
+            if worker_process is not None:
+                worker_process.terminate()
+                try:
+                    worker_process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    worker_process.kill()
+                    worker_process.wait(timeout=5)
             process.terminate()
             try:
                 process.wait(timeout=10)

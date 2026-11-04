@@ -191,7 +191,8 @@ print('full-v3-flow-verified')
         [sys.executable, "-c", script],
         env=env,
         capture_output=True,
-        timeout=90,
+        # Covers several complete research revisions and local HTTP requests.
+        timeout=300,
         check=False,
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )

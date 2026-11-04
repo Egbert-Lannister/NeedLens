@@ -1,6 +1,6 @@
 """ECMAScript en-US collation via the OS ICU library, without a Node runtime.
 
-Windows 10+ supplies ICU; Linux deployment explicitly installs libicu.
+Windows 10+ supplies ICU; Linux requires the system libicu library.
 These keys are for sorting only, never persisted hashes.
 """
 
