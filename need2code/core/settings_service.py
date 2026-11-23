@@ -23,15 +23,26 @@ ALIASES = {
 }
 
 
+ROUTING = {
+    "llm_fast_model": "fast_model",
+    "llm_reasoning_model": "reasoning_model",
+    "llm_reasoning_effort": "reasoning_effort",
+}
+REASONING_EFFORTS = (None, "low", "medium", "high")
+
+
 def public_settings(user):
     from .embedding_models import EmbeddingSettings
+    from .model_routing import ModelRoutingSettings
 
+    routing = ModelRoutingSettings.objects.filter(user=user).first()
     embedding = EmbeddingSettings.objects.filter(user=user).first()
     embedding_secret = decrypt_secret(embedding.api_key) if embedding else None
     result = {
         "llm_provider": user.llmProvider or "auto",
         "llm_base_url": user.llmBaseUrl,
         "llm_model": user.llmModel,
+        **{wire: getattr(routing, field, None) for wire, field in ROUTING.items()},
         "embedding_base_url": embedding.base_url if embedding else None,
         "embedding_model": embedding.model if embedding else None,
         "embedding_version": embedding.version if embedding else "",
@@ -117,6 +128,19 @@ def update_settings(owner_id, data):
         if type(size) is not int or not 1 <= size <= 32:
             raise ValueError("Embedding batch size must be between 1 and 32")
         embedding_values["batch_size"] = size
+    routing_values = {}
+    for wire, field in ROUTING.items():
+        if wire not in data:
+            continue
+        value = data[wire]
+        if value is not None and not isinstance(value, str):
+            raise ValueError("Model routing settings must be text or null")
+        value = value.strip() if value else None
+        if value and len(value) > 256:
+            raise ValueError("Model name too long")
+        if field == "reasoning_effort" and value not in REASONING_EFFORTS:
+            raise ValueError("Reasoning effort must be low, medium, high or empty")
+        routing_values[field] = value
     values = {}
     for snake, field in ALIASES.items():
         if snake not in data and field not in data:
@@ -154,7 +178,14 @@ def update_settings(owner_id, data):
     for snake, field in SECRETS.items():
         if data.get("clear_" + snake) is True:
             values[field] = None
+    from .model_routing import ModelRoutingSettings
+
     with transaction.atomic():
+        if routing_values:
+            ModelRoutingSettings.objects.update_or_create(
+                user_id=owner_id,
+                defaults={**routing_values, "updated_at": timezone.now()},
+            )
         if embedding_values:
             EmbeddingSettings.objects.update_or_create(
                 user_id=owner_id,

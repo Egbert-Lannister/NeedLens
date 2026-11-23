@@ -46,10 +46,9 @@ def _active_work(run, state, step_id):
             raise ResearchError("FROZEN_WORK_CORRUPT") from None
         if saved != selected:
             raise ResearchError("FROZEN_WORK_CHANGED")
-    if (
-        not isinstance(selected.get("agentRuntime"), dict)
-        or selected["agentRuntime"].get("protocol") != "research-tool-loop-v1"
-    ):
+    if not isinstance(selected.get("agentRuntime"), dict) or selected[
+        "agentRuntime"
+    ].get("protocol") not in {"research-tool-loop-v1", "research-tool-loop-v2"}:
         raise ResearchError("SUBAGENT_MESSAGES_UNAVAILABLE")
     return selected
 

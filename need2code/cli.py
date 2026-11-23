@@ -147,10 +147,20 @@ def main():
     live_model.add_argument("--idempotency-key", required=True)
     live_model.add_argument("--allow-paid-call", action="store_true", required=True)
     live_model.add_argument("--retry-unknown", action="store_true")
+    _benchmark_parsers(commands)
     serve = commands.add_parser("serve", help="Start a single-process ASGI server")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    if args.command.startswith("benchmark-"):
+        from .research.benchmark import BenchmarkError
+
+        try:
+            result = _benchmark(args)
+        except (BenchmarkError, ValueError, OSError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return
     if args.command in ("evaluate-investigation", "calibrate-investigation"):
         from .research.controlled_eval import _write, run_replay
 
@@ -387,6 +397,272 @@ def main():
             timeout_keep_alive=5,
             proxy_headers=False,
         )
+
+
+def _benchmark_parsers(commands):
+    from .research.benchmark import DEFAULT_SUITE
+
+    def suite(command):
+        command.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
+        command.add_argument("--only", nargs="*", default=None, help="Case ids")
+
+    build = commands.add_parser(
+        "benchmark-build-pool",
+        help="Freeze real public material for benchmark questions with live source requests; no model calls",
+    )
+    suite(build)
+    build.add_argument("--questions", type=Path)
+    build.add_argument("--documents-per-query", type=int, default=4)
+    build.add_argument("--rebuild", action="store_true", help="Replace unlabeled cases")
+    draft = commands.add_parser(
+        "benchmark-draft-labels",
+        help="Ask the judge model to draft labels for unlabeled cases (paid); drafts never count as official",
+    )
+    suite(draft)
+    draft.add_argument("--live-model", action="store_true", required=True)
+    run = commands.add_parser(
+        "benchmark-run",
+        help="Run the research agent on frozen benchmark pools in an isolated database (paid model calls)",
+    )
+    suite(run)
+    run.add_argument("--config", type=Path, required=True)
+    run.add_argument("--output-dir", type=Path, required=True)
+    run.add_argument("--live-model", action="store_true", required=True)
+    score = commands.add_parser(
+        "benchmark-score",
+        help="Judge saved runs against labels and write a benchmark report",
+    )
+    suite(score)
+    score.add_argument("--runs", type=Path, required=True)
+    score.add_argument("--output-dir", type=Path, required=True)
+    score.add_argument(
+        "--judgments",
+        type=Path,
+        help="Reuse saved judge mappings instead of calling the judge",
+    )
+    score.add_argument("--live-model", action="store_true")
+    compare = commands.add_parser(
+        "benchmark-compare", help="Paired comparison of two benchmark reports"
+    )
+    compare.add_argument("--base", type=Path, required=True)
+    compare.add_argument("--candidate", type=Path, required=True)
+    compare.add_argument("--output-dir", type=Path, required=True)
+    calibrate = commands.add_parser(
+        "benchmark-calibrate-judge",
+        help="Agreement between judge mappings and human mappings",
+    )
+    calibrate.add_argument("--judgments", type=Path, required=True)
+    calibrate.add_argument("--human", type=Path, required=True)
+    calibrate.add_argument("--output-dir", type=Path, required=True)
+
+
+def _write_outputs(output_dir, files):
+    output_dir = Path(output_dir)
+    if output_dir.exists():
+        raise ValueError(f"Output directory already exists: {output_dir}")
+    output_dir.mkdir(parents=True)
+    for name, value in files.items():
+        (output_dir / name).write_text(
+            json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+
+
+def _django(database):
+    os.environ["NEED2CODE_DATABASE"] = str(Path(database).resolve())
+    Path(database).parent.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "need2code.settings")
+    import django
+
+    django.setup()
+    from django.core.management import call_command
+
+    call_command("migrate", interactive=False, verbosity=0)
+
+
+def _selected(cases, only):
+    if only is None:
+        return cases
+    known = {case.id for case in cases}
+    if set(only) - known:
+        raise ValueError(f"Unknown case ids: {sorted(set(only) - known)}")
+    return [case for case in cases if case.id in only]
+
+
+def _benchmark(args):
+    from .research import benchmark as b
+
+    if args.command == "benchmark-build-pool":
+        questions = b.load_questions(
+            args.questions or args.suite_dir / "questions.json"
+        )
+        chosen = [
+            item
+            for item in questions.questions
+            if args.only is None or item.id in args.only
+        ]
+        existing = {
+            path.stem: path for path in (args.suite_dir / "cases").glob("*.json")
+        }
+        _django(args.suite_dir / ".build" / "build.db")
+        from .core.models import User
+        from .sources import configuration, deep
+
+        owner, _ = User.objects.get_or_create(
+            pk="benchmark-builder",
+            defaults={"email": "benchmark-builder@example.invalid"},
+        )
+        built, skipped, failed = [], [], []
+        for question in chosen:
+            if question.id in existing:
+                case = b.load_case(existing[question.id])
+                if case.labels is not None or not args.rebuild:
+                    skipped.append(question.id)
+                    continue
+            try:
+                case = b.build_case(
+                    question,
+                    owner.pk,
+                    collect=deep.collect_page,
+                    collector_for=lambda source, kind: configuration.collector(
+                        owner.pk, source_id=source, kind=kind
+                    ),
+                    documents_per_query=args.documents_per_query,
+                )
+            except b.BenchmarkError as error:
+                failed.append({"case_id": question.id, "error": str(error)})
+                continue
+            b.write_case(case, args.suite_dir)
+            built.append(
+                {
+                    "case_id": case.id,
+                    "documents": len(case.documents),
+                    "evidence": len(case.evidence_index()),
+                }
+            )
+        return {"built": built, "skipped_existing": skipped, "failed": failed}
+    if args.command == "benchmark-draft-labels":
+        from .research import benchmark_judge as judge
+
+        target = judge.judge_target()
+        drafted, skipped = [], []
+        for case in _selected(b.load_suite(args.suite_dir), args.only):
+            if case.labels is not None:
+                skipped.append(case.id)
+                continue
+            labels, audit = judge.draft_labels(case, target)
+            updated = b.BenchmarkCase.model_validate(
+                {**case.model_dump(), "labels": labels.model_dump()}
+            )
+            b.write_case(updated, args.suite_dir)
+            audit_path = args.suite_dir / "drafts" / f"{case.id}.json"
+            audit_path.parent.mkdir(parents=True, exist_ok=True)
+            audit_path.write_text(
+                json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            drafted.append({"case_id": case.id, "facts": len(labels.facts)})
+        return {"drafted": drafted, "skipped_labeled": skipped}
+    if args.command == "benchmark-run":
+        from .research import benchmark_runner as runner
+
+        config = runner.validate_config(b.read_json(args.config))
+        cases = _selected(b.load_suite(args.suite_dir), args.only)
+        if args.output_dir.exists():
+            raise ValueError(f"Output directory already exists: {args.output_dir}")
+        (args.output_dir / "runs").mkdir(parents=True)
+        _django(args.output_dir / "benchmark.db")
+        from .agent_runs import services
+        from .research import quality_runs
+        from .sources import deep
+
+        summary = []
+        for case in cases:
+            record = runner.run_case(
+                case,
+                config,
+                deep_module=deep,
+                services=services,
+                read_run=quality_runs.read_run,
+            )
+            (args.output_dir / "runs" / f"{case.id}.json").write_text(
+                json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            summary.append(
+                {
+                    "case_id": case.id,
+                    "status": record.get("status"),
+                    "error": record.get("error"),
+                    "steps": record["steps"],
+                }
+            )
+        result = {"config_id": config["id"], "runs": summary}
+        (args.output_dir / "summary.json").write_text(
+            json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return result
+    if args.command == "benchmark-score":
+        from .research import benchmark_judge as judge
+
+        cases = _selected(b.load_suite(args.suite_dir), args.only)
+        wanted = {case.id for case in cases}
+        records = [
+            record
+            for record in (
+                b.read_json(path)
+                for path in sorted((args.runs / "runs").glob("*.json"))
+            )
+            if record["case_id"] in wanted
+        ]
+        if not records:
+            raise ValueError("No run records for the selected cases")
+        configs = {item["config_id"] for item in records}
+        if len(configs) != 1:
+            raise ValueError("A report covers exactly one run configuration")
+        by_id = {case.id: case for case in cases}
+        if args.judgments:
+            judgments = b.read_json(args.judgments)["cases"]
+        else:
+            if not args.live_model:
+                raise ValueError(
+                    "Judging calls a model: pass --live-model or reuse --judgments"
+                )
+            target = judge.judge_target()
+            judgments = {
+                item["case_id"]: judge.judge_case(by_id[item["case_id"]], item, target)
+                for item in records
+                if by_id[item["case_id"]].labels is not None
+            }
+        report = b.report(cases, records, judgments, config_id=configs.pop())
+        _write_outputs(
+            args.output_dir,
+            {
+                "report.json": report,
+                "judgments.json": {
+                    "protocol": "research-benchmark-judgments-v1",
+                    "cases": judgments,
+                },
+            },
+        )
+        return {"official": report["official"], "provisional": report["provisional"]}
+    if args.command == "benchmark-compare":
+        result = b.compare(b.read_json(args.base), b.read_json(args.candidate))
+        _write_outputs(args.output_dir, {"comparison.json": result})
+        return {key: result[key] for key in ("paired_cases", "groups", "excluded")}
+    if args.command == "benchmark-calibrate-judge":
+        judged = b.read_json(args.judgments)["cases"]
+        human = b.read_json(args.human)
+        if human.get("protocol") != "research-benchmark-human-mappings-v1":
+            raise ValueError(
+                "Human mappings need protocol research-benchmark-human-mappings-v1"
+            )
+        pairs = [
+            (case_id, judged[case_id]["mappings"], mapping)
+            for case_id, mapping in human["cases"].items()
+            if case_id in judged
+        ]
+        result = {**b.calibrate(pairs), "reviewer": human.get("reviewer")}
+        _write_outputs(args.output_dir, {"calibration.json": result})
+        return {key: value for key, value in result.items() if key != "disagreements"}
+    raise ValueError(f"Unknown benchmark command {args.command}")
 
 
 if __name__ == "__main__":

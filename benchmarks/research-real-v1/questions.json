@@ -1,0 +1,199 @@
+{
+  "protocol": "research-benchmark-questions-v1",
+  "version": "2026-11-23",
+  "provenance": "Pre-development product questions drafted with the project owner's review pending. Builder queries only select which real public material is frozen; the agent under test writes its own queries. Sources limited to those reachable without keys from the build environment (Hacker News, Stack Overflow).",
+  "questions": [
+    {
+      "id": "read-later-backlog",
+      "split": "development",
+      "objective": "Is a tool that turns a never-read read-later backlog into short scheduled reviews worth building for knowledge workers? Focus on whether the backlog is a real pain, what people already do, and whether anyone would pay.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["read later never read", "pocket instapaper backlog", "bookmarks I never revisit"]}
+    },
+    {
+      "id": "meeting-notes-action-items",
+      "split": "development",
+      "objective": "Should we build an AI meeting-notes tool focused only on extracting and tracking action items for small teams? Assess pain, existing alternatives, trust concerns and willingness to pay.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["AI meeting notes", "meeting action items tracking", "otter fireflies meeting transcription"]}
+    },
+    {
+      "id": "personal-finance-csv",
+      "split": "development",
+      "objective": "Is there demand for a privacy-first personal finance app that works from bank CSV exports instead of bank account linking? Evaluate the pain with linking, current workarounds and paying intent.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["budgeting app without bank linking", "plaid privacy personal finance", "YNAB alternative"]}
+    },
+    {
+      "id": "habit-tracker-retention",
+      "split": "development",
+      "objective": "Would a new habit tracker app succeed, given existing apps? Look for evidence about why people abandon habit trackers and whether any differentiated approach is wanted.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["habit tracker app", "why I stopped using habit tracker", "streaks habit app"]}
+    },
+    {
+      "id": "self-hosted-analytics",
+      "split": "development",
+      "objective": "Is a simple self-hosted, cookie-free web analytics product still a viable indie business? Assess demand, saturation by existing tools and pricing expectations.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["privacy friendly analytics", "plausible analytics", "google analytics alternative self hosted"]}
+    },
+    {
+      "id": "invoice-freelancers",
+      "split": "development",
+      "objective": "Should we build an invoicing and payment-chasing tool for solo freelancers? Find evidence on late-payment pain, current tools, and willingness to pay a subscription.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["freelancer late payments", "invoicing software freelancers", "chasing unpaid invoices"]}
+    },
+    {
+      "id": "dotfiles-sync",
+      "split": "development",
+      "objective": "Is a paid tool for syncing developer dotfiles and machine setup across computers worth building? Assess how developers manage this today and whether they would pay.",
+      "language": "en",
+      "source_ids": ["hackernews", "stackoverflow"],
+      "queries": {"hackernews": ["dotfiles management", "new laptop setup developer"], "stackoverflow": ["sync dotfiles between machines", "manage dotfiles git"]}
+    },
+    {
+      "id": "flaky-tests-detection",
+      "split": "development",
+      "objective": "Is a SaaS that detects and quarantines flaky tests in CI something engineering teams would buy? Look for pain severity, in-house solutions and buying signals.",
+      "language": "en",
+      "source_ids": ["hackernews", "stackoverflow"],
+      "queries": {"hackernews": ["flaky tests", "flaky test quarantine CI"], "stackoverflow": ["flaky tests intermittent failures CI"]}
+    },
+    {
+      "id": "status-page-small-saas",
+      "split": "development",
+      "objective": "Is there room for a cheap hosted status page and uptime monitor aimed at very small SaaS businesses? Evaluate need, existing options and price sensitivity.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["status page", "uptime monitoring small saas", "statuspage alternative"]}
+    },
+    {
+      "id": "recipe-meal-planning",
+      "split": "development",
+      "objective": "Would a meal-planning app that builds weekly grocery lists from saved recipes find paying users? Assess pain, abandonment of existing apps and willingness to pay.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["meal planning app", "recipe manager app", "grocery list from recipes"]}
+    },
+    {
+      "id": "kids-screen-time",
+      "split": "development",
+      "objective": "Is there an unmet need for better parental screen-time controls beyond what the phone OS provides? Look for parent frustrations, workarounds and objections.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["parental controls screen time", "kids screen time iphone", "family link parental control"]}
+    },
+    {
+      "id": "api-mock-server",
+      "split": "development",
+      "objective": "Should we build a hosted API mocking service for frontend developers? Assess whether existing open-source tools suffice and if teams pay for this.",
+      "language": "en",
+      "source_ids": ["hackernews", "stackoverflow"],
+      "queries": {"hackernews": ["API mocking", "mock server frontend development"], "stackoverflow": ["mock REST API for frontend development"]}
+    },
+    {
+      "id": "email-newsletter-reader",
+      "split": "development",
+      "objective": "Is a dedicated reader app that moves newsletters out of the email inbox worth building? Evaluate inbox-overload pain, existing products and paying intent.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["newsletter reader app", "newsletters out of inbox", "too many newsletters email"]}
+    },
+    {
+      "id": "local-first-notes",
+      "split": "development",
+      "objective": "Is a local-first, end-to-end encrypted notes app with sync still a viable product given Obsidian and others? Look for unmet needs and objections.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["local first notes app", "obsidian sync", "encrypted notes app"]}
+    },
+    {
+      "id": "job-application-tracker",
+      "split": "development",
+      "objective": "Would job seekers use and pay for a tool that tracks job applications and follow-ups? Assess pain, spreadsheet workarounds and willingness to pay.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["job application tracker", "tracking job applications spreadsheet", "job search tool"]}
+    },
+    {
+      "id": "home-inventory-warranty",
+      "split": "development",
+      "objective": "Is there demand for an app that tracks home purchases, receipts and warranties? Look for real pain, existing workarounds and objections.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["home inventory app", "track warranties receipts", "receipt organizer"]}
+    },
+    {
+      "id": "code-review-ai-small-teams",
+      "split": "holdout",
+      "objective": "Would small engineering teams pay for an AI pull-request reviewer? Evaluate perceived usefulness, noise and trust concerns, and existing alternatives.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["AI code review", "AI pull request review bot", "LLM code reviewer"]}
+    },
+    {
+      "id": "password-manager-families",
+      "split": "holdout",
+      "objective": "Is a family-focused password manager with simpler sharing a gap in the market? Assess frustrations with current password managers and switching barriers.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["password manager family sharing", "bitwarden vs 1password", "password manager for parents"]}
+    },
+    {
+      "id": "podcast-notes",
+      "split": "holdout",
+      "objective": "Is there demand for a tool that captures notes and highlights while listening to podcasts? Look for evidence of pain and whether listeners would pay.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["podcast notes highlights", "podcast app transcripts", "remember what I listened podcast"]}
+    },
+    {
+      "id": "small-business-scheduling",
+      "split": "holdout",
+      "objective": "Should we build appointment booking software for very small service businesses? Assess saturation, unmet needs and pricing complaints about existing tools.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["appointment booking software small business", "calendly alternative", "scheduling software pricing"]}
+    },
+    {
+      "id": "log-search-cost",
+      "split": "holdout",
+      "objective": "Is a cheaper hosted log search product for startups viable against Datadog and self-hosted options? Evaluate cost pain, switching costs and objections.",
+      "language": "en",
+      "source_ids": ["hackernews", "stackoverflow"],
+      "queries": {"hackernews": ["datadog cost logs", "cheap log management", "self hosted logging"], "stackoverflow": ["centralized logging small team"]}
+    },
+    {
+      "id": "language-learning-immersion",
+      "split": "holdout",
+      "objective": "Would adult language learners pay for an app built around graded reading of real content rather than gamified drills? Assess frustrations with existing apps and demand.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["duolingo doesn't work", "language learning graded reader", "learning language reading"]}
+    },
+    {
+      "id": "personal-crm",
+      "split": "holdout",
+      "objective": "Is a personal CRM for keeping in touch with friends and contacts something people want and pay for? Look for pain, abandonment and objections.",
+      "language": "en",
+      "source_ids": ["hackernews"],
+      "queries": {"hackernews": ["personal CRM", "keep in touch with friends app", "monica personal crm"]}
+    },
+    {
+      "id": "sql-query-sharing",
+      "split": "holdout",
+      "objective": "Would data teams pay for a tool to share, version and document SQL queries? Assess current practices, pain and existing alternatives.",
+      "language": "en",
+      "source_ids": ["hackernews", "stackoverflow"],
+      "queries": {"hackernews": ["sharing sql queries team", "sql query library"], "stackoverflow": ["version control sql queries"]}
+    }
+  ]
+}

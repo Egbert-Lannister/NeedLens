@@ -86,5 +86,12 @@ def settings_page(request):
         settings = {}
         error = "Credential encryption key is missing or invalid."
     return render(
-        request, "settings.html", {"settings": settings, "error": error, "saved": saved}
+        request,
+        "settings.html",
+        {
+            "settings": settings,
+            "error": error,
+            "saved": saved,
+            "reasoning_efforts": ("low", "medium", "high"),
+        },
     )

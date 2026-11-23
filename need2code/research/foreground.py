@@ -166,13 +166,15 @@ def advance(owner, project_id, run_id, body):
         if state.get("foregroundWork"):
             step, work = _work(run, state)
             handler = controller.handler_for_work(work)
-            target_handler = (
-                controller.handler_for_work(parallel.children(work)[0]["work"])
-                if parallel.is_work(work)
-                else handler
+            target_work = (
+                parallel.children(work)[0]["work"] if parallel.is_work(work) else work
             )
-            target = getattr(target_handler, "target", model_client.configured_target)(
-                owner
+            target_handler = controller.handler_for_work(target_work)
+            target = model_client.for_purpose(
+                getattr(target_handler, "target", model_client.configured_target)(
+                    owner
+                ),
+                target_work["purpose"],
             )
             if step.status != "pending":
                 raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
@@ -202,6 +204,14 @@ def advance(owner, project_id, run_id, body):
                     else handler.prepare(run, state, target)
                 )
                 prepared = tool_loop.prepare(run, state, prepared, target)
+            # Freeze the tier model this step was prepared with. A parallel batch
+            # is homogeneous, so its children share the first child's target.
+            target = model_client.for_purpose(
+                target,
+                prepared["request"]["children"][0]["work"]["purpose"]
+                if handler is parallel
+                else prepared["purpose"],
+            )
             identity = {
                 "protocol": FOREGROUND_PROTOCOL,
                 "runId": run.pk,

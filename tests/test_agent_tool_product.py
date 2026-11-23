@@ -617,7 +617,7 @@ def test_message_reaches_only_selected_real_parallel_child(client, monkeypatch, 
     work = freeze(run, state, action)
     children = parallel.children(work)
     assert all(
-        item["work"]["agentRuntime"]["protocol"] == "research-tool-loop-v1"
+        item["work"]["agentRuntime"]["protocol"] == "research-tool-loop-v2"
         for item in children
     )
     client.force_login(run.projectId.userId)

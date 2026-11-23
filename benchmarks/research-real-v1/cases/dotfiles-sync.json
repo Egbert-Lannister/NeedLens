@@ -1,0 +1,2570 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "dotfiles-sync",
+  "question": {
+    "id": "dotfiles-sync",
+    "split": "development",
+    "objective": "Is a paid tool for syncing developer dotfiles and machine setup across computers worth building? Assess how developers manage this today and whether they would pay.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews",
+      "stackoverflow"
+    ],
+    "queries": {
+      "hackernews": [
+        "dotfiles management",
+        "new laptop setup developer"
+      ],
+      "stackoverflow": [
+        "sync dotfiles between machines",
+        "manage dotfiles git"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:44:26+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "dotfiles management",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "new laptop setup developer",
+      "status": "available",
+      "error": null,
+      "candidates": 18
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "discover",
+      "query": "sync dotfiles between machines",
+      "status": "available",
+      "error": null,
+      "candidates": 4
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "discover",
+      "query": "manage dotfiles git",
+      "status": "available",
+      "error": null,
+      "candidates": 39
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=34296396",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=22008886",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 8
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=26867467",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=42450487",
+      "status": "partial",
+      "error": null,
+      "items": 10
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=5119405",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=29807299",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=941159",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=30357920",
+      "status": "partial",
+      "error": null,
+      "items": 7
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles",
+      "status": "partial",
+      "error": null,
+      "items": 2
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull",
+      "status": "partial",
+      "error": null,
+      "items": 10
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable",
+      "status": "partial",
+      "error": null,
+      "items": 4
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices",
+      "status": "empty",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con",
+      "status": "partial",
+      "error": null,
+      "items": 2
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles",
+      "status": "partial",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git",
+      "status": "partial",
+      "error": null,
+      "items": 2
+    },
+    {
+      "source_id": "stackoverflow",
+      "kind": "extract",
+      "url": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi",
+      "status": "partial",
+      "error": null,
+      "items": 10
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=34296396",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=34296396",
+        "title": "Dotfiles Management",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "dotfiles management"
+      ],
+      "evidence": [],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=22008886",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=22008886",
+        "title": "Home in Nix – dotfile management",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "dotfiles management"
+      ],
+      "evidence": [
+        {
+          "id": "d002:0",
+          "role": "original",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22009794",
+            "text": "I tried out Nix recently, with the intention of using it to get declarative management of my user account.\nI discovered too late that Nix basically has no support for this.\nWhile NixOS has some very nice features for declarative setup, user environment management boils down to terminal commands for \"install package X, remove package Y\".\nThe mentioned home-manager seems more of an awkward hack than a good solution in my view. It builds up a parallel package repository that you have to use besides the actual packages, and requires a lot of additional work if you want to customize something.\nIn my understanding (possibly incorrent?) it is also not actually immutable, but just dumps down files into $HOME, losing the most interesting aspect of Nix.\nIn the end I ditched it and stuck to my Ansible setup.\nNix is a great approach, and definitely worth a look, if you can stomach the other downsides (see below). But right now I would only recommend it for deterministic server builds or isolated dev environments, not for managing you main setup.\n* Problems:\n- There is plenty of documentation, but it is often incoherent, messy, missing important explanations, and it is generally very awkward to get a good insight and understanding of how all the parts fit together.\n- The language... it is full of confusing oddities; clearly something that has grown peace by piece. Switching to something more coherent like Gluon (also functional, [https://github.com/gluon-lang/gluon](https://github.com/gluon-lang/gluon)) would seem like a better approach to me.\n- Packages: The quality can be very hit and miss. I discovered several that are written poorly. Plenty are also outdated/unmaintained. But: considering the niche nature of Nix, the amount of packages is actually quite impressive.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:06.610Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22009794",
+            "parentId": "22008886",
+            "title": "",
+            "author": "the_duke",
+            "publishedAt": "2020-01-10T09:53:59.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:1",
+          "role": "original",
+          "independent_group": "d002:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22010082",
+            "text": "My $HOME is a git repo for my dotfiles, with a .gitignore containing just \"*\". Simple, zero abstractions, no need for additional management.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:08.353Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22010082",
+            "parentId": "22008886",
+            "title": "",
+            "author": "gbrown_",
+            "publishedAt": "2020-01-10T10:54:50.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:2",
+          "role": "original",
+          "independent_group": "d002:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22009780",
+            "text": "Would prefer GNU stow for simplicity.\n[https://www.gnu.org/software/stow/](https://www.gnu.org/software/stow/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:14.942Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22009780",
+            "parentId": "22008886",
+            "title": "",
+            "author": "trevorrr",
+            "publishedAt": "2020-01-10T09:52:20.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:3",
+          "role": "original",
+          "independent_group": "d002:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22009890",
+            "text": "I have very similar setup [https://github.com/dejanr/dotfiles](https://github.com/dejanr/dotfiles) it was inspired by [https://github.com/peel/dotfiles](https://github.com/peel/dotfiles) and few other repositories.\nAlso i still symlink some stuff like stow is doing, but with few shell scripts. The main difference is that my dotfiles are not start with '.'.\nIdea is to move everything to nix, so that when you rollback, you rollback your dotfiles as well.\nWhat i wish maybe, is that i used home manager but that some future focus.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:20.668Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22009890",
+            "parentId": "22008886",
+            "title": "",
+            "author": "hrchak",
+            "publishedAt": "2020-01-10T10:11:35.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:4",
+          "role": "original",
+          "independent_group": "d002:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22011166",
+            "text": "stay simple, simple dot files, don't create overkill work for yourself so you don't need to manage your dot files.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:26.864Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22011166",
+            "parentId": "22008886",
+            "title": "",
+            "author": "tomerbd",
+            "publishedAt": "2020-01-10T14:37:00.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:5",
+          "role": "original",
+          "independent_group": "d002:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22009728",
+            "text": "Nice post, thanks for sharing. I currently use vcsh and myrepos and they work great for me. Now that I switched to Nixos maybe I could give home-manager a try.\nI wrote about my approach here in case you are interested ( [https://germano.dev/dotfiles/](https://germano.dev/dotfiles/) )",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:28.828Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22009728",
+            "parentId": "22008886",
+            "title": "",
+            "author": "tyrion",
+            "publishedAt": "2020-01-10T09:41:31.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:6",
+          "role": "original",
+          "independent_group": "d002:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22009535",
+            "text": "I just clone my dotfile repo from github into ~/darkrc and include the config files I want on each system, so my ~/.bashrc will have a \"source $HOME/darkrc/bashrc\" at the end, ~/.config/ranger/rc.conf will have \"source ~/darkrc/ranger.conf\", etc.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:31.499Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22009535",
+            "parentId": "22008886",
+            "title": "",
+            "author": "DarkWiiPlayer",
+            "publishedAt": "2020-01-10T09:07:16.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:7",
+          "role": "original",
+          "independent_group": "d002:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=22011474",
+            "text": "I for one am waiting for systemd homed.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:38:35.670Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "22011474",
+            "parentId": "22008886",
+            "title": "",
+            "author": "streb-lo",
+            "publishedAt": "2020-01-10T15:13:45.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=22008886",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=26867467",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=26867467",
+        "title": "Ask HN: Dotfiles Management Tools?",
+        "snippet": "My customized shell script isn't as robust as it should be and I don't want to reinvent an inferior version of what must surely already exist.\nWhat tools would you recommend for managing dotfiles that are robust, doesn't have external dependencies, uses git and are idempotent?\nI'd like something that manages directories of files (e.g. ~/.vim/ftplugin/) in sub-directories, as well as in $HOME. If the tool can deal with multiple systems (MacOS, CentOS, debian) then even better!\nThanks!"
+      },
+      "discovered_by": [
+        "dotfiles management"
+      ],
+      "evidence": [
+        {
+          "id": "d003:s",
+          "role": "snippet",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=26867467",
+            "title": "Ask HN: Dotfiles Management Tools?",
+            "text": "My customized shell script isn't as robust as it should be and I don't want to reinvent an inferior version of what must surely already exist.\nWhat tools would you recommend for managing dotfiles that are robust, doesn't have external dependencies, uses git and are idempotent?\nI'd like something that manages directories of files (e.g. ~/.vim/ftplugin/) in sub-directories, as well as in $HOME. If the tool can deal with multiple systems (MacOS, CentOS, debian) then even better!\nThanks!"
+          }
+        },
+        {
+          "id": "d003:0",
+          "role": "original",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=26867467",
+            "text": "My customized shell script isn't as robust as it should be and I don't want to reinvent an inferior version of what must surely already exist.\nWhat tools would you recommend for managing dotfiles that are robust, doesn't have external dependencies, uses git and are idempotent?\nI'd like something that manages directories of files (e.g. ~/.vim/ftplugin/) in sub-directories, as well as in $HOME. If the tool can deal with multiple systems (MacOS, CentOS, debian) then even better!\nThanks!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:39:20.266Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "26867467",
+            "title": "Ask HN: Dotfiles Management Tools?",
+            "author": "mthwsjc_",
+            "publishedAt": "2021-04-19T20:16:46.000Z",
+            "votes": 35,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=26867467",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=42450487",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=42450487",
+        "title": "Home Manager: Dotfiles Management",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "dotfiles management"
+      ],
+      "evidence": [
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485337",
+            "text": "The author says the learning curve is steep but it pays off at the end. Somehow I don't really see that claim well supported.\nDon't get me wrong, I absolutely love the idea of managing my system declarative (aconfmgr gets me somewhat there). I replicate my system on an external SSD for on the go for example.\nI hate a messy home but resigned myself to it. I come from a functional background, so the learning curve should be less steep for me.\nBut overall it always seems the amount of work and time for the result is not a reasonable tradeoff. Tried Nix as a package manager a few times, always stopped when simple things took immense amount of time (Emacs with broken fonts?). Have colleagues running NixOS, never heard an argument for it that wasn't half a straw man. Yeah other systems break and it sucks but fixing that takes less time than figuring out how to write your own packages in Nix.\nAdding to that that I run around and install every second neat thing I see on HN, I struggle to see Nix as more than a Rubik's cube.\nWhat am I missing?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:04.825Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485337",
+            "parentId": "42450487",
+            "title": "",
+            "author": "apex_sloth",
+            "publishedAt": "2024-12-22T09:37:28.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:1",
+          "role": "original",
+          "independent_group": "d004:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485521",
+            "text": "I’ve been test driving nixos for a couple of months now. It’s not without merit but I’m going back to the Silverblue approach. It’s just less friction overall without giving any benefits up.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:06.567Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485521",
+            "parentId": "42450487",
+            "title": "",
+            "author": "CraigJPerry",
+            "publishedAt": "2024-12-22T10:31:00.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:2",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485381",
+            "text": "I've found gnu stow to be fine for 99% of people and much easier to manage",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:08.307Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485381",
+            "parentId": "42450487",
+            "title": "",
+            "author": "Zizizizz",
+            "publishedAt": "2024-12-22T09:48:37.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:3",
+          "role": "original",
+          "independent_group": "d004:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42486721",
+            "text": "I've concluded that a selective backup of the homedir is a better strategy than having dotfiles under version control and such. Keeping track of every little file is just too taxing. The movie collection belongs in the ignore file though.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:10.134Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42486721",
+            "parentId": "42450487",
+            "title": "",
+            "author": "jas39",
+            "publishedAt": "2024-12-22T15:01:49.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:4",
+          "role": "original",
+          "independent_group": "d004:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42489042",
+            "text": "How home manager users handle the case of setting up the home directory on a system they have no control over, and therefore nix is not usually available?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:13.014Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42489042",
+            "parentId": "42450487",
+            "title": "",
+            "author": "KolenCh",
+            "publishedAt": "2024-12-22T20:59:30.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:5",
+          "role": "original",
+          "independent_group": "d004:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42457247",
+            "text": "How to choose the base operating system for `home-manager`? I've suffering a LD error on Ubuntu.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:17.255Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42457247",
+            "parentId": "42450487",
+            "title": "",
+            "author": "seungwoolee518",
+            "publishedAt": "2024-12-19T01:02:02.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:6",
+          "role": "original",
+          "independent_group": "d004:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42486526",
+            "text": "I use home manager for my personal setup. It's just files in a git repo. At my latest job I had to switch from linux to macos. Even with having never been confronted with macos the config barely needed any changes. I was able to get a HIGHLY customized setup working almost identically to my linux setup in less than a day.\nIf you are someone that says \"I just use defaults so I don't waste time getting things set up\" good for you. I'm a diva and I have a really custom setup with aliases and scripts I've developed over 10+ years and it would take me weeks to get it all back if I was starting from scratch.\nI've tried using ansible and custom bash scripts. Nothing comes close to how effective home manager / nix is at maintaining my diva setup.\nYou are not wrong though about making your own package being a pain. If nix doesn't have a package (which almost never happens) I just give up and install it with some other package manager manually. I don't have time for that. I used to use nixos but not having an escape hatch was too much.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:22.521Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42486526",
+            "parentId": "42485337",
+            "title": "",
+            "author": "from-nibly",
+            "publishedAt": "2024-12-22T14:31:18.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:7",
+          "role": "original",
+          "independent_group": "d004:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485625",
+            "text": "I think a lot of the nix people are overly puritan when it comes to using Nix. Everything must be reproducible, etc. I have found my perfect sweetspot by abandoning NixOS and instead using home-manager + PopOS. That way, if something doesn't work on Nix, I'll just look up the ubuntu guide, BUT i still get by far most of the reproducibility of Nix and the massive package set.\nI wrote a longer blog post about it some time ago, if you're interested:\n[https://rasmuskirk.com/articles/2024-07-24_dont-use-nixos/](https://rasmuskirk.com/articles/2024-07-24_dont-use-nixos/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:24.251Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485625",
+            "parentId": "42485337",
+            "title": "",
+            "author": "rasmus-kirk",
+            "publishedAt": "2024-12-22T11:03:05.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:8",
+          "role": "original",
+          "independent_group": "d004:8",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485399",
+            "text": "Agreed. I've been using NixOS on several machines for a few years now, and it has never \"clicked\" for me either. It's not that the learning curve is steep; it's that the ecosystem is actively hostile to the user, with confusing failures and error messages, poor/missing/outdated documentation, alien syntax and concepts unique to Nix, etc. Maybe all of this makes perfect sense to the creators of the project, and to hardcore users that dedicate a lot of time to it, but, frankly, I don't have that kind of patience.\nSo recently I decided to give up on it and look into Guix instead more seriously. I played around with it a bit when the project was young, but it was barely usable back then. I'm hoping that it has matured enough to be usable for everyday computing, since it's now relatively simple to install non-GNU-approved packages. It borrows many concepts from Nix (including home management), and Guile at least seems like a sensible language with solid fundamentals.\nI do think that the concepts Nix pioneered will eventually trickle down to mainstream distros and other operating systems. They're too powerful to ignore. But Nix itself will not be the tool that drives this adoption.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:26.056Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485399",
+            "parentId": "42485337",
+            "title": "",
+            "author": "imiric",
+            "publishedAt": "2024-12-22T09:52:49.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:9",
+          "role": "original",
+          "independent_group": "d004:9",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42485353",
+            "text": "It should have the same constraints as nix itself — i.e. easiest on linux, slightly more complicated on macos.\nBug isolation is probably the best next step for you. Is it during nix installation? Is it a particular package that thows an error?\nThere's some community at #hm:rycee.net, perhaps they can help you debug it live.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:28.061Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42485353",
+            "parentId": "42457247",
+            "title": "",
+            "author": "psittacus",
+            "publishedAt": "2024-12-22T09:42:13.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42450487",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=5119405",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=5119405",
+        "title": "Ask HN: I'm a 17-year-old with $700. What's the best laptop for me to get?",
+        "snippet": "After a freelance project I'm left with $700. My laptop broke weeks ago and I'm borrowing a friend's. What would be the most cost-efficient laptop for a developer to buy? I know absolutely nothing about hardware. I don't play games or anything; I just need it to (a) be portable, (b) be powerful enough for a web developer, and (c) have a long battery life.\nI'm also getting into Linux and plan to install a distro on the new laptop; feel free to suggest a particular setup X to go with laptop Y.\n(I only mention I'm 17 to show that I don't work full-time; I'm still in school; I have few living costs; etc.)"
+      },
+      "discovered_by": [
+        "new laptop setup developer"
+      ],
+      "evidence": [
+        {
+          "id": "d005:s",
+          "role": "snippet",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=5119405",
+            "title": "Ask HN: I'm a 17-year-old with $700. What's the best laptop for me to get?",
+            "text": "After a freelance project I'm left with $700. My laptop broke weeks ago and I'm borrowing a friend's. What would be the most cost-efficient laptop for a developer to buy? I know absolutely nothing about hardware. I don't play games or anything; I just need it to (a) be portable, (b) be powerful enough for a web developer, and (c) have a long battery life.\nI'm also getting into Linux and plan to install a distro on the new laptop; feel free to suggest a particular setup X to go with laptop Y.\n(I only mention I'm 17 to show that I don't work full-time; I'm still in school; I have few living costs; etc.)"
+          }
+        },
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5119405",
+            "text": "After a freelance project I'm left with $700. My laptop broke weeks ago and I'm borrowing a friend's. What would be the most cost-efficient laptop for a developer to buy? I know absolutely nothing about hardware. I don't play games or anything; I just need it to (a) be portable, (b) be powerful enough for a web developer, and (c) have a long battery life.\nI'm also getting into Linux and plan to install a distro on the new laptop; feel free to suggest a particular setup X to go with laptop Y.\n(I only mention I'm 17 to show that I don't work full-time; I'm still in school; I have few living costs; etc.)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:40:29.875Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5119405",
+            "title": "Ask HN: I'm a 17-year-old with $700. What's the best laptop for me to get?",
+            "author": "_g2lm",
+            "publishedAt": "2013-01-26T05:44:55.000Z",
+            "votes": 17,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5119405",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=29807299",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=29807299",
+        "title": "Ask HN: Laptop or desktop machine for primary workstation",
+        "snippet": "Hello everyone\nI'm looking out for a new primary workstation and I'm considering either a new laptop or a desktop machine.\nCurrently I'm switching between a Macbook Pro (mid 2014 17\" that still is sufficient, but showing it's teeth) and a Lenovo T470p.\nThe reason why I'm considering a desktop machine is because I actually never my laptops \"mobile\", whenever I sit down to do serious work I'm at my desk.\nGiven the current trend of MPB's with huge specs and associated huge cost, it seems foolish to me that we as developers spend that much money on what is basically a desktop machine. A machine that makes compromises due to thermals and power efficiency while actually being a desktop machine.\nMy current idea is to buy a cheap ultra portable laptop for true mobility, where performance isn't an issue. And a beefy desktop machine for my main workstation.\nTo me this seems as a good situation, but I almost never see it \"in the wild\". Every developer has a power horse mobile workstation that they keep tethered to their desk.\nAm I missing something and what are your ideal setups in such a situation?"
+      },
+      "discovered_by": [
+        "new laptop setup developer"
+      ],
+      "evidence": [
+        {
+          "id": "d006:s",
+          "role": "snippet",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=29807299",
+            "title": "Ask HN: Laptop or desktop machine for primary workstation",
+            "text": "Hello everyone\nI'm looking out for a new primary workstation and I'm considering either a new laptop or a desktop machine.\nCurrently I'm switching between a Macbook Pro (mid 2014 17\" that still is sufficient, but showing it's teeth) and a Lenovo T470p.\nThe reason why I'm considering a desktop machine is because I actually never my laptops \"mobile\", whenever I sit down to do serious work I'm at my desk.\nGiven the current trend of MPB's with huge specs and associated huge cost, it seems foolish to me that we as developers spend that much money on what is basically a desktop machine. A machine that makes compromises due to thermals and power efficiency while actually being a desktop machine.\nMy current idea is to buy a cheap ultra portable laptop for true mobility, where performance isn't an issue. And a beefy desktop machine for my main workstation.\nTo me this seems as a good situation, but I almost never see it \"in the wild\". Every developer has a power horse mobile workstation that they keep tethered to their desk.\nAm I missing something and what are your ideal setups in such a situation?"
+          }
+        },
+        {
+          "id": "d006:0",
+          "role": "original",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=29807299",
+            "text": "Hello everyone\nI'm looking out for a new primary workstation and I'm considering either a new laptop or a desktop machine.\nCurrently I'm switching between a Macbook Pro (mid 2014 17\" that still is sufficient, but showing it's teeth) and a Lenovo T470p.\nThe reason why I'm considering a desktop machine is because I actually never my laptops \"mobile\", whenever I sit down to do serious work I'm at my desk.\nGiven the current trend of MPB's with huge specs and associated huge cost, it seems foolish to me that we as developers spend that much money on what is basically a desktop machine. A machine that makes compromises due to thermals and power efficiency while actually being a desktop machine.\nMy current idea is to buy a cheap ultra portable laptop for true mobility, where performance isn't an issue. And a beefy desktop machine for my main workstation.\nTo me this seems as a good situation, but I almost never see it \"in the wild\". Every developer has a power horse mobile workstation that they keep tethered to their desk.\nAm I missing something and what are your ideal setups in such a situation?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:41:13.093Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "29807299",
+            "title": "Ask HN: Laptop or desktop machine for primary workstation",
+            "author": "michaelanckaert",
+            "publishedAt": "2022-01-05T10:17:26.000Z",
+            "votes": 10,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=29807299",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=941159",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=941159",
+        "title": "Ask HN: Developer workstation setup to promote startup culture?",
+        "snippet": "We’re a new startup, about to bring developers on the payroll and have them work out of our new office space.\nI’m interested to hear HN’ers views on how best to set up developer’s workstations to promote both the startup mentality we want and also for good productivity. Based on my years as a developer at both startups and BigCo’s (and now I’m the co-founder), my proposal is:\nDeveloper is provided a brand new iMac and a second Dell screen connected and set 90 degrees in portrait mode (as seen at Pivotal Labs, and others). Dell screen for writing code and the iMac screen for seeing results in the browser (we’re a web app)\nWe want developers to work almost all of the time in the office at the early stage of the company so collaboration between the team can occur. This is the thought behind issueing iMacs over laptops. We also want to create a culture where the work iMac is for dev and you can bring your own laptop in and hook it to our network for your own stuff (email checking, IM’ing, checking your bank online, etc).\nI would be interested to hear other’s views on laptop vs fixed computer to encourage work to take place in the office, and also the idea of being strict on having work dev machines ‘clean’ of personal apps and use by encouraging the developer to use their own equipment for personal use during work.\nThanks"
+      },
+      "discovered_by": [
+        "new laptop setup developer"
+      ],
+      "evidence": [
+        {
+          "id": "d007:s",
+          "role": "snippet",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=941159",
+            "title": "Ask HN: Developer workstation setup to promote startup culture?",
+            "text": "We’re a new startup, about to bring developers on the payroll and have them work out of our new office space.\nI’m interested to hear HN’ers views on how best to set up developer’s workstations to promote both the startup mentality we want and also for good productivity. Based on my years as a developer at both startups and BigCo’s (and now I’m the co-founder), my proposal is:\nDeveloper is provided a brand new iMac and a second Dell screen connected and set 90 degrees in portrait mode (as seen at Pivotal Labs, and others). Dell screen for writing code and the iMac screen for seeing results in the browser (we’re a web app)\nWe want developers to work almost all of the time in the office at the early stage of the company so collaboration between the team can occur. This is the thought behind issueing iMacs over laptops. We also want to create a culture where the work iMac is for dev and you can bring your own laptop in and hook it to our network for your own stuff (email checking, IM’ing, checking your bank online, etc).\nI would be interested to hear other’s views on laptop vs fixed computer to encourage work to take place in the office, and also the idea of being strict on having work dev machines ‘clean’ of personal apps and use by encouraging the developer to use their own equipment for personal use during work.\nThanks"
+          }
+        },
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=941159",
+            "text": "We’re a new startup, about to bring developers on the payroll and have them work out of our new office space.\nI’m interested to hear HN’ers views on how best to set up developer’s workstations to promote both the startup mentality we want and also for good productivity. Based on my years as a developer at both startups and BigCo’s (and now I’m the co-founder), my proposal is:\nDeveloper is provided a brand new iMac and a second Dell screen connected and set 90 degrees in portrait mode (as seen at Pivotal Labs, and others). Dell screen for writing code and the iMac screen for seeing results in the browser (we’re a web app)\nWe want developers to work almost all of the time in the office at the early stage of the company so collaboration between the team can occur. This is the thought behind issueing iMacs over laptops. We also want to create a culture where the work iMac is for dev and you can bring your own laptop in and hook it to our network for your own stuff (email checking, IM’ing, checking your bank online, etc).\nI would be interested to hear other’s views on laptop vs fixed computer to encourage work to take place in the office, and also the idea of being strict on having work dev machines ‘clean’ of personal apps and use by encouraging the developer to use their own equipment for personal use during work.\nThanks",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:41:54.967Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "941159",
+            "title": "Ask HN: Developer workstation setup to promote startup culture?",
+            "author": "dotBen",
+            "publishedAt": "2009-11-14T00:35:12.000Z",
+            "votes": 6,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=941159",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=30357920",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=30357920",
+        "title": "(Part 2) Embrace, Extend, Extinguish and Free Software",
+        "snippet": "https://news.ycombinator.com/item?id=23248137 (not my post)\nMore of my opinion on \"free software support\" by large corporations... (don't be fooled).\nI consulted for a child education company. They used games for teaching, games written in Adobe Flash. But their goal was to move to the iPad, one per child. To understand their technology I wrote a new game in Flash. Unfortunately, Apple's newest iPad would not support Flash. Then Adobe killed Flash. So I re-wrote the game in Objective-C. But Apple moved to Swift so I re-wrote the game in Swift. I tried to distribute it for the company but it required an Apple developer license and a \"lock in\" to the Apple Store, which conflicted with their company goals. The company, and their hundred child educational games, died.\nThe idea of \"The Store\" and vendor lock-in has become the new battleground. I saw, but have not followed so I may be wrong, the Apple-Facebook fight about \"The Store\". Apparently Apple wants 30% of revenue, including in-game purchase revenue, just for hosting games. I don't game, I don't use facebook, and I now avoid the Apple ecosystem as much as possible so this is a \"don't care\" (so far). But it does show that \"The Store\" is the latest battleground technique.\nPart 1 (https://news.ycombinator.com/item?id=30269511) was the Microsoft motion to lock-in github developers, now requiring a Microsoft acccount. So I stopped using github.\n\"The Store\" wars have taken another major step, this time on Microsoft's part.\nI develop on Linux. One of my machines has Windows 10. I use WSL2 and X11 for some portable development work. I want to make sure my free software can run everywhere. I got caught up in \"Embrace\".\nI bought a new Dell laptop last week. It runs Windows 10 S (W10S). I failed to do my homework on this purchase. New laptops are the latest victim in \"The Store\" wars. Apparently I needed a Microsoft account to even boot into W10S. I got caught up in \"Extend\".\nI tried to install an X11 Windows server. That's when I found out that W10S only allows software from \"The Store\". That negates the whole idea of developing free software and making sure it runs everywhere. So I tried to make this new machine more \"free software developer friendly\".\nYou can turn off the \"S\" (Store?) lockdown, which I did.\nThe WSL2 setup was a great failing struggle (I won't bore you with details) so I decided to dual-boot the machine. That way I could do both MS and Linux development in their native environments.\nI burned a thumbdrive with Ubuntu 20, booted it, and tried to set up a dual-boot.\nThat failed because Ubuntu installer could not find any disk space.\nBoot W10 and shrink the file system.\nBoot Ubuntu. Still no disk available.\nBoot into BIOS. Disk is RAID6. Change to ACHI.\nBoot Ubuntu. Still no disk available.\nBoot W10 fails.\nBoot BIOS, change back to RAID6.\nBoot W10. Hard disk is encrypted. Remove encryption.\n... (skip more of a 2 day struggle) ...\nGet angry that I can't seem to use hardware I BOUGHT. (Part of the hidden cost of free software development nobody mentions because, ya know, it's FREE!).\nBoot BIOS. Change to ACHI.\nBoot Ubuntu. Install Ubuntu on whole drive, removing W10.\nEveryone hears how the big companies are \"all-in\" on free software support. But the dancing elephants of large corporations are stomping all over the grass and free software is being crushed (Extinguish) as a side-effect."
+      },
+      "discovered_by": [
+        "new laptop setup developer"
+      ],
+      "evidence": [
+        {
+          "id": "d008:s",
+          "role": "snippet",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=30357920",
+            "title": "(Part 2) Embrace, Extend, Extinguish and Free Software",
+            "text": "https://news.ycombinator.com/item?id=23248137 (not my post)\nMore of my opinion on \"free software support\" by large corporations... (don't be fooled).\nI consulted for a child education company. They used games for teaching, games written in Adobe Flash. But their goal was to move to the iPad, one per child. To understand their technology I wrote a new game in Flash. Unfortunately, Apple's newest iPad would not support Flash. Then Adobe killed Flash. So I re-wrote the game in Objective-C. But Apple moved to Swift so I re-wrote the game in Swift. I tried to distribute it for the company but it required an Apple developer license and a \"lock in\" to the Apple Store, which conflicted with their company goals. The company, and their hundred child educational games, died.\nThe idea of \"The Store\" and vendor lock-in has become the new battleground. I saw, but have not followed so I may be wrong, the Apple-Facebook fight about \"The Store\". Apparently Apple wants 30% of revenue, including in-game purchase revenue, just for hosting games. I don't game, I don't use facebook, and I now avoid the Apple ecosystem as much as possible so this is a \"don't care\" (so far). But it does show that \"The Store\" is the latest battleground technique.\nPart 1 (https://news.ycombinator.com/item?id=30269511) was the Microsoft motion to lock-in github developers, now requiring a Microsoft acccount. So I stopped using github.\n\"The Store\" wars have taken another major step, this time on Microsoft's part.\nI develop on Linux. One of my machines has Windows 10. I use WSL2 and X11 for some portable development work. I want to make sure my free software can run everywhere. I got caught up in \"Embrace\".\nI bought a new Dell laptop last week. It runs Windows 10 S (W10S). I failed to do my homework on this purchase. New laptops are the latest victim in \"The Store\" wars. Apparently I needed a Microsoft account to even boot into W10S. I got caught up in \"Extend\".\nI tried to install an X11 Windows server. That's when I found out that W10S only allows software from \"The Store\". That negates the whole idea of developing free software and making sure it runs everywhere. So I tried to make this new machine more \"free software developer friendly\".\nYou can turn off the \"S\" (Store?) lockdown, which I did.\nThe WSL2 setup was a great failing struggle (I won't bore you with details) so I decided to dual-boot the machine. That way I could do both MS and Linux development in their native environments.\nI burned a thumbdrive with Ubuntu 20, booted it, and tried to set up a dual-boot.\nThat failed because Ubuntu installer could not find any disk space.\nBoot W10 and shrink the file system.\nBoot Ubuntu. Still no disk available.\nBoot into BIOS. Disk is RAID6. Change to ACHI.\nBoot Ubuntu. Still no disk available.\nBoot W10 fails.\nBoot BIOS, change back to RAID6.\nBoot W10. Hard disk is encrypted. Remove encryption.\n... (skip more of a 2 day struggle) ...\nGet angry that I can't seem to use hardware I BOUGHT. (Part of the hidden cost of free software development nobody mentions because, ya know, it's FREE!).\nBoot BIOS. Change to ACHI.\nBoot Ubuntu. Install Ubuntu on whole drive, removing W10.\nEveryone hears how the big companies are \"all-in\" on free software support. But the dancing elephants of large corporations are stomping all over the grass and free software is being crushed (Extinguish) as a side-effect."
+          }
+        },
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30357920",
+            "text": "https://news.ycombinator.com/item?id=23248137 (not my post)\nMore of my opinion on \"free software support\" by large corporations... (don't be fooled).\nI consulted for a child education company. They used games for teaching, games written in Adobe Flash. But their goal was to move to the iPad, one per child. To understand their technology I wrote a new game in Flash. Unfortunately, Apple's newest iPad would not support Flash. Then Adobe killed Flash. So I re-wrote the game in Objective-C. But Apple moved to Swift so I re-wrote the game in Swift. I tried to distribute it for the company but it required an Apple developer license and a \"lock in\" to the Apple Store, which conflicted with their company goals. The company, and their hundred child educational games, died.\nThe idea of \"The Store\" and vendor lock-in has become the new battleground. I saw, but have not followed so I may be wrong, the Apple-Facebook fight about \"The Store\". Apparently Apple wants 30% of revenue, including in-game purchase revenue, just for hosting games. I don't game, I don't use facebook, and I now avoid the Apple ecosystem as much as possible so this is a \"don't care\" (so far). But it does show that \"The Store\" is the latest battleground technique.\nPart 1 (https://news.ycombinator.com/item?id=30269511) was the Microsoft motion to lock-in github developers, now requiring a Microsoft acccount. So I stopped using github.\n\"The Store\" wars have taken another major step, this time on Microsoft's part.\nI develop on Linux. One of my machines has Windows 10. I use WSL2 and X11 for some portable development work. I want to make sure my free software can run everywhere. I got caught up in \"Embrace\".\nI bought a new Dell laptop last week. It runs Windows 10 S (W10S). I failed to do my homework on this purchase. New laptops are the latest victim in \"The Store\" wars. Apparently I needed a Microsoft account to even boot into W10S. I got caught up in \"Extend\".\nI tried to install an X11 Windows server. That's when I found out that W10S only allows software from \"The Store\". That negates the whole idea of developing free software and making sure it runs everywhere. So I tried to make this new machine more \"free software developer friendly\".\nYou can turn off the \"S\" (Store?) lockdown, which I did.\nThe WSL2 setup was a great failing struggle (I won't bore you with details) so I decided to dual-boot the machine. That way I could do both MS and Linux development in their native environments.\nI burned a thumbdrive with Ubuntu 20, booted it, and tried to set up a dual-boot.\nThat failed because Ubuntu installer could not find any disk space.\nBoot W10 and shrink the file system.\nBoot Ubuntu. Still no disk available.\nBoot into BIOS. Disk is RAID6. Change to ACHI.\nBoot Ubuntu. Still no disk available.\nBoot W10 fails.\nBoot BIOS, change back to RAID6.\nBoot W10. Hard disk is encrypted. Remove encryption.\n... (skip more of a 2 day struggle) ...\nGet angry that I can't seem to use hardware I BOUGHT. (Part of the hidden cost of free software development nobody mentions because, ya know, it's FREE!).\nBoot BIOS. Change to ACHI.\nBoot Ubuntu. Install Ubuntu on whole drive, removing W10.\nEveryone hears how the big companies are \"all-in\" on free software support. But the dancing elephants of large corporations are stomping all over the grass and free software is being crushed (Extinguish) as a side-effect.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:42:37.376Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30357920",
+            "title": "(Part 2) Embrace, Extend, Extinguish and Free Software",
+            "author": "daly",
+            "publishedAt": "2022-02-16T09:27:10.000Z",
+            "votes": 5,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:1",
+          "role": "original",
+          "independent_group": "d008:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30369356",
+            "text": "\"See? You were able to use the hardware you bought, what's the problem?\"\n\"You bought a dishwasher that only allows soap purchased from General Mills. You figured out how to bypass the restriction. what's the problem?\" Ummm... I bought a dishwasher to wash dishes.\n\"You bought a printer that only allows HP print cartridges. You figured out how to bypass the restriction. what's the problem?\" Ummm... I bought a printer to print.\n\"You bought a laptop that only runs MS Store software. You figured out how to bypass the restriction. what's the problem?\" Ummm... I bought a general purpose computer to compute.\nVendor lock-in is an \"add-on\" that controls hardware you bought, not for your benefit but for the company benefit. In some sense you bought \"the right to use\", not the right to own.\nI develop open source software. I want it to run everywhere so I have various versions of hardware and software. I bought this laptop for Windows testing.\nUnfortunately I didn't realize it was Windows 10 S. Initially I couldn't even install X11 which has been around since the late 80s. Testing involves a lot of other non-MS software such as emacs, docker and jenkins.\nYou don't seem to understand the subtle technique of Embrace, Extend, Extinguish.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:42:39.168Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30369356",
+            "parentId": "30357920",
+            "title": "",
+            "author": "daly",
+            "publishedAt": "2022-02-17T03:54:42.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:2",
+          "role": "original",
+          "independent_group": "d008:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30369181",
+            "text": "\"Dual-boot is unsupported by both Windows and Ubuntu\"... what? I have dual-booted almost every machine I've ever owned, including my Mac boxes. It is one of the standard options offered during installation. How does that \"break lots of assumptions\"?\nI have the expertise to get around the various roadblocks (features?) but it costs a lot of very unproductive time. I skipped over the saga of trying to get WSL2 working, another source of frustration and loss of time.\nI also left out the part that Windows will force updates unless you pay for their upgraded version. When I develop code I have a lot of \"state\" in open windows, an editor, browser tabs, and test runs. Microsoft just decides that the machine is \"idle\" and decides to reboot it, losing my work. Is it an \"unrealistic assumption\" that my work is of some value to me?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:42:44.999Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30369181",
+            "parentId": "30357920",
+            "title": "",
+            "author": "daly",
+            "publishedAt": "2022-02-17T03:21:25.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:3",
+          "role": "original",
+          "independent_group": "d008:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30367180",
+            "text": "> it required a \"lock in\" to the Apple Store\nWhat's this about? You can make an Android version of the game too. Does Apple prohibit that?\n> Microsoft motion to lock-in github developers, now requiring a Microsoft account\nHow is requiring a Microsoft account fundamentally different from requiring a Github account? What is the tangible difference?\n> tried to set up a dual-boot\n> failed because Ubuntu installer could not find any disk space\n> Get angry that I can't seem to use hardware I BOUGHT\nYes you can, you just have unrealistic expectations. Dual-boot is unsupported by both Windows and Ubuntu, it's an advanced technique that requires you to break lots of assumptions.\n> Install Ubuntu on whole drive, removing W10\nSee? You were able to use the hardware you bought, what's the problem?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:42:49.630Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30367180",
+            "parentId": "30357920",
+            "title": "",
+            "author": "phendrenad2",
+            "publishedAt": "2022-02-16T23:15:51.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:4",
+          "role": "original",
+          "independent_group": "d008:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30358075",
+            "text": "How easy it is to operate a computer is orthogonal to Free Software vs whatever vs whatever else. Free Software had enough time and resources to make a computer turn on instantly, for example, but they chose today's common path of incompetence. For Security, Of Course, You Want To Be Secure, Right? Here, Eat A Cactus, It's Very Secure.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:01.266Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30358075",
+            "parentId": "30357920",
+            "title": "",
+            "author": "Procedural",
+            "publishedAt": "2022-02-16T09:55:38.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:5",
+          "role": "original",
+          "independent_group": "d008:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30369098",
+            "text": "> Microsoft motion to lock-in developers, now requiring a Microsoft account.\nI had a github account very soon after github was introduced. The github account was protected by public key encryption.\nA Microsoft account is much more intrusive. Microsoft wants two-factor authentication which requires personal information. The claim is that this adds additional protection but (a) this is open source and (b) the repo is already protected against modification by public key encryption.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:08.123Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30369098",
+            "parentId": "30367180",
+            "title": "",
+            "author": "daly",
+            "publishedAt": "2022-02-17T03:08:17.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:6",
+          "role": "original",
+          "independent_group": "d008:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30369065",
+            "text": "> it required a \"lock in\" to the Apple Store\nThe company distributed its own games as a full education program. However, the only way to install them on the iPad seemed to require that they be hosted in the Apple Store.\nAndroid versions of the games would not run on the iPad.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:12.700Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30369065",
+            "parentId": "30367180",
+            "title": "",
+            "author": "daly",
+            "publishedAt": "2022-02-17T03:02:27.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30357920",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d009",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles",
+        "title": "Unison fails to backup hidden dotfiles",
+        "snippet": "I am using unison (a file synchronization tool) to sync files between my linux machine (client) and a linux ssh server (host). It will synchronize dotfiles (config files that start with .) fine, but it doesn't create backups of them at all. Is this a bug, or am I missing something obvious. I mostly want someone to re-affirm that I'm not doing something dumb before I send a bug report. Below is a minimal unison profile file and the steps to recreate the bug.\n### ~/.unison/Test.prf\n### Roots of Sy"
+      },
+      "discovered_by": [
+        "sync dotfiles between machines"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles",
+            "title": "Unison fails to backup hidden dotfiles",
+            "text": "I am using unison (a file synchronization tool) to sync files between my linux machine (client) and a linux ssh server (host). It will synchronize dotfiles (config files that start with .) fine, but it doesn't create backups of them at all. Is this a bug, or am I missing something obvious. I mostly want someone to re-affirm that I'm not doing something dumb before I send a bug report. Below is a minimal unison profile file and the steps to recreate the bug.\n### ~/.unison/Test.prf\n### Roots of Sy"
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles",
+            "text": "I am using unison (a file synchronization tool) to sync files between my linux machine (client) and a linux ssh server (host). It will synchronize dotfiles (config files that start with .) fine, but it doesn't create backups of them at all. Is this a bug, or am I missing something obvious. I mostly want someone to re-affirm that I'm not doing something dumb before I send a bug report. Below is a minimal unison profile file and the steps to recreate the bug.\n### ~/.unison/Test.prf\n### Roots of Syncronization\nroot = /home/username\nroot = ssh://root@<host-ip-here>//root/SyncDir\nsshargs = -C -i /home/username/ssh-key\n### Directories to be Synced\npath = TestDir\n### Backup Settings\nbackuplocation = central\nbackupdir = /root/BackupDir\nbackup = Name *\nmaxbackups = 9\nbackupprefix =\nbackupsuffix = .$VERSION\nAnd here is what I ran on the client machine to demonstrate the bug:\n~$ mkdir TestDir;\n~$ touch TestDir/testfile TestDir/.dottestfile\n~$ ssh -i ssh-key root@<host-ip-here> 'mkdir SyncDir BackupDir'\n~$ unison Test\n~$ ssh -i ssh-key root@<host-ip-here> 'ls -A SyncDir/TestDir'\n.dottestfile\ntestfile\n~$ echo \"some changes\" > TestDir/testfile\n~$ echo \"some changes\" > TestDir/.dottestfile\n~$ unison Test\n~$ ssh -i ssh-key root@<host-ip-here> 'ls -A SyncDir/TestDir'\n.dottestfile\ntestfile\n~$ ssh -i ssh-key root@<host-ip-here> 'ls -A BackupDir/TestDir'\ntestfile",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:19.939Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:28956691",
+            "title": "Unison fails to backup hidden dotfiles",
+            "author": "Mike Pierce",
+            "publishedAt": "2015-03-10T05:23:14.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "28956691",
+              "updatedAt": "2023-01-28T15:22:45.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles"
+          }
+        },
+        {
+          "id": "d009:1",
+          "role": "original",
+          "independent_group": "d009:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/28956691#28981210",
+            "text": "So it turns out this is not a bug and I am doing something dumb. TIL that backup = Name expects a standard globbing pattern\n[according to the unison manual](http://www.cis.upenn.edu/~bcpierce/unison/download/releases/stable/unison-manual.html#pathspec),\nand so the line\nbackup = Name *\ndoes not match any files with a leading . in its name. The line should be\nbackup = Name {.*,*}",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:27.778Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:28981210",
+            "parentId": "stackoverflow:question:28956691",
+            "title": "",
+            "author": "Mike Pierce",
+            "publishedAt": "2015-03-11T07:56:32.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "28981210",
+              "updatedAt": "2015-03-11T08:07:13.000Z",
+              "site": "stackoverflow",
+              "isAccepted": true,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/28956691/unison-fails-to-backup-hidden-dotfiles"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d010",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull",
+        "title": "How to check if there is an update before doing git pull?",
+        "snippet": "I am using a git bare repo to manage my dotfiles and it works pretty well to sync my configuration between different machines. The setup is taken from [https://www.atlassian.com/git/tutorials/dotfiles](https://www.atlassian.com/git/tutorials/dotfiles), and defines an alias to manage the dotfiles: alias config='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'.\nAfter I modify a file on my machine, I send it to GitHub with config push origin main. And to update another machine I run confi"
+      },
+      "discovered_by": [
+        "sync dotfiles between machines"
+      ],
+      "evidence": [
+        {
+          "id": "d010:s",
+          "role": "snippet",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull",
+            "title": "How to check if there is an update before doing git pull?",
+            "text": "I am using a git bare repo to manage my dotfiles and it works pretty well to sync my configuration between different machines. The setup is taken from [https://www.atlassian.com/git/tutorials/dotfiles](https://www.atlassian.com/git/tutorials/dotfiles), and defines an alias to manage the dotfiles: alias config='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'.\nAfter I modify a file on my machine, I send it to GitHub with config push origin main. And to update another machine I run confi"
+          }
+        },
+        {
+          "id": "d010:0",
+          "role": "original",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull",
+            "text": "I am using a git bare repo to manage my dotfiles and it works pretty well to sync my configuration between different machines. The setup is taken from [https://www.atlassian.com/git/tutorials/dotfiles](https://www.atlassian.com/git/tutorials/dotfiles), and defines an alias to manage the dotfiles: alias config='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'.\nAfter I modify a file on my machine, I send it to GitHub with config push origin main. And to update another machine I run config pull origin main. I don't use other branches than main to keep things simple.\nNow I would like to first check if the configuration is up-to-date before executing config pull origin main, so I know which files will be updated.\nI followed [How to check if a local repo is up to date?](https://stackoverflow.com/questions/7938723/git-how-to-check-if-a-local-repo-is-up-to-date), which indicates to use either config fetch --dry-run or config fetch && config status -uno, but I can't get it to work properly.\nI know for sure there is a dotfile to be updated, but running the suggested commands I don't get a notification that my local machine is behind the remote. What am I missing?\nconfig fetch --dry-run\nremote: Enumerating objects: 8, done.\nremote: Counting objects: 100% (8/8), done.\nremote: Compressing objects: 100% (4/4), done.\nremote: Total 6 (delta 4), reused 4 (delta 2), pack-reused 0 (from 0)\nUnpacking objects: 100% (6/6), 561 bytes | 46.00 KiB/s, done.\nFrom github.com:myaccount/myrepo\n* branch HEAD -> FETCH_HEAD\nand\nconfig fetch && config status -uno\nFrom github.com:myaccount/myrepo\n* branch HEAD -> FETCH_HEAD\nOn branch main\nnothing to commit (use -u to show untracked files)\nOutput of config remote -v:\norigin git@github.com:myaccount/myrepo.git (fetch)\norigin git@github.com:myaccount/myrepo.git (push)\nOutput of config branch:\n*main\nOutput of config branch -r is nothing.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:29.893Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:79891495",
+            "title": "How to check if there is an update before doing git pull?",
+            "author": "point618",
+            "publishedAt": "2026-02-18T11:31:08.000Z",
+            "votes": 4,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "79891495",
+              "updatedAt": "2026-02-18T18:02:43.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:1",
+          "role": "original",
+          "independent_group": "d010:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140987214_79891495",
+            "text": "@GregBurghardt post edited as suggested. Is more info needed?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:31.648Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140987214",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "point618",
+            "publishedAt": "2026-02-18T17:56:49.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140987214",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:2",
+          "role": "original",
+          "independent_group": "d010:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986991_79891495",
+            "text": "Apologies, config is my alias for the git command when managing dotfiles (I have updated the question). I was using dry-run following the indications on that link. I just want git to tell me: \"yes there are updates\"",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:31.936Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986991",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "point618",
+            "publishedAt": "2026-02-18T15:30:27.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986991",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:3",
+          "role": "original",
+          "independent_group": "d010:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986791_79891495",
+            "text": "... and, also, I have no idea what config is.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:32.142Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986791",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "eftshift0",
+            "publishedAt": "2026-02-18T13:24:57.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986791",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:4",
+          "role": "original",
+          "independent_group": "d010:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986789_79891495",
+            "text": "If --dry-run is working over git fetch, do not expect any real changes to be carried out on the local in terms of the information that it keeps about the remote.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:32.434Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986789",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "eftshift0",
+            "publishedAt": "2026-02-18T13:24:16.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986789",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:5",
+          "role": "original",
+          "independent_group": "d010:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986670_79891495",
+            "text": "@eftshift0 I have updated the question to answer your question. The command you suggest does not return anything",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:32.663Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986670",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "point618",
+            "publishedAt": "2026-02-18T11:49:08.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986670",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:6",
+          "role": "original",
+          "independent_group": "d010:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986658_79891495",
+            "text": "Just in case, a simple git diff --name-status comparing a local branch to the remote branch after fetching should be enough to know if there are differences.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:32.892Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986658",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "eftshift0",
+            "publishedAt": "2026-02-18T11:39:17.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986658",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:7",
+          "role": "original",
+          "independent_group": "d010:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#comment140986656_79891495",
+            "text": "what git command is being run on each step?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:33.131Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:140986656",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "eftshift0",
+            "publishedAt": "2026-02-18T11:36:59.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "140986656",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:8",
+          "role": "original",
+          "independent_group": "d010:8",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#79893155",
+            "text": "I frankly don't understand why Tim's answer does not work for you, I think there must be something off with your sandbox.\nHowever, here are two alternative solutions that might work for you:\n1: use FETCH_HEAD\ngit fetch keeps a reference to what just got fetch as FETCH_HEAD\nSo after doing git fetch origin main, you should be able to do git diff --name-only main FETCH_HEAD and other commands that need to reference what just got fetched.\n2: fetch into a named local branch\ngit fetch also allows you to give the name of a local branch to fetch the remote branch into.\nE.g.,\ngit fetch origin main:fetched-origin-main\nwill create local branch fetched-origin-main that you can then use in further commands.\nWhy git status doesn't work\nIn the question, you show trying to use get status to get information comparing what you have locally to what got fetched. That's not what git status does, it compares between what's locally in your sandbox (or your home with your config alias) and the commit you're on, which remains your local main branch before and after the fetch.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:34.887Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:79893155",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "joanis",
+            "publishedAt": "2026-02-20T18:09:35.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "79893155",
+              "updatedAt": "2026-02-23T12:52:05.000Z",
+              "site": "stackoverflow",
+              "isAccepted": true,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        },
+        {
+          "id": "d010:9",
+          "role": "original",
+          "independent_group": "d010:9",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/79891495#79891507",
+            "text": "You could do a git fetch to bring the latest changes in the main branch into origin/main. Then run a git diff on your local main against the remote tracking branch origin/main:\ngit fetch origin\ngit diff --name-only main..origin/main",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:35.101Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:79891507",
+            "parentId": "stackoverflow:question:79891495",
+            "title": "",
+            "author": "Tim Biegeleisen",
+            "publishedAt": "2026-02-18T11:53:55.000Z",
+            "votes": 6,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "79891507",
+              "updatedAt": "2026-02-18T11:53:55.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/79891495/how-to-check-if-there-is-an-update-before-doing-git-pull"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d011",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable",
+        "title": "dotfile management for different machines with git branches reasonable?",
+        "snippet": "I set myself up a dotfiles repo, hosted on a remote server and used on different machines. For some things I'd like to have individual configurations, e.g. the environment variables differ between machines.\nI thought, it would be nice to have an extra branch for the machine-dependent changes, so for example I have the branches server, notebook, desktop, all based on master with little individual changes (1 to a few commits).\nNow the problem is, I want to have those individual changes applied on "
+      },
+      "discovered_by": [
+        "sync dotfiles between machines"
+      ],
+      "evidence": [
+        {
+          "id": "d011:s",
+          "role": "snippet",
+          "independent_group": "d011:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable",
+            "title": "dotfile management for different machines with git branches reasonable?",
+            "text": "I set myself up a dotfiles repo, hosted on a remote server and used on different machines. For some things I'd like to have individual configurations, e.g. the environment variables differ between machines.\nI thought, it would be nice to have an extra branch for the machine-dependent changes, so for example I have the branches server, notebook, desktop, all based on master with little individual changes (1 to a few commits).\nNow the problem is, I want to have those individual changes applied on "
+          }
+        },
+        {
+          "id": "d011:0",
+          "role": "original",
+          "independent_group": "d011:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable",
+            "text": "I set myself up a dotfiles repo, hosted on a remote server and used on different machines. For some things I'd like to have individual configurations, e.g. the environment variables differ between machines.\nI thought, it would be nice to have an extra branch for the machine-dependent changes, so for example I have the branches server, notebook, desktop, all based on master with little individual changes (1 to a few commits).\nNow the problem is, I want to have those individual changes applied on top, obviously. So I'd alter master for common changes and rebase the local desktop branch upon that. But using rebase, I can't push to the remote repo anymore. And I want that, as backup and for syncing, obviously, and it also might happen that I want to alter the branch of machine A while actually working on machine B.\nIs it at all reasonable to maintain a single branch for every machine or is there a better solution?\nHow would I be able to apply the local changes on top, as with rebase, but not losing the ability to push?\nThanks very much",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:37.376Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:36932400",
+            "title": "dotfile management for different machines with git branches reasonable?",
+            "author": "j. doe",
+            "publishedAt": "2016-04-29T07:38:09.000Z",
+            "votes": 4,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "36932400",
+              "updatedAt": "2016-05-24T22:16:00.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable"
+          }
+        },
+        {
+          "id": "d011:1",
+          "role": "original",
+          "independent_group": "d011:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/36932400#comment61426189_36932400",
+            "text": "Would it be an option to store all machine-dependent variable in a single file, and have a git hook propagate the values when necessary?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:39.112Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:61426189",
+            "parentId": "stackoverflow:question:36932400",
+            "title": "",
+            "author": "Arcturus B",
+            "publishedAt": "2016-04-29T08:29:28.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "61426189",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable"
+          }
+        },
+        {
+          "id": "d011:2",
+          "role": "original",
+          "independent_group": "d011:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/36932400#37424780",
+            "text": "Your multiple branches approach sounds reasonable, and is the solution of some issues I was having with machine specific scripts (work/personal).\nThe problem you're describing is that you cannot push changes after doing a git rebase.\nThe reason you can't push is because git rebase rewrites history. It removes your branch specific commits, syncs with master and reapplies the commits on top:\n[](https://i.sstatic.net/gBxsF.png)\nWhy not merge instead of rebase?\nBy merging (git merge master) you won't rewrite history and you won't have problems pushing to your remote.\nI recommend you read [this](https://www.atlassian.com/git/tutorials/merging-vs-rebasing/the-golden-rule-of-rebasing/) article, it explains the difference between merge and rebasse.\nIf you really need/want to rebase, you'll have to force push your changes to your remote by running git push --force <remote_name> <branch_name>",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:44.736Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:37424780",
+            "parentId": "stackoverflow:question:36932400",
+            "title": "",
+            "author": "Maximo Dominguez",
+            "publishedAt": "2016-05-24T22:16:00.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "37424780",
+              "updatedAt": "2016-05-24T22:16:00.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable"
+          }
+        },
+        {
+          "id": "d011:3",
+          "role": "original",
+          "independent_group": "d011:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/36932400#36932720",
+            "text": "You can also include files in your gitconfig\n[include]\npath = ~/my_std_git_config\nSo you could have one common file with standard stuff. And several gitconfig files for your different hosts.\nThen link only one of the host specific gitconfigs to ~/.gitconfig .\nKeep all files together in one branch.\ni.E. in your repository:\ncommon_gitconfig\nlaptop_gitconfig\nserver_gitconfig\nInclude common_gitconfig into laptop_* and server_* .\nLink your laptop_gitconfig to ~/.gitconfig on your laptop. On your server link server_gitconfig.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:45.011Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:36932720",
+            "parentId": "stackoverflow:question:36932400",
+            "title": "",
+            "author": "hewo",
+            "publishedAt": "2016-04-29T07:54:44.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "36932720",
+              "updatedAt": "2016-04-29T07:54:44.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/36932400/dotfile-management-for-different-machines-with-git-branches-reasonable"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d012",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices",
+        "title": "Manage globally installed npm CLI tools on multiple devices",
+        "snippet": "I save most of my settings/dotfiles on cloud, but am struggling to sync up npm CLIs (e.g. gulp, yo, etc.) between devices.\nIs there a recommended way of managing npm CLI tools across multiple machines?\nIs it possible to create a package.json for this use case?\nAs a temporary and very manual solution, I could only come up with dumping the list of CLIs.\nThis is less than ideal, as this approach cannot uninstall existing packages.\n# Save the list of globally installed npm packages\nls `npm root -g` "
+      },
+      "discovered_by": [
+        "sync dotfiles between machines"
+      ],
+      "evidence": [
+        {
+          "id": "d012:s",
+          "role": "snippet",
+          "independent_group": "d012:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices",
+            "title": "Manage globally installed npm CLI tools on multiple devices",
+            "text": "I save most of my settings/dotfiles on cloud, but am struggling to sync up npm CLIs (e.g. gulp, yo, etc.) between devices.\nIs there a recommended way of managing npm CLI tools across multiple machines?\nIs it possible to create a package.json for this use case?\nAs a temporary and very manual solution, I could only come up with dumping the list of CLIs.\nThis is less than ideal, as this approach cannot uninstall existing packages.\n# Save the list of globally installed npm packages\nls `npm root -g` "
+          }
+        },
+        {
+          "id": "d012:0",
+          "role": "original",
+          "independent_group": "d012:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices",
+            "text": "I save most of my settings/dotfiles on cloud, but am struggling to sync up npm CLIs (e.g. gulp, yo, etc.) between devices.\nIs there a recommended way of managing npm CLI tools across multiple machines?\nIs it possible to create a package.json for this use case?\nAs a temporary and very manual solution, I could only come up with dumping the list of CLIs.\nThis is less than ideal, as this approach cannot uninstall existing packages.\n# Save the list of globally installed npm packages\nls `npm root -g` > list_of_npm_tools\n# On other machine, install by checking up the list\nfor i in `cat list_of_npm_tools`; do npm install -g $i; done",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:47.071Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:41043027",
+            "title": "Manage globally installed npm CLI tools on multiple devices",
+            "author": "Ryota",
+            "publishedAt": "2016-12-08T15:29:16.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "41043027",
+              "updatedAt": "2016-12-08T15:29:16.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices"
+          }
+        },
+        {
+          "id": "d012:1",
+          "role": "original",
+          "independent_group": "d012:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/41043027#comment69349431_41043027",
+            "text": "It could work, I would then need to update [npm config](https://docs.npmjs.com/misc/config#global) so that npm update -g updates packages appropriately. I was hoping if there was something like [emacs cask](http://cask.readthedocs.io/en/latest/guide/usage.html) for npm CLIs.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:48.707Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:69349431",
+            "parentId": "stackoverflow:question:41043027",
+            "title": "",
+            "author": "Ryota",
+            "publishedAt": "2016-12-10T01:31:44.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "69349431",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices"
+          }
+        },
+        {
+          "id": "d012:2",
+          "role": "original",
+          "independent_group": "d012:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/41043027#comment69304963_41043027",
+            "text": "Pretty sure you can handle this with a network/cloud store containing your global node_modules and a PATH variable on each computer that references the folder you sync. That way the modules are shared from your single source of truth, and npm can just check your path for the shared globals.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:48.933Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:69304963",
+            "parentId": "stackoverflow:question:41043027",
+            "title": "",
+            "author": "gelliott181",
+            "publishedAt": "2016-12-08T20:59:42.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "69304963",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/41043027/manage-globally-installed-npm-cli-tools-on-multiple-devices"
+          }
+        }
+      ],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d013",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con",
+        "title": "To solve the issue of managing DOTFILES, why can't we just run \"git\" inside .config directory?",
+        "snippet": "My question is.\nWhy can't we just \"git\" the entire .config directory? Wouldn't that be a simpler way to manage dotfiles? for e.g. My \".config directory\" is about 250 mb which is well below the space limit in Gitlab/hub. Ofcoruse I will keep it private.\nWhat are edge cases? I issue I can think of is that it might generate a lot of Untracked files when you run git. Idk. I am just a noob thinking aloud.\nI have checked out several soltions to solving the problem of managing dot files.\nTop of them in"
+      },
+      "discovered_by": [
+        "manage dotfiles git"
+      ],
+      "evidence": [
+        {
+          "id": "d013:s",
+          "role": "snippet",
+          "independent_group": "d013:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con",
+            "title": "To solve the issue of managing DOTFILES, why can't we just run \"git\" inside .config directory?",
+            "text": "My question is.\nWhy can't we just \"git\" the entire .config directory? Wouldn't that be a simpler way to manage dotfiles? for e.g. My \".config directory\" is about 250 mb which is well below the space limit in Gitlab/hub. Ofcoruse I will keep it private.\nWhat are edge cases? I issue I can think of is that it might generate a lot of Untracked files when you run git. Idk. I am just a noob thinking aloud.\nI have checked out several soltions to solving the problem of managing dot files.\nTop of them in"
+          }
+        },
+        {
+          "id": "d013:0",
+          "role": "original",
+          "independent_group": "d013:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con",
+            "text": "My question is.\nWhy can't we just \"git\" the entire .config directory? Wouldn't that be a simpler way to manage dotfiles? for e.g. My \".config directory\" is about 250 mb which is well below the space limit in Gitlab/hub. Ofcoruse I will keep it private.\nWhat are edge cases? I issue I can think of is that it might generate a lot of Untracked files when you run git. Idk. I am just a noob thinking aloud.\nI have checked out several soltions to solving the problem of managing dot files.\nTop of them include\nCreate --bare git repository and create custom git commands\nSave preferred dotfiles in another respository like Documents and git it\ncreate symlink to the Dotfiles you need and manage them from @HOME with git\nUse Stow or yadm ( yet another dotfiles manager)\n[Managing dotfiles] ([https://www.atlassian.com/git/tutorials/dotfiles](https://www.atlassian.com/git/tutorials/dotfiles))",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:43:52.567Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:74780699",
+            "title": "To solve the issue of managing DOTFILES, why can't we just run \"git\" inside .config directory?",
+            "author": "Sandeep",
+            "publishedAt": "2022-12-13T06:18:36.000Z",
+            "votes": 3,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "74780699",
+              "updatedAt": "2023-01-05T05:05:42.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con"
+          }
+        },
+        {
+          "id": "d013:1",
+          "role": "original",
+          "independent_group": "d013:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/74780699#75014039",
+            "text": "Why you Shouldn't:\nThe problem with dotfiles is their lack of standardization. While usually they store things like my username is billy4, sometimes dotfiles can have authentication information, binaries, cache, temporary files, state data, etc. that you don't want to go to source control.\nFor example, .npmrc has (at least mine does, I can't say the same for everyone) registration tokens shpotify's .shpotifyrc file has auth tokens, the ~/.config/gh, ~/.config/configstore/firebase-tools.json folder can have logins -- you get the point.\nAs well, applications sometimes store all of their app data in the config folder, like iTerm2. ~/.config/iterm2 stores all of your settings, cached data, the iTerm window state, shell history, etc..\nI can't recall if this is default or not, but I have my environment setup so that my global .yarnrc is in my config folder\nFinally, applications can store log/history files there, and if they were checked into source control, while it's not the end of the world, it would make things difficult to maintain and add a lot of complexity. You wouldn't want to check .zsh_history or something similar to source control right? That'd make the repo an extreme pain to push, pull or merge.\nWorkaround:\nThis is a solution similar to [my dotfile repository](https://github.com/cooperrunyan/dotfiles) (You're probably not interested in what my terminal looks like or what font I use, but it might help you with your solution's file structure and potential setup scripts).\nTLDR; you can move the children (that you want in source control) of .config to a different path like ~/.dotfiles, then create a git repo in it, and link each one to ~/.config.\nIf I were you, I'd put all of the config files that I want in git in a path like ~/.dotfiles, I'd link all of the children (except one) of the ~/.dotfiles source to be in ~. For example: ~/.dotfiles/.zshrc would be linked to ~/.zshrc. The child not to link is ~/.dotfiles/.config. This is because I would run mkdir -p ~/.config (in case it isn't already), then I'd link every child directory of ~/.dotfiles/.config/<child> to ~/.config/<child>. This allows me to put whatever config folder I want in the repo's .config folder to be sent to ~/.config, but I could also have items in ~/.config that are normal folders instead of links.\nHere is kind of what I mean:\nHOME links to DOTFILES\n# Link the whole file # Link\n~/.zshrc -> ~/.dotfiles/.zshrc\n# Link the whole folder\n~/.some-folder/ -> ~/.dotfiles/.some-folder/ # Linked folder\n|- dev/ ~/.dotfiles/.some-folder/dev/\n| |- hello.txt ~/.dotfiles/.some-folder/dev/hello.txt\n| |- world.txt ~/.dotfiles/.some-folder/dev/world.txt\n|- fun/ ~/.dotfiles/.some-folder/fun/\n| |- foo.txt ~/.dotfiles/.some-folder/fun/foo.txt\n# Link the children\n~/.config/ ~/.dotfiles/.config/# Real Folder\n|- nvim/ -> ~/.dotfiles/.config/nvim/ # Link\n|- git/ -> ~/.dotfiles/.config/git/ # Link\nThere are upsides and downsides to both.\nLinking the whole folder gives a lot less control and you will likely have things you don't want to be in your repo. However, it also is a lot simpler, and easier to manage. If I modify any child or grandchild (etc.) of ~/.some-folder from either side (source file vs. link), all of the changes will be reflected. I can update, delete, create, etc.\nIf you are more specific with your linking (linking children, childrens' children, etc.), you can have more control with what goes to git, and what stays local. By making ~/.config an actual folder, and linking each child to it, I can decide I don't want ~/.config/.auth to go to the repo and just put it in the ~/.config/.auth directory. this all works because ~/.config is a normal folder, it isn't a symlink, and if you put something in it, there won't be any changes in ~/.dotfiles/.config.\nGetting too specific with links can make things pretty challenging to manage; let's say, for example, instead of linking the whole .config/git folder, I link .config/git/config and .config/git/aliases. Later, if I decide to add .config/git/some-other-file, I need to create it in the dotfiles source, then link it. If I rename .config/git/config to .config/git/gitconfig, I need to delete the .config/git/config link (it will be pointing to a file that doesn't exist), and add a link for .config/git/gitconfig.\nI thought quite a bit about this when I set up my repo, and once you get the right balance of ease and specificity, it is super nice.\nI'd recommend making a bash file that will read the contents of the ~/.dotfiles directory and set up the links, so that if you want to update your dotfiles because of a name change, deletion, etc., you can just run something like: ~/.dotfiles/link.sh and it will update the links for you.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:00.834Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:75014039",
+            "parentId": "stackoverflow:question:74780699",
+            "title": "",
+            "author": "Cooper Runyan",
+            "publishedAt": "2023-01-05T05:05:42.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "75014039",
+              "updatedAt": "2023-01-05T05:05:42.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/74780699/to-solve-the-issue-of-managing-dotfiles-why-cant-we-just-run-git-inside-con"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d014",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles",
+        "title": "How can you use submodules with git-managed dotfiles?",
+        "snippet": "I use a git repository to manage my dotfiles, and I'm having the hardest time getting submodules to work right (most of my .vim has a lot of external plugins)\nI have an alias cgit to do (not sure if it's relevant)\nalias cgit='GIT_DIR=/home/myuser/.config-git GIT_WORK_TREE=/home/myuser/. git'\"\nSo, I can pull the repository with cgit pull, but I can't get submodules to checkout/update:\n$ cgit submodule status\n-9895285042a2fd5691b2f6582aa979e4d1bdffea .vim/bundle/ack\n-e9267044261481fbb6717b482c2f38"
+      },
+      "discovered_by": [
+        "manage dotfiles git"
+      ],
+      "evidence": [
+        {
+          "id": "d014:s",
+          "role": "snippet",
+          "independent_group": "d014:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles",
+            "title": "How can you use submodules with git-managed dotfiles?",
+            "text": "I use a git repository to manage my dotfiles, and I'm having the hardest time getting submodules to work right (most of my .vim has a lot of external plugins)\nI have an alias cgit to do (not sure if it's relevant)\nalias cgit='GIT_DIR=/home/myuser/.config-git GIT_WORK_TREE=/home/myuser/. git'\"\nSo, I can pull the repository with cgit pull, but I can't get submodules to checkout/update:\n$ cgit submodule status\n-9895285042a2fd5691b2f6582aa979e4d1bdffea .vim/bundle/ack\n-e9267044261481fbb6717b482c2f38"
+          }
+        },
+        {
+          "id": "d014:0",
+          "role": "original",
+          "independent_group": "d014:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles",
+            "text": "I use a git repository to manage my dotfiles, and I'm having the hardest time getting submodules to work right (most of my .vim has a lot of external plugins)\nI have an alias cgit to do (not sure if it's relevant)\nalias cgit='GIT_DIR=/home/myuser/.config-git GIT_WORK_TREE=/home/myuser/. git'\"\nSo, I can pull the repository with cgit pull, but I can't get submodules to checkout/update:\n$ cgit submodule status\n-9895285042a2fd5691b2f6582aa979e4d1bdffea .vim/bundle/ack\n-e9267044261481fbb6717b482c2f3811eb61b409 .vim/bundle/command-t\n<snip>\n$ cgit submodule init\n$ cgit submodule update\nfatal: working tree '/home/myuser/.' already exists.\nClone of 'https://github.com/mileszs/ack.vim.git' into submodule path '.vim/bundle/ack' failed\n$\nI've tried removing that specific directory and trying again, and it just bombs. My .gitmodules doesn't have /home/myuser/. and my .config-git/config doesn't have any references to my home directory either, so I'm at a loss. If it helps, my version of git is 1.7.4.1\nthanks!\nUPDATE\nIt appears that first thing was a weird bug where git submodule wasn't accepting the environment variables (though other git commands were), but it required the command line arg be passed. Now, the clone works, it just complains (I fixed the ack config manually)\nCloning into '.vim/bundle/command-t'...\nremote: Counting objects: 2659, done.\nremote: Compressing objects: 100% (1089/1089), done.\nremote: Total 2659 (delta 1453), reused 2524 (delta 1325)\nReceiving objects: 100% (2659/2659), 447.42 KiB, done.\nResolving deltas: 100% (1453/1453), done.\nfatal: Could not chdir to '../../../../../../../nfs_mounts/home/myuser/.vim/bundle/command-t': No such file or directory\nAnd if I look in ~/.config-git/modules/.vim/ack/config, I see:\n[core]\nrepositoryformatversion = 0\nfilemode = true\nbare = false\nlogallrefupdates = true\nworktree = ../../../../../../../nfs_mounts/home/myuser/.vim/bundle/command-t\n[remote \"origin\"]\nfetch = +refs/heads/*:refs/remotes/origin/*\nurl = https://github.com/wincent/Command-T.git\n[branch \"master\"]\nremote = origin\nmerge = refs/heads/master\nbut if I 'ls' that worktree, it appears to be there. If I remove all the ../ , then try the git again it appears to work",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:02.931Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:13864093",
+            "title": "How can you use submodules with git-managed dotfiles?",
+            "author": "PerilousApricot",
+            "publishedAt": "2012-12-13T16:23:35.000Z",
+            "votes": 5,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "13864093",
+              "updatedAt": "2012-12-13T17:07:43.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles"
+          }
+        },
+        {
+          "id": "d014:1",
+          "role": "original",
+          "independent_group": "d014:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/13864093#comment19091773_13864093",
+            "text": "Have you changed your cgit alias now? Or any other part of the process? That's not a bug in git the problem was that the submodules commands were getting the overriden GIT_DIR By using the command line options you stopped overriding things for the submodules.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:04.833Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:19091773",
+            "parentId": "stackoverflow:question:13864093",
+            "title": "",
+            "author": "asm",
+            "publishedAt": "2012-12-13T17:18:38.000Z",
+            "votes": 0,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "19091773",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles"
+          }
+        },
+        {
+          "id": "d014:2",
+          "role": "original",
+          "independent_group": "d014:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/13864093#13864308",
+            "text": "I think this is because you have GIT_DIR set. It looks like the submodule clone is trying to put the .git directory for the submodule in ~/.git but your home git directory is already there.\nWhat's the purpose of setting GIT_DIR like that?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:06.604Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:13864308",
+            "parentId": "stackoverflow:question:13864093",
+            "title": "",
+            "author": "asm",
+            "publishedAt": "2012-12-13T16:34:23.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "13864308",
+              "updatedAt": "2012-12-13T16:34:23.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/13864093/how-can-you-use-submodules-with-git-managed-dotfiles"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d015",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git",
+        "title": "Manage dotfiles merge conflicts in git config without breaking git",
+        "snippet": "I manage my config files in a git repository in ~/.dotfiles and deploy them with stow.\nSometimes I come across errors like:\nFirst, rewinding head to replay your work on top of it...\nApplying: tmux: put newer version commands inside if-block\nfatal: bad config line 149 in file /home/ravi/.config/git/config\nCannot store 5639c86778d99ec6b34c93bfd4d122c1cbb379a8\ngit is complaining because its config file has bad syntax - because of a yet unresolved merge conflict, the config file now includes lines l"
+      },
+      "discovered_by": [
+        "manage dotfiles git"
+      ],
+      "evidence": [
+        {
+          "id": "d015:s",
+          "role": "snippet",
+          "independent_group": "d015:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git",
+            "title": "Manage dotfiles merge conflicts in git config without breaking git",
+            "text": "I manage my config files in a git repository in ~/.dotfiles and deploy them with stow.\nSometimes I come across errors like:\nFirst, rewinding head to replay your work on top of it...\nApplying: tmux: put newer version commands inside if-block\nfatal: bad config line 149 in file /home/ravi/.config/git/config\nCannot store 5639c86778d99ec6b34c93bfd4d122c1cbb379a8\ngit is complaining because its config file has bad syntax - because of a yet unresolved merge conflict, the config file now includes lines l"
+          }
+        },
+        {
+          "id": "d015:0",
+          "role": "original",
+          "independent_group": "d015:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git",
+            "text": "I manage my config files in a git repository in ~/.dotfiles and deploy them with stow.\nSometimes I come across errors like:\nFirst, rewinding head to replay your work on top of it...\nApplying: tmux: put newer version commands inside if-block\nfatal: bad config line 149 in file /home/ravi/.config/git/config\nCannot store 5639c86778d99ec6b34c93bfd4d122c1cbb379a8\ngit is complaining because its config file has bad syntax - because of a yet unresolved merge conflict, the config file now includes lines like:\n<<<<<<< A\nlines in file A\n=======\nlines in file B\n>>>>>>> B\nEvery time this happens I need to:\ngit rebase --abort\ncp ~/.config/git/config ~/.gitconfig (.gitconfig is used preferentially)\nComplete the operation that had the initial failure\nRemember to delete ~/.gitconfig\nHow can I automate the config copy to ~/.gitconfig and subsequent removal?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:08.879Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:52194868",
+            "title": "Manage dotfiles merge conflicts in git config without breaking git",
+            "author": "Tom Hale",
+            "publishedAt": "2018-09-06T00:16:01.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "52194868",
+              "updatedAt": "2018-09-06T01:13:06.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git"
+          }
+        },
+        {
+          "id": "d015:1",
+          "role": "original",
+          "independent_group": "d015:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/52194868#52195166",
+            "text": "This is a very interesting problem.\nI recommend avoiding it. :-)\nI keep a set of dot-files (including a $HOME/.gitconfig file) in a Git repository, but I don't use this Git repository's work-tree as the actual dot-files.1 Hence, if conflicts occur, they don't affect the actual dot-files.\n1This is only true on some systems, but I avoid merging on systems where a home-directory dot-file is a hard or symbolic link to a dotfiles-work-tree copy.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:15.945Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:52195166",
+            "parentId": "stackoverflow:question:52194868",
+            "title": "",
+            "author": "torek",
+            "publishedAt": "2018-09-06T01:13:06.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "52195166",
+              "updatedAt": "2018-09-06T01:13:06.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/52194868/manage-dotfiles-merge-conflicts-in-git-config-without-breaking-git"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d016",
+      "source_id": "stackoverflow",
+      "url": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi",
+      "candidate": {
+        "sourceId": "stackoverflow",
+        "url": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi",
+        "title": "How to add README.md on github but not have same README.md in home directory while using a bare git repository for managing dotfiles?",
+        "snippet": "I manage my dotfiles using git in a bare repository. See [article by Harfang Perch](https://harfangk.github.io/2016/09/18/manage-dotfiles-with-a-git-bare-repository.html) for details on this method.\nIt works great but I'd like to add a README.md to the root of the [repository on github](https://github.com/makeyourownmaker/dotfiles).\nHow do I add a README.md to the github repository root directory but not have that file show up in my home directories?\nIf I push a README.md to github then delete t"
+      },
+      "discovered_by": [
+        "manage dotfiles git"
+      ],
+      "evidence": [
+        {
+          "id": "d016:s",
+          "role": "snippet",
+          "independent_group": "d016:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi",
+            "title": "How to add README.md on github but not have same README.md in home directory while using a bare git repository for managing dotfiles?",
+            "text": "I manage my dotfiles using git in a bare repository. See [article by Harfang Perch](https://harfangk.github.io/2016/09/18/manage-dotfiles-with-a-git-bare-repository.html) for details on this method.\nIt works great but I'd like to add a README.md to the root of the [repository on github](https://github.com/makeyourownmaker/dotfiles).\nHow do I add a README.md to the github repository root directory but not have that file show up in my home directories?\nIf I push a README.md to github then delete t"
+          }
+        },
+        {
+          "id": "d016:0",
+          "role": "original",
+          "independent_group": "d016:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi",
+            "text": "I manage my dotfiles using git in a bare repository. See [article by Harfang Perch](https://harfangk.github.io/2016/09/18/manage-dotfiles-with-a-git-bare-repository.html) for details on this method.\nIt works great but I'd like to add a README.md to the root of the [repository on github](https://github.com/makeyourownmaker/dotfiles).\nHow do I add a README.md to the github repository root directory but not have that file show up in my home directories?\nIf I push a README.md to github then delete the README.md in my home directory this will result in\ndeleted: README.md\nmessages from git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME status which I'd prefer to avoid.\nAs far as I'm aware github only renders README and README.md files in the repository root (and sub-directories but that's not relevant for this question).\nI haven't seen other github dotfile bare repositories with README.md files but I've only checked 5.\nGithub wiki pages don't solve this problem unless there is some magic to display them in the root of the repository using a hidden .dotfile. Perhaps I'm grasping at straws but, is there any way to link and display a gist in the repository root directory on github?\nI don't currently use gitlab but moving to gitlab, or a similar git hosting service, is a possibility if they have support for this that github does not.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:21.121Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:question:62561933",
+            "title": "How to add README.md on github but not have same README.md in home directory while using a bare git repository for managing dotfiles?",
+            "author": "makeyourownmaker",
+            "publishedAt": "2020-06-24T18:38:24.000Z",
+            "votes": 14,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "62561933",
+              "updatedAt": "2025-02-10T13:32:24.000Z",
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_question"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:1",
+          "role": "original",
+          "independent_group": "d016:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#comment110638226_62561933",
+            "text": "@chepner I chose the bare repository dotfiles management approach to avoid using symlinks.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:23.020Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:110638226",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "makeyourownmaker",
+            "publishedAt": "2020-06-24T18:52:12.000Z",
+            "votes": 3,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "110638226",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:2",
+          "role": "original",
+          "independent_group": "d016:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#comment110638058_62561933",
+            "text": "(Many, though not all, programs may also look in a standard location like ~/.config for configuration files, which means you can simply clone your .dotfiles as .config instead. Such programs will probably honor a standard environment variable that specifies which directory contains the configuration, meaning the only file you need in ~ directly is the shell configuration file sets that environment variable.)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:23.259Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:110638058",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "chepner",
+            "publishedAt": "2020-06-24T18:45:31.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "110638058",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:3",
+          "role": "original",
+          "independent_group": "d016:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#comment110637996_62561933",
+            "text": "I would recommend not using a bare repository here. Keep the repository in a single .dotfiles directory, and create symlinks like $HOME/.bashrc -> $HOME/.dotfiles/.bashrc as needed. You can write a script to create all the necessary symlinks and store that in the repository as well.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:23.481Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:comment:110637996",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "chepner",
+            "publishedAt": "2020-06-24T18:43:37.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "110637996",
+              "updatedAt": null,
+              "site": "stackoverflow",
+              "isAccepted": null,
+              "adapterKind": "stackoverflow_comment"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:4",
+          "role": "original",
+          "independent_group": "d016:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#76984738",
+            "text": "Look at the documentation here for README.md [https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)\nIf you put your README file in your repository's hidden .github, root,\nor docs directory, GitHub will recognize and automatically surface\nyour README to repository visitors.\nIf a repository contains more than one README file, then the file\nshown is chosen from locations in the following order: the .github\ndirectory, then the repository's root directory, and finally the docs\ndirectory.\nSo .github, / and docs/",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:25.437Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:76984738",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "Snickleblor",
+            "publishedAt": "2023-08-26T20:32:29.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "76984738",
+              "updatedAt": "2023-08-26T20:32:29.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:5",
+          "role": "original",
+          "independent_group": "d016:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#63266628",
+            "text": "You can put your README file in a .github folder and it will be automatically detected on github to be displayed on your repo main view",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:25.671Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:63266628",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "Biloubilou",
+            "publishedAt": "2020-08-05T13:49:42.000Z",
+            "votes": 25,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "63266628",
+              "updatedAt": "2020-08-05T13:49:42.000Z",
+              "site": "stackoverflow",
+              "isAccepted": true,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:6",
+          "role": "original",
+          "independent_group": "d016:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#63057672",
+            "text": "Although not ideal, one simple solution is to put your README and any other meta-files about your configuration into a tracked .dotfiles directory. You can then link to the README file in your repo's about section on GitHub.\nAn example of this setup: [https://github.com/anandpiyer/.dotfiles](https://github.com/anandpiyer/.dotfiles)\nUpon trying this myself, I realized my repo itself is stored in a .dotfiles directory so the README gets mixed in with the internal Git files. However, placing it in ~/.dotfiles/README.md and adding/pushing worked as expected. You could try a different directory name like .about if you don't want it mixed in.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:25.892Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:63057672",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "mrossman",
+            "publishedAt": "2020-07-23T15:21:45.000Z",
+            "votes": 2,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "63057672",
+              "updatedAt": "2020-07-23T15:21:45.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:7",
+          "role": "original",
+          "independent_group": "d016:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#62614921",
+            "text": "The Readme.md displayed by default on GitHub is the one in the master branch.\nYou could create a home branch that wouldn't have the Readme, and use that branch as a work branch.\nYou would probably want to merge to master on a regular basis, you could add one or two convenient aliases to do this in one go, either when committing or when pushing.\nYou could try to get clever with subtrees too.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:26.118Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:62614921",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "LeGEC",
+            "publishedAt": "2020-06-27T19:57:46.000Z",
+            "votes": 3,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "62614921",
+              "updatedAt": "2020-06-27T19:57:46.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:8",
+          "role": "original",
+          "independent_group": "d016:8",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#62573101",
+            "text": "The best I can do for now is to link to a gist from the About section.\nThe About section is displayed on the right-hand side of github repository pages.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:26.327Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:62573101",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "makeyourownmaker",
+            "publishedAt": "2020-06-25T10:19:58.000Z",
+            "votes": 1,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "62573101",
+              "updatedAt": "2020-06-25T13:31:00.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        },
+        {
+          "id": "d016:9",
+          "role": "original",
+          "independent_group": "d016:9",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "stackoverflow",
+            "url": "https://stackoverflow.com/questions/62561933#62562770",
+            "text": "commit and push the correct readme file to your repository,\nadd the readme file in your .gitignore file and now u can change the readme file in your computer and commit your changes without any problem.\nif git not ignore the readme file, try:\ncommit all your changes and run\ngit rm -r --cached .\nfor reset the followed files on git",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:44:26.538Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "stackoverflow:answer:62562770",
+            "parentId": "stackoverflow:question:62561933",
+            "title": "",
+            "author": "Alejandro Barrios",
+            "publishedAt": "2020-06-24T19:33:38.000Z",
+            "votes": -4,
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false,
+              "rawExternalId": "62562770",
+              "updatedAt": "2020-06-24T19:33:38.000Z",
+              "site": "stackoverflow",
+              "isAccepted": false,
+              "adapterKind": "stackoverflow_answer"
+            },
+            "canonicalUrl": "https://stackoverflow.com/questions/62561933/how-to-add-readme-md-on-github-but-not-have-same-readme-md-in-home-directory-whi"
+          }
+        }
+      ],
+      "extract_status": "partial"
+    }
+  ],
+  "labels": null
+}

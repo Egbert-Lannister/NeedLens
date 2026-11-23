@@ -199,11 +199,25 @@ version: "1"
 
 候选合法性检查通过 `context_only=True` 重建阶段业务上下文，并执行原有 `authorize`；它不加载 Skill 或构造模型请求。计划、材料、版本和来源权限仍会重新检查，技能文件的部署变化不会改变已有动作的授权身份。
 
+## 按阶段选择模型
+
+`model_client.configured_target` 解析账户的地址、密钥和默认模型，并附带可选的分层配置（`ModelRoutingSettings`，或服务器的 `{OPENAI|DEEPSEEK}_FAST_MODEL`、`_REASONING_MODEL`、`_REASONING_EFFORT`；账户逐项优先）。`for_purpose(target, purpose)` 只替换模型名，地址与密钥不变，且总是从默认模型推导，重复路由结果一致。
+
+| 层级 | 用途（purpose） |
+| --- | --- |
+| 快速 | `source_page`、`research_analysis`、`research_semantic`、`research_fidelity`、`memory_applicability` |
+| 推理 | `research_planning`、`agent_decision`、`research_mission`、`research_evaluation_*`、`research_report`、`research_artifacts`、`research_artifact_review`、`research_registered_experiment_handoff`、`research_experiment_design` |
+| 默认 | 其余用途，包括旧协议模块与项目业务调用 |
+
+`prepare_model_work` 按用途写入请求的 `model`；推理层配置了强度时发送 `reasoning_effort` 并去掉 `temperature`，未配置分层时请求与原来逐字相同。`foreground`、`parallel` 与 `tool_loop` 冻结的 `target`、`targetLabel` 和 `modelTarget` 都是同一用途的路由结果；并行批次同类，父步骤取第一个子任务的用途。恢复时按冻结步骤的用途重新解析并比较，分层配置变化会以 `MODEL_RECOVERY_REQUEST_CHANGED` 拒绝，不会把已冻结请求改发到另一个模型。用量记录的模型标签是实际层级模型，例如 `openai/fast-model`。
+
 ## 执行循环与人工确认
 
-通用 `Runtime` 支持连续多轮模型/工具反馈。`bounded` 沿用 `ResearchModelAdapter` / `SelectedActionAdapter`：执行已冻结请求或已选动作，结束回合只返回本地收据。`tools` 使用 `PersistentAdapter`，每轮真实调用模型，接收一个工具请求或领域最终 JSON；工具结果成为下一轮消息。工具选择采用严格 JSON 协议并校验注册工具和参数，不依赖供应商原生 function-calling 格式。
+通用 `Runtime` 支持连续多轮模型/工具反馈。`bounded` 沿用 `ResearchModelAdapter` / `SelectedActionAdapter`：执行已冻结请求或已选动作，结束回合只返回本地收据。`tools` 使用 `PersistentAdapter`，每轮真实调用模型，接收工具请求或领域最终 JSON；工具结果成为下一轮消息。工具选择采用严格 JSON 协议并校验注册工具和参数，不依赖供应商原生 function-calling 格式。
 
-每个多轮会话累计最多 **16 个模型轮次、16 次工具调用**，每次 `advance` 最多执行 **3 个模型轮次**。最后一个模型轮次须用于最终输出。达到本次推进的轮次窗口后保存检查点，以 `AGENT_SESSION_YIELD` 正常交还执行权：父步骤及未完成子任务回到 `pending`，研究保持 `running`，释放租约，下一次页面推进或 worker 领取直接继续。继续同一动作不重复预留动作额度，累计轮次也不会重置。
+新准备的多轮单元使用 `research-tool-loop-v2`：一轮可以用 `{"tools":[...]}` 请求最多 4 个相互独立的只读工具（`research.read` 权限，如检索、读原文、读工作记忆、读 Skill），结果按请求顺序返回。`research_message_subagent` 和 `research_collect_page` 有副作用或每轮幂等键，只能单独成轮；混入批次会被拒绝为 `AGENT_TOOL_BATCH_NOT_READ_ONLY`，不执行任何工具。批内每个调用都计入 16 次工具调用额度，超额批次整体拒绝。整批完成后才写入该轮收据；中途崩溃时重放已付费的模型回复并重新执行只读工具，不重复计费。已冻结的 `research-tool-loop-v1` 会话保持原指令和一轮一个工具的格式，不接受批次。
+
+每个多轮会话累计最多 **16 个模型轮次、16 次工具调用**（V2 中一轮可含多个只读调用），每次 `advance` 最多执行 **3 个模型轮次**。最后一个模型轮次须用于最终输出。达到本次推进的轮次窗口后保存检查点，以 `AGENT_SESSION_YIELD` 正常交还执行权：父步骤及未完成子任务回到 `pending`，研究保持 `running`，释放租约，下一次页面推进或 worker 领取直接继续。继续同一动作不重复预留动作额度，累计轮次也不会重置。
 
 每次模型或来源请求开始前，在现有执行资格仍有效时延长同一个父租约的请求窗口。后台 worker 的独立领取期限不变；剩余期限不足以容纳一个完整请求窗口时，保存冻结轮次并提前交还执行权，下次领取继续。已过期、暂停或撤销的租约和领取资格不能续期。
 

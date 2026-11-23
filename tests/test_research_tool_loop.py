@@ -367,3 +367,222 @@ else:
 assert not json.loads(run.researchState).get('allowedUnknownAttemptIds')
 """,
     )
+
+
+BATCH = r"""
+def batch(*items): return {'tools':[{'name':name,'arguments':args} for name,args in items]}
+def legacy_v1():
+    new_prepare=tool_loop.prepare
+    def prepare(run,state,prepared,target):
+        result=new_prepare(run,state,prepared,target)
+        runtime=result.get('agentRuntime')
+        if runtime:
+            runtime['protocol']=tool_loop.PROTOCOL_V1
+            runtime['instructions']=tool_loop.RETRIEVAL_INSTRUCTIONS
+            del runtime['maxToolCallsPerTurn']
+        return result
+    tool_loop.prepare=prepare
+"""
+
+
+def test_v2_runs_independent_reads_in_one_turn(tmp_path):
+    run_script(
+        tmp_path,
+        BATCH
+        + r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:
+        assert req['messages'][-2]['content']==tool_loop.BATCH_INSTRUCTIONS
+        return reply(batch(('research_list_skills',{}),('research_state',{}),
+            ('research_find_evidence',{'query':'lost'}),('research_find_evidence',{'query':'price'})))
+    history=json.loads(req['messages'][-1]['content'])['conversation']
+    calls_message=next(m for m in history if m.get('tool_calls'))
+    names=['research_list_skills','research_state','research_find_evidence','research_find_evidence']
+    assert [c['name'] for c in calls_message['tool_calls']]==names
+    assert len({c['id'] for c in calls_message['tool_calls']})==4
+    assert [m['name'] for m in history if m.get('role')=='tool']==names
+    return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==2 and ResearchUsage.objects.filter(runId=run).count()==2
+saved=snapshots(run)[0]
+assert saved['modelTurns']==2 and saved['toolCalls']==4 and saved['completed']
+first=AgentStep.objects.get(pk=saved['turns'][0]['stepId'])
+assert [r['name'] for r in json.loads(first.output)['tool_receipts']]==[
+    'research_list_skills','research_state','research_find_evidence','research_find_evidence']
+from need2code.research import research_trace
+steps=list(AgentStep.objects.filter(runId=run))
+trace=research_trace.collect(run,json.loads(run.researchState)['revision'],steps,
+    {row.pk:json.loads(row.input) for row in steps})
+assert [t['arguments']['query'] for t in trace['tools']]==['lost','price']
+assert trace['metrics']['searches']==2 and trace['metrics']['duplicate_searches']==0
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_v2_rejects_side_effect_tools_inside_a_batch(tmp_path):
+    run_script(
+        tmp_path,
+        BATCH
+        + r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    calls.append(body)
+    return reply(batch(('research_state',{}),
+        ('research_message_subagent',{'session_id':'x','text':'hello'})))
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code=='AGENT_TOOL_BATCH_NOT_READ_ONLY',e.code
+else:raise AssertionError('side-effect tool must not share a turn')
+assert len(calls)==1 and ResearchUsage.objects.filter(runId=run).count()==1
+assert snapshots(run)[0]['toolCalls']==0
+assert not AgentStep.objects.filter(runId=run,tool=session_store.MESSAGE_TOOL).exists()
+""",
+    )
+
+
+def test_v2_rejects_batches_over_the_per_turn_cap(tmp_path):
+    run_script(
+        tmp_path,
+        BATCH
+        + r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return reply(batch(*[('research_state',{})]*5))
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code=='INVALID_AGENT_TOOL_REPLY',e.code
+else:raise AssertionError('oversized batch must be rejected')
+assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+""",
+    )
+
+
+def test_v2_batch_crash_replays_paid_turn_and_saves_receipts_once(tmp_path):
+    run_script(
+        tmp_path,
+        BATCH
+        + r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    return reply(batch(('research_state',{}),('research_list_skills',{}))
+        if len(calls)==1 else final(req))
+model_client._request=request
+original=session_store.SessionStore.save_turn
+saves=[]
+def crash(*args,**kwargs):
+    saves.append(kwargs.get('tool_receipts'));raise ResearchError('SYNTHETIC_CHECKPOINT_CRASH')
+session_store.SessionStore.save_turn=crash
+try:advance(run)
+except ResearchError as e:assert e.code=='SYNTHETIC_CHECKPOINT_CRASH'
+else:raise AssertionError('expected crash')
+assert len(saves)==1 and [r['name'] for r in saves[0]]==['research_state','research_list_skills']
+assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+session_store.SessionStore.save_turn=original
+resume(run);advance(run)
+assert len(calls)==2 and ResearchUsage.objects.filter(runId=run).count()==2
+assert snapshots(run)[0]['toolCalls']==2
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_frozen_v1_session_keeps_single_call_protocol(tmp_path):
+    run_script(
+        tmp_path,
+        BATCH
+        + r"""
+legacy_v1()
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    assert req['messages'][-2]['content']==tool_loop.RETRIEVAL_INSTRUCTIONS
+    return reply(batch(('research_state',{}),('research_list_skills',{})))
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code!='AGENT_SESSION_TOOL_LIMIT',e.code
+else:raise AssertionError('V1 must not accept a tool batch')
+assert frozen(run)['agentRuntime']['protocol']==tool_loop.PROTOCOL_V1
+assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+""",
+    )
+
+
+ROUTED = r"""
+def routed(fast='fast-model',deep='deep-model',effort='high'):
+    return model_client.ModelTarget('https://fixture.invalid/v1','fixture','openai/fixture','synthetic',
+        routes=model_client.Routes('fixture','openai/fixture',fast,deep,effort))
+"""
+
+
+def test_routed_fast_tier_runs_analysis_end_to_end(tmp_path):
+    run_script(
+        tmp_path,
+        ROUTED
+        + r"""
+target=routed()
+run=setup('analyzing',width=1)
+async def request(t,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    assert t.model=='fast-model'
+    return reply(ask('research_state') if len(calls)==1 else final(req))
+model_client._request=request
+advance(run)
+assert [c['model'] for c in calls]==['fast-model','fast-model']
+assert all(c['temperature']==0.2 and 'reasoning_effort' not in c for c in calls)
+assert list(ResearchUsage.objects.filter(runId=run).values_list('model',flat=True))==['openai/fast-model']*2
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_routing_change_cannot_redirect_frozen_work(tmp_path):
+    run_script(
+        tmp_path,
+        ROUTED
+        + r"""
+target=routed()
+run=setup('analyzing',width=1)
+async def request(t,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    return reply(ask('research_state') if len(calls)<=3 else final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==3 and frozen(run)['target']['model']=='fast-model'
+assert frozen(run)['agentRuntime']['modelTarget']['model']=='fast-model'
+target=routed(fast='other-fast')
+try:advance(run)
+except ResearchError as e:assert e.code=='MODEL_RECOVERY_REQUEST_CHANGED',e.code
+else:raise AssertionError('changed tier model must not resume frozen work')
+assert len(calls)==3
+target=routed()
+run.refresh_from_db();advance(run)
+assert len(calls)==4 and calls[-1]['model']=='fast-model'
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_routed_parallel_batch_freezes_tier_for_parent_and_children(tmp_path):
+    run_script(
+        tmp_path,
+        ROUTED
+        + r"""
+target=routed()
+run=setup('analyzing',width=2)
+async def request(t,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req);return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==2 and {c['model'] for c in calls}=={'fast-model'}
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==2
+steps=[json.loads(r.input) for r in AgentStep.objects.filter(runId=run) if r.input.startswith('{')]
+works=[s for s in steps if isinstance(s,dict) and s.get('purpose') in ('parallel_research','research_analysis')]
+assert works and all(w['target']['model']=='fast-model' for w in works)
+assert {w['purpose'] for w in works}=={'parallel_research','research_analysis'}
+""",
+    )

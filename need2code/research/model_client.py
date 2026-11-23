@@ -9,7 +9,7 @@ import json
 import math
 import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
@@ -21,13 +21,61 @@ from django.db import connection
 from django.utils import timezone
 
 from need2code.compat import iso_milliseconds
-from need2code.core.models import User
+from need2code.core.models import ModelRoutingSettings, User
 from need2code.credentials import decrypt_secret
 
 from . import ledger
 from .http_tls import verified_context
 from .identity import stringify, text_hash
 from .persistence import ResearchError
+
+FAST = "fast"
+REASONING = "reasoning"
+REASONING_EFFORTS = ("low", "medium", "high")
+# High-volume per-item work. Everything that judges, plans or writes for the
+# user uses the reasoning tier. Unlisted purposes keep the account's base model.
+FAST_PURPOSES = frozenset(
+    {
+        "source_page",
+        "research_analysis",
+        "research_semantic",
+        "research_fidelity",
+        "memory_applicability",
+    }
+)
+REASONING_PURPOSES = frozenset(
+    {
+        "research_planning",
+        "agent_decision",
+        "research_mission",
+        "research_experiment_design",
+        "research_report",
+        "research_artifacts",
+        "research_artifact_review",
+        "research_registered_experiment_handoff",
+    }
+)
+
+
+def tier_for(purpose):
+    if purpose in FAST_PURPOSES:
+        return FAST
+    if purpose in REASONING_PURPOSES or (
+        isinstance(purpose, str) and purpose.startswith("research_evaluation_")
+    ):
+        return REASONING
+    return None
+
+
+@dataclass(frozen=True)
+class Routes:
+    """Tier models resolved once from settings; the base model stays the default."""
+
+    base_model: str
+    base_label: str
+    fast_model: str | None = None
+    reasoning_model: str | None = None
+    reasoning_effort: str | None = None
 
 
 @dataclass(frozen=True)
@@ -36,6 +84,57 @@ class ModelTarget:
     model: str
     label: str
     key: str = field(repr=False)
+    routes: Routes | None = None
+    reasoning_effort: str | None = None
+
+
+def for_purpose(target, purpose):
+    """Select the tier model for a purpose on the same endpoint and credential.
+
+    Always derived from the base model, so routing a routed target is stable.
+    Non-model targets (for example native source pages) pass through unchanged.
+    """
+    if not isinstance(target, ModelTarget) or target.routes is None:
+        return target
+    routes = target.routes
+    tier = tier_for(purpose)
+    model = (
+        routes.fast_model
+        if tier == FAST
+        else routes.reasoning_model
+        if tier == REASONING
+        else None
+    ) or routes.base_model
+    label = (
+        routes.base_label
+        if model == routes.base_model
+        else routes.base_label.split("/", 1)[0] + "/" + model
+    )
+    return replace(
+        target,
+        model=model,
+        label=label,
+        reasoning_effort=routes.reasoning_effort if tier == REASONING else None,
+    )
+
+
+def _routes(owner_id, prefix, base_model, base_label):
+    saved = ModelRoutingSettings.objects.filter(user_id=owner_id).first()
+
+    def pick(name, env):
+        value = getattr(saved, name, None) if saved else None
+        return (value or os.environ.get(prefix + "_" + env) or "").strip() or None
+
+    effort = pick("reasoning_effort", "REASONING_EFFORT")
+    if effort is not None and effort not in REASONING_EFFORTS:
+        raise ResearchError("MODEL_ROUTING_CONFIG_INVALID", 503)
+    fast, reasoning = (
+        pick("fast_model", "FAST_MODEL"),
+        pick("reasoning_model", "REASONING_MODEL"),
+    )
+    if not (fast or reasoning or effort):
+        return None
+    return Routes(base_model, base_label, fast, reasoning, effort)
 
 
 def _endpoint_identity(endpoint):
@@ -61,7 +160,7 @@ def _endpoint_identity(endpoint):
     )
 
 
-def configured_target(owner_id):
+def configured_target(owner_id, purpose=None):
     user = User.objects.get(pk=owner_id)
     try:
         personal = decrypt_secret(user.llmApiKey)
@@ -96,7 +195,11 @@ def configured_target(owner_id):
         or os.environ.get(prefix + "_MODEL")
         or ("deepseek-chat" if choice == "deepseek" else "gpt-4o-mini")
     )
-    return ModelTarget(endpoint, model, choice + "/" + model, key)
+    label = choice + "/" + model
+    target = ModelTarget(
+        endpoint, model, label, key, routes=_routes(owner_id, prefix, model, label)
+    )
+    return for_purpose(target, purpose)
 
 
 def strict_json(text):

@@ -1,0 +1,6 @@
+{
+  "id": "workflow-default",
+  "create": {},
+  "max_steps": 300,
+  "resume_paused": 0
+}

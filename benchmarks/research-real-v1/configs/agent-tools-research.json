@@ -1,0 +1,11 @@
+{
+  "id": "agent-tools-research",
+  "create": {
+    "orchestration_mode": "agent",
+    "agent_runtime": "tools",
+    "agent_research": true,
+    "agent_parallelism": 2
+  },
+  "max_steps": 400,
+  "resume_paused": 0
+}

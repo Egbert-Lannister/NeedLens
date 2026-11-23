@@ -4,6 +4,8 @@
 
 本轮案例与标签由开发代理编写，属于公开可审阅的合成材料，尚未经过独立人工复核。案例覆盖用于检查具体规则，不能代表真实市场分布或证明模型研究质量提高。
 
+**真实问题评测集**：`benchmarks/research-real-v1/` 用冻结的真实公开资料运行完整研究 Agent，由 LLM 评审把观察映射到人工审阅的参考事实，再用本页的确定性评分器打分，并支持版本间配对对比与评审校准。命令（`benchmark-build-pool`、`benchmark-run`、`benchmark-score`、`benchmark-compare`、`benchmark-calibrate-judge`）、标注规则与结果解读见[该目录的说明](../benchmarks/research-real-v1/README.md)。
+
 ## 运行
 
 在已安装项目的环境中执行：

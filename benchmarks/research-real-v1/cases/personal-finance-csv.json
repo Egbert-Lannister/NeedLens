@@ -1,0 +1,995 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "personal-finance-csv",
+  "question": {
+    "id": "personal-finance-csv",
+    "split": "development",
+    "objective": "Is there demand for a privacy-first personal finance app that works from bank CSV exports instead of bank account linking? Evaluate the pain with linking, current workarounds and paying intent.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "budgeting app without bank linking",
+        "plaid privacy personal finance",
+        "YNAB alternative"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:49:40+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "budgeting app without bank linking",
+      "status": "available",
+      "error": null,
+      "candidates": 2
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "plaid privacy personal finance",
+      "status": "available",
+      "error": null,
+      "candidates": 13
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "YNAB alternative",
+      "status": "available",
+      "error": null,
+      "candidates": 7
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=48427948",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=44108649",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47015391",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=46386652",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=38068890",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47388256",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=39773819",
+      "status": "partial",
+      "error": null,
+      "items": 11
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=42589457",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=50464869",
+      "status": "empty",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=49036872",
+      "status": "available",
+      "error": null,
+      "items": 2
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=48427948",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=48427948",
+        "title": "iSave – A budgeting app that works without linking your bank",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "budgeting app without bank linking"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=44108649",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=44108649",
+        "title": "Show HN: I Built a Manual Net Worth Tracking App (No Bank Connections)",
+        "snippet": "Hey HN, I recently finished building the first version of Neetworth. It's a simple net worth tracker designed for people like me who prefer to have control over tracking their finances (without linking bank accounts, etc.). I have professional experience as a software engineer, although mostly focused on backend work (recently spent 3 years at a YC-backed company!).\nMost of the personal finance apps out there (free and paid) push integrations with your banks, but I generally have found that to be frustrating since they usually don't include every bank, the syncs fail often, or they require me to re-authenticate or enter two-factor anyway to get it working. Manual accounts are sometimes there but usually an afterthought. I think there's value in logging into your accounts regularly (helps catch notifications you might’ve missed, etc). Also, net worth tracking is a long-term endeavor that doesn't require tracking any more often than monthly... so a \"pull to refresh\" capability that's great for day-to-day budgeting apps isn't really needed for net worth only.\nIn any case, I ditched the apps myself and started using spreadsheets for a few years. I still wasn't really happy with the experience and thought I'd try making something that addressed the things I didn't like to find a middle ground between spreadsheets and automated apps. I look at this as an app I built mostly for myself since it's what I wanted, but it got to a point where I figured others might benefit too (I've seen discussions that let me know I'm not the only one who's not a fan of bank syncing!).\nQuick overview:\n- No bank connections. You add and update accounts and balances yourself.\n- Add custom categories to group your accounts however you want.\n- It’s built just for net worth tracking (no budgeting or detailed transactions).\n- Graphs of total net worth and individual accounts... probably more to come!\n- Includes a \"history\" feature that lets you add in your previous net worth history (i.e., don't have to recreate every individual account's history to \"import\" your historical net worth chart).\n- Easily \"hide\" (and unhide) accounts from net worth -> let's you continue to track certain assets or debts but decide when to include them (e.g., some people like to include primary residence in net worth, others not... this lets you track it and only include it if you want).\n- Handles closing accounts (hidden from dashboard, but can still be viewed/updated).\n- Export all data to CSV as often as you want.\n- There’s a 14-day free trial, no credit card required. Then I include an annual plan and a low-priced lifetime plan that's less than some other \"big\" personal finance apps charge annually. Open to feedback on pricing too, although a \"forever free\" plan is off the table.\nIf you try it out and share feedback (bugs, UX issues, ideas, etc.), I’d be happy to send you a coupon code for a free lifetime plan (pretty sure I can make a 100% off coupon code in Stripe!).\nThis project has been on my mind for several years. I started early versions a few times in various frameworks (Next, Remix, HTMX w/ Go) but I picked up TanStack Start recently and had enough fun that I kept going. As mentioned above, I’m a backend developer by trade so building and shipping all this frontend stuff has been a big shift for me. Getting better at it, but still lots of work to go in content/design!\nI'd like to have a good demo mode that doesn’t require sign-up, but that's not there yet. Also high up on my list is a landing page video to show off key features.\nWould love any feedback! Thanks!"
+      },
+      "discovered_by": [
+        "budgeting app without bank linking"
+      ],
+      "evidence": [
+        {
+          "id": "d002:s",
+          "role": "snippet",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=44108649",
+            "title": "Show HN: I Built a Manual Net Worth Tracking App (No Bank Connections)",
+            "text": "Hey HN, I recently finished building the first version of Neetworth. It's a simple net worth tracker designed for people like me who prefer to have control over tracking their finances (without linking bank accounts, etc.). I have professional experience as a software engineer, although mostly focused on backend work (recently spent 3 years at a YC-backed company!).\nMost of the personal finance apps out there (free and paid) push integrations with your banks, but I generally have found that to be frustrating since they usually don't include every bank, the syncs fail often, or they require me to re-authenticate or enter two-factor anyway to get it working. Manual accounts are sometimes there but usually an afterthought. I think there's value in logging into your accounts regularly (helps catch notifications you might’ve missed, etc). Also, net worth tracking is a long-term endeavor that doesn't require tracking any more often than monthly... so a \"pull to refresh\" capability that's great for day-to-day budgeting apps isn't really needed for net worth only.\nIn any case, I ditched the apps myself and started using spreadsheets for a few years. I still wasn't really happy with the experience and thought I'd try making something that addressed the things I didn't like to find a middle ground between spreadsheets and automated apps. I look at this as an app I built mostly for myself since it's what I wanted, but it got to a point where I figured others might benefit too (I've seen discussions that let me know I'm not the only one who's not a fan of bank syncing!).\nQuick overview:\n- No bank connections. You add and update accounts and balances yourself.\n- Add custom categories to group your accounts however you want.\n- It’s built just for net worth tracking (no budgeting or detailed transactions).\n- Graphs of total net worth and individual accounts... probably more to come!\n- Includes a \"history\" feature that lets you add in your previous net worth history (i.e., don't have to recreate every individual account's history to \"import\" your historical net worth chart).\n- Easily \"hide\" (and unhide) accounts from net worth -> let's you continue to track certain assets or debts but decide when to include them (e.g., some people like to include primary residence in net worth, others not... this lets you track it and only include it if you want).\n- Handles closing accounts (hidden from dashboard, but can still be viewed/updated).\n- Export all data to CSV as often as you want.\n- There’s a 14-day free trial, no credit card required. Then I include an annual plan and a low-priced lifetime plan that's less than some other \"big\" personal finance apps charge annually. Open to feedback on pricing too, although a \"forever free\" plan is off the table.\nIf you try it out and share feedback (bugs, UX issues, ideas, etc.), I’d be happy to send you a coupon code for a free lifetime plan (pretty sure I can make a 100% off coupon code in Stripe!).\nThis project has been on my mind for several years. I started early versions a few times in various frameworks (Next, Remix, HTMX w/ Go) but I picked up TanStack Start recently and had enough fun that I kept going. As mentioned above, I’m a backend developer by trade so building and shipping all this frontend stuff has been a big shift for me. Getting better at it, but still lots of work to go in content/design!\nI'd like to have a good demo mode that doesn’t require sign-up, but that's not there yet. Also high up on my list is a landing page video to show off key features.\nWould love any feedback! Thanks!"
+          }
+        },
+        {
+          "id": "d002:0",
+          "role": "original",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44108649",
+            "text": "Hey HN, I recently finished building the first version of Neetworth. It's a simple net worth tracker designed for people like me who prefer to have control over tracking their finances (without linking bank accounts, etc.). I have professional experience as a software engineer, although mostly focused on backend work (recently spent 3 years at a YC-backed company!).\nMost of the personal finance apps out there (free and paid) push integrations with your banks, but I generally have found that to be frustrating since they usually don't include every bank, the syncs fail often, or they require me to re-authenticate or enter two-factor anyway to get it working. Manual accounts are sometimes there but usually an afterthought. I think there's value in logging into your accounts regularly (helps catch notifications you might’ve missed, etc). Also, net worth tracking is a long-term endeavor that doesn't require tracking any more often than monthly... so a \"pull to refresh\" capability that's great for day-to-day budgeting apps isn't really needed for net worth only.\nIn any case, I ditched the apps myself and started using spreadsheets for a few years. I still wasn't really happy with the experience and thought I'd try making something that addressed the things I didn't like to find a middle ground between spreadsheets and automated apps. I look at this as an app I built mostly for myself since it's what I wanted, but it got to a point where I figured others might benefit too (I've seen discussions that let me know I'm not the only one who's not a fan of bank syncing!).\nQuick overview:\n- No bank connections. You add and update accounts and balances yourself.\n- Add custom categories to group your accounts however you want.\n- It’s built just for net worth tracking (no budgeting or detailed transactions).\n- Graphs of total net worth and individual accounts... probably more to come!\n- Includes a \"history\" feature that lets you add in your previous net worth history (i.e., don't have to recreate every individual account's history to \"import\" your historical net worth chart).\n- Easily \"hide\" (and unhide) accounts from net worth -> let's you continue to track certain assets or debts but decide when to include them (e.g., some people like to include primary residence in net worth, others not... this lets you track it and only include it if you want).\n- Handles closing accounts (hidden from dashboard, but can still be viewed/updated).\n- Export all data to CSV as often as you want.\n- There’s a 14-day free trial, no credit card required. Then I include an annual plan and a low-priced lifetime plan that's less than some other \"big\" personal finance apps charge annually. Open to feedback on pricing too, although a \"forever free\" plan is off the table.\nIf you try it out and share feedback (bugs, UX issues, ideas, etc.), I’d be happy to send you a coupon code for a free lifetime plan (pretty sure I can make a 100% off coupon code in Stripe!).\nThis project has been on my mind for several years. I started early versions a few times in various frameworks (Next, Remix, HTMX w/ Go) but I picked up TanStack Start recently and had enough fun that I kept going. As mentioned above, I’m a backend developer by trade so building and shipping all this frontend stuff has been a big shift for me. Getting better at it, but still lots of work to go in content/design!\nI'd like to have a good demo mode that doesn’t require sign-up, but that's not there yet. Also high up on my list is a landing page video to show off key features.\nWould love any feedback! Thanks!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:38.941Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44108649",
+            "title": "Show HN: I Built a Manual Net Worth Tracking App (No Bank Connections)",
+            "author": "opx1",
+            "publishedAt": "2025-05-27T16:51:44.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44108649",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47015391",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47015391",
+        "title": "Show HN: Whisper Money – Open-source, privacy-first personal finance app",
+        "snippet": "Hi HN,\nI built Whisper Money because I was frustrated that every personal finance app wanted full access to my bank credentials, fed my transactions into AI systems, or sold my spending data to third parties.\nWhisper Money takes a different approach:\n- *No bank credential sharing* - Import your transactions via CSV/XLS exports from your bank. No Plaid, no OAuth to your bank, no third-party integrations that can get breached.\n- *No AI snooping* - Your transactions are never fed into AI systems you don't control.\n- *No third-party data sharing* - Your financial data is never shared with advertisers or data brokers.\n- *Self-hostable* - Run it on your own infrastructure via Docker or Coolify (one-click deploy template included).\n- *Open source* - Full code transparency so you can audit the security yourself.\nFeatures:\n- Multi-account tracking with budgets and cashflow analysis\n- Automation rules to auto-categorize transactions (built with JSON Logic)\n- Visual spending insights and reports\n- CSV/XLS import (a year of transactions in ~10 seconds)\n- PWA support - works as a mobile app\n- Dark mode, multi-language support\nTech stack: Laravel 12, React 19, Inertia.js v2, TypeScript, Tailwind CSS v4, MySQL, Redis.\nThere's also a hosted version at [https://whisper.money](https://whisper.money) if you don't want to self-host, and a demo account you can try without registration: [https://whisper.money/login?demo=1](https://whisper.money/login?demo=1)\nI'd love to hear your thoughts on the approach. Is \"no bank integration\" a feature or a dealbreaker for you?\nGitHub: [https://github.com/whisper-money/whisper-money](https://github.com/whisper-money/whisper-money)"
+      },
+      "discovered_by": [
+        "plaid privacy personal finance"
+      ],
+      "evidence": [
+        {
+          "id": "d003:s",
+          "role": "snippet",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=47015391",
+            "title": "Show HN: Whisper Money – Open-source, privacy-first personal finance app",
+            "text": "Hi HN,\nI built Whisper Money because I was frustrated that every personal finance app wanted full access to my bank credentials, fed my transactions into AI systems, or sold my spending data to third parties.\nWhisper Money takes a different approach:\n- *No bank credential sharing* - Import your transactions via CSV/XLS exports from your bank. No Plaid, no OAuth to your bank, no third-party integrations that can get breached.\n- *No AI snooping* - Your transactions are never fed into AI systems you don't control.\n- *No third-party data sharing* - Your financial data is never shared with advertisers or data brokers.\n- *Self-hostable* - Run it on your own infrastructure via Docker or Coolify (one-click deploy template included).\n- *Open source* - Full code transparency so you can audit the security yourself.\nFeatures:\n- Multi-account tracking with budgets and cashflow analysis\n- Automation rules to auto-categorize transactions (built with JSON Logic)\n- Visual spending insights and reports\n- CSV/XLS import (a year of transactions in ~10 seconds)\n- PWA support - works as a mobile app\n- Dark mode, multi-language support\nTech stack: Laravel 12, React 19, Inertia.js v2, TypeScript, Tailwind CSS v4, MySQL, Redis.\nThere's also a hosted version at [https://whisper.money](https://whisper.money) if you don't want to self-host, and a demo account you can try without registration: [https://whisper.money/login?demo=1](https://whisper.money/login?demo=1)\nI'd love to hear your thoughts on the approach. Is \"no bank integration\" a feature or a dealbreaker for you?\nGitHub: [https://github.com/whisper-money/whisper-money](https://github.com/whisper-money/whisper-money)"
+          }
+        },
+        {
+          "id": "d003:0",
+          "role": "original",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47015391",
+            "text": "Hi HN,\nI built Whisper Money because I was frustrated that every personal finance app wanted full access to my bank credentials, fed my transactions into AI systems, or sold my spending data to third parties.\nWhisper Money takes a different approach:\n- *No bank credential sharing* - Import your transactions via CSV/XLS exports from your bank. No Plaid, no OAuth to your bank, no third-party integrations that can get breached.\n- *No AI snooping* - Your transactions are never fed into AI systems you don't control.\n- *No third-party data sharing* - Your financial data is never shared with advertisers or data brokers.\n- *Self-hostable* - Run it on your own infrastructure via Docker or Coolify (one-click deploy template included).\n- *Open source* - Full code transparency so you can audit the security yourself.\nFeatures:\n- Multi-account tracking with budgets and cashflow analysis\n- Automation rules to auto-categorize transactions (built with JSON Logic)\n- Visual spending insights and reports\n- CSV/XLS import (a year of transactions in ~10 seconds)\n- PWA support - works as a mobile app\n- Dark mode, multi-language support\nTech stack: Laravel 12, React 19, Inertia.js v2, TypeScript, Tailwind CSS v4, MySQL, Redis.\nThere's also a hosted version at [https://whisper.money](https://whisper.money) if you don't want to self-host, and a demo account you can try without registration: [https://whisper.money/login?demo=1](https://whisper.money/login?demo=1)\nI'd love to hear your thoughts on the approach. Is \"no bank integration\" a feature or a dealbreaker for you?\nGitHub: [https://github.com/whisper-money/whisper-money](https://github.com/whisper-money/whisper-money)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:41.114Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47015391",
+            "title": "Show HN: Whisper Money – Open-source, privacy-first personal finance app",
+            "author": "falcon_",
+            "publishedAt": "2026-02-14T15:48:02.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47015391",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=46386652",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=46386652",
+        "title": "Show HN: I made a privacy-first personal finance app",
+        "snippet": "I'm a solo dev who got frustrated with finance apps that are either too expensive or don't take privacy seriously. So I built something simple that I actually use myself. It tries to do 2 things well: sync with your banks (not using Plaid!) and encrypt your data end-to-end (I cannot read it)\nI'm more than happy to answer any questions, and welcome any feedback"
+      },
+      "discovered_by": [
+        "plaid privacy personal finance"
+      ],
+      "evidence": [
+        {
+          "id": "d004:s",
+          "role": "snippet",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=46386652",
+            "title": "Show HN: I made a privacy-first personal finance app",
+            "text": "I'm a solo dev who got frustrated with finance apps that are either too expensive or don't take privacy seriously. So I built something simple that I actually use myself. It tries to do 2 things well: sync with your banks (not using Plaid!) and encrypt your data end-to-end (I cannot read it)\nI'm more than happy to answer any questions, and welcome any feedback"
+          }
+        },
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=46386652",
+            "text": "I'm a solo dev who got frustrated with finance apps that are either too expensive or don't take privacy seriously. So I built something simple that I actually use myself. It tries to do 2 things well: sync with your banks (not using Plaid!) and encrypt your data end-to-end (I cannot read it)\nI'm more than happy to answer any questions, and welcome any feedback",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:43.005Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "46386652",
+            "title": "Show HN: I made a privacy-first personal finance app",
+            "author": "dimos851",
+            "publishedAt": "2025-12-25T19:53:42.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=46386652",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38068890",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=38068890",
+        "title": "Show HN: FinWise – The modern way to manage your personal finances",
+        "snippet": "Hi everyone, I'd like to share FinWise ([https://finwiseapp.io](https://finwiseapp.io)) with you, which my wife and I have been building over the last few months.\nFinWise is an all-in-one personal finance management tool, including budgeting, net-worth tracking, financial planning & forecasting and a couple of other things which we're still busy working on like couples/family budgeting and being able to set and track goals.\nIt's designed to make managing all your personal finances as simple, easy and painless as possible, and we've put a lot of effort into making the website as simple and intuitive, whilst still being powerful and offering a comprehensive set of personal finance tools.\nA non-exhaustive list of things you can do with FinWise:\n- Connect your bank & investments accounts with Plaid & Yodlee (Or manual imports).\n- Currently US, CA and ZA. EU, NZ, AU and others coming soon!\n- Track and visualize your net-worth.\n- Budget and save money.\n- AI transaction categorization (You almost never have to manually categorize your transactions).\n- Transaction splitting, tags, notes and attachments.\n- Import transactions with CSV files from Mint/Empower etc.\n- Export account, transaction and insights data to CSV.\n- Plan, project and forecast your future finances (In beta).\n- Spending, saving and net-worth insights and analytics.\n- Multi-currency support.\n- Goals and goal-tracking (Coming soon).\n- Developer API access (Coming soon).\n- iOS/Android app (Coming soon).\n- Privacy-focused. No ads, selling data or anything like that.\n- Just about SOC2 and ISO compliant (No certificates yet, but I've done a few SOC2 certifications in the past.)\nWe made FinWise because we were not able to find a personal finance tool out there which offered all the features we wanted, and which was simple, intuitive and easy to use. There are lots of personal finances apps around, but we felt most were either too basic, over-complicated or too expensive, or limiting in some way.\nWe're now on a mission to build the best personal finance app out there, and to help as many people as possible to better save, grow and manage their money.\nIf you'd like to learn more and try it out, head over to our website: [https://finwiseapp.io](https://finwiseapp.io)\nIf you have any feedback or questions, please let me know :)\nFind us on X/Twitter:\nMe: [https://twitter.com/jasrusable](https://twitter.com/jasrusable)\nNicol: [https://twitter.com/NicolNvojacek](https://twitter.com/NicolNvojacek)\nFinWise: [https://twitter.com/Finwiseapp](https://twitter.com/Finwiseapp)\nPS: There are some interesting technical aspects of the project that we are particularly proud of which I am planning to do more in-depth posts on soon, namely:\n- How we implemented our AI transaction categorization system.\n- How we built the entire website to use optimistic loading, so no loading states.\n- How we kept the codebases extremely simple and intuitive, allowing us to move quickly.\n- Going open source once we hit critical mass."
+      },
+      "discovered_by": [
+        "plaid privacy personal finance"
+      ],
+      "evidence": [
+        {
+          "id": "d005:s",
+          "role": "snippet",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=38068890",
+            "title": "Show HN: FinWise – The modern way to manage your personal finances",
+            "text": "Hi everyone, I'd like to share FinWise ([https://finwiseapp.io](https://finwiseapp.io)) with you, which my wife and I have been building over the last few months.\nFinWise is an all-in-one personal finance management tool, including budgeting, net-worth tracking, financial planning & forecasting and a couple of other things which we're still busy working on like couples/family budgeting and being able to set and track goals.\nIt's designed to make managing all your personal finances as simple, easy and painless as possible, and we've put a lot of effort into making the website as simple and intuitive, whilst still being powerful and offering a comprehensive set of personal finance tools.\nA non-exhaustive list of things you can do with FinWise:\n- Connect your bank & investments accounts with Plaid & Yodlee (Or manual imports).\n- Currently US, CA and ZA. EU, NZ, AU and others coming soon!\n- Track and visualize your net-worth.\n- Budget and save money.\n- AI transaction categorization (You almost never have to manually categorize your transactions).\n- Transaction splitting, tags, notes and attachments.\n- Import transactions with CSV files from Mint/Empower etc.\n- Export account, transaction and insights data to CSV.\n- Plan, project and forecast your future finances (In beta).\n- Spending, saving and net-worth insights and analytics.\n- Multi-currency support.\n- Goals and goal-tracking (Coming soon).\n- Developer API access (Coming soon).\n- iOS/Android app (Coming soon).\n- Privacy-focused. No ads, selling data or anything like that.\n- Just about SOC2 and ISO compliant (No certificates yet, but I've done a few SOC2 certifications in the past.)\nWe made FinWise because we were not able to find a personal finance tool out there which offered all the features we wanted, and which was simple, intuitive and easy to use. There are lots of personal finances apps around, but we felt most were either too basic, over-complicated or too expensive, or limiting in some way.\nWe're now on a mission to build the best personal finance app out there, and to help as many people as possible to better save, grow and manage their money.\nIf you'd like to learn more and try it out, head over to our website: [https://finwiseapp.io](https://finwiseapp.io)\nIf you have any feedback or questions, please let me know :)\nFind us on X/Twitter:\nMe: [https://twitter.com/jasrusable](https://twitter.com/jasrusable)\nNicol: [https://twitter.com/NicolNvojacek](https://twitter.com/NicolNvojacek)\nFinWise: [https://twitter.com/Finwiseapp](https://twitter.com/Finwiseapp)\nPS: There are some interesting technical aspects of the project that we are particularly proud of which I am planning to do more in-depth posts on soon, namely:\n- How we implemented our AI transaction categorization system.\n- How we built the entire website to use optimistic loading, so no loading states.\n- How we kept the codebases extremely simple and intuitive, allowing us to move quickly.\n- Going open source once we hit critical mass."
+          }
+        },
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=38068890",
+            "text": "Hi everyone, I'd like to share FinWise ([https://finwiseapp.io](https://finwiseapp.io)) with you, which my wife and I have been building over the last few months.\nFinWise is an all-in-one personal finance management tool, including budgeting, net-worth tracking, financial planning & forecasting and a couple of other things which we're still busy working on like couples/family budgeting and being able to set and track goals.\nIt's designed to make managing all your personal finances as simple, easy and painless as possible, and we've put a lot of effort into making the website as simple and intuitive, whilst still being powerful and offering a comprehensive set of personal finance tools.\nA non-exhaustive list of things you can do with FinWise:\n- Connect your bank & investments accounts with Plaid & Yodlee (Or manual imports).\n- Currently US, CA and ZA. EU, NZ, AU and others coming soon!\n- Track and visualize your net-worth.\n- Budget and save money.\n- AI transaction categorization (You almost never have to manually categorize your transactions).\n- Transaction splitting, tags, notes and attachments.\n- Import transactions with CSV files from Mint/Empower etc.\n- Export account, transaction and insights data to CSV.\n- Plan, project and forecast your future finances (In beta).\n- Spending, saving and net-worth insights and analytics.\n- Multi-currency support.\n- Goals and goal-tracking (Coming soon).\n- Developer API access (Coming soon).\n- iOS/Android app (Coming soon).\n- Privacy-focused. No ads, selling data or anything like that.\n- Just about SOC2 and ISO compliant (No certificates yet, but I've done a few SOC2 certifications in the past.)\nWe made FinWise because we were not able to find a personal finance tool out there which offered all the features we wanted, and which was simple, intuitive and easy to use. There are lots of personal finances apps around, but we felt most were either too basic, over-complicated or too expensive, or limiting in some way.\nWe're now on a mission to build the best personal finance app out there, and to help as many people as possible to better save, grow and manage their money.\nIf you'd like to learn more and try it out, head over to our website: [https://finwiseapp.io](https://finwiseapp.io)\nIf you have any feedback or questions, please let me know :)\nFind us on X/Twitter:\nMe: [https://twitter.com/jasrusable](https://twitter.com/jasrusable)\nNicol: [https://twitter.com/NicolNvojacek](https://twitter.com/NicolNvojacek)\nFinWise: [https://twitter.com/Finwiseapp](https://twitter.com/Finwiseapp)\nPS: There are some interesting technical aspects of the project that we are particularly proud of which I am planning to do more in-depth posts on soon, namely:\n- How we implemented our AI transaction categorization system.\n- How we built the entire website to use optimistic loading, so no loading states.\n- How we kept the codebases extremely simple and intuitive, allowing us to move quickly.\n- Going open source once we hit critical mass.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:48.315Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "38068890",
+            "title": "Show HN: FinWise – The modern way to manage your personal finances",
+            "author": "jasrusable",
+            "publishedAt": "2023-10-30T12:55:27.000Z",
+            "votes": 9,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=38068890",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47388256",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47388256",
+        "title": "Ask HN: How do you handle personal finance without giving data to third parties?",
+        "snippet": "Most personal finance tools require either a direct bank connection (Plaid, Tink) or uploading your data to a cloud service. Both mean giving sensitive financial data to a third party.\nI've been thinking about this for a while. The alternatives I found are either too manual (spreadsheets) or too complex to set up (Firefly III, Actual Budget with full Docker stack).\nCurious how HN handles this. Do you:\n- Use a local tool and accept the setup complexity?\n- Trust a cloud service and accept the privacy tradeoff?\n- Just use spreadsheets?\n- Something else entirely?\nI ended up building my own solution (happy to share if there's interest), but I'm more curious about what others do."
+      },
+      "discovered_by": [
+        "plaid privacy personal finance"
+      ],
+      "evidence": [
+        {
+          "id": "d006:s",
+          "role": "snippet",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=47388256",
+            "title": "Ask HN: How do you handle personal finance without giving data to third parties?",
+            "text": "Most personal finance tools require either a direct bank connection (Plaid, Tink) or uploading your data to a cloud service. Both mean giving sensitive financial data to a third party.\nI've been thinking about this for a while. The alternatives I found are either too manual (spreadsheets) or too complex to set up (Firefly III, Actual Budget with full Docker stack).\nCurious how HN handles this. Do you:\n- Use a local tool and accept the setup complexity?\n- Trust a cloud service and accept the privacy tradeoff?\n- Just use spreadsheets?\n- Something else entirely?\nI ended up building my own solution (happy to share if there's interest), but I'm more curious about what others do."
+          }
+        },
+        {
+          "id": "d006:0",
+          "role": "original",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47388256",
+            "text": "Most personal finance tools require either a direct bank connection (Plaid, Tink) or uploading your data to a cloud service. Both mean giving sensitive financial data to a third party.\nI've been thinking about this for a while. The alternatives I found are either too manual (spreadsheets) or too complex to set up (Firefly III, Actual Budget with full Docker stack).\nCurious how HN handles this. Do you:\n- Use a local tool and accept the setup complexity?\n- Trust a cloud service and accept the privacy tradeoff?\n- Just use spreadsheets?\n- Something else entirely?\nI ended up building my own solution (happy to share if there's interest), but I'm more curious about what others do.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:50.341Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47388256",
+            "title": "Ask HN: How do you handle personal finance without giving data to third parties?",
+            "author": "francesco_gab",
+            "publishedAt": "2026-03-15T15:19:27.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47388256",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d006:1",
+          "role": "original",
+          "independent_group": "d006:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47388770",
+            "text": "I have everything set up as direct debit. I see, maybe, two invoices a year, if that.\nTo be honest, I don't \"do\" my finances. I look at my bank statements (on my phone) once every couple of months or so. It never goes wrong.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:55.401Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47388770",
+            "parentId": "47388256",
+            "title": "",
+            "author": "Rotundo",
+            "publishedAt": "2026-03-15T16:09:33.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47388256",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d006:2",
+          "role": "original",
+          "independent_group": "d006:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47463704",
+            "text": "I've been spreadsheeting for a while. Recently been looking for better alternatives. People often mention YNAB although I'm not a big fan of it, I know there's a few others. I've actually been building a budgeting tool that I'm hoping to ship for free soon - it stores all of users data within the users browser so nothing enters a cloud service. The only difference here is that you have to save a copy of your data every so often incase the browsers cache clears, or your latop breaks. Check it out here if you want to try it/ let me know if it serves your purpose.\n[https://jontycollins.github.io/Voulta-Personal-Finance-App/](https://jontycollins.github.io/Voulta-Personal-Finance-App/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:00.783Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47463704",
+            "parentId": "47388256",
+            "title": "",
+            "author": "jontycollins",
+            "publishedAt": "2026-03-21T03:25:47.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47388256",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=39773819",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=39773819",
+        "title": "Tell HN: YNAB will partly remove direct bank imports",
+        "snippet": "It was a bummer to me that the famous budget app YNAB announced in a private in-app message that the direct bank data import will be removed.\nThe reason is that they use TrueLayer as an immediate platform as data provider. TrueLayer implements bank interfaces with the status of \"private beta\", \"public beta\" and \"GA\". YNAB now stops supporting \"private beta\" banks yet charging the full price for a reduced product feature portfolio.\nI was talking to the Manager of Direct Import at YNAB, asking her about compensation or whitelist working \"private beta\" banks.\nHere's her statement:\n> I am genuinely sorry this change impacts you. We don't have a way to make an exception. And we don't offer discounts on our subscription price.\nWe will support your bank again when TrueLayer moves it to the public beta phase. I'm hopeful that the success you experienced with your bank means they are close to making that change but we don't have a timeline. In the meantime, there's nothing more I can do.\nIt's really sad to see such a great doing company making that bad decision, removing vital features and still charge the full price.\nAre there any good ynab alternatives?"
+      },
+      "discovered_by": [
+        "YNAB alternative"
+      ],
+      "evidence": [
+        {
+          "id": "d007:s",
+          "role": "snippet",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=39773819",
+            "title": "Tell HN: YNAB will partly remove direct bank imports",
+            "text": "It was a bummer to me that the famous budget app YNAB announced in a private in-app message that the direct bank data import will be removed.\nThe reason is that they use TrueLayer as an immediate platform as data provider. TrueLayer implements bank interfaces with the status of \"private beta\", \"public beta\" and \"GA\". YNAB now stops supporting \"private beta\" banks yet charging the full price for a reduced product feature portfolio.\nI was talking to the Manager of Direct Import at YNAB, asking her about compensation or whitelist working \"private beta\" banks.\nHere's her statement:\n> I am genuinely sorry this change impacts you. We don't have a way to make an exception. And we don't offer discounts on our subscription price.\nWe will support your bank again when TrueLayer moves it to the public beta phase. I'm hopeful that the success you experienced with your bank means they are close to making that change but we don't have a timeline. In the meantime, there's nothing more I can do.\nIt's really sad to see such a great doing company making that bad decision, removing vital features and still charge the full price.\nAre there any good ynab alternatives?"
+          }
+        },
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39773819",
+            "text": "It was a bummer to me that the famous budget app YNAB announced in a private in-app message that the direct bank data import will be removed.\nThe reason is that they use TrueLayer as an immediate platform as data provider. TrueLayer implements bank interfaces with the status of \"private beta\", \"public beta\" and \"GA\". YNAB now stops supporting \"private beta\" banks yet charging the full price for a reduced product feature portfolio.\nI was talking to the Manager of Direct Import at YNAB, asking her about compensation or whitelist working \"private beta\" banks.\nHere's her statement:\n> I am genuinely sorry this change impacts you. We don't have a way to make an exception. And we don't offer discounts on our subscription price.\nWe will support your bank again when TrueLayer moves it to the public beta phase. I'm hopeful that the success you experienced with your bank means they are close to making that change but we don't have a timeline. In the meantime, there's nothing more I can do.\nIt's really sad to see such a great doing company making that bad decision, removing vital features and still charge the full price.\nAre there any good ynab alternatives?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:02.803Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39773819",
+            "title": "Tell HN: YNAB will partly remove direct bank imports",
+            "author": "SeriousM",
+            "publishedAt": "2024-03-21T00:51:46.000Z",
+            "votes": 13,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:1",
+          "role": "original",
+          "independent_group": "d007:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39777294",
+            "text": "TrueLayer is an EU banking platform so what you have reported does not affect any people using US banks. I believe YNAB uses Plaid in the US.\nSome thoughts:\n* YNAB moved to SaaS and is now beholden to banking API platforms. Kind of like the business idea of building a plugin for an existing platform (shopify, wordpress, etc.) you take on risk of that platform shifting.\n* SaaS is totally unnecessary for a budgeting tool. They were probably forced to a SaaS model because integrating partners are SaaS and its more profitable. If you rank business models with the best margins, web based SaaS is probably in the #1 spot.\n* I believe this area (banking APIs) has been discussed in startup/entrepreneur circles (Paul Graham essay possibly, don't remember) as ripe for disruption.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:04.579Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39777294",
+            "parentId": "39773819",
+            "title": "",
+            "author": "mattbrewsbytes",
+            "publishedAt": "2024-03-21T11:39:21.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:2",
+          "role": "original",
+          "independent_group": "d007:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775420",
+            "text": "I use Actual budget. It’s open source, free, but you’ll have to figure out hosting. Bank sync is currently provided in North America by SimpleFin ($15/year) And in Europe by GoCardless\nI host mine in a Docker container on my NAS.\n[1] [https://actualbudget.com/](https://actualbudget.com/)\n[2] [https://github.com/actualbudget/actual](https://github.com/actualbudget/actual)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:06.391Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775420",
+            "parentId": "39773819",
+            "title": "",
+            "author": "sircastor",
+            "publishedAt": "2024-03-21T06:29:38.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:3",
+          "role": "original",
+          "independent_group": "d007:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775261",
+            "text": "I use Every Dollar. To do stuff manually is free. I pay $80/year to connect to my bank.\nThe setup for bank imports can vary. Some ask for your user name / password of your bank and the use a 3rd party to login and get the data. This was a no-go for me. Maybe it would be fine, but the idea of handing over my banking data to anyone wasn’t going to happen. I was in the market for a new bank, so I spend a fair amount of time looking for a bank, and checking it against how login worked for Every Dollar, to find one they would login through the actual bank site, so I’m not handing over my creds and I can revoke access from the bank side of things.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:08.204Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775261",
+            "parentId": "39773819",
+            "title": "",
+            "author": "al_borland",
+            "publishedAt": "2024-03-21T05:59:31.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:4",
+          "role": "original",
+          "independent_group": "d007:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775469",
+            "text": "I use the old old old Excel ynab sheet still. Never used the app.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:10.572Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775469",
+            "parentId": "39773819",
+            "title": "",
+            "author": "navjack27",
+            "publishedAt": "2024-03-21T06:39:30.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:5",
+          "role": "original",
+          "independent_group": "d007:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775001",
+            "text": "I’m curious to hear if there any good alternatives. Automatic sync is the killer feature.\nUnfortunately if there are no alternatives, manual uploads will have to do.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:12.462Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775001",
+            "parentId": "39773819",
+            "title": "",
+            "author": "tra3",
+            "publishedAt": "2024-03-21T05:03:35.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:6",
+          "role": "original",
+          "independent_group": "d007:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775125",
+            "text": "* Are there any good ynab alternatives?*\nMaybe. When you’re looking for alternatives, is automatic sync a hard requirement?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:14.264Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775125",
+            "parentId": "39773819",
+            "title": "",
+            "author": "cpach",
+            "publishedAt": "2024-03-21T05:33:25.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:7",
+          "role": "original",
+          "independent_group": "d007:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39777856",
+            "text": "Not really a direct alternative as it requires you to use their bank but I've used Qube money for years and love never having to import transactions.\nQube Money is a fintech startup where your debit card is controlled by an envelope based budgeting app. It's still early days so no check deposit but they have thriving Facebook group of users and it helps me be much more intentional about spending.\nThey even have some neat features similar to privacy.com where you can spin up virtual ACH/debit card numbers via \"Bill Qubes\". Not to hide your identity but make sure free trials stay that way.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:16.229Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39777856",
+            "parentId": "39773819",
+            "title": "",
+            "author": "4d66ba06",
+            "publishedAt": "2024-03-21T12:46:43.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:8",
+          "role": "original",
+          "independent_group": "d007:8",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775711",
+            "text": "Oh yes, I can remember they opensourced lately!\nThey even have a (archived) ynab4 and ynab5 (nYnab) importer: [https://github.com/actualbudget/import-ynab5](https://github.com/actualbudget/import-ynab5)\nThank you!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:18.047Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775711",
+            "parentId": "39775420",
+            "title": "",
+            "author": "SeriousM",
+            "publishedAt": "2024-03-21T07:32:31.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:9",
+          "role": "original",
+          "independent_group": "d007:9",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39776755",
+            "text": "YNAB 4 was decent enough. Encloudification then happened.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:19.921Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39776755",
+            "parentId": "39775469",
+            "title": "",
+            "author": "hsjsbeebue",
+            "publishedAt": "2024-03-21T10:17:01.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:10",
+          "role": "original",
+          "independent_group": "d007:10",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=39775195",
+            "text": "I'm a dev, I wrote the damn import already twice and would do it a third time yet won't pay 90€ just to hold my data.\nMy requirements are web/mobile/api access plus monthly budgeting.\nDoes such service exist in the FOSS world?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:21.837Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "39775195",
+            "parentId": "39775125",
+            "title": "",
+            "author": "SeriousM",
+            "publishedAt": "2024-03-21T05:48:57.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=39773819",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=42589457",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=42589457",
+        "title": "Show HN: Liquid Budget – A zero-sum envelope budgeting application",
+        "snippet": "Hello hackers, I built Liquid Budget, a budgeting application as an alternative to YNAB. The core concept is that every dollar is allocated to digital envelopes, and as daily transactions occur you spend from your envelopes and manage overdrafts, almost as if you had micro bank accounts.\nTech stack:\n- Frontend: React/TypeScript with Zustand for state and Shadcn/Radix components\n- Backend: Java/Spring Boot/MySQL\nI built this primarily for users who wanted a cheaper alternative to YNAB with a guarantee of no price increases. Along the way I improved on a number of things such as credit card handling, but the main catch is that there is no automatic bank import for transactions. I understand that's a non-starter for many, but not all people.\nI'd love any feedback on:\n- Additional features and UX suggestions\n- Useful reports to add\nAnd whatever else!"
+      },
+      "discovered_by": [
+        "YNAB alternative"
+      ],
+      "evidence": [
+        {
+          "id": "d008:s",
+          "role": "snippet",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=42589457",
+            "title": "Show HN: Liquid Budget – A zero-sum envelope budgeting application",
+            "text": "Hello hackers, I built Liquid Budget, a budgeting application as an alternative to YNAB. The core concept is that every dollar is allocated to digital envelopes, and as daily transactions occur you spend from your envelopes and manage overdrafts, almost as if you had micro bank accounts.\nTech stack:\n- Frontend: React/TypeScript with Zustand for state and Shadcn/Radix components\n- Backend: Java/Spring Boot/MySQL\nI built this primarily for users who wanted a cheaper alternative to YNAB with a guarantee of no price increases. Along the way I improved on a number of things such as credit card handling, but the main catch is that there is no automatic bank import for transactions. I understand that's a non-starter for many, but not all people.\nI'd love any feedback on:\n- Additional features and UX suggestions\n- Useful reports to add\nAnd whatever else!"
+          }
+        },
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=42589457",
+            "text": "Hello hackers, I built Liquid Budget, a budgeting application as an alternative to YNAB. The core concept is that every dollar is allocated to digital envelopes, and as daily transactions occur you spend from your envelopes and manage overdrafts, almost as if you had micro bank accounts.\nTech stack:\n- Frontend: React/TypeScript with Zustand for state and Shadcn/Radix components\n- Backend: Java/Spring Boot/MySQL\nI built this primarily for users who wanted a cheaper alternative to YNAB with a guarantee of no price increases. Along the way I improved on a number of things such as credit card handling, but the main catch is that there is no automatic bank import for transactions. I understand that's a non-starter for many, but not all people.\nI'd love any feedback on:\n- Additional features and UX suggestions\n- Useful reports to add\nAnd whatever else!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:23.755Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "42589457",
+            "title": "Show HN: Liquid Budget – A zero-sum envelope budgeting application",
+            "author": "fatefree",
+            "publishedAt": "2025-01-03T21:05:21.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=42589457",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=50464869",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=50464869",
+        "title": "Show HN: A better alternative to Monarch, mint,YNAB",
+        "snippet": "They are probably way more complicated but most data can be very simple for most of the users.\nWould love to see people trying and real feedback been on it for 1 year.\nAnd its all free core without a annoying paywall and most can be done without blocking your use."
+      },
+      "discovered_by": [
+        "YNAB alternative"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=50464869",
+            "title": "Show HN: A better alternative to Monarch, mint,YNAB",
+            "text": "They are probably way more complicated but most data can be very simple for most of the users.\nWould love to see people trying and real feedback been on it for 1 year.\nAnd its all free core without a annoying paywall and most can be done without blocking your use."
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=50464869",
+            "text": "They are probably way more complicated but most data can be very simple for most of the users.\nWould love to see people trying and real feedback been on it for 1 year.\nAnd its all free core without a annoying paywall and most can be done without blocking your use.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:30.391Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "50464869",
+            "title": "Show HN: A better alternative to Monarch, mint,YNAB",
+            "author": "heyykk23",
+            "publishedAt": "2026-11-12T09:18:34.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=50464869",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d010",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=49036872",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=49036872",
+        "title": "Show HN: PocketLens – free, self-hosted Mint alternative via Plaid",
+        "snippet": "I built PocketLens because I wanted automatic bank sync without giving my transaction history to a company. Plaid recently started allowing personal developer accounts, and this provides free access to your own financial data. Existing options either require manual csv imports, or route through paid relays: Actual Budget syncs via the SimpleFIN Bridge (a third-party service between you and your data), Firefly III needs an external importer wired to an aggregator. PocketLens connects your own Plaid keys directly and transactions, balances, and brokerage holdings show up (no fee). Plaid is also the same provider Mint and YNAB used.\nFeatures: automatic sync and categorization, budgets, net-worth tracking, spending reports, recurring-charge detection. The app has a demo that runs on sample data so you can try everything before setting up.\nCaveats: This app currently needs Supabase for auth and the data API (roadmap includes an option for converting to plain postgres db). Plaid free developer tier only allows you access to 10 connections (financial instutitions). Plaid can see your transaction data, but the tradeoff is that an alternative option like Monarch or Origin cannot. There is an equivalent iOS app that is not open source yet due to setup issues."
+      },
+      "discovered_by": [
+        "YNAB alternative"
+      ],
+      "evidence": [
+        {
+          "id": "d010:s",
+          "role": "snippet",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=49036872",
+            "title": "Show HN: PocketLens – free, self-hosted Mint alternative via Plaid",
+            "text": "I built PocketLens because I wanted automatic bank sync without giving my transaction history to a company. Plaid recently started allowing personal developer accounts, and this provides free access to your own financial data. Existing options either require manual csv imports, or route through paid relays: Actual Budget syncs via the SimpleFIN Bridge (a third-party service between you and your data), Firefly III needs an external importer wired to an aggregator. PocketLens connects your own Plaid keys directly and transactions, balances, and brokerage holdings show up (no fee). Plaid is also the same provider Mint and YNAB used.\nFeatures: automatic sync and categorization, budgets, net-worth tracking, spending reports, recurring-charge detection. The app has a demo that runs on sample data so you can try everything before setting up.\nCaveats: This app currently needs Supabase for auth and the data API (roadmap includes an option for converting to plain postgres db). Plaid free developer tier only allows you access to 10 connections (financial instutitions). Plaid can see your transaction data, but the tradeoff is that an alternative option like Monarch or Origin cannot. There is an equivalent iOS app that is not open source yet due to setup issues."
+          }
+        },
+        {
+          "id": "d010:0",
+          "role": "original",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=49036872",
+            "text": "I built PocketLens because I wanted automatic bank sync without giving my transaction history to a company. Plaid recently started allowing personal developer accounts, and this provides free access to your own financial data. Existing options either require manual csv imports, or route through paid relays: Actual Budget syncs via the SimpleFIN Bridge (a third-party service between you and your data), Firefly III needs an external importer wired to an aggregator. PocketLens connects your own Plaid keys directly and transactions, balances, and brokerage holdings show up (no fee). Plaid is also the same provider Mint and YNAB used.\nFeatures: automatic sync and categorization, budgets, net-worth tracking, spending reports, recurring-charge detection. The app has a demo that runs on sample data so you can try everything before setting up.\nCaveats: This app currently needs Supabase for auth and the data API (roadmap includes an option for converting to plain postgres db). Plaid free developer tier only allows you access to 10 connections (financial instutitions). Plaid can see your transaction data, but the tradeoff is that an alternative option like Monarch or Origin cannot. There is an equivalent iOS app that is not open source yet due to setup issues.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:33.576Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "49036872",
+            "title": "Show HN: PocketLens – free, self-hosted Mint alternative via Plaid",
+            "author": "ashrithanumala",
+            "publishedAt": "2026-07-24T15:12:06.000Z",
+            "votes": 5,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=49036872",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d010:1",
+          "role": "original",
+          "independent_group": "d010:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=49133362",
+            "text": "Congrats on your launch, for EU&US users, SyncBank does the same 2,600+ banks via PSD2, syncs to Actual Budget / Notion / Sheets / Airtable / CSV. One-time payment",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:35.245Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "49133362",
+            "parentId": "49036872",
+            "title": "",
+            "author": "samdsgn",
+            "publishedAt": "2026-08-01T11:14:25.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=49036872",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    }
+  ],
+  "labels": null
+}

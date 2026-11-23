@@ -29,7 +29,13 @@ from . import acceptance, context_tools, model_client, session_store
 from .identity import stringify
 from .persistence import ResearchError, fence
 
-PROTOCOL = "research-tool-loop-v1"
+PROTOCOL_V1 = "research-tool-loop-v1"
+# V2 lets one model turn request several independent read-only tools. Frozen V1
+# sessions keep their one-call wire format, instructions and receipts.
+PROTOCOL = "research-tool-loop-v2"
+PROTOCOLS = frozenset({PROTOCOL_V1, PROTOCOL})
+MAX_TOOL_CALLS_PER_TURN = 4
+READ_PERMISSION = "research.read"
 INSTRUCTIONS = """You are executing one frozen, approved research unit. You may use
 the available tools over several turns before producing its required final JSON.
 To use a tool return exactly {\"tool\":{\"name\":\"tool_name\",\"arguments\":{}}}.
@@ -61,6 +67,27 @@ Opposing findings remain separate; do not resolve a disagreement by summarizing
 it away. Prior failed or unproductive paths inform choices but do not grant
 permission to repeat collection, retry calls, change scope or skip review.
 """
+)
+
+_V1_SINGLE_CALL = "Return one tool call per turn."
+_V2_BATCH_CALLS = """When several independent read-only lookups are needed, request them
+together as {\"tools\":[{\"name\":\"tool_name\",\"arguments\":{}}]} with at most 4
+calls; results return in the same order. research_message_subagent and
+research_collect_page must be the only call in their turn. Every call in a batch
+counts toward the tool-call limit."""
+assert _V1_SINGLE_CALL in RETRIEVAL_INSTRUCTIONS
+BATCH_INSTRUCTIONS = RETRIEVAL_INSTRUCTIONS.replace(_V1_SINGLE_CALL, _V2_BATCH_CALLS)
+_RUNTIME_KEYS = frozenset(
+    {
+        "protocol",
+        "scope",
+        "modelTarget",
+        "instructions",
+        "tools",
+        "maxModelTurns",
+        "maxToolCalls",
+        "turnsPerAdvance",
+    }
 )
 
 
@@ -153,8 +180,9 @@ def prepare(run, state, prepared, target):
     if not eligible or prepared["request"].get("internal"):
         return prepared
     scope = context_tools.freeze_full_scope(run, state)
-    selected = (
-        model_client.configured_target(run.projectId.userId_id) if source else target
+    selected = model_client.for_purpose(
+        model_client.configured_target(run.projectId.userId_id) if source else target,
+        prepared["purpose"],
     )
     runtime = {
         "protocol": PROTOCOL,
@@ -164,11 +192,12 @@ def prepare(run, state, prepared, target):
             "model": selected.model,
             "label": selected.label,
         },
-        "instructions": RETRIEVAL_INSTRUCTIONS,
+        "instructions": BATCH_INSTRUCTIONS,
         "tools": _registry(scope, lambda: None, source=source).definitions(),
         "maxModelTurns": 16,
         "maxToolCalls": 16,
         "turnsPerAdvance": 3,
+        "maxToolCallsPerTurn": MAX_TOOL_CALLS_PER_TURN,
     }
     if state.get("agentControl", {}).get("contextProfile") == "projection-v1":
         from . import context_projection
@@ -209,22 +238,22 @@ def authorize_work(run, state, work):
             or state.get("agentControl", {}).get("contextProfile") != "projection-v1"
         ):
             raise ResearchError("CONTEXT_PROJECTION_CHANGED")
+    batched = isinstance(runtime, dict) and runtime.get("protocol") == PROTOCOL
     if (
         state.get("agentControl", {}).get("runtime") != "tools"
         or not isinstance(runtime, dict)
         or set(runtime)
-        != {
-            "protocol",
-            "scope",
-            "modelTarget",
-            "instructions",
-            "tools",
-            "maxModelTurns",
-            "maxToolCalls",
-            "turnsPerAdvance",
-        }
+        != _RUNTIME_KEYS
         | ({"contextProjection"} if projection is not None else set())
-        or runtime.get("protocol") != PROTOCOL
+        | ({"maxToolCallsPerTurn"} if batched else set())
+        or runtime.get("protocol") not in PROTOCOLS
+        or (
+            batched
+            and (
+                type(runtime.get("maxToolCallsPerTurn")) is not int
+                or not 1 <= runtime["maxToolCallsPerTurn"] <= MAX_TOOL_CALLS_PER_TURN
+            )
+        )
         or not isinstance(runtime.get("modelTarget"), dict)
         or set(runtime["modelTarget"]) != {"endpoint", "model", "label"}
         or not all(
@@ -393,6 +422,9 @@ class PersistentAdapter:
         self.store = session_store.SessionStore(call, work, authorize)
         self.turn = self.result = None
         self.new_turns = 0
+        self.batched = self.runtime["protocol"] == PROTOCOL
+        # Tool calls of the current turn still to run before its receipt saves.
+        self.batch_size = self.batch_left = 0
         self.registry = _registry(
             self.runtime["scope"],
             authorize,
@@ -555,6 +587,17 @@ class PersistentAdapter:
             "replayed": result["replayed"],
         }
 
+    def _validate_calls(self, items):
+        for item in items:
+            if not isinstance(item, dict) or set(item) != {"name", "arguments"}:
+                raise ResearchError("INVALID_AGENT_TOOL_REPLY", 422)
+            try:
+                self.registry.validate(
+                    ToolCall(item["name"], item["arguments"], "validate")
+                )
+            except HarnessError as error:
+                raise ResearchError(error.code, 422) from None
+
     def validate(self, raw):
         try:
             value = model_client.strict_json(raw)
@@ -571,19 +614,26 @@ class PersistentAdapter:
                 )
             raise
         if isinstance(value, dict) and "tool" in value:
-            item = value["tool"]
+            if set(value) != {"tool"}:
+                raise ResearchError("INVALID_AGENT_TOOL_REPLY", 422)
+            self._validate_calls([value["tool"]])
+            return value
+        if self.batched and isinstance(value, dict) and "tools" in value:
+            items = value["tools"]
             if (
-                set(value) != {"tool"}
-                or not isinstance(item, dict)
-                or set(item) != {"name", "arguments"}
+                set(value) != {"tools"}
+                or not isinstance(items, list)
+                or not 1 <= len(items) <= self.runtime["maxToolCallsPerTurn"]
             ):
                 raise ResearchError("INVALID_AGENT_TOOL_REPLY", 422)
-            try:
-                self.registry.validate(
-                    ToolCall(item["name"], item["arguments"], "validate")
-                )
-            except HarnessError as error:
-                raise ResearchError(error.code, 422) from None
+            self._validate_calls(items)
+            if len(items) > 1 and any(
+                self.registry.get(item["name"]).permission != READ_PERMISSION
+                for item in items
+            ):
+                # Messages and source execution have side effects and per-turn
+                # idempotency keys; only pure reads may share a model turn.
+                raise ResearchError("AGENT_TOOL_BATCH_NOT_READ_ONLY", 422)
             return value
         if self.source:
             if value != {"finish": True} or type(value.get("finish")) is not bool:
@@ -668,7 +718,9 @@ class PersistentAdapter:
             )
         # Credentials are read at execution time; identities are frozen. A
         # configuration change cannot silently redirect a resumed conversation.
-        target = model_client.configured_target(self.call.owner_id)
+        target = model_client.for_purpose(
+            model_client.configured_target(self.call.owner_id), self.work["purpose"]
+        )
         if self.runtime["modelTarget"] != {
             "endpoint": target.endpoint,
             "model": target.model,
@@ -692,18 +744,29 @@ class PersistentAdapter:
         )
         self.new_turns += 1
         value = self.result["value"]
-        if isinstance(value, dict) and "tool" in value:
+        items = (
+            [value["tool"]]
+            if isinstance(value, dict) and "tool" in value
+            else value["tools"]
+            if self.batched and isinstance(value, dict) and "tools" in value
+            else None
+        )
+        if items is not None:
             if (
-                snapshot["toolCalls"] >= self.runtime["maxToolCalls"]
+                snapshot["toolCalls"] + len(items) > self.runtime["maxToolCalls"]
                 or pending["index"] + 1 >= self.runtime["maxModelTurns"]
             ):
                 raise ResearchError("AGENT_SESSION_TOOL_LIMIT")
-            item = value["tool"]
+            key = pending["logicalTaskKey"]
+            self.batch_size = self.batch_left = len(items)
             return ModelReply(
-                tool_calls=(
+                tool_calls=tuple(
                     ToolCall(
-                        item["name"], item["arguments"], pending["logicalTaskKey"]
-                    ),
+                        item["name"],
+                        item["arguments"],
+                        f"{key}:{index}" if self.batched else key,
+                    )
+                    for index, item in enumerate(items)
                 )
             )
         if self.source and not context.metadata.get("sourceAttemptId"):
@@ -715,7 +778,14 @@ class PersistentAdapter:
         if event == "final":
             receipt = self.source_result() if self.source else self.result
             context.metadata["finalReceipt"] = receipt
-        tools = [asdict(context.tool_results[-1])] if event == "tool" else []
+        tools = []
+        if event == "tool":
+            self.batch_left -= 1
+            if self.batch_left > 0:
+                # A turn receipt is written once, after its whole read-only batch.
+                # A crash before then replays the paid reply and repeats the reads.
+                return
+            tools = [asdict(item) for item in context.tool_results[-self.batch_size :]]
         self.store.save_turn(
             self.turn, self.result, checkpoint=_checkpoint(context), tool_receipts=tools
         )

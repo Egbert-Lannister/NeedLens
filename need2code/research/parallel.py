@@ -24,6 +24,7 @@ from . import (
     investigation_calibration,
     investigation_cycle,
     investigation_outcomes,
+    model_client,
 )
 from .identity import bound_hash, stringify, text_hash
 from .persistence import ResearchError, fence
@@ -125,6 +126,7 @@ def maybe_prepare(run, state, target, action):
         prepared = tool_loop.prepare(run, state, prepared, target)
         if investigation_cycle.marker(prepared) != cycle:
             raise ResearchError("AGENT_CYCLE_CHANGED")
+        routed = model_client.for_purpose(target, prepared["purpose"])
         identity = {
             "protocol": FOREGROUND_PROTOCOL,
             "runId": run.pk,
@@ -156,8 +158,8 @@ def maybe_prepare(run, state, target, action):
             "context": prepared["context"],
             "request": prepared["request"],
             "requestSha256": text_hash(stringify(prepared["request"])),
-            "target": {"endpoint": target.endpoint, "model": target.model},
-            "targetLabel": target.label,
+            "target": {"endpoint": routed.endpoint, "model": routed.model},
+            "targetLabel": routed.label,
             "identity": identity,
             "logicalTaskKey": bound_hash(identity),
             "agentAction": child_action,
@@ -402,7 +404,7 @@ def execute(call, request, *, target, authorize, validate, cancelled):
             agent.execute_work(
                 call=child_call,
                 work=child,
-                target=target,
+                target=model_client.for_purpose(target, child["purpose"]),
                 handler=controller.handler_for_work(child),
                 authorize=authorize,
                 cancelled=cancelled,

@@ -914,3 +914,4 @@ from .inquiry_models import (  # noqa: F401
     ResearchInquiry,
     ResearchMission,
 )
+from .model_routing import ModelRoutingSettings  # noqa: F401

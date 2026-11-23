@@ -12,6 +12,7 @@ from need2code.harness.contracts import HarnessError
 from need2code.harness.skills import SkillRegistry
 
 from .identity import stringify
+from .model_client import for_purpose
 from .persistence import ResearchError
 
 AGENT_NAME = "need2code-research"
@@ -39,13 +40,15 @@ def prepare_model_work(
         # Candidate identities and authorization depend on domain inputs, not
         # the current instructions. No model request is produced in this mode.
         return {"purpose": purpose, "context": context, "request": {}}
+    # Tier routing picks the model name only; the endpoint and key are unchanged.
+    target = for_purpose(target, purpose)
     try:
         definition = AgentDefinition(AGENT_NAME, skills=(SKILLS.load(skill_name),))
         instructions = definition.system_prompt()
         manifest = definition.manifest()
     except HarnessError as error:
         raise ResearchError(error.code, 500) from None
-    return {
+    prepared = {
         "purpose": purpose,
         "context": context,
         "agent": {"protocol": DEFINITION_PROTOCOL, **manifest},
@@ -64,3 +67,10 @@ def prepare_model_work(
             "temperature": 0.2,
         },
     }
+    effort = getattr(target, "reasoning_effort", None)
+    if effort:
+        # Reasoning models reject a custom temperature; only an explicitly
+        # configured effort changes the request shape.
+        del prepared["request"]["temperature"]
+        prepared["request"]["reasoning_effort"] = effort
+    return prepared

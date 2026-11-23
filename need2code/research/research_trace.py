@@ -30,10 +30,21 @@ def collect(run, revision, steps, inputs):
             if turn["result"] is None:
                 continue
             choice = turn["result"]["value"]
-            selected = choice.get("tool", {}) if isinstance(choice, dict) else {}
-            for receipt in turn["tool_receipts"]:
-                if receipt["name"] != selected.get("name"):
-                    raise ResearchError("QUALITY_TRACE_RECEIPT_CHANGED", 409)
+            selected = (
+                [choice["tool"]]
+                if isinstance(choice, dict) and "tool" in choice
+                else choice.get("tools", [])
+                if isinstance(choice, dict)
+                else []
+            )
+            # V2 turns may hold a read-only batch; receipts follow call order.
+            requested = [item for item in selected if isinstance(item, dict)]
+            if [item["name"] for item in turn["tool_receipts"]] != [
+                item.get("name") for item in requested[: len(turn["tool_receipts"])]
+            ]:
+                raise ResearchError("QUALITY_TRACE_RECEIPT_CHANGED", 409)
+            for index, receipt in enumerate(turn["tool_receipts"]):
+                arguments = requested[index].get("arguments", {})
                 value = receipt["value"]
                 if not isinstance(value, dict):
                     continue
@@ -70,7 +81,7 @@ def collect(run, revision, steps, inputs):
                         "turn_input_hash": turn["inputHash"],
                         "receipt_hash": bound_hash(receipt),
                         "tool": name,
-                        "arguments": selected.get("arguments", {}),
+                        "arguments": arguments,
                         "evidence_refs": refs,
                         "retrieval_mode": value.get("retrieval_mode"),
                         "index_complete": value.get("index_complete"),
