@@ -3,18 +3,25 @@
 import hashlib
 import json
 import math
+import re
 
 UNDEFINED = object()
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
 
 
 def _string(value):
+    # Ordinary Unicode scalars need no UTF-16 normalization. This is the same
+    # encoder json.dumps uses with ensure_ascii=False, without a new encoder
+    # instance and two temporary encodings for every request key and value.
+    if _SURROGATE.search(value) is None:
+        return json.encoder.encode_basestring(value)
     value = value.encode("utf-16-le", "surrogatepass").decode(
         "utf-16-le", "surrogatepass"
     )
-    encoded = json.dumps(value, ensure_ascii=False)
-    return "".join(
-        f"\\u{ord(c):04x}" if 0xD800 <= ord(c) <= 0xDFFF else c for c in encoded
-    )
+    encoded = json.encoder.encode_basestring(value)
+    # Scan ordinary frozen request text in C; only lone surrogates need Python
+    # replacement. Keep the UTF-16 normalization and exact legacy JSON bytes.
+    return _SURROGATE.sub(lambda match: f"\\u{ord(match[0]):04x}", encoded)
 
 
 def _number(value):
@@ -94,11 +101,13 @@ def stringify(value):
 
 
 def text_hash(value):
+    if _SURROGATE.search(value) is None:
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
     # Node UTF-8 replaces unpaired surrogates with U+FFFD.
     value = value.encode("utf-16-le", "surrogatepass").decode(
         "utf-16-le", "surrogatepass"
     )
-    clean = "".join("\ufffd" if 0xD800 <= ord(c) <= 0xDFFF else c for c in value)
+    clean = _SURROGATE.sub("\ufffd", value)
     return hashlib.sha256(clean.encode("utf-8")).hexdigest()
 
 

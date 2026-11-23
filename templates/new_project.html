@@ -1,1 +1,24 @@
-{% extends 'base.html' %}{% block content %}<h1>新建研究项目 / New project</h1><form class="card" method="post">{% csrf_token %}{{ form.as_p }}<button>创建项目 / Create project</button></form>{% endblock %}
+{% extends 'base.html' %}{% load language %}{% block content %}
+<main class="n2-page n2-create-page">
+<a class="n2-back" href="/dashboard">{% t '返回研究项目' 'Back to projects' %}</a>
+<header class="n2-page-heading"><p class="n2-eyebrow">NEW EXPLORATION</p><h1>{% t '让一个 Idea，开始有据可循。' 'Give your idea a place to begin.' %}</h1><p class="n2-muted">{% t '先记下你想解决的问题，再配置研究范围，让真实证据逐步展开。' 'Capture the problem, choose a research scope, and follow the evidence as it develops.' %}</p></header>
+<div class="n2-setup-layout">
+<form class="card n2-setup-form" method="post" data-project-create>{% csrf_token %}{{ form.non_field_errors }}
+<div class="n2-form-section"><h2>{% t '你的研究想法' 'Your research idea' %}</h2>
+<label for="{{ form.title.id_for_label }}">{% t '项目名称' 'Project name' %}</label>{{ form.title }}{{ form.title.errors }}
+<label for="{{ form.ideaDescription.id_for_label }}">{% t 'Idea / 想解决的问题' 'Idea / problem to explore' %}</label>{{ form.ideaDescription }}{{ form.ideaDescription.errors }}
+<p class="n2-field-help">{% t '描述目标用户、遇到的问题，或你还不能确定的判断。' 'Describe who it is for, the problem they face, or a question you want to investigate.' %}</p></div>
+<details class="n2-optional-fields"{% if form.is_bound %} open{% endif %}><summary>{% t '补充已知信息（可选）' 'Add known context (optional)' %}</summary>
+<div class="n2-form-grid">
+<div><label for="{{ form.targetUsers.id_for_label }}">{% t '目标用户' 'Target users' %}</label>{{ form.targetUsers }}{{ form.targetUsers.errors }}</div>
+<div><label for="{{ form.problemStatement.id_for_label }}">{% t '问题描述' 'Problem statement' %}</label>{{ form.problemStatement }}{{ form.problemStatement.errors }}</div>
+<div><label for="{{ form.currentAlternatives.id_for_label }}">{% t '现有替代方案' 'Current alternatives' %}</label>{{ form.currentAlternatives }}{{ form.currentAlternatives.errors }}</div>
+<div><label for="{{ form.expectedSolution.id_for_label }}">{% t '预期解决方案' 'Expected solution' %}</label>{{ form.expectedSolution }}{{ form.expectedSolution.errors }}</div>
+<div><label for="{{ form.expectedPricing.id_for_label }}">{% t '定价设想' 'Pricing idea' %}</label>{{ form.expectedPricing }}{{ form.expectedPricing.errors }}</div>
+<div><label for="{{ form.keyQuestions.id_for_label }}">{% t '关键问题' 'Key questions' %}</label>{{ form.keyQuestions }}{{ form.keyQuestions.errors }}</div>
+</div></details>
+<div class="n2-form-submit"><button aria-label="创建项目 / Create project">{% t '创建项目' 'Create project' %}</button><span class="n2-field-help">{% t '创建后可选择来源并启动研究。' 'Choose sources and start research after creating the project.' %}</span></div>
+</form>
+<aside class="n2-setup-aside"><div class="n2-idea-node"><span class="n2-eyebrow">IDEA</span><h2>{% t '研究从你的问题开始' 'Research starts with your question' %}</h2><p>{% t '还没有证据也没关系。' 'You can start before you have evidence.' %}</p></div><div class="n2-aside-copy"><h3>{% t '一张逐步展开的画布' 'A canvas that unfolds' %}</h3><p>{% t '任务开始后，检索、来源和 Agent 的实际执行记录会出现在画布上。你可以跟随流程，也可以随时停下来查看某条证据。' 'Once research starts, the canvas shows actual retrieval tasks, sources, and agent work. Follow progress or pause to inspect a piece of evidence.' %}</p></div></aside>
+</div></main>
+{% endblock %}

@@ -24,10 +24,26 @@ ALIASES = {
 
 
 def public_settings(user):
+    from .embedding_models import EmbeddingSettings
+
+    embedding = EmbeddingSettings.objects.filter(user=user).first()
+    embedding_secret = decrypt_secret(embedding.api_key) if embedding else None
     result = {
         "llm_provider": user.llmProvider or "auto",
         "llm_base_url": user.llmBaseUrl,
         "llm_model": user.llmModel,
+        "embedding_base_url": embedding.base_url if embedding else None,
+        "embedding_model": embedding.model if embedding else None,
+        "embedding_version": embedding.version if embedding else "",
+        "embedding_query_prefix": embedding.query_prefix if embedding else "",
+        "embedding_document_prefix": embedding.document_prefix if embedding else "",
+        "embedding_batch_size": embedding.batch_size if embedding else 32,
+        "embedding_api_key_masked": "••••" + embedding_secret[-4:]
+        if embedding_secret
+        else None,
+        "embedding_configured": bool(
+            embedding and embedding.base_url and embedding.model
+        ),
     }
     effective: dict[str, Any] = {}
     envs = {
@@ -51,10 +67,56 @@ def public_settings(user):
         effective[short + "_source"] = (
             "user" if secret else "env" if inherited else "none"
         )
+    effective.update(
+        embedding_configured=result["embedding_configured"],
+        embedding_source="user" if result["embedding_configured"] else "none",
+    )
     return {**result, "effective": effective}
 
 
 def update_settings(owner_id, data):
+    from need2code.research.embedding_config import normalize_url
+
+    from .embedding_models import EmbeddingSettings
+
+    embedding_values = {}
+    for wire, field in (
+        ("embedding_base_url", "base_url"),
+        ("embedding_model", "model"),
+        ("embedding_api_key", "api_key"),
+    ):
+        if wire not in data:
+            continue
+        value = data[wire]
+        if value is not None and not isinstance(value, str):
+            raise ValueError("Embedding settings must be text or null")
+        value = value.strip() if value else None
+        if value and len(value) > (8192 if field == "api_key" else 2048):
+            raise ValueError("Embedding setting too long")
+        if field == "base_url" and value:
+            value = normalize_url(value)
+        elif field == "api_key":
+            if value and value.startswith("••••"):
+                continue
+            value = encrypt_secret(value)
+        embedding_values[field] = value
+    if data.get("clear_embedding_api_key") is True:
+        embedding_values["api_key"] = None
+    for wire, field, limit in (
+        ("embedding_version", "version", 160),
+        ("embedding_query_prefix", "query_prefix", 128),
+        ("embedding_document_prefix", "document_prefix", 128),
+    ):
+        if wire in data:
+            value = data[wire]
+            if not isinstance(value, str) or len(value) > limit:
+                raise ValueError("Invalid embedding version or prefix")
+            embedding_values[field] = value
+    if "embedding_batch_size" in data:
+        size = data["embedding_batch_size"]
+        if type(size) is not int or not 1 <= size <= 32:
+            raise ValueError("Embedding batch size must be between 1 and 32")
+        embedding_values["batch_size"] = size
     values = {}
     for snake, field in ALIASES.items():
         if snake not in data and field not in data:
@@ -93,6 +155,11 @@ def update_settings(owner_id, data):
         if data.get("clear_" + snake) is True:
             values[field] = None
     with transaction.atomic():
+        if embedding_values:
+            EmbeddingSettings.objects.update_or_create(
+                user_id=owner_id,
+                defaults={**embedding_values, "updated_at": timezone.now()},
+            )
         if values:
             User.objects.filter(pk=owner_id).update(**values, updatedAt=timezone.now())
         return public_settings(User.objects.get(pk=owner_id))

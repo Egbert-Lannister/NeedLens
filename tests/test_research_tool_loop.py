@@ -1,0 +1,369 @@
+"""Real foreground/session/ledger integration with synthetic provider replies."""
+
+import os
+import subprocess
+import sys
+
+import pytest
+from test_parallel_research import COMMON
+
+PREFIX = (
+    COMMON.replace(
+        "'orchestration_mode':'agent','agent_parallelism':width,",
+        "'orchestration_mode':'agent','agent_runtime':'tools','agent_parallelism':width,",
+    )
+    + r"""
+from need2code.research import tool_loop, session_store, agent_messages
+target=model_client.ModelTarget('https://fixture.invalid/v1','fixture','fixture','synthetic')
+model_client.configured_target=lambda _:target
+calls=[]
+def reply(value):
+    return 200,{},json.dumps({'choices':[{'message':{'content':json.dumps(value)},'finish_reason':'stop'}],
+        'usage':{'prompt_tokens':10,'completion_tokens':5,'total_tokens':15}}).encode()
+def ask(tool_name, **arguments): return {'tool':{'name':tool_name,'arguments':arguments}}
+def final(request):
+    payload=json.loads(request['messages'][1]['content'])
+    return {'claims':[],'reviewedPassageRefs':[p['ref'] for p in payload['passages']]}
+def frozen(run):
+    run.refresh_from_db();state=json.loads(run.researchState)
+    return json.loads(AgentStep.objects.get(pk=state['foregroundWork']['stepId']).input)
+def snapshots(run):
+    return [json.loads(row.output) for row in AgentStep.objects.filter(runId=run,tool=session_store.SESSION_TOOL)]
+"""
+)
+
+
+def run_script(tmp_path, script):
+    result = subprocess.run(
+        [sys.executable, "-c", PREFIX + script],
+        check=False,
+        env={
+            **os.environ,
+            "NEED2CODE_DATABASE": str(tmp_path / "loop.db"),
+            "NEED2CODE_SECRET_KEY": "synthetic-tool-loop",
+            "DJANGO_SETTINGS_MODULE": "need2code.settings",
+        },
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_model_selects_skills_and_context_across_durable_advances(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    count=len(calls)
+    if count==1: return reply(ask('research_list_skills'))
+    if count==2: return reply(ask('research_read_skill',name='research-analysis'))
+    if count==3: return reply(ask('research_find_evidence',query='lost'))
+    if count==4:
+        history=json.loads(req['messages'][-1]['content'])['conversation']
+        assert any(m.get('name')=='research_read_skill' for m in history)
+        assert any(m.get('name')=='research_find_evidence' for m in history)
+        return reply(final(req))
+    raise AssertionError('unexpected repeat')
+model_client._request=request
+advance(run)
+assert run.status=='running' and run.error is None and run.leaseToken is None
+assert len(calls)==3 and not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+work=frozen(run);assert work['agentRuntime']['protocol']==tool_loop.PROTOCOL
+assert len(foreground._recovery_calls(work,run=run,state=json.loads(run.researchState)))==3
+assert snapshots(run)[0]['modelTurns']==3 and snapshots(run)[0]['toolCalls']==3
+advance(run)
+assert len(calls)==4
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+assert ResearchUsage.objects.filter(runId=run).count()==4
+state=json.loads(run.researchState)
+assert 'foregroundWork' not in state and run.currentStage=='analyzing'
+public=agent_policy.public_state(run,state)
+assert public['sessions'][0]['turn_count']==4 and public['sessions'][0]['tool_count']==3
+assert not public['sessions'][0]['can_message']
+""",
+    )
+
+
+def test_parallel_sources_use_model_loops_and_source_ledger_atomically(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup(width=2)
+barrier=threading.Barrier(2);source_calls=[]
+def collect(source,owner,spec,saved,**kwargs):
+    source_calls.append(spec['query']);barrier.wait(8);return EMPTY.copy()
+collection.deep.collect_page=collect
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    history=json.loads(req['messages'][-1]['content'])['conversation']
+    return reply({'finish':True} if history else ask('research_collect_page'))
+model_client._request=request
+advance(run)
+assert sorted(source_calls)==['first query','second query']
+assert len(calls)==4 and ResearchUsage.objects.filter(runId=run).count()==6
+assert ResearchTask.objects.filter(runId=run,status='completed').count()==2
+assert len(snapshots(run))==2 and all(s['modelTurns']==2 and s['toolCalls']==1 and s['completed'] for s in snapshots(run))
+assert run.currentStage=='executing' and run.status=='running'
+assert all(s['turn_count']==2 for s in agent_policy.public_state(run,json.loads(run.researchState))['sessions'])
+""",
+    )
+
+
+def test_final_receipt_crash_reuses_paid_session(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req);return reply(final(req))
+model_client._request=request
+original=analysis.commit
+def crash(*args,**kwargs):raise ResearchError('SYNTHETIC_COMMIT_CRASH')
+analysis.commit=crash
+try:advance(run)
+except ResearchError as e:assert e.code=='SYNTHETIC_COMMIT_CRASH'
+else:raise AssertionError('expected crash')
+assert snapshots(run)[0]['completed']
+assert ResearchUsage.objects.filter(runId=run).count()==1
+assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+analysis.commit=original
+resume(run);advance(run)
+assert len(calls)==1 and ResearchUsage.objects.filter(runId=run).count()==1
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_tool_checkpoint_crash_replays_request_and_skills_without_charge(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    return reply(ask('research_read_skill',name='research-analysis') if len(calls)==1 else final(req))
+model_client._request=request
+original=session_store.SessionStore.save_turn
+def crash(*args,**kwargs):raise ResearchError('SYNTHETIC_CHECKPOINT_CRASH')
+session_store.SessionStore.save_turn=crash
+try:advance(run)
+except ResearchError as e:assert e.code=='SYNTHETIC_CHECKPOINT_CRASH'
+else:raise AssertionError('expected crash')
+assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+session_store.SessionStore.save_turn=original
+resume(run);advance(run)
+assert len(calls)==2 and ResearchUsage.objects.filter(runId=run).count()==2
+assert snapshots(run)[0]['toolCalls']==1
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_invalid_tool_response_is_billed_saved_and_never_executes(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return reply(ask('research_approve_plan'))
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code=='UNKNOWN_TOOL',e.code
+else:raise AssertionError('must reject tool')
+assert len(calls)==1 and ResearchUsage.objects.filter(runId=run).count()==1
+ops=ResearchMemoryOperation.objects.filter(scope__startswith=f'research-model:v1:{run.pk}:')
+assert json.loads(ops.get().result)['status']=='response'
+assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+""",
+    )
+
+
+@pytest.mark.parametrize("width", [1, 2])
+def test_multiturn_budget_counts_every_model_request(tmp_path, width):
+    run_script(
+        tmp_path,
+        f"WIDTH={width}\n"
+        + r"""
+run=setup('analyzing',width=WIDTH,limit=3)
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return reply(ask('research_state'))
+model_client._request=request
+advance(run)
+if run.status=='running': advance(run)
+assert run.status=='paused' and run.error=='AGENT_BUDGET_EXHAUSTED'
+assert len(calls)==3 and ResearchUsage.objects.filter(runId=run).count()==3
+assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+assert json.loads(run.researchState)['foregroundWork']
+""",
+    )
+
+
+def test_collection_transition_stays_local_and_preserves_stage_gate(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup(width=1)
+ResearchTask.objects.filter(runId=run).update(status='completed')
+state=json.loads(run.researchState)
+choices=controller.candidates(run,state)
+choice=next(item for item in choices if item['kind']=='transition')
+state['agentControl']['pendingAction']={'candidate':choice,'summary':'Ready for analysis','gap_ids':choice['gap_ids'],'decision_sequence':0}
+run.researchState=stringify(state);run.save()
+def no_network(*args,**kwargs):raise AssertionError('transition must stay local')
+model_client._request=no_network
+advance(run)
+assert run.currentStage=='analyzing' and run.status=='running'
+assert not ResearchUsage.objects.filter(runId=run).exists()
+assert not snapshots(run)
+""",
+    )
+
+
+def test_coordinator_reads_scope_before_selecting_frozen_action(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+from need2code.core.models import ResearchPlan
+planrow=ResearchPlan.objects.get(runId=run)
+plan=json.loads(planrow.data);plan['hypotheses'][0]['importance']='supporting'
+planrow.data=stringify(plan);planrow.save()
+state=json.loads(run.researchState);state['agentControl']['pendingAction']=None
+run.researchState=stringify(state);run.save()
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:return reply(ask('research_state'))
+    payload=json.loads(req['messages'][1]['content'])
+    assert payload['observation_version']==3
+    eligible=payload['investigation']['eligible_ids']
+    assert len(eligible)<len(payload['candidates'])
+    selected=next(item for item in payload['candidates'] if item['id'] in eligible)
+    return reply({'candidate_id':selected['id'],'summary':'Read the approved original evidence.','gap_ids':selected['gap_ids']})
+model_client._request=request
+advance(run)
+assert len(calls)==2 and snapshots(run)[0]['toolCalls']==1
+assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+state=json.loads(run.researchState)
+assert state['agentControl']['pendingAction'] is not None
+assert 'core_open_gap' in state['agentControl']['pendingAction']['investigation']['assessment']['reasons']
+assert run.currentStage=='analyzing' and ResearchUsage.objects.filter(runId=run).count()==2
+""",
+    )
+
+
+def test_cumulative_limit_prevents_unbounded_tools_after_yield(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('analyzing',width=1)
+original=tool_loop.prepare
+def bounded(*args,**kwargs):
+    value=original(*args,**kwargs)
+    value['agentRuntime']['maxModelTurns']=4
+    return value
+tool_loop.prepare=bounded
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return reply(ask('research_state'))
+model_client._request=request
+advance(run)
+try:advance(run)
+except ResearchError as e:assert e.code=='AGENT_SESSION_TOOL_LIMIT',e.code
+else:raise AssertionError('must stop at cumulative limit')
+run.refresh_from_db()
+assert len(calls)==4 and snapshots(run)[0]['toolCalls']==3
+assert run.status=='failed' and ResearchUsage.objects.filter(runId=run).count()==4
+assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+""",
+    )
+
+
+def test_worker_yields_before_claim_expiry_and_continues_frozen_turn(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+from datetime import timedelta
+from django.utils import timezone
+from asgiref.sync import sync_to_async
+run=setup('analyzing',width=1)
+def shorten_claim():
+    AgentRunJob.objects.filter(run=run).update(claim_until=timezone.now()+timedelta(seconds=400))
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:
+        await sync_to_async(shorten_claim,thread_sensitive=True)()
+        return reply(ask('research_state'))
+    return reply(final(req))
+model_client._request=request
+services.enqueue(run.projectId.userId_id,run.projectId_id,run.pk,command(run))
+assert worker.run_once()
+run.refresh_from_db();job=AgentRunJob.objects.get(run=run)
+assert run.status=='running' and run.error is None and job.status=='queued',job.error
+assert len(calls)==1 and snapshots(run)[0]['modelTurns']==2
+pending=frozen(run)
+assert worker.run_once()
+run.refresh_from_db();job.refresh_from_db()
+assert len(calls)==2 and ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+assert ResearchUsage.objects.filter(runId=run).count()==2
+assert job.steps==2 and job.error is None and run.leaseToken is None
+""",
+    )
+
+
+@pytest.mark.parametrize("source", [False, True])
+def test_unknown_physical_attempt_requires_explicit_resume_of_exact_turn(
+    tmp_path, source
+):
+    run_script(
+        tmp_path,
+        f"SOURCE={source!r}\n"
+        + r"""
+from need2code.research import ledger
+run=setup('executing' if SOURCE else 'analyzing',width=1)
+source_calls=[]
+def collect(source,owner,spec,saved,**kwargs):
+    source_calls.append(spec);return EMPTY.copy()
+collection.deep.collect_page=collect
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if SOURCE:
+        return reply({'finish':True} if json.loads(req['messages'][-1]['content'])['conversation'] else ask('research_collect_page'))
+    return reply(ask('research_state') if len(calls)==1 else final(req))
+model_client._request=request
+original=ledger.finish
+def crash(ticket,*args,**kwargs):
+    if (SOURCE and ticket['call'].purpose=='source_page') or (not SOURCE and len(calls)==2):
+        raise ResearchError('SYNTHETIC_LEDGER_CRASH')
+    return original(ticket,*args,**kwargs)
+ledger.finish=crash
+try:advance(run)
+except ResearchError as e:assert e.code=='SYNTHETIC_LEDGER_CRASH',e.code
+else:raise AssertionError('expected crash')
+run.refresh_from_db()
+assert run.status=='failed'
+unknown=ledger.pending_unknown_ids(run.projectId.userId_id,run.pk,1)
+assert len(unknown)==1
+before=len(calls)
+try:advance(run)
+except ResearchError:pass
+else:raise AssertionError('explicit resume required')
+assert len(calls)==before
+ledger.finish=original
+resume(run)
+run.refresh_from_db()
+assert json.loads(run.researchState)['allowedUnknownAttemptIds']==unknown
+advance(run)
+used=agent_policy.usage(run,json.loads(run.researchState))
+if SOURCE:
+    assert len(calls)==2 and len(source_calls)==2
+    assert used['model_calls']==2 and used['source_pages']==2
+    assert ResearchTask.objects.filter(runId=run,status='completed').count()==1
+else:
+    assert len(calls)==3 and calls[-1]==calls[-2]
+    assert used['model_calls']==3
+    assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+assert not json.loads(run.researchState).get('allowedUnknownAttemptIds')
+""",
+    )

@@ -34,6 +34,67 @@ SUPPLEMENTAL = (
 )
 
 
+def references_versions(raw, version_ids):
+    """Read structured references, never match an ID mentioned in source prose."""
+    try:
+        pending = [json.loads(raw)]
+    except (TypeError, ValueError):
+        return False
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            reference = value.get("versionId")
+            if isinstance(reference, str) and reference in version_ids:
+                return True
+            # The legacy applicability contract names candidate versions `id`.
+            for key in ("candidates", "candidateVersions"):
+                candidates = value.get(key)
+                if isinstance(candidates, list) and any(
+                    isinstance(candidate, dict)
+                    and isinstance(candidate.get("id"), str)
+                    and candidate["id"] in version_ids
+                    for candidate in candidates
+                ):
+                    return True
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+    return False
+
+
+def dependent_run_ids(owner, document_ids, evidence_ids):
+    """Include frozen applicability requests even when no reuse was accepted."""
+    owned_runs = m.ValidationRun.objects.filter(projectId__userId_id=owner)
+    result = set(
+        owned_runs.filter(
+            pk__in=m.ResearchEvidence.objects.filter(pk__in=evidence_ids).values(
+                "runId_id"
+            )
+        ).values_list("pk", flat=True)
+    )
+    versions = set(
+        m.ResearchDocumentVersion.objects.filter(
+            documentId_id__in=document_ids, documentId__userId=owner
+        ).values_list("pk", flat=True)
+    )
+    if not versions:
+        return result
+    for run_id, state in owned_runs.values_list("pk", "researchState").iterator():
+        if run_id not in result and references_versions(state, versions):
+            result.add(run_id)
+    # Completed applicability steps also retain the request when a candidate was
+    # rejected. No EvidenceLink exists in either that case or an interrupted call.
+    for run_id, frozen in (
+        m.AgentStep.objects.filter(runId__projectId__userId_id=owner)
+        .exclude(runId_id__in=result)
+        .values_list("runId_id", "input")
+        .iterator()
+    ):
+        if run_id not in result and references_versions(frozen, versions):
+            result.add(run_id)
+    return result
+
+
 def preview_purge(owner, document_id):
     with transaction.atomic():
         doc = owned_document(owner, document_id)
@@ -44,6 +105,18 @@ def preview_purge(owner, document_id):
             else docs.filter(pk=doc.pk)
         )
         links = m.ResearchEvidenceLink.objects.filter(versionId__documentId__in=docs)
+        run_ids = dependent_run_ids(
+            owner, docs.values("pk"), links.values("evidenceId")
+        )
+        projects = set(links.values_list("projectId", flat=True))
+        projects.update(
+            key for key in docs.values_list("originProjectId", flat=True) if key
+        )
+        projects.update(
+            m.ValidationRun.objects.filter(pk__in=run_ids).values_list(
+                "projectId_id", flat=True
+            )
+        )
         return {
             "documentId": doc.pk,
             "expectedRevision": doc.revision,
@@ -52,24 +125,38 @@ def preview_purge(owner, document_id):
                 docs.exclude(pk=doc.pk).values_list("pk", flat=True)
             ),
             "affectedProjectIds": list(
-                dict.fromkeys(links.values_list("projectId", flat=True))
+                m.Project.objects.filter(pk__in=projects, userId_id=owner)
+                .order_by("pk")
+                .values_list("pk", flat=True)
             ),
-            "affectedRunIds": list(
-                m.ResearchEvidence.objects.filter(
-                    pk__in=links.values("evidenceId"), runId__projectId__userId_id=owner
-                )
-                .values_list("runId_id", flat=True)
-                .distinct()
-            ),
+            "affectedRunIds": sorted(run_ids),
             "notice": NOTICE
             + " Copies of the same URL are also removed; project AI outputs are conservatively invalidated.",
         }
 
 
 def purge_responses(owner, run_ids):
+    from . import capability_eval, inquiries
+
+    owned_ids = list(
+        m.ValidationRun.objects.filter(
+            pk__in=run_ids, projectId__userId_id=owner
+        ).values_list("pk", flat=True)
+    )
+    inquiries.purge_run_content(owned_ids)
+    capability_eval.purge_run_content(owner, owned_ids)
+    m.ResearchEmbeddingChunk.objects.filter(
+        owner_id=owner, run_id__in=owned_ids
+    ).delete()
+    m.ResearchEmbeddingBatch.objects.filter(
+        owner_id=owner, run_id__in=owned_ids
+    ).delete()
     for key in run_ids:
         m.ResearchMemoryOperation.objects.filter(
             userId=owner, scope__startswith=f"research-model:v1:{key}:"
+        ).delete()
+        m.ResearchMemoryOperation.objects.filter(
+            userId=owner, scope__startswith=f"research-retrieval:v1:{key}:"
         ).delete()
 
 
@@ -128,19 +215,18 @@ def purge_document(owner, document_id):
         m.ResearchEvidenceLink.objects.filter(versionId__documentId_id__in=doc_ids)
     )
     evidence_ids = [link.evidenceId for link in links]
+    dependent_ids = dependent_run_ids(owner, doc_ids, evidence_ids)
     runs = list(
         m.ValidationRun.objects.filter(
-            projectId__userId_id=owner,
-            pk__in=m.ResearchEvidence.objects.filter(pk__in=evidence_ids).values(
-                "runId_id"
-            ),
-        )
+            projectId__userId_id=owner, pk__in=dependent_ids
+        ).order_by("pk")
     )
     run_ids = [run.pk for run in runs]
     project_ids = list(
         dict.fromkeys(
             [link.projectId for link in links]
             + [doc.originProjectId for doc in copies if doc.originProjectId]
+            + [run.projectId_id for run in runs]
         )
     )
     # Never let a corrupt cross-owner scalar link expand the deletion's scope.
@@ -417,7 +503,16 @@ def delete_project(owner, body):
             else:
                 purge_document(owner, doc.pk)
         m.ResearchGroupMembership.objects.filter(userId=owner, projectId=key).delete()
-        m.ResearchEvidenceLink.objects.filter(projectId=key).delete()
+        links = m.ResearchEvidenceLink.objects.filter(projectId=key)
+        if body["mode"] == "retain_shared_public":
+            # Retained reports still need their immutable source-version lineage
+            # after the original evidence rows cascade with the deleted project.
+            links = links.exclude(
+                versionId__documentId__userId=owner,
+                versionId__documentId__visibility="public",
+                versionId__documentId__deletedAt__isnull=True,
+            )
+        links.delete()
         for model in SUPPLEMENTAL:
             model.objects.filter(runId__in=runs).delete()
         m.ResearchMemoryUsage.objects.filter(userId=owner, targetProjectId=key).update(

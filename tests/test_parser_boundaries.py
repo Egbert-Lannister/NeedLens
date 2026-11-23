@@ -1,4 +1,5 @@
 import io
+import json
 import os
 import struct
 import subprocess
@@ -33,6 +34,36 @@ def test_packaged_biff5_xls():
     data += record(0x000A, b"")
     assert parse_upload(SimpleUploadedFile("legacy.xls", data))["rows"] == [
         {"评论": "中文"}
+    ]
+
+
+def test_packaged_xlsx_keeps_optional_numpy_out_of_limited_worker():
+    import openpyxl
+
+    workbook = openpyxl.Workbook()
+    workbook.active.append(["评论", "数量"])
+    workbook.active.append(["中文 😀", 2])
+    buffer = io.BytesIO()
+    workbook.save(buffer)
+    worker = str(Path(table_worker.__file__).resolve())
+    code = (
+        f"import runpy,sys; sys.argv=[{worker!r},'.xlsx']; "
+        f"runpy.run_path({worker!r},run_name='__main__'); "
+        "assert not sys.modules['openpyxl'].NUMPY; "
+        "assert not any(key.startswith('numpy.') for key in sys.modules)"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        input=buffer.getvalue(),
+        env=child_environment(),
+        capture_output=True,
+        timeout=15,
+        check=False,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["result"]["rows"] == [
+        {"评论": "中文 😀", "数量": 2}
     ]
 
 

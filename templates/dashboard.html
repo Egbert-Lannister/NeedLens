@@ -1,1 +1,22 @@
-{% extends 'base.html' %}{% block content %}<h1>研究项目 / Projects</h1><p><a href="/projects/new">新建研究项目 / New project</a> · <a href="/settings">模型与来源设置 / Settings</a></p>{% for project in projects %}<article><h2><a href="/projects/{{ project.id }}">{{ project.title }}</a></h2><p>{{ project.ideaDescription }}</p><small>{{ project.status }}</small></article>{% empty %}<p>暂无项目 / No projects yet</p>{% endfor %}{% endblock %}
+{% extends 'base.html' %}{% load language %}{% block content %}
+<main class="n2-page" data-app-page="dashboard">
+  <header class="n2-hero">
+    <div><p class="n2-eyebrow">NEED2CODE / RESEARCH STUDIO</p><h1>{% t '让每一个想法，都有证据。' 'Give every idea an evidence trail.' %}</h1><p class="n2-muted">{% t '从一个 Idea 开始，跟随 Agent 探索来源、理解信号，在动态画布中看见判断如何形成。' 'Start with an idea. Follow your agents through sources, signals and decisions on a live research canvas.' %}</p><div class="n2-actions"><a class="n2-button" href="/projects/new">{% t '新建研究项目' 'New project' %}</a><a class="n2-button-secondary" href="/settings">{% t '模型与来源设置' 'Model and source settings' %}</a></div></div>
+    <div class="n2-hero-mark" aria-hidden="true"><span>IDEA</span><svg viewBox="0 0 180 180" fill="none"><circle cx="90" cy="90" r="57" stroke="currentColor"/><ellipse cx="90" cy="90" rx="82" ry="34" transform="rotate(-35 90 90)" stroke="currentColor"/><ellipse cx="90" cy="90" rx="82" ry="34" transform="rotate(35 90 90)" stroke="currentColor"/><circle cx="90" cy="90" r="8" fill="currentColor"/><circle cx="153" cy="45" r="4" fill="currentColor"/></svg></div>
+  </header>
+  <section aria-labelledby="projects-heading">
+    <div class="n2-section-head"><div><p class="n2-eyebrow">YOUR WORKSPACE</p><h2 id="projects-heading">{% t '研究项目' 'Research projects' %}</h2></div><span class="n2-muted">{{ projects|length }} {% t '个项目' 'projects' %}</span></div>
+    <div class="n2-project-grid">
+      {% for project in projects %}
+      <article class="n2-project-card" data-project-card="{{ project.id }}">
+        <div class="n2-card-meta"><span class="n2-eyebrow">IDEA</span>{% if project.research_status %}<span class="n2-status"{% if project.research_status.attention %} data-needs-attention="true"{% endif %}>{{ project.research_status.title }}</span>{% else %}<span class="n2-status">{% t '待开始' 'Ready to start' %}</span>{% endif %}</div>
+        <h3><a href="/projects/{{ project.id }}/research/{% if project.research_run_id %}{{ project.research_run_id }}{% else %}new{% endif %}">{{ project.title }}</a></h3><p class="n2-project-description">{{ project.ideaDescription }}</p>
+        {% if project.research_status %}<div class="n2-project-progress" data-project-research-status{% if project.research_status.attention %} data-needs-attention="true"{% endif %}><p>{% if project.research_status.attention %}<strong>{% t '需要处理' 'Needs attention' %} · </strong>{% endif %}{{ project.research_status.message }}</p></div>{% else %}<p class="n2-project-progress">{% t '选择来源并启动研究，让第一个任务从这里生长。' 'Choose sources and begin the research to grow the first task.' %}</p>{% endif %}
+        <div class="n2-actions n2-card-actions"><a class="n2-button" data-project-open data-project-id="{{ project.id }}" href="/projects/{{ project.id }}/research/{% if project.research_run_id %}{{ project.research_run_id }}{% else %}new{% endif %}">{% if project.research_run_id %}{% t '进入研究画布' 'Open research canvas' %}{% else %}{% t '开始研究' 'Start research' %}{% endif %}</a><a class="n2-text-link" href="/projects/{{ project.id }}">{% t '项目资料' 'Project materials' %}</a></div>
+      </article>
+      {% empty %}
+      <div class="n2-empty"><div class="n2-idea-node"><span class="n2-eyebrow">YOUR FIRST IDEA</span><h3>{% t '你的下一个想法，从这里开始' 'Your next idea starts here' %}</h3><p>{% t '写下想解决的问题，再决定去哪里寻找证据。' 'Describe the problem, then choose where to look for evidence.' %}</p></div><p class="n2-muted">{% t '创建项目后可配置来源和执行方式。研究启动后，画布展示真实任务与证据。' 'Create a project to choose sources and execution settings. The canvas shows actual tasks and evidence once research starts.' %}</p><a class="n2-button" href="/projects/new">{% t '创建第一个项目' 'Create your first project' %}</a></div>
+      {% endfor %}
+    </div>
+  </section>
+</main>{% endblock %}

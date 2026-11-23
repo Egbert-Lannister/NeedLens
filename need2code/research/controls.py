@@ -10,6 +10,7 @@ from need2code.core.models import AgentStep, ResearchMemoryOperation, Validation
 
 from .identity import bound_hash, stringify
 from .persistence import ResearchError, update_timestamp
+from .policies import FOREGROUND_PROTOCOL, HUMAN_WAIT_STAGES
 from .reads import owned_run
 from .request import mutation_identity
 
@@ -45,16 +46,25 @@ def _stop(owner_id, project_id, run_id, action, body):
             if prior.requestHash != digest:
                 raise ResearchError("IDEMPOTENCY_CONFLICT")
             return
-        if json.loads(run.researchState).get("revision") != revision:
+        state = json.loads(run.researchState)
+        if state.get("revision") != revision:
             raise ResearchError("STALE_RESEARCH")
         # Stop controls intentionally tolerate a heartbeat's updatedAt change.
         if run.status not in ("completed", "cancelled"):
             now = timezone.now()
+            research_state = run.researchState
+            if state.get("foregroundProtocol") == FOREGROUND_PROTOCOL:
+                if action == "pause" and run.status in HUMAN_WAIT_STAGES:
+                    state["pausedFromStatus"] = run.status
+                elif action == "cancel" or run.status != "paused":
+                    state.pop("pausedFromStatus", None)
+                research_state = stringify(state)
             ValidationRun.objects.filter(pk=run.pk).update(
                 status="paused" if action == "pause" else "cancelled",
                 leaseToken=None,
                 leaseUntil=None,
                 serverAdvance=False,
+                researchState=research_state,
                 updatedAt=update_timestamp(now),
             )
             AgentStep.objects.filter(runId=run, status="running").update(

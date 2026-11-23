@@ -1,0 +1,47 @@
+{% load language %}
+<section id="idea-live-engine" data-language="{{ request.session.language|default:'zh' }}" aria-label="{% t '动态研究画布' 'Live research canvas' %}">
+  <header class="ie-header">
+    <div class="ie-canvas-title">
+      <svg class="ie-orbit" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="4" fill="currentColor"/><ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(-35 16 16)" stroke="currentColor"/><ellipse cx="16" cy="16" rx="14" ry="7" transform="rotate(55 16 16)" stroke="currentColor" opacity=".45"/><circle cx="27" cy="8" r="2.5" fill="currentColor"/></svg>
+      <div><p class="ie-kicker">EXPLORATION NETWORK</p><h2>{% t '探索画布' 'Research canvas' %}</h2></div>
+    </div>
+    <p class="ie-sub">{% t '节点随任务展开，证据随来源汇入。' 'Tasks unfold. Evidence flows in.' %}</p>
+  </header>
+  <div class="ie-command">
+    <label>{% t '聚焦问题' 'Focus question' %}<select data-canvas-question><option value="">{% t '最近步骤' 'Recent steps' %}</option></select></label>
+    <label>{% t '调查轮次' 'Investigation round' %}<select data-canvas-round><option value="">{% t '全部已显示轮次' 'All displayed rounds' %}</option></select></label>
+    <label>{% t '显示关联' 'Show connections' %}<select data-canvas-relation><option value="">{% t '全部关联' 'All connections' %}</option><option value="data">{% t '证据数据关联' 'Evidence references' %}</option><option value="sequence">{% t '执行顺序' 'Execution order' %}</option><option value="delegation">{% t '问题与子任务委派' 'Question and task delegation' %}</option></select></label>
+    <div class="ie-run-state"><span class="ie-dot" aria-hidden="true"></span><span data-run-label>{% t '读取研究进度' 'Loading research progress' %}</span></div>
+    <div class="ie-counts"><span>{% t '证据' 'Evidence' %} <strong data-evidence-count>0</strong></span><span>{% t '活动任务' 'Active tasks' %} <strong data-active-count>0</strong></span><span data-report-state>{% t '等待状态' 'Waiting for status' %}</span></div>
+  </div>
+  <p data-canvas-window class="ie-sub"></p>
+  <section class="ie-stage" aria-label="{% t '可拖拽缩放的节点画布' 'Draggable and zoomable node canvas' %}">
+    <div class="ie-viewport" tabindex="0" aria-label="{% t '拖动节点或空白区域；滚轮缩放；触屏支持双指缩放' 'Drag nodes or the background; scroll or pinch to zoom' %}">
+      <div class="ie-grid"></div>
+      <div class="ie-graph"><svg class="ie-links" aria-hidden="true"></svg></div>
+      <div class="ie-canvas-hud"><span data-camera-label>{% t '镜头跟随 · 当前任务' 'Following the active task' %}</span><span>{% t '拖动节点 · 平移画布 · 滚轮缩放' 'DRAG NODES · PAN · SCROLL TO ZOOM' %}</span></div>
+      <svg class="ie-minimap" viewBox="0 0 142 86" aria-label="{% t '画布位置概览' 'Canvas overview' %}" role="img"></svg>
+    </div>
+    <div class="ie-camera-tools">
+      <div class="ie-camera-group">
+        <button type="button" data-zoom-out aria-label="{% t '缩小画布' 'Zoom out' %}">−</button>
+        <span data-zoom-label>100%</span>
+        <button type="button" data-zoom-in aria-label="{% t '放大画布' 'Zoom in' %}">＋</button>
+        <span class="ie-tool-divider" aria-hidden="true"></span>
+        <button type="button" data-fit>{% t '适应画布' 'Fit canvas' %}</button>
+        <button type="button" data-follow aria-pressed="true"><span class="ie-follow-dot" aria-hidden="true"></span>{% t '跟随流程' 'Follow flow' %}</button>
+      </div>
+      <div class="ie-frontier" data-frontier>{% t '后续节点由研究任务决定' 'New nodes are determined by the research' %}</div>
+    </div>
+  </section>
+  <div class="ie-console">
+    <section><h3><span class="ie-console-dot" aria-hidden="true"></span>ACTIVITY <span>/ {% t '画布动态' 'CANVAS UPDATES' %}</span></h3><div class="ie-events" aria-live="polite" data-events></div></section>
+    <section class="ie-inspector" aria-live="polite"><h3>INSPECT <span>/ {% t '节点数据' 'NODE DATA' %}</span></h3><p data-inspect-title>{% t '选择节点查看输入与产出' 'Select a node to inspect its input and output' %}</p><p data-inspect-in></p><p data-inspect-out></p><a data-inspect-link hidden target="_blank" rel="noopener noreferrer">{% t '查看原始来源' 'View original source' %} ↗</a></section>
+  </div>
+  <section class="ie-result-summary" data-result-summary hidden aria-label="{% t '已保存的分析摘要' 'Saved analysis summary' %}">
+    <div class="ie-reporthead"><div><p class="ie-kicker">RESEARCH FINDINGS</p><h3 data-result-title>{% t '分析结果' 'Analysis results' %}</h3></div><div class="ie-score" data-result-score><span data-score></span><small data-score-label></small></div></div>
+    <div class="ie-table-wrap"><table><thead><tr><th scope="col">{% t '分析项' 'Analysis' %}</th><th scope="col">{% t '判断' 'Finding' %}</th><th scope="col">{% t '依据' 'Basis' %}</th></tr></thead><tbody data-result-rows></tbody></table></div>
+  </section>
+  <footer class="ie-foot"><span>{% t '实线：数据关联 · 虚线：执行顺序 · 紫色点线：问题与子任务委派' 'Solid: data reference · Dashed: execution order · Dotted purple: question and task delegation' %}</span><a href="#research-results">{% t '查看已保存的分析与证据' 'View saved analysis and evidence' %} ↓</a></footer>
+  <noscript><p class="ie-no-script">{% t '启用 JavaScript 可使用动态画布。下方仍可查看研究记录并执行操作。' 'Enable JavaScript to use the live canvas. Research records and controls remain available below.' %}</p></noscript>
+</section>

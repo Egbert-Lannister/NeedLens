@@ -1,0 +1,9 @@
+{% load language %}<div data-research-content>
+{% if error %}<p class="error" role="alert">{{ error_message|default:error }}</p>{% elif section == 'events' or section == 'quality' or section == 'context' or section == 'memory' or section == 'retrieval' %}{% include 'research/trace_panel.html' %}{% elif section == 'evidence' %}
+<p>{{ evidence.url }}</p><pre>{{ evidence.text }}</pre><small>{{ evidence.contentHash }}</small>
+{% elif run %}
+{% if run.research.artifacts.decisionBrief %}{% include 'research/brief.html' %}{% endif %}
+{% if run.research.artifacts.report %}<article><h2>{% t '已保存报告' 'Saved report' %}</h2><pre>{{ run.research.artifacts.report }}</pre></article>{% endif %}
+{% if run.research.artifacts.prd %}<article><h2>PRD</h2><pre>{{ run.research.artifacts.prd }}</pre><h2>Prompt</h2><pre>{{ run.research.artifacts.prompt }}</pre></article>{% endif %}
+{% if run.research.artifacts.actionPlan %}<article><h2>{% t '行动计划' 'Action plan' %}</h2><pre>{{ run.research.artifacts.actionPlan }}</pre></article>{% endif %}
+{% endif %}</div>

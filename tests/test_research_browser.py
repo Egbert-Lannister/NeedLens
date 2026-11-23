@@ -15,6 +15,102 @@ from fixture_model import ModelHandler
 from playwright.sync_api import expect, sync_playwright
 
 
+def open_saved_documents(page):
+    detail = page.locator('[data-research-detail-key="report"]')
+    expect(detail).to_be_visible(timeout=90000)
+    if not detail.evaluate("node => node.open"):
+        detail.locator("summary").click()
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("stop_event", [None, "submit", "pagehide"])
+def test_worker_polling_recovers_only_after_successful_manual_refresh(stop_event):
+    import need2code
+
+    static = Path(need2code.__file__).resolve().parent / "core" / "static"
+    progress = (
+        '<section id="research-progress" data-worker-active="true">'
+        '<button data-research-refresh hx-get="/research" '
+        'hx-target="#research-progress" hx-swap="outerHTML">Refresh progress</button>'
+        '<form method="post"><button>Pause</button></form></section>'
+    )
+    completed = '<section id="research-progress">Completed</section>'
+    requests = []
+
+    def respond(route):
+        request = route.request
+        if request.url.endswith("/research.js"):
+            route.fulfill(path=static / "research.js", content_type="text/javascript")
+        elif request.url.endswith("/htmx.js"):
+            route.fulfill(
+                path=static / "vendor" / "htmx-2.0.11.min.js",
+                content_type="text/javascript",
+            )
+        elif request.headers.get("hx-request") == "true":
+            requests.append(request.method)
+            if len(requests) == 1:
+                route.abort("failed")
+            else:
+                route.fulfill(
+                    status=503 if len(requests) == 2 else 200,
+                    content_type="text/html",
+                    body=completed if len(requests) > 3 else progress,
+                )
+        else:
+            route.fulfill(
+                content_type="text/html",
+                body=(
+                    '<!doctype html><script src="/htmx.js" defer></script>'
+                    '<script src="/research.js" defer></script>' + progress
+                ),
+            )
+
+    with sync_playwright() as playwright:
+        channel = (
+            "msedge"
+            if os.name == "nt"
+            and Path(
+                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+            ).exists()
+            else None
+        )
+        browser = playwright.chromium.launch(headless=True, channel=channel)
+        try:
+            page = browser.new_page()
+            page.clock.install()
+            page.route("http://research.test/**", respond)
+            page.goto("http://research.test/research")
+            page.clock.run_for(2100)
+            expect(page.get_by_role("alert")).to_be_visible()
+            page.clock.run_for(6000)
+            assert requests == ["GET"]
+
+            # An unsuccessful manual refresh must not restart polling.
+            with page.expect_response(lambda response: response.status == 503):
+                page.get_by_role("button", name="Refresh progress").click()
+            page.clock.run_for(6000)
+            assert requests == ["GET", "GET"]
+
+            if stop_event == "submit":
+                page.locator("form").evaluate(
+                    "form => form.dispatchEvent(new Event('submit', {bubbles: true}))"
+                )
+            elif stop_event == "pagehide":
+                page.evaluate("window.dispatchEvent(new Event('pagehide'))")
+            with page.expect_response(lambda response: response.status == 200):
+                page.get_by_role("button", name="Refresh progress").click()
+            expect(page.get_by_role("alert")).to_have_count(0)
+            page.clock.run_for(6000)
+            if stop_event:
+                # A refresh cannot undo a user submission or leaving the page.
+                assert requests == ["GET"] * 3
+            else:
+                expect(page.locator("#research-progress")).to_have_text("Completed")
+                assert requests == ["GET"] * 4
+        finally:
+            browser.close()
+
+
 @pytest.mark.browser
 @pytest.mark.parametrize("execution_mode", ["foreground", "worker"])
 def test_research_close_resume_corrections_and_experiments(tmp_path, execution_mode):
@@ -141,6 +237,12 @@ print(project.pk)
                 run_url = page.url
                 if execution_mode == "worker":
                     assert page.locator("[data-advance-form]").count() == 0
+                page.get_by_role("button", name="Pause", exact=True).click()
+                page.get_by_role("button", name="Verify checkpoint and resume").click()
+                expect(
+                    page.get_by_role("button", name="Approve plan and continue")
+                ).to_be_visible()
+                assert len(SlowModel.calls) == 1
                 page.get_by_role("button", name="Approve plan and continue").click()
                 assert reached.wait(15), "The first analysis call was not issued"
                 page.close()
@@ -168,13 +270,25 @@ print(project.pk)
                 ).to_be_visible(timeout=90000)
                 expect(
                     page.get_by_role("heading", name="Saved report", exact=True)
+                ).to_have_count(0)
+                open_saved_documents(page)
+                expect(
+                    page.get_by_role("heading", name="Saved report", exact=True)
                 ).to_be_visible()
                 assert len(SlowModel.calls) == 6
+                page.get_by_role("button", name="Pause", exact=True).click()
+                page.get_by_role("button", name="Verify checkpoint and resume").click()
+                expect(
+                    page.get_by_role("button", name="Confirm conclusion")
+                ).to_be_visible()
+                assert len(SlowModel.calls) == 6
+                open_saved_documents(page)
                 page.screenshot(
                     path=str(tmp_path / "research-report.png"), full_page=True
                 )
                 page.locator("[name=mode]").select_option("experiment")
                 page.get_by_role("button", name="Confirm conclusion").click()
+                open_saved_documents(page)
                 expect(
                     page.get_by_role("heading", name="PRD", exact=True)
                 ).to_be_visible(timeout=90000)
@@ -217,6 +331,10 @@ print(project.pk)
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
                 ).to_be_visible(timeout=90000)
+                open_saved_documents(page)
+                expect(
+                    page.get_by_role("heading", name="Saved report", exact=True)
+                ).to_be_visible()
                 correction = (
                     page.locator("details")
                     .filter(
@@ -233,11 +351,21 @@ print(project.pk)
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
                 ).to_be_visible(timeout=90000)
+                open_saved_documents(page)
+                expect(
+                    page.get_by_role("heading", name="Saved report", exact=True)
+                ).to_be_visible()
                 page.locator("[name=mode]").select_option("report")
                 page.get_by_role("button", name="Confirm conclusion").click()
-                expect(
-                    page.get_by_text("completed · complete · v3", exact=True)
-                ).to_be_visible(timeout=90000)
+                expect(page.locator("[data-run-status-title]")).to_have_text(
+                    "Research complete", timeout=90000
+                )
+                detail = context.request.get(
+                    base
+                    + f"/api/projects/{project_id}/agent/runs/{run_url.rsplit('/', 1)[1]}"
+                ).json()
+                assert detail["run"]["status"] == "completed"
+                assert detail["run"]["research"]["revision"] == 3
                 assert (
                     page.get_by_role("link", name="Export full snapshot").count() == 3
                 )

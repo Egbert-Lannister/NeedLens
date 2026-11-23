@@ -900,3 +900,17 @@ class ResearchMemoryAudit(models.Model):
     class Meta:
         db_table = "ResearchMemoryAudit"
         indexes: ClassVar[list] = [models.Index(fields=["userId", "targetId"])]
+
+
+# Keep the research extensions in small modules while registering them with the
+# existing core application and migration graph.
+from .embedding_models import (  # noqa: F401
+    EmbeddingSettings,
+    ResearchEmbeddingBatch,
+    ResearchEmbeddingChunk,
+)
+from .inquiry_models import (  # noqa: F401
+    ResearchDerivedTask,
+    ResearchInquiry,
+    ResearchMission,
+)

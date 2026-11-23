@@ -1,5 +1,7 @@
 """A bounded model/tool loop; storage and recovery belong to the host application."""
 
+from collections.abc import Callable
+
 from .context import append_message, json_bytes, record_tool_result, validate_context
 from .contracts import HarnessError, ModelReply, RunContext, RunResult
 from .model_adapter import ModelAdapter
@@ -13,10 +15,15 @@ class Runtime:
         adapter: ModelAdapter,
         tools: ToolRegistry,
         policy: ExecutionPolicy | None = None,
+        *,
+        checkpoint: Callable[[RunContext, str], None] | None = None,
     ):
+        if checkpoint is not None and not callable(checkpoint):
+            raise HarnessError("INVALID_CHECKPOINT_CALLBACK")
         self.adapter = adapter
         self.tools = tools
         self.policy = policy if policy is not None else ExecutionPolicy()
+        self.checkpoint = checkpoint
 
     def run(self, context: RunContext) -> RunResult:
         policy = self.policy
@@ -66,6 +73,9 @@ class Runtime:
                     policy.max_context_bytes,
                 )
                 policy.check(context)
+                if self.checkpoint is not None:
+                    self.checkpoint(context, "final")
+                    check_context()
                 return RunResult(reply.value, model_turns, tool_calls)
 
             # Preflight the whole batch before allowing its first side effect.
@@ -111,3 +121,6 @@ class Runtime:
                     max_context_bytes=policy.max_context_bytes,
                     max_tool_result_bytes=policy.max_tool_result_bytes,
                 )
+                if self.checkpoint is not None:
+                    self.checkpoint(context, "tool")
+                    check_context()

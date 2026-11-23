@@ -1,0 +1,7 @@
+{% load language %}<article class="card" data-run-status role="status">
+<h3 data-run-status-title>{{ live_status.status.title }}</h3>
+<p data-run-status-message>{{ live_status.status.message }}</p>
+<p data-run-status-action>{{ live_status.status.action_label }}</p>
+{% if live_status.execution_mode == 'worker' %}<p data-worker-health data-health-online="{% t '后台服务：在线' 'Worker service: online' %}" data-health-offline="{% t '后台服务：尚未检测到近期心跳' 'Worker service: no recent heartbeat detected' %}" data-health-degraded="{% t '后台服务：暂时异常，正在恢复' 'Worker service: temporarily degraded, recovering' %}">{% if live_status.worker.availability == 'offline' %}{% t '后台服务：尚未检测到近期心跳' 'Worker service: no recent heartbeat detected' %}{% elif live_status.worker.availability == 'degraded' %}{% t '后台服务：暂时异常，正在恢复' 'Worker service: temporarily degraded, recovering' %}{% else %}{% t '后台服务：在线' 'Worker service: online' %}{% endif %}</p>{% endif %}
+<details{% if not live_status.status.diagnostic %} hidden{% endif %}><summary>{% t '诊断信息' 'Diagnostic information' %}</summary><code data-run-status-diagnostic>{{ live_status.status.diagnostic|default:'' }}</code></details>
+</article>

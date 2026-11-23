@@ -17,7 +17,8 @@ from .core import (
     surveys,
     views,
 )
-from .core.settings_api import settings_api
+from .core.settings_api import embedding_probe_api, settings_api
+from .research import artifact_views
 
 
 @require_GET
@@ -54,6 +55,7 @@ urlpatterns = [
     path("api/research/sources", source_views.catalog),
     path("api/research/sources/<str:source_id>/session", source_views.session),
     path("api/settings/api-keys", settings_api),
+    path("api/settings/embedding-probe", embedding_probe_api),
     path("api/auth/signup", views.signup),
     path("api/projects", projects.collection),
     path("api/projects/<str:project_id>", projects.detail),
@@ -144,6 +146,29 @@ urlpatterns = [
         include("need2code.agent_runs.urls"),
     ),
     path("projects/<str:project_id>/research/<str:run_id>", research_views.page),
+    path(
+        "projects/<str:project_id>/research/<str:run_id>/artifacts",
+        artifact_views.reader,
+        name="artifact-index",
+    ),
+    path(
+        "projects/<str:project_id>/research/<str:run_id>/artifacts/<str:kind>",
+        artifact_views.reader,
+        name="artifact-reader",
+    ),
+    path(
+        "projects/<str:project_id>/research/<str:run_id>/artifacts/<str:kind>/download",
+        artifact_views.download,
+        name="artifact-download",
+    ),
+    path(
+        "projects/<str:project_id>/research/<str:run_id>/content/<str:section>",
+        research_views.content,
+    ),
+    path(
+        "projects/<str:project_id>/research/<str:run_id>/content/<str:section>/<str:evidence_id>",
+        research_views.content,
+    ),
     path("api/surveys/<str:survey_id>", surveys.detail),
     path("api/surveys/<str:survey_id>/publish", surveys.publish),
     path("api/surveys/<str:survey_id>/close", surveys.close),

@@ -13,9 +13,10 @@ from need2code.core.models import (
     ResearchSnapshot,
 )
 
-from . import analysis, evaluation
+from . import evaluation
 from .access import authorize_evidence
 from .analysis import Strict, Text
+from .definition import prepare_model_work
 from .identity import bound_hash, stringify
 from .model_client import strict_json
 from .persistence import ResearchError
@@ -197,7 +198,7 @@ def save_version(row, confirmed):
     )
 
 
-def prepare(run, state, target):
+def prepare(run, state, target, *, context_only=False):
     reference = state.get("experimentDesign")
     if not reference:
         raise ResearchError("EXPERIMENT_DESIGN_NOT_REQUESTED")
@@ -222,24 +223,16 @@ def prepare(run, state, target):
             "gaps": result["gaps"],
         },
     }
-    prompt = (
-        analysis.COMMON
-        + " Design FOUR small UNVALIDATED learning experiments, one per template: interview, prototype, concierge_trial, behavior_payment. Every feature must test a listed hypothesis or be necessary instrumentation. Recruitment specifies audience conditions, never invented real contacts. Distinguish stated interest, observed behavior and actual payment. Every metric threshold is proposed and needs explicit confirmation; leave unknown sample sizes/budgets undecided. The application never contacts anyone, publishes surveys, pays or executes code. Use the objective language. Return the supplied schema.\n"
-        + stringify(Designs.model_json_schema())
+    return prepare_model_work(
+        purpose="research_experiment_design",
+        context=context,
+        target=target,
+        skill_name="research-experiments",
+        payload=payload,
+        contract=Designs,
+        schema_prefix="\n",
+        context_only=context_only,
     )
-    return {
-        "purpose": "research_experiment_design",
-        "context": context,
-        "request": {
-            "model": target.model,
-            "messages": [
-                {"role": "system", "content": prompt},
-                {"role": "user", "content": stringify(payload)},
-            ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0.2,
-        },
-    }
 
 
 def authorize(run, state, work):

@@ -3,6 +3,7 @@
 import json
 
 from django.db import transaction
+from django.db.models import F
 
 from need2code.core.models import (
     ResearchEvidence,
@@ -10,6 +11,7 @@ from need2code.core.models import (
     ResearchMemoryOperation,
     ResearchRevisionV3,
     ResearchSnapshot,
+    ValidationRun,
 )
 
 from . import intake, memory, reads
@@ -29,6 +31,12 @@ def create(owner, project_id, run_id, body):
     ):
         raise ResearchError("INVALID_INPUT", 400)
     with transaction.atomic():
+        # Acquire SQLite's write lock before reading the source or receipt.
+        # A read-first transaction cannot wait for a competing writer when
+        # intake later promotes it to a write, even for an idempotent request.
+        ValidationRun.objects.filter(
+            pk=run_id, projectId_id=project_id, projectId__userId_id=owner
+        ).update(status=F("status"))
         old = reads.owned_run(owner, project_id, run_id)
         if old.engineVersion == 3:
             raise ResearchError("ALREADY_V3", 400)

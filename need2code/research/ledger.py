@@ -81,6 +81,11 @@ def begin(call, request_sha256, target, authorize=lambda: None):
         ):
             raise ResearchError("MODEL_RECOVERY_INFLIGHT_WORK_CHANGED")
         authorize()
+        from . import capability_eval
+
+        capability_eval.guard_call(
+            run, json.loads(run.researchState), call.purpose, target
+        )
         rows = list(
             ResearchMemoryOperation.objects.filter(
                 userId=call.owner_id, scope=call.scope
@@ -144,6 +149,11 @@ def begin(call, request_sha256, target, authorize=lambda: None):
                     raise ResearchError("MODEL_RECOVERY_RETRY_NOT_BEFORE")
         if len(attempts) >= 3:
             raise ResearchError("MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED")
+        from . import agent_policy
+
+        # Replaying a durable response above is free; each new physical request,
+        # including a decision or an explicitly retried unknown, consumes quota.
+        agent_policy.check_call_budget(run, json.loads(run.researchState), call.purpose)
         attempt = {
             "protocol": PROTOCOL,
             "runId": call.run_id,

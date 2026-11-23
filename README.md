@@ -4,42 +4,133 @@ Need2Code 是一个用于开发前需求研究与验证的工具。它将公开�
 
 功能范围与验证情况见[验收矩阵](docs/Python_Rewrite_Acceptance.md)，其他资料见[文档导航](docs/README.md)。
 
+新研究页默认启用问题研究：在已批准范围内比较调查路径、派生查询并分配持久问题助手；上下文按预算装配，原始历史保留供回读。混合检索使用单独配置的 OpenAI 兼容 embedding API，支持本机或内网服务，模型不加载到应用进程。设置页提供独立地址、模型名、版本、前缀、密钥和显式连接测试；未配置或索引不完整时会显示文字检索降级。升级需先运行 `uv run --env-file .env.python need2code init-db` 和 `uv run --env-file .env.python need2code collect-static`，再重启 Web 与 worker；已有研究保持冻结协议。
+
 ## 架构与模块
 
-项目使用 Python 3.12、Django、Uvicorn 和 SQLite，是按职责划分模块的单体应用。Django 渲染页面模板，浏览器通过 HTMX 和 JavaScript 提交操作、更新页面。
+项目根目录 `Need2Code/` 保存代码、模板、测试、文档和本地数据；其中 `need2code/` 是 Python 应用包。应用使用 Python 3.12、Django、Uvicorn 和 SQLite。页面由 Django 模板生成，HTMX 和 JavaScript 负责提交操作、刷新进度及显示研究画布。
+
+当前是**共享数据库的模块化单体**。Django 注册的业务 app 是 `core` 和 `agent_runs`；`research`、`harness`、`sources`、`parsers` 是按职责组织的 Python 包。Web 与独立 worker 使用同一份数据库和运行配置。
+
+下面表示研究任务的主要调用路径，读取进度和授权校验不全部展开：
 
 ```mermaid
-flowchart LR
-    browser["浏览器 · HTMX / JavaScript"] <--> web["Uvicorn / Django · 请求入口与路由"]
-    web --> core["core · 账户、项目与业务数据"]
-    web --> runs["agent_runs · 任务操作与调度"]
-    worker["独立 worker"] --> runs
-    runs --> research["research · 研究 Agent 与阶段能力"]
-    research --> harness["harness · 模型与工具执行循环"]
-    research --> tools["sources / parsers · 采集与解析"]
-    core <--> database[(SQLite)]
-    runs <--> database
-    research <--> database
+flowchart TD
+    browser["浏览器 · 表单、进度、画布"] --> web["Uvicorn / Django · settings、asgi、urls"]
+    web --> pages["core/research_views · 页面与表单"]
+    web --> api["agent_runs/views · 研究 API"]
+    pages --> services["agent_runs/services · 创建、输入、审批、暂停、恢复"]
+    api --> services
+    services --> engine["research/agent + foreground · 共用单步执行"]
+    worker["agent_runs/worker · 后台领取任务"] --> engine
+    engine --> strategy["workflow 阶段处理 / agent 候选决策"]
+    strategy --> runtime["harness.Runtime · 校验、权限、预算、工具循环"]
+    runtime --> capabilities["研究阶段能力 · 模型调用 / sources / parsers"]
+    capabilities --> records["保存研究状态、证据、响应与用量"]
+    records --> db[(SQLite)]
+    services --> db
+    worker --> db
+    db --> projection["reads / canvas / status · 读取已保存进度"]
+    projection --> browser
 ```
 
-| 位置 | 职责 |
+### 各部分负责什么
+
+| 位置 | 职责与主要入口 |
 | --- | --- |
-| `need2code/cli.py`、`manage.py` | 应用命令入口与 Django 管理入口；负责启动、初始化、检查和数据维护 |
-| `need2code/settings.py`、`need2code/asgi.py` | 配置路径、数据库、模板、静态文件和服务选项；提供 ASGI Web 入口 |
-| `need2code/urls.py` | 将页面网址和 API 路径映射到处理函数 |
-| `need2code/core/` | 账户、项目、问卷、证据等业务及 HTTP 接口；数据库模型在 `models.py`，结构变更在 `migrations/` |
-| `need2code/harness/` | 不依赖 Django 的执行内核：统一动作和结果、适配模型、注册与校验工具、组织上下文、检查权限和执行上限 |
-| `need2code/agent_runs/` | Django 集成：创建任务、接收输入、审批、暂停与恢复、HTTP 接口和 worker 调度；`AgentRunJob` 只保存排队与领取状态 |
-| `need2code/research/` | `agent.py` 组装研究 Agent，`tools.py` 接入阶段处理与提交工具，`acceptance.py` 对接结果校验；复用规划、采集、分析、评估、报告和恢复能力 |
-| `need2code/sources/` | 外部信息来源适配、网络请求和浏览器采集 |
-| `need2code/parsers/` | 文档、网页和表格解析；文档与表格解析在受限子进程中运行 |
-| `templates/`、`need2code/core/static/` | 页面模板与 CSS、JavaScript 等静态资源源码 |
+| `manage.py`、`need2code/cli.py` | Django 管理命令与应用命令入口：启动、迁移、检查、备份和验收 |
+| `need2code/settings.py`、`asgi.py`、`urls.py` | 配置、Web 服务入口和总路由；路径规则见下文 |
+| `need2code/core/` | 用户、项目、问卷、证据等业务及页面；`models.py` 保存主要业务模型，`migrations/` 管理数据库结构变更 |
+| `need2code/agent_runs/` | 研究 API、任务服务、后台排队与领取；`store.py` 操作调度记录和执行资格，`worker.py` 推进一步 |
+| `need2code/research/` | 研究策略与业务：规划、采集、分析、评估、报告、人工审批和中断恢复；也负责把保存的数据组织成页面需要的内容 |
+| `need2code/harness/` | Agent 定义与组装、Skills 加载、模型适配接口、工具循环和参数校验、可保存的结果上下文、有界并行委派、权限、预算与取消 |
+| `need2code/sources/` | 对接外部来源，处理网络请求、分页和浏览器采集 |
+| `need2code/parsers/` | 将网页、文档和表格转换为可用内容；文档与表格解析在受限子进程中运行 |
+| `templates/`、`need2code/core/static/` | 页面模板、样式和浏览器脚本；研究画布使用 `research-canvas.js/css` |
+| `tests/`、`migration_baseline/` | 自动化测试，以及迁移契约、固定兼容数据和旧 SQL 结构 |
+| `data/`、`docs/` | 前者存本机运行数据，后者存说明和明确保留的验收记录 |
 
-例如访问 `/projects/<项目 ID>` 时，`urls.py` 将请求交给 `core/views.py` 的工作区处理函数，读取数据库后渲染 `templates/workspace.html`。接口也可以返回 JSON。网址由路由显式配置，与磁盘目录分别管理。
+`harness` 不导入 Django 或其他业务包，由 `research/agent.py` 提供适配器和工具回调。`harness.Agent` 将 Agent 定义、模型适配器、工具和策略组合起来；`research/definition.py` 从 14 个版本化 Skills 组装研究请求，`research/capabilities.py` 集中注册阶段处理器。多轮模式通过 `tool_loop.py`、`session_store.py` 和 `context_tools.py` 实现持久化工具反馈、子会话消息、按需读取证据与 Skill。技能正文、工具范围和每轮实际请求均可追溯，恢复时使用已冻结输入。详细分层、适用范围和扩展方法见 [Agent 架构](docs/Agent_Architecture.md)。
 
-研究任务经 `agent_runs.services` 进入研究执行层，再由 `harness.Runtime` 协调模型适配器和工具。内核不导入 Django 或研究模块，通过适配器和工具回调接入业务。当前研究适配器沿用既有阶段与计划，根据阶段调用模型、采集来源或执行本地转换，校验结果后通过 `research_commit` 工具保存。研究状态、步骤、响应和用量继续使用 `core` 中的模型与现有调用账本；新增调度表不复制这些业务数据。LangGraph 保留现有单步命令边界，恢复仍依据数据库中的冻结请求与检查点。
+其余业务模块会直接访问 `core.models`；研究执行也会回查 `agent_runs.store` 的领取资格。因此这些模块存在直接依赖，目前不按可独立部署的服务划分。
 
-默认选择“当前页面推进”：页面可见时逐步提交请求，隐藏或关闭后停止发起新步骤，已发出的步骤仍可能完成并保存。选择“后台执行”后，由独立 worker 领取明确排队的任务，页面只读取进度；两种方式都会在澄清、计划确认和报告审批处等待操作。历史任务不会因启动 worker 自动运行。
+### 研究策略与执行方式是两个选择
+
+| 选择 | 可选值 | 决定什么 |
+| --- | --- | --- |
+| `orchestration_mode`：研究策略 | `workflow`（API 默认） / `agent`（新页面默认） | 下一步怎样选：按既有流程推进，或在批准范围内选择具体调查动作 |
+| `execution_mode`：执行方式 | `foreground`（默认） / `worker` | 谁发起下一次推进：当前页面，或独立后台进程 |
+
+两者可以组合。例如 `agent + foreground` 表示 Agent 选择动作、页面发起推进；`workflow + worker` 表示后台按既有流程执行。隐藏或关闭前台页面会停止发起新步骤，已发出的步骤仍可能保存结果；后台任务在 worker 运行时可以继续。澄清、计划确认和报告审批仍需要用户操作。
+
+Agent 模式可通过创建页或 `agent_parallelism` 设置同时工作的研究助手上限，默认 `1`，只接受 `1..4` 的整数。基础协议并行处理已批准范围内不同采集任务的单页工作和原文分析的独立单元，问题研究还可以并行执行独立问题助手；同一采集任务的后续分页、核验、阶段转换和人工审批继续按顺序处理。`workflow` 模式只接受 `1`，旧研究缺少配置时也按 `1` 执行。
+
+Agent 的 `agent_runtime` 可选择 `bounded`（逐次行动）或 `tools`（多轮工具研究）。旧 API、旧表单和已有研究缺少字段时保持 `bounded`；新创建页预选 `tools`，选择 Agent 策略后提交。多轮模式用于候选动作选择、来源单页采集和原文分析：模型可以查看结果后继续调用授权工具、读取证据片段和 Skill；每个子任务保留会话，可接收用户补充和同批子任务建议。委派仍是服务器冻结的批准批次，没有任意创建或嵌套派生子任务的接口。
+
+`agent_research=true` 的问题研究进一步使用 V4 路径比较、独立向量混合检索、持久化问题助手和证据绑定的上下文投影。助手限一层，派生查询与后续执行段均受批准范围及累计额度约束；它们的发现仍须经过原有分析和核验。上面的基础执行方式和旧请求恢复合同继续有效。四项能力可执行前注册单因素固定资料池对照，命令及实际质量判定边界见[研究质量评测](docs/Research_Quality_Evaluation.md#执行前注册四类能力对照)。
+
+每个多轮会话累计最多 16 个模型轮次、16 次工具调用，每次推进最多 3 个模型轮次，保存检查点后可直接继续。上下文读取限定本研究修订的授权证据，返回大小和原文片段长度受限；当前授权每次重新核对，已保存快照不绕过撤权或删除。
+
+新创建的 Agent 研究默认保存 `research-investigation-v1` 调度策略，`bounded` 和 `tools` 均可使用。协调器先在现有合法候选内按核心证据缺口、已有材料的处理与核验需要、补充来源视角的机会、重复内容、来源失败和调用成本下界形成评估，再从最高优先级候选中选择。分数是可审阅的排序规则，不是信息增益概率或已经取得的研究效果；来源不同也不等于独立支持。采集边界若已有待分析原文，会优先处理这些材料，避免提前要求用户补充。旧研究缺少策略字段时保持原协调方式，已冻结 V1／V2 观察、选择和请求不升级或重写。
+
+新建 Agent 同时保存 `research-investigation-cycle-v1`：在已批准范围内交替执行采集、原文分析、语义与引用核验，再依据更新后的已核验反馈安排后续任务。已有原文优先处理，同一原文的全部相关分析完成后才开放核验；并行批次只包含同类独立工作。旧研究没有循环标记时继续原阶段流程，冻结请求和审核哈希保持原样。
+
+新策略的评估后补采与停止依据有限的经核验覆盖里程碑：核心假设／市场首次出现已核验支持、反对、必要的直接反馈，或有见证的缺口回答。同一里程碑在当前批准修订中只计一次；新增页面、改写相同主张或仅增加同角色证据不自动重置无进展计数。原有研究轮次上限、计划和报告审批、权限核对及调用账本继续生效。更多说明、真实运行导出及人工标注评分见[研究质量评测](docs/Research_Quality_Evaluation.md)。
+
+可在不访问数据库、模型或外部来源的情况下运行策略案例：
+
+```sh
+python -m need2code.cli evaluate-research --output-dir data/research-quality-check
+```
+
+输出目录必须不存在。合成策略回放和导入研究输出评分分别报告；没有导入真实模型结果时，模型质量为 `not_measured`。公开合成案例通过不能证明真实模型质量提升，正式效果评估仍需独立复核标签、保留案例和真实研究输出。
+
+小步调查还保存每次行动的结果与整条采集／分析／核验链的成本关联。`export-investigation-outcomes` 可读取当前有效及已失效的收益收据；`evaluate-investigation` 在固定资料和预算下比较循环或配置，`compare-research-runs` 重新授权并评分已有真实运行，`calibrate-investigation` 用开发集选择配置、独立留出集验收。校准不会自动生效；新建研究时可选择生成的 `profile.json`，只调整有限的排序权重与更保守的停止阈值。用法及模拟、观察性比较的边界见[研究质量评测](docs/Research_Quality_Evaluation.md)。
+
+研究策略相关文件可以按以下顺序理解：
+
+| 文件 | 在一次推进中做什么 |
+| --- | --- |
+| `research/foreground.py` | 共用的单步执行与恢复：检查权限、冻结请求、持有执行资格、调用处理器并保存结果。名称虽含 foreground，前台和 worker 都使用它 |
+| `research/controller.py` | Agent 模式下选择下一项候选，或继续执行已经保存的选择；只有一个可执行候选时直接选用 |
+| `research/parallel.py`、`harness/delegation.py` | 在父执行租约内冻结并发子任务，分别授权、执行与保存响应，等待全部结束后统一提交 |
+| `research/agent_actions.py` | 根据批准计划、现有材料、来源和阶段生成允许执行的具体单元 |
+| `research/agent_contracts.py` | 定义候选、模型选择、观察和执行收据的数据格式 |
+| `research/agent_policy.py` | 检查并累计 Agent 的动作、模型调用和来源页额度 |
+| `research/investigation_priority.py` | 从当前合法候选、授权材料及核验反馈生成可冻结的缺口优先级、预期用途、停止条件与调用下界；并行时在同优先级中分散问题范围 |
+| `research/investigation_progress.py` | 从完整复核的评估生成有限覆盖里程碑，按新增核心里程碑更新无进展计数，保留历史停止协议 |
+| `research/investigation_cycle.py` | 新任务的小步调查协议与冻结工作授权；允许已批准采集期间先分析、核验原文 |
+| `research/quality_runs.py` | 只读导出真实运行、材料与调用收据，重新核对权限和账本后使用人工标签评分 |
+| `research/quality_eval.py`、`quality_cases.json` | 无网络的策略回放及规范化研究输出评分，分别报告合成检查与已导入模型结果 |
+| `research/agent.py`、`tools.py`、`acceptance.py` | 将领域能力接入内核，注册执行/提交工具，并复用结果校验 |
+| `research/tool_loop.py`、`session_store.py` | 多轮模型与工具反馈、逐轮请求与会话检查点、消息收件箱、累计限制及正常交还执行权 |
+| `research/context_tools.py`、`evidence_corpus.py` | 冻结完整授权证据目录，按需分页检索、读取原文与 Skill；旧冻结窗口保持兼容 |
+| `research/working_memory.py` | 按原文与审核身份重建可回溯发现、冲突、缺口和历史尝试，变更或撤权使旧记忆失效 |
+| `research/definition.py`、`skills/` | 按研究步骤加载版本化指令，组装模型请求并记录技能名称、版本与哈希 |
+| `research/capabilities.py` | 集中声明阶段、处理器和合法动作，供策略选择与工具分派共同使用 |
+| `planning.py`、`collection.py`、`analysis.py`、`evaluation.py`、`reporting.py` 等 | 实际完成研究阶段工作；准备输入、校验输出、提交业务结果 |
+
+Agent 的 `agent_budgets` 分别限制 `actions`、`model_calls`、`source_pages`，默认各 100、范围 1–10000，跨研究修订累计。子任务共享累计上限，每个子动作和每次新的物理调用分别计数；决策调用和结果未知的物理尝试计入额度，保存响应的重放不重复扣调用额度。显式扩额不增加未知调用重试权限；这些次数上限与 worker 的累计步骤上限独立，也不是金额上限。worker 每次领取计一次推进，多轮批次可能跨多次推进完成；继续已有动作不重复扣 `actions`，新的模型轮次仍分别扣调用额度。
+
+一次推进执行当前决策、研究单元或并行批次允许的工作片段。子任务保存独立的冻结请求、逐轮会话和调用账本，全部完成并重新授权后由父事务原子提交。正常达到本次轮次窗口时保存进度直接继续；中途失败保留已保存响应，未知调用仍需显式恢复，已有响应直接重放。当前 Agent 只能选择服务器提供的合法候选；缺少材料或需要重新规划时交回用户处理，计划与报告审批保持原机制。LangGraph 保留现有单步命令边界；数据库中的冻结请求、响应账本和检查点负责恢复。
+
+### 数据、进度与画布
+
+登录后，项目列表的主入口直接打开该项目最新的研究画布；尚无研究记录的项目进入来源与执行配置。项目资料入口保留材料导入、问卷、研究记忆等工具，新建项目与研究配置沿用真实 Django 表单提交。全站共用 `core/static/app.css` 的深色界面，画布在此基础上加载 `research-canvas.css`。
+
+主要业务记录继续位于 `core.models`：`ValidationRun` 是研究任务，`AgentStep` 是执行步骤，其他模型保存计划、证据、快照和用量。`agent_runs.models` 保存后台调度记录，以及读版本和 worker 心跳等运行辅助记录；新增数据库结构由该 app 的迁移管理。
+
+`research/reads.py` 组织经过权限检查的研究数据；`research/canvas.py` 把数据转换为画布节点和连线，浏览器脚本负责拖动、缩放和展示。画布显示已保存的进度，不负责选择或执行研究动作。可拖动、缩放或开启“跟随流程”；实线表示记录的数据关联，虚线表示执行顺序，刷新保留浏览位置，重新规划切换至新版本。`core/insight_form_drafts.py` 则在提交失败后恢复表单草稿，方便继续修改。
+
+`agent_runs/status.py` 提供轻量进度摘要，`health.py` 管理 worker 心跳，`read_versions.py` 管理读取版本与失效标记。它们与完整报告和画布的读取职责分开；具体接口以 `agent_runs/urls.py` 为准。
+
+### 从一个操作开始读代码
+
+点击“创建研究”时，页面表单进入 `core/research_views.new_page()`，再调用 `agent_runs.services.create()` 和 `research.intake.create()`，保存任务并返回编号。选择后台模式时同时建立调度记录。任务创建后，页面或 worker 才会调用共用执行入口继续推进。
+
+第一遍先跟踪这条调用链，再看一个阶段的准备、校验和提交。需要核对数据时看模型，需要理解后台运行时看 worker，需要理解 Agent 选动作时看 controller。
+
+当前目录划分可以继续沿用。后续维护重点是 `core` 中的业务/页面混合，以及 `research` 中执行、恢复、修正和实验逻辑逐渐集中；适合在修改相关功能时按职责拆分，现阶段不为目录外观移动数据库模型和历史协议代码。`research/urls.py` 是证据 URL 规范化工具，并非 Django 路由；`legacy_*` 与 `legacy_bound/` 仍承载历史协议执行和恢复。
 
 ## 数据目录与路径规则
 
@@ -99,11 +190,21 @@ uv run --env-file .env.python python manage.py run_agent_worker
 
 每个后台任务默认最多累计执行 100 步，可通过显式操作提高 `step_limit`，最大为 1000；失败尝试也计入步数。超限后暂停排队，需提高上限再继续。执行异常或领取超时会标记中断，须按页面提示核对检查点并恢复；结果未知的模型调用沿用现有账本与重试授权规则，不会由 worker 自动重试。暂停、取消会撤销当前执行资格。
 
+已核对恢复的步骤若因累计步数上限或再次领取超时而停住，可在页面中提高上限（如有需要）并“确认并重新排队”。重新排队会校验原冻结请求并保留已有恢复授权，不会额外授权未知调用重试。后台进度连接中断后，点击“刷新进度”并成功载入进度后，会恢复自动更新。
+
+等待澄清、计划确认或报告确认时暂停研究，再恢复会回到原确认步骤，保留已有计划与报告。worker 会隔离无法解析的任务检查点并继续处理其他任务；领取超时后，已经提交的完成、暂停、取消、失败或等待确认状态会保留，仍在执行中的任务需要显式恢复。
+
+从页面创建研究时必须至少选择一个允许使用的来源。创建失败会保留已填目标与配置；计划编辑失败会保留草稿和保存的研究进度。若提示版本冲突，先核对并刷新最新进度，再重新应用修改。
+
+纠错、实验编辑和结果回填失败时，页面保留对应表单的文字、选项、指标及原提交版本；已失效的编辑会显示为只读草稿。进度轮询只读取状态和版本，版本改变时更新页面，报告和证据正文在展开时读取。刷新保留展开位置、输入焦点和未提交草稿；材料撤权、清除或登录失效后会移除旧内容。
+
+worker 对领取和收尾时的已知短暂数据库故障最多尝试三次，耗尽后等待下轮领取或租约过期处理，不重新执行研究步骤。独立心跳在长步骤期间持续更新，页面区分排队、等待来源到期、人工确认、额度不足、中断及后台服务离线；项目列表显示需要处理的状态。心跳只表示服务存活，不授予执行资格。本轮新增 `agent_runs.0002_read_clocks_and_worker_heartbeat` 迁移，升级后须先运行上面的 `init-db`。
+
 API 继续使用原研究路径，新增调度参数与查询入口：
 
 | 操作 | 路径与参数 |
 | --- | --- |
-| 创建研究 | `POST /api/projects/{project_id}/agent/runs`；`execution_mode` 为 `foreground`（默认）或 `worker`，可指定 `step_limit` |
+| 创建研究 | `POST /api/projects/{project_id}/agent/runs`；`execution_mode` 为 `foreground`（默认）或 `worker`；`orchestration_mode` 为 `workflow`（默认）或 `agent`；可指定 `step_limit`，Agent 模式可指定 `agent_budgets` 和整数 `agent_parallelism`（默认 `1`，范围 `1..4`） |
 | 将兼容的研究排队或调整累计上限后继续 | `POST /api/projects/{project_id}/agent/runs/{run_id}/queue`；携带 `expectedRevision`、`expectedUpdatedAt`、`idempotencyKey`，可指定 `step_limit` |
 | 读取执行方式与调度状态 | `GET /api/projects/{project_id}/agent/runs/{run_id}/execution` |
 
@@ -153,23 +254,30 @@ uv run --env-file .env.python need2code verify-model --owner-id OWNER --project-
 
 ## 项目目录
 
-完整树按 **2026-11-04** 的目录快照整理，逐项说明 **694 个工程文件**，包括本机保留的配置和归档文件。`.git/`、`.venv/` 和 `data/` 的内部文件在本节折叠；本机逐文件清单位于 `data/project-file-inventory/ALL_FILES_TREE.txt`，该运行产物不提交 Git。忽略文件和本机目录不会全部出现在新克隆的仓库中。
+以下文件树按 **2026-11-06** 的工作区快照整理，逐项说明 **733 个工程文件**，包含源码、模板、测试、配置及保留的文档与历史资料。根目录下的 `.git/`、`.venv/`、`data/`、`.idea/`、`.agents/`、`.codex/`、`.tmp/` 和各类缓存目录只列用途，内部文件不展开，也不计入工程文件数；子目录中的 Python 字节码和工具缓存同样不计入。`.env` 只列用途，不展示配置内容。
+
+本机同步的工程清单位于 `data/project-file-inventory/PROJECT_FILE_TREE.txt`。同目录的 `ALL_FILES_TREE.txt` 是 **2026-11-04** 的历史完整快照，包含当时的本地依赖与数据目录，不代表当前工程文件集合。这些清单属于本机运行产物，不提交 Git；本地配置、忽略文件和缓存也不会全部出现在新克隆的仓库中。
 
 `legacy_*` 和 `legacy_bound/` 是当前 Python 应用仍使用的协议兼容代码。历史文档与验收记录保留当时的含义，不代表当前功能或验收状态。
 
 <details>
-<summary>展开完整文件用途树（694 个文件）</summary>
+<summary>展开完整文件用途树（733 个工程文件）</summary>
 
 ```text
 Need2Code/
-├── .agents/  # 代理工具预留目录，当前为空
-├── .codex/  # Codex 本地工具预留目录，当前为空
-├── .git/  # Git 版本历史、对象库、引用和本机仓库配置（本机目录，内部文件未在本节展开）
+├── .agents/  # 本机代理工具配置目录，内部内容折叠，不计入工程文件数
+├── .codex/  # 本机 Codex 配置目录，内部内容折叠，不计入工程文件数
+├── .git/  # Git 版本历史与本机仓库配置，内部内容折叠，不计入工程文件数
 ├── .github/  # GitHub 仓库自动化配置
 │   └── workflows/  # 自动验收工作流
 │       └── python-acceptance.yml  # Windows／Linux 源码与 wheel 自动验收工作流
-├── .venv/  # 当前 Python 虚拟环境及已安装第三方依赖（本机目录，内部文件未在本节展开）
-├── data/  # 本机运行数据、历史归档、验收记录和参考资料（本机目录，内部文件未在本节展开）
+├── .idea/  # 本机 IDE 项目设置，内部内容折叠，不计入工程文件数
+├── .mypy_cache/  # mypy 可再生检查缓存，内部内容折叠，不计入工程文件数
+├── .pytest_cache/  # pytest 可再生测试缓存，内部内容折叠，不计入工程文件数
+├── .ruff_cache/  # Ruff 可再生检查缓存，内部内容折叠，不计入工程文件数
+├── .tmp/  # 本机临时测试与检查产物，内部内容折叠，不计入工程文件数
+├── .venv/  # Python 虚拟环境及第三方依赖，内部内容折叠，不计入工程文件数
+├── data/  # 本机运行数据、数据库、验收输出和原始库备份，内部内容折叠，不计入工程文件数
 ├── docs/  # 当前文档导航、Python 迁移验收以及归档资料
 │   ├── archive/  # 历史版本资料，不作为当前 Python 安装运行说明
 │   │   ├── alpha/  # 历史资料分组，内容不代表当前验收状态
@@ -564,11 +672,15 @@ Need2Code/
 │   │   │   └── __init__.py  # Django 管理功能包标记
 │   │   ├── migrations/  # 后台任务调度表的结构迁移
 │   │   │   ├── 0001_initial.py  # 创建 AgentRunJob 调度表、索引和约束
+│   │   │   ├── 0002_read_clocks_and_worker_heartbeat.py  # 新增内容与授权版本记录、worker 心跳表及关联数据库更新规则
 │   │   │   └── __init__.py  # 研究任务迁移包标记
 │   │   ├── __init__.py  # 研究任务 Django 应用包标记
 │   │   ├── apps.py  # 注册 Django 研究任务应用
-│   │   ├── models.py  # 记录任务排队、领取租约、累计步数和执行上限
+│   │   ├── health.py  # 发布 worker 心跳，汇总在线、忙碌和暂时退避状态
+│   │   ├── models.py  # 任务调度、读取版本与 worker 心跳的数据模型
+│   │   ├── read_versions.py  # 读取研究内容及用户授权版本，支撑进度刷新与缓存失效判断
 │   │   ├── services.py  # 协调创建、排队、输入、审批、暂停、取消和恢复操作
+│   │   ├── status.py  # 按用户权限读取轻量研究状态和后续操作提示，不加载证据正文
 │   │   ├── store.py  # ORM 状态同步、独占领取、执行资格校验和超时中断
 │   │   ├── urls.py  # 研究运行 API 与排队、执行状态路由
 │   │   ├── views.py  # 研究任务 HTTP 接口及认证、所有权和错误边界
@@ -585,10 +697,13 @@ Need2Code/
 │   │   │   │   ├── htmx-2.0.11.min.js  # 随应用分发的 HTMX 页面局部更新库
 │   │   │   │   ├── HTMX-LICENSE.txt  # HTMX 第三方代码许可证
 │   │   │   │   └── htmx-provenance.json  # HTMX 版本、来源地址、校验值及许可记录
-│   │   │   └── research.js  # 前台单步推进、后台进度轮询及页面隐藏时的停止控制
+│   │   │   ├── research-canvas.css  # 研究节点画布、卡片、连线和移动端控件样式
+│   │   │   ├── research-canvas.js  # 按保存的研究快照增量渲染画布，处理布局、避让连线、拖动和缩放
+│   │   │   └── research.js  # 推进前台研究或刷新后台进度，并处理等待、断线及页面替换
 │   │   ├── templatetags/  # Django 模板语言辅助功能
 │   │   │   ├── __init__.py  # Django 自定义模板标签包标记
-│   │   │   └── language.py  # 根据会话语言选择中英文模板文案
+│   │   │   ├── language.py  # 根据会话语言选择中英文模板文案
+│   │   │   └── research_canvas.py  # 将研究画布快照编码为由 Django 自动转义的模板文本
 │   │   ├── __init__.py  # 核心业务应用包标记
 │   │   ├── acquisition.py  # Discovery 有界采集、持久化重放和提交校验
 │   │   ├── action_plan.py  # 按旧版确定性规则生成验证行动计划
@@ -604,11 +719,12 @@ Need2Code/
 │   │   ├── github_patterns.json  # GitHub 反馈主题匹配规则及对应产品用途
 │   │   ├── http.py  # 通用 API 异常、研究错误响应及 JSON 请求与响应序列化
 │   │   ├── imports.py  # 问卷回复文件上传、预览、确认导入的页面与 API
+│   │   ├── insight_form_drafts.py  # 为被拒绝的洞察表单保留授权范围内的输入草稿和原字段对应关系
 │   │   ├── memory_views.py  # 项目分组、研究记忆和授权管理的页面与 API
 │   │   ├── models.py  # 账户、项目、问卷、证据、研究与记忆的 ORM 模型
 │   │   ├── pages.py  # 语言切换、注册、新建项目和设置页面处理
 │   │   ├── projects.py  # 项目、假设及项目详情的 API 操作
-│   │   ├── research_views.py  # 研究页面与表单，任务及洞察操作接入 agent_runs 服务
+│   │   ├── research_views.py  # 研究页面与表单，接入任务服务、草稿保留和画布展示
 │   │   ├── settings_api.py  # 账户模型及来源设置的 JSON API
 │   │   ├── settings_service.py  # 设置读写及凭据隐藏、加密处理
 │   │   ├── share.py  # 生成中英文分享文案，不自动发送消息
@@ -623,6 +739,7 @@ Need2Code/
 │   │   ├── __init__.py  # 通用 Agent 执行内核包标记
 │   │   ├── context.py  # 组织模型消息和工具结果，校验 JSON 上下文与体积
 │   │   ├── contracts.py  # 定义工具调用、结果、模型回复和运行上下文
+│   │   ├── delegation.py  # 有界并行委派，隔离线程上下文并等待全部子任务结束
 │   │   ├── model_adapter.py  # 定义模型适配协议并接入已有调用函数
 │   │   ├── policy.py  # 工具权限、模型与工具调用预算、上下文上限和取消检查
 │   │   ├── runtime.py  # 执行有界模型与工具循环，预检调用并保留异常语义
@@ -693,10 +810,15 @@ Need2Code/
 │   │   ├── __init__.py  # 研究协议、持久化及执行服务包标记
 │   │   ├── acceptance.py  # 接入已有研究结果校验并检查执行回执结构
 │   │   ├── access.py  # 检查当前材料授权，防止历史快照替代访问权限
-│   │   ├── agent.py  # 组装研究 Agent，连接冻结请求、调用账本与执行内核
+│   │   ├── agent.py  # 组装研究模型适配器、领域工具和执行策略，接入通用内核
+│   │   ├── agent_actions.py  # 根据批准计划、当前授权和来源状态生成并执行具体研究候选动作
+│   │   ├── agent_contracts.py  # 定义 Agent 候选、选择、观察及执行收据的严格数据结构
+│   │   ├── agent_policy.py  # 管理跨修订累计动作、模型调用和来源页配额，以及显式扩额规则
 │   │   ├── analysis.py  # 新协议原文判断提取及独立语义、引文核验
 │   │   ├── approval.py  # 原子批准研究计划和结论，登记任务与材料边界
+│   │   ├── canvas.py  # 将已授权的研究读模型转换为节点与连线，只展示实际保存的工作
 │   │   ├── collection.py  # 新协议单页采集、响应重放与证据提交
+│   │   ├── controller.py  # 保存 Agent 决策、选择获准动作并组织人工输入或新计划交接
 │   │   ├── controls.py  # 停止或取消研究，并撤销活动执行租约
 │   │   ├── decision_brief.py  # 从已核验评估确定性生成并验证判断简报
 │   │   ├── evaluation.py  # 新协议绑定原文的判断、复核和评估结果编译
@@ -729,6 +851,7 @@ Need2Code/
 │   │   ├── memory_deletion.py  # 预览并执行材料清除及关联派生内容失效
 │   │   ├── memory_query.py  # 评估已授权历史材料对当前研究问题的适用性
 │   │   ├── model_client.py  # 冻结请求的真实模型调用、用量计费与事务提交
+│   │   ├── parallel.py  # 冻结并行子任务、逐项授权与账本隔离、父事务统一提交
 │   │   ├── persistence.py  # 研究写入租约、乐观并发检查及单调时间戳
 │   │   ├── plan_commands.py  # 在所有权、版本和租约检查下保存人工计划编辑
 │   │   ├── planning.py  # 新 Python 协议的研究规划请求及结果校验
@@ -740,7 +863,7 @@ Need2Code/
 │   │   ├── request.py  # 解析研究写请求的版本、时间戳和幂等身份
 │   │   ├── revisions.py  # 新协议显式重规划，保留旧检查点及调用记录
 │   │   ├── source_profile.py  # 识别原始来源形态与链接位置，保留 UTF-16 定位
-│   │   ├── tools.py  # 选择研究阶段处理器并注册结果提交工具
+│   │   ├── tools.py  # 映射研究阶段并注册领域工具，校验提交参数与执行权限
 │   │   ├── upgrade.py  # 用历史材料创建新研究，保留原研究不变
 │   │   └── urls.py  # 兼容旧 WHATWG URL 与查询参数的规范化身份
 │   ├── sources/  # 外部来源适配器、受限 HTTP 访问及浏览器会话
@@ -776,13 +899,20 @@ Need2Code/
 │   ├── memory/  # 对应业务的 Django 页面模板
 │   │   └── project.html  # 研究记忆版本、分组和材料授权管理页面
 │   ├── research/  # 对应业务的 Django 页面模板
+│   │   ├── agent_input.html  # Agent 等待补充材料或重新规划时的人工确认表单
+│   │   ├── agent_status.html  # 显示 Agent 决策、等待原因和累计配额及扩额操作
 │   │   ├── brief.html  # 研究判断简报及其证据依据展示片段
+│   │   ├── canvas.html  # 研究节点画布容器、视图控件与保存快照的模板
+│   │   ├── content.html  # 按请求展示已授权的证据正文、报告和研究产物
 │   │   ├── envelope.html  # 研究表单共用的 CSRF、版本和幂等隐藏字段
+│   │   ├── insight_envelope.html  # 洞察表单的 CSRF、研究版本、时间戳和幂等键字段
+│   │   ├── insight_unsaved.html  # 表单已不可提交时保留未保存输入，供用户复制和核对
 │   │   ├── insights.html  # 判断、证据引用、研究缺口及实验纠错界面
 │   │   ├── legacy_controls.html  # 旧协议研究恢复、补充材料和重新规划控件
 │   │   ├── new.html  # 新建研究目标和研究参数表单页面
 │   │   ├── progress.html  # 研究状态、计划、推进批准及结果展示片段
-│   │   └── run.html  # 研究记录页面容器及前台推进脚本加载
+│   │   ├── run.html  # 研究记录页面容器及前台推进脚本加载
+│   │   └── status.html  # 显示研究状态、下一步提示与后台服务心跳概况
 │   ├── surveys/  # 问卷填写和管理页面模板
 │   │   ├── editor.html  # 问卷编辑、发布、关闭及回复查看页面
 │   │   └── public.html  # 公开问卷填写、提交与关闭状态页面
@@ -805,7 +935,12 @@ Need2Code/
 │   ├── fixture_model.py  # 测试专用的确定性本地 HTTP 模型模拟服务
 │   ├── test_acceptance.py  # 验证验收失败报告和配置隔离
 │   ├── test_acquisition.py  # 验证来源采集、仓库导入、分页重放与删除保护
+│   ├── test_agent_actions.py  # 验证具体候选执行、批准范围、材料授权和来源等待条件
+│   ├── test_agent_controller.py  # 验证 Agent 决策保存、真实动作选择、崩溃恢复和人工交接
+│   ├── test_agent_policy.py  # 验证跨修订配额、未知调用计数、响应重放和显式扩额边界
 │   ├── test_agent_runs.py  # 验证任务归属、排队幂等、并发领取、恢复、取消和累计步数
+│   ├── test_agent_strategy_browser.py  # 真实浏览器验证 Agent 决策、前台可见性和来源等待后的推进
+│   ├── test_agent_strategy_web.py  # 验证策略与执行方式独立、Agent 状态、人工确认和配额接口
 │   ├── test_browser.py  # 真实浏览器验证注册、项目、问卷、导入及移动界面
 │   ├── test_browser_source_service.py  # 验证浏览器采集会话隔离、记录标识与 SSRF 防护
 │   ├── test_collation.py  # 对照旧 Intl 实现验证字符串排序行为
@@ -820,6 +955,8 @@ Need2Code/
 │   ├── test_github_aggregation.py  # 对照旧实现验证跨仓库反馈聚合
 │   ├── test_harness.py  # 验证通用内核的工具循环、权限、参数、预算和取消边界
 │   ├── test_insight_contracts.py  # 验证七类纠错、历史保留及实验确认约束
+│   ├── test_insight_form_drafts.py  # 验证失败洞察表单保留原输入、版本、确认状态及用户隔离
+│   ├── test_insight_input_errors.py  # 验证异常洞察输入在 HTTP 边界被拒绝且不写入数据
 │   ├── test_insight_projection.py  # 对照旧实现验证引用上下文及修订差异投影
 │   ├── test_legacy_analysis_execution.py  # 验证旧分析作用域登记与提交丢失后的重放
 │   ├── test_legacy_analysis_scope.py  # 验证旧分析范围选择及完成记录的来源信息
@@ -857,19 +994,29 @@ Need2Code/
 │   ├── test_legacy_semantic_model.py  # 验证旧候选判断语义审核请求与响应契约
 │   ├── test_legacy_source_retry.py  # 验证旧来源显式重试保留尝试记录并限制窗口
 │   ├── test_memory.py  # 验证记忆分组、授权、隐私、清除与偏好版本冲突
+│   ├── test_memory_conclusion_access.py  # 验证共享结论仍受原材料授权约束，撤权或依赖损坏时拒绝读取
 │   ├── test_memory_execution.py  # 验证记忆适用性结果重放及请求期间撤权
+│   ├── test_memory_purge_inflight.py  # 验证清除记忆同时清除尚未提交的冻结引用并保持用户隔离
 │   ├── test_migration.py  # 验证完整旧数据库结构的逐表导入与数据保持
 │   ├── test_model_client.py  # 验证模型 HTTP 调用重放、未知用量及事务边界
+│   ├── test_model_target_security.py  # 验证服务器模型密钥绑定配置端点，用户自定义地址不能转发该密钥
 │   ├── test_parser_boundaries.py  # 验证解析子进程内存、超时、压缩炸弹与进程回收
+│   ├── test_pause_gates.py  # 验证暂停恢复仍回到原人工确认步骤，保留计划与报告审批
 │   ├── test_plan_commands.py  # 验证计划修改幂等、租约、版本冲突和时间戳 CAS
 │   ├── test_product_flows.py  # 验证项目、问卷、上传、记忆和停止研究的业务流程
 │   ├── test_project_tool_flows.py  # 验证项目 AI 工具的 HTTP、原子提交及幂等重放
 │   ├── test_project_tools.py  # 验证证据板、分享、价值评分及项目模型调用边界
+│   ├── test_read_versions.py  # 验证批量写入、授权变化及事务回滚对内容和授权读取版本的更新
 │   ├── test_recovery.py  # 验证租约恢复、请求重放、未知调用预算及用量统计
 │   ├── test_report_opposition.py  # 验证报告保留未采纳或未选中的反对证据
 │   ├── test_research_agent.py  # 验证研究内核适配、结果提交、调用计费和 worker 审批等待
 │   ├── test_research_browser.py  # 真实浏览器验证前台与后台研究、关闭页面、恢复和审批流程
+│   ├── test_research_canvas.py  # 验证画布只呈现已保存且获准的任务、证据、执行关系及评分
+│   ├── test_research_canvas_browser.py  # 真实浏览器验证画布增量更新、拖放缩放、移动端和版本切换
 │   ├── test_research_graph.py  # 验证研究图每次只执行一个操作并传播失败
+│   ├── test_research_page_errors.py  # 验证页面错误保留输入与研究进度，并阻止越权展示和自动推进
+│   ├── test_research_polling_browser.py  # 真实浏览器验证轻量状态轮询、正文刷新和未保存表单边界
+│   ├── test_research_status.py  # 验证轻量状态轮询、内容版本、用户隔离和按需读取正文的边界
 │   ├── test_review_failures.py  # 验证引文审核失败仅在显式新修订中重试
 │   ├── test_signals.py  # 验证反馈粘贴、上传映射、原子确认及输出转义
 │   ├── test_source_configuration.py  # 验证来源采集不依赖无关加密凭证
@@ -881,6 +1028,8 @@ Need2Code/
 │   ├── test_upgrade.py  # 验证旧研究升级保留原记录并要求新计划
 │   ├── test_web.py  # 验证账户、项目权限、CSRF、加密凭证与问卷接口
 │   ├── test_web_sources.py  # 验证搜索、网页、订阅源子进程与地址安全约束
+│   ├── test_worker_health.py  # 验证长步骤期间的后台心跳、在线状态与研究领取资格彼此独立
+│   ├── test_worker_recovery.py  # 验证调度数据库暂时失败的有限重试，不重复执行研究或计费调用
 │   └── test_youtube_source.py  # 验证 YouTube 评论分页、缺失回复及游标循环限制
 ├── typings/  # 第三方库的本地静态类型补充
 │   └── ssf/  # SSF 表格格式化库的类型补充

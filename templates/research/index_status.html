@@ -1,0 +1,9 @@
+{% load language %}
+<section data-retrieval-index aria-label="{% t '当前检索索引状态' 'Current retrieval index status' %}">
+<h3>{% t '当前索引状态' 'Current index status' %}</h3>
+{% if panel.index %}
+<p data-index-status>{% if panel.index.status == 'pending' %}{% t '等待建立' 'Pending' %}{% elif panel.index.status == 'building' %}{% t '正在建立' 'Building' %}{% elif panel.index.status == 'ready' %}{% t '已就绪' 'Ready' %}{% elif panel.index.status == 'degraded' %}{% t '已降级' 'Degraded' %}{% else %}{% t '状态待核对' 'Status needs review' %}{% endif %}</p>
+<p>{% t '已建立 / 需要建立的片段数' 'Indexed / required chunks' %}: <span data-index-chunks>{{ panel.index.indexed_chunks|default_if_none:'—' }} / {{ panel.index.required_chunks|default_if_none:'—' }}</span></p>
+{% if panel.index.reason %}<p>{% t '记录原因' 'Recorded reason' %}: {{ panel.index.reason }}</p>{% endif %}
+{% else %}<p data-index-status>{% t '暂无有效索引状态记录；不推断索引已就绪。' 'No valid index status record; readiness is not inferred.' %}</p>{% endif %}
+</section>

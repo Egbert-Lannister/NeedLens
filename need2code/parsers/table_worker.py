@@ -492,6 +492,10 @@ def main():
 
 if __name__ == "__main__":
     try:
+        # XLSX cells use Python scalar types. openpyxl's optional NumPy import
+        # otherwise loads native BLAS libraries inside this 128 MiB worker.
+        # Disable it only in this standalone process, never in the application.
+        sys.modules["numpy"] = None  # type: ignore[assignment]
         memory_guard = constrain_memory()
         main()
     except Exception as error:  # noqa: BLE001 - Fail closed across process/authorization boundaries.

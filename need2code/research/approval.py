@@ -128,6 +128,9 @@ def approve_plan(owner, project_id, run_id, body):
                 )
             row.approvedAt = timezone.now()
             row.save(update_fields=["approvedAt"])
+            from . import inquiries
+
+            inquiries.approve(run, state, row)
             run.status, run.currentStage, run.error = "running", "executing", None
             from need2code.compat import iso_milliseconds
 

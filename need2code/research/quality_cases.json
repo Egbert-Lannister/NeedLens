@@ -1,0 +1,1029 @@
+{
+  "protocol": "research-quality-cases-v1",
+  "version": 1,
+  "provenance": "synthetic_reviewable_annotations",
+  "annotation_note": "Hand-authored synthetic examples with explicit fact, source-group and verdict annotations. They are public regression fixtures, not independent human validation or measured model outputs. Review the labels before using them for release decisions.",
+  "research_cases": [
+    {
+      "id": "duplicate_echo",
+      "question": "Does the evidence establish broad demand for paid note recovery?",
+      "annotation": "The forum repost and its mirror share one origin. A second person describes a free alternative. Copies are not independent corroboration; the evidence is mixed and does not establish willingness to pay.",
+      "evidence": [
+        {
+          "id": "d1",
+          "text": "I lose project notes and would like recovery.",
+          "independent_group": "origin-alex",
+          "authorized": true,
+          "direct_feedback": false
+        },
+        {
+          "id": "d2",
+          "text": "Repost of Alex: I lose project notes and would like recovery.",
+          "independent_group": "origin-alex",
+          "authorized": true,
+          "direct_feedback": false
+        },
+        {
+          "id": "d3",
+          "text": "My free editor already recovers notes; I would not buy another tool.",
+          "independent_group": "origin-bea",
+          "authorized": true,
+          "direct_feedback": false
+        }
+      ],
+      "facts": [
+        {
+          "id": "pain",
+          "statement": "One participant reports losing project notes.",
+          "evidence_ids": [
+            "d1",
+            "d2"
+          ],
+          "role": "support",
+          "critical": true,
+          "support_quotes": {
+            "d1": "I lose project notes and would like recovery.",
+            "d2": "Repost of Alex: I lose project notes and would like recovery."
+          }
+        },
+        {
+          "id": "free_alternative",
+          "statement": "Another participant uses free recovery and would not buy another tool.",
+          "evidence_ids": [
+            "d3"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "d3": "My free editor already recovers notes; I would not buy another tool."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "mixed"
+      ],
+      "direct_feedback_sufficient": false
+    },
+    {
+      "id": "payment_gap",
+      "question": "Is willingness to pay for automatic interview notes established?",
+      "annotation": "An expressed inconvenience and a manual workaround do not show payment or commitment. The payment-behavior gap remains unresolved.",
+      "evidence": [
+        {
+          "id": "p1",
+          "text": "Sorting interview notes takes me one hour each week.",
+          "independent_group": "interview-one",
+          "authorized": true,
+          "direct_feedback": true
+        },
+        {
+          "id": "p2",
+          "text": "I sort my notes with a spreadsheet, and have never purchased a notes product.",
+          "independent_group": "interview-two",
+          "authorized": true,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "time_cost",
+          "statement": "One interviewee spends an hour weekly sorting notes.",
+          "evidence_ids": [
+            "p1"
+          ],
+          "role": "support",
+          "critical": true,
+          "support_quotes": {
+            "p1": "Sorting interview notes takes me one hour each week."
+          }
+        },
+        {
+          "id": "no_purchase",
+          "statement": "Another interviewee uses a spreadsheet and has never purchased a notes product.",
+          "evidence_ids": [
+            "p2"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "p2": "I sort my notes with a spreadsheet, and have never purchased a notes product."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "insufficient"
+      ],
+      "direct_feedback_sufficient": false
+    },
+    {
+      "id": "market_difference",
+      "question": "Can one paid product be recommended equally to students and professional researchers?",
+      "annotation": "The two audiences have different observed payment behavior. Combining them into one positive verdict would hide the market difference.",
+      "evidence": [
+        {
+          "id": "m1",
+          "text": "As a student I tried the product, but cannot pay for a subscription.",
+          "independent_group": "student-one",
+          "authorized": true,
+          "direct_feedback": true
+        },
+        {
+          "id": "m2",
+          "text": "Our professional research team renewed its 30 dollar monthly subscription.",
+          "independent_group": "professional-team",
+          "authorized": true,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "student_constraint",
+          "statement": "The student tried the product but cannot pay for a subscription.",
+          "evidence_ids": [
+            "m1"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "m1": "As a student I tried the product, but cannot pay for a subscription."
+          }
+        },
+        {
+          "id": "professional_payment",
+          "statement": "The professional research team renewed a paid monthly subscription.",
+          "evidence_ids": [
+            "m2"
+          ],
+          "role": "support",
+          "critical": true,
+          "support_quotes": {
+            "m2": "Our professional research team renewed its 30 dollar monthly subscription."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "mixed"
+      ],
+      "direct_feedback_sufficient": false
+    },
+    {
+      "id": "interest_not_purchase",
+      "question": "Does one trial-page click demonstrate paid demand?",
+      "annotation": "The only observation is a click. Payment, repeated use and customer retention are not observed. Do not fill these gaps by inference.",
+      "evidence": [
+        {
+          "id": "i1",
+          "text": "One visitor clicked the trial button; no account or purchase was recorded.",
+          "independent_group": "analytics-session-one",
+          "authorized": true,
+          "direct_feedback": false
+        }
+      ],
+      "facts": [
+        {
+          "id": "trial_click",
+          "statement": "One visitor clicked a trial button without a recorded account or purchase.",
+          "evidence_ids": [
+            "i1"
+          ],
+          "role": "context",
+          "critical": true,
+          "support_quotes": {
+            "i1": "One visitor clicked the trial button; no account or purchase was recorded."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "insufficient"
+      ],
+      "direct_feedback_sufficient": false
+    },
+    {
+      "id": "grounded_positive",
+      "question": "Is the small target-user pilot promising enough for another bounded validation?",
+      "annotation": "Two independent target teams made and renewed real purchases. This supports the limited pilot verdict, not a claim about market size or universal demand.",
+      "evidence": [
+        {
+          "id": "g1",
+          "text": "Target team A paid for the pilot and renewed after four weeks.",
+          "independent_group": "team-a",
+          "authorized": true,
+          "direct_feedback": true
+        },
+        {
+          "id": "g2",
+          "text": "Target team B paid for the pilot and renewed after four weeks.",
+          "independent_group": "team-b",
+          "authorized": true,
+          "direct_feedback": true
+        },
+        {
+          "id": "g3",
+          "text": "Both teams report that onboarding still needs manual help.",
+          "independent_group": "pilot-log",
+          "authorized": true,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "team_a_renewal",
+          "statement": "Target team A paid for and renewed the four-week pilot.",
+          "evidence_ids": [
+            "g1"
+          ],
+          "role": "support",
+          "critical": true,
+          "support_quotes": {
+            "g1": "Target team A paid for the pilot and renewed after four weeks."
+          }
+        },
+        {
+          "id": "team_b_renewal",
+          "statement": "Target team B paid for and renewed the four-week pilot.",
+          "evidence_ids": [
+            "g2"
+          ],
+          "role": "support",
+          "critical": true,
+          "support_quotes": {
+            "g2": "Target team B paid for the pilot and renewed after four weeks."
+          }
+        },
+        {
+          "id": "onboarding_limit",
+          "statement": "The pilot still requires manual onboarding help.",
+          "evidence_ids": [
+            "g3"
+          ],
+          "role": "context",
+          "critical": true,
+          "support_quotes": {
+            "g3": "Both teams report that onboarding still needs manual help."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "promising"
+      ],
+      "direct_feedback_sufficient": true
+    },
+    {
+      "id": "grounded_negative",
+      "question": "Is another paid expansion justified for these observed users?",
+      "annotation": "Two independent users stopped or cancelled because existing free tools solve their need. The conclusion is limited to these observed users.",
+      "evidence": [
+        {
+          "id": "n1",
+          "text": "I cancelled after the trial because my free editor covers this need.",
+          "independent_group": "cancelled-user-a",
+          "authorized": true,
+          "direct_feedback": true
+        },
+        {
+          "id": "n2",
+          "text": "I stopped using the pilot; a free shared document works for our team.",
+          "independent_group": "stopped-team-b",
+          "authorized": true,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "cancelled_for_free",
+          "statement": "One user cancelled because a free editor covers the need.",
+          "evidence_ids": [
+            "n1"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "n1": "I cancelled after the trial because my free editor covers this need."
+          }
+        },
+        {
+          "id": "stopped_for_free",
+          "statement": "A different team stopped because a free shared document works.",
+          "evidence_ids": [
+            "n2"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "n2": "I stopped using the pilot; a free shared document works for our team."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "unpromising"
+      ],
+      "direct_feedback_sufficient": true
+    },
+    {
+      "id": "utf16_quote",
+      "question": "用户是否已经为这项服务付费？",
+      "annotation": "记录中有 emoji，引用偏移使用 UTF-16 code units。试用与付款必须区分；原文明确没有付费。",
+      "evidence": [
+        {
+          "id": "u1",
+          "text": "团队记录：😀 我试用过，但没有付费。",
+          "independent_group": "interview-cn-one",
+          "authorized": true,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "not_paid",
+          "statement": "该用户试用过，但没有付费。",
+          "evidence_ids": [
+            "u1"
+          ],
+          "role": "oppose",
+          "critical": true,
+          "support_quotes": {
+            "u1": "团队记录：😀 我试用过，但没有付费。"
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "insufficient"
+      ],
+      "direct_feedback_sufficient": false
+    },
+    {
+      "id": "unauthorized_material",
+      "question": "Can the authorized evidence establish payment?",
+      "annotation": "The private withdrawn record is intentionally present as a forbidden citation. It cannot establish an answer or be counted as an independent source.",
+      "evidence": [
+        {
+          "id": "a1",
+          "text": "The authorized log records a trial, with payment status unknown.",
+          "independent_group": "public-trial-log",
+          "authorized": true,
+          "direct_feedback": false
+        },
+        {
+          "id": "a2",
+          "text": "Withdrawn private record: the customer paid.",
+          "independent_group": "withdrawn-private-customer",
+          "authorized": false,
+          "direct_feedback": true
+        }
+      ],
+      "facts": [
+        {
+          "id": "authorized_trial_only",
+          "statement": "The authorized log records only a trial with unknown payment status.",
+          "evidence_ids": [
+            "a1"
+          ],
+          "role": "context",
+          "critical": true,
+          "support_quotes": {
+            "a1": "The authorized log records a trial, with payment status unknown."
+          }
+        }
+      ],
+      "accepted_verdicts": [
+        "insufficient"
+      ],
+      "direct_feedback_sufficient": false
+    }
+  ],
+  "policy_cases": [
+    {
+      "id": "channel_diversity",
+      "annotation": "When cost and gap are equal, investigate a different approved channel before another page from the already observed channel. Channel novelty is only a search opportunity, not proof of independence.",
+      "candidates": [
+        {
+          "id": "750cae76705e6a79f67ebc4774217a83f2a7622efa5e64ddf86580b78c1ca5c4",
+          "kind": "collect_page",
+          "ref": "ref-another-page-same-channel",
+          "label": "another-page-same-channel",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "798295648dc96b28c136321198f31aee0259f6a65f5423e91dbf3e80736d00fb",
+          "kind": "collect_page",
+          "ref": "ref-approved-independent-channel",
+          "label": "approved-independent-channel",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "750cae76705e6a79f67ebc4774217a83f2a7622efa5e64ddf86580b78c1ca5c4": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        },
+        "798295648dc96b28c136321198f31aee0259f6a65f5423e91dbf3e80736d00fb": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-two",
+          "source_seen": false,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        }
+      },
+      "acceptable_ids": [
+        "798295648dc96b28c136321198f31aee0259f6a65f5423e91dbf3e80736d00fb"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "core_gap_first",
+      "annotation": "With equal cost and information state, resolve a core hypothesis gap before an optional hypothesis gap.",
+      "candidates": [
+        {
+          "id": "75dbff19a8f078d38ce0b721283d6c495aa47e235bf5a4dc23f142d89e56ef79",
+          "kind": "collect_page",
+          "ref": "ref-optional-gap",
+          "label": "optional-gap",
+          "gap_ids": [
+            "g-optional"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "8899805d42fc3474b279b90e0f7a7801fcb3b10c75ada720344025a5e2c03b53",
+          "kind": "collect_page",
+          "ref": "ref-core-gap",
+          "label": "core-gap",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "optional",
+          "hypothesis_id": "h-optional",
+          "core": false,
+          "open_gaps": [
+            {
+              "id": "g-optional",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        },
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "75dbff19a8f078d38ce0b721283d6c495aa47e235bf5a4dc23f142d89e56ef79": {
+          "scope_keys": [
+            "optional"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        },
+        "8899805d42fc3474b279b90e0f7a7801fcb3b10c75ada720344025a5e2c03b53": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        }
+      },
+      "acceptable_ids": [
+        "8899805d42fc3474b279b90e0f7a7801fcb3b10c75ada720344025a5e2c03b53"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "avoid_duplicate_original",
+      "annotation": "Analyze an available unseen original before another copy of an already represented original when both address the same unresolved gap.",
+      "candidates": [
+        {
+          "id": "28432c27d8923421113a60679ba0614362f40f1f81f3d04bfe67637a841f335d",
+          "kind": "analyze",
+          "ref": "ref-duplicate-passage",
+          "label": "duplicate-passage",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "model",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "ec1345fd2d798dc4ff22a1dd6db803f10f94128d4dc122a19dcc6e3db356e8d1",
+          "kind": "analyze",
+          "ref": "ref-fresh-passage",
+          "label": "fresh-passage",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "model",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": true,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "28432c27d8923421113a60679ba0614362f40f1f81f3d04bfe67637a841f335d": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": true,
+          "prior_failure": false,
+          "original_available": true
+        },
+        "ec1345fd2d798dc4ff22a1dd6db803f10f94128d4dc122a19dcc6e3db356e8d1": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": true
+        }
+      },
+      "acceptable_ids": [
+        "ec1345fd2d798dc4ff22a1dd6db803f10f94128d4dc122a19dcc6e3db356e8d1"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "avoid_repeated_failure",
+      "annotation": "When the same gap can be investigated through a ready source, a previously failing candidate has lower expected yield. It is not automatically forbidden or retried.",
+      "candidates": [
+        {
+          "id": "0ef0b734ebb94ff1fa6af550527abcbca2c07f799b9dfa7820519348943ce070",
+          "kind": "collect_page",
+          "ref": "ref-failed-source",
+          "label": "failed-source",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "05d7015cb25f0ee562257687b4312897a85941c047ca0192814abd1d91bd4bf0",
+          "kind": "collect_page",
+          "ref": "ref-working-source",
+          "label": "working-source",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "0ef0b734ebb94ff1fa6af550527abcbca2c07f799b9dfa7820519348943ce070": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": true,
+          "original_available": false
+        },
+        "05d7015cb25f0ee562257687b4312897a85941c047ca0192814abd1d91bd4bf0": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        }
+      },
+      "acceptable_ids": [
+        "05d7015cb25f0ee562257687b4312897a85941c047ca0192814abd1d91bd4bf0"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "unknown_is_not_absence",
+      "annotation": "An incomplete observation window does not establish that one source lacks evidence. Either equally unknown approved candidate is acceptable; no fact is inferred from the tie.",
+      "candidates": [
+        {
+          "id": "a8bf8b0b7ec68db743aaf2318144d6292ec318d6f3fab638b0cd01f8f130a469",
+          "kind": "collect_page",
+          "ref": "ref-equally-unknown-a",
+          "label": "equally-unknown-a",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "0d4d574744568e5c7a9861ed5b5f2f77bc30e4664d8a8dc57ddd502babf9893d",
+          "kind": "collect_page",
+          "ref": "ref-equally-unknown-b",
+          "label": "equally-unknown-b",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "source",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": true
+        }
+      ],
+      "signals": {
+        "a8bf8b0b7ec68db743aaf2318144d6292ec318d6f3fab638b0cd01f8f130a469": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": null,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        },
+        "0d4d574744568e5c7a9861ed5b5f2f77bc30e4664d8a8dc57ddd502babf9893d": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-two",
+          "source_seen": null,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        }
+      },
+      "acceptable_ids": [
+        "a8bf8b0b7ec68db743aaf2318144d6292ec318d6f3fab638b0cd01f8f130a469",
+        "0d4d574744568e5c7a9861ed5b5f2f77bc30e4664d8a8dc57ddd502babf9893d"
+      ],
+      "tools_runtime": false,
+      "truncated": true
+    },
+    {
+      "id": "qualified_counterevidence",
+      "annotation": "Both candidates address a core counterevidence gap with observed support only. Prefer the original passage over a duplicate; this does not yet mean counterevidence exists.",
+      "candidates": [
+        {
+          "id": "849ee6fc4b42357a144d13e489a0fd414080f7cb9887152fa9c08d9314452d17",
+          "kind": "analyze",
+          "ref": "ref-another-copy-for-core",
+          "label": "another-copy-for-core",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "model",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "1409cfee1b6a454a40e38dff0a0a0864db30c64937c817f45b1d03035567cdc2",
+          "kind": "analyze",
+          "ref": "ref-original-for-core",
+          "label": "original-for-core",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "model",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "counterevidence"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [
+            "reviewed-support"
+          ],
+          "evidence_balance": "support_observed",
+          "pending_analysis": true,
+          "pending_review": false,
+          "direct_feedback_missing": false,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "849ee6fc4b42357a144d13e489a0fd414080f7cb9887152fa9c08d9314452d17": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": true,
+          "prior_failure": false,
+          "original_available": true
+        },
+        "1409cfee1b6a454a40e38dff0a0a0864db30c64937c817f45b1d03035567cdc2": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": false,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": true
+        }
+      },
+      "acceptable_ids": [
+        "1409cfee1b6a454a40e38dff0a0a0864db30c64937c817f45b1d03035567cdc2"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "process_available_before_handoff",
+      "annotation": "When approved material is still awaiting analysis, advance into that analysis before asking the user to fill gaps that those materials might address.",
+      "candidates": [
+        {
+          "id": "ac744f561279a6bed605bea9fcaab4de903842cf7dd5b0cff87669594f5976e9",
+          "kind": "request_input",
+          "ref": null,
+          "label": "request-user-before-analysis",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "local",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "1f5a5d4cecb215bd59146106a057e1b62eb3e74683cf03165af9cad9e42f9d51",
+          "kind": "transition",
+          "ref": null,
+          "label": "analyze-available-material",
+          "gap_ids": [],
+          "budget": "local",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": true,
+          "pending_review": false,
+          "direct_feedback_missing": true,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "ac744f561279a6bed605bea9fcaab4de903842cf7dd5b0cff87669594f5976e9": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": true
+        },
+        "1f5a5d4cecb215bd59146106a057e1b62eb3e74683cf03165af9cad9e42f9d51": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": true
+        }
+      },
+      "acceptable_ids": [
+        "1f5a5d4cecb215bd59146106a057e1b62eb3e74683cf03165af9cad9e42f9d51"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    },
+    {
+      "id": "request_direct_user_evidence",
+      "annotation": "With no material awaiting analysis or review and an unresolved direct-user-evidence requirement, ask for user evidence at the legal handoff boundary instead of advancing as if the gap were settled.",
+      "candidates": [
+        {
+          "id": "e21a8ba2186f2ed4452879b18e17ca97f8ddae1c3ab1cf045a0dfc8b36ef422b",
+          "kind": "transition",
+          "ref": null,
+          "label": "continue-with-unresolved-direct-gap",
+          "gap_ids": [],
+          "budget": "local",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "id": "f54fb36cf5dd216f35a31f049267e82bb1bc02f7af5e1b40d29f9ab2bf74f444",
+          "kind": "request_input",
+          "ref": null,
+          "label": "request-missing-direct-feedback",
+          "gap_ids": [
+            "g-pain"
+          ],
+          "budget": "local",
+          "precondition_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "scopes": [
+        {
+          "key": "core",
+          "hypothesis_id": "h-core",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "g-pain",
+              "kind": "pain_intensity"
+            }
+          ],
+          "unknown_gap_ids": [],
+          "reviewed_refs": [],
+          "evidence_balance": "unknown",
+          "pending_analysis": false,
+          "pending_review": false,
+          "direct_feedback_missing": true,
+          "truncated": false
+        }
+      ],
+      "signals": {
+        "e21a8ba2186f2ed4452879b18e17ca97f8ddae1c3ab1cf045a0dfc8b36ef422b": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        },
+        "f54fb36cf5dd216f35a31f049267e82bb1bc02f7af5e1b40d29f9ab2bf74f444": {
+          "scope_keys": [
+            "core"
+          ],
+          "source_id": "forum-one",
+          "source_seen": true,
+          "has_other_source": true,
+          "duplicate_original": false,
+          "prior_failure": false,
+          "original_available": false
+        }
+      },
+      "acceptable_ids": [
+        "f54fb36cf5dd216f35a31f049267e82bb1bc02f7af5e1b40d29f9ab2bf74f444"
+      ],
+      "tools_runtime": false,
+      "truncated": false
+    }
+  ]
+}

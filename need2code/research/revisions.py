@@ -64,6 +64,9 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
         )
         if replayed:
             return
+        wait = state.get("agentControl", {}).get("wait") or {}
+        if wait.get("reason") == "user_input" and not supplement:
+            raise ResearchError("AGENT_SUPPLEMENT_REQUIRED", 400)
         if (
             state.get("foregroundWork")
             or state.get("inflightWork")
@@ -136,6 +139,7 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
             state["informationKeys"] = []
         snapshot = ResearchSnapshot.objects.filter(runId=run, revision=previous).first()
         for key in (
+            "pausedFromStatus",
             "foregroundWork",
             "pythonEvaluationScopes",
             "artifactDraft",
@@ -149,6 +153,7 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
             "dirtyHypothesisIds",
             "baseEvaluation",
             "scopeReuseParent",
+            "investigationProgress",
         ):
             state.pop(key, None)
         state.update(
@@ -162,6 +167,10 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
             corrections=[],
             allowedUnknownAttemptIds=[],
         )
+        if state.get("orchestrationProtocol") == "research-agent-v1":
+            state["agentControl"].update(
+                pendingAction=None, lastReceipt=None, wait=None, lastSubagents=[]
+            )
         if not legacy:
             state["sourceStatuses"] = []
         if legacy and failed:

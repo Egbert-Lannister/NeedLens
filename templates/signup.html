@@ -1,1 +1,11 @@
-{% extends 'base.html' %}{% block content %}<h1>创建账户 / Create account</h1><form class="card" method="post">{% csrf_token %}{{ form.as_p }}<button>注册 / Sign up</button></form><a href="/login">已有账户 / Sign in</a>{% endblock %}
+{% extends 'base.html' %}{% load language %}{% block content %}
+<main class="n2-auth-page">
+<section class="n2-auth-intro"><p class="n2-eyebrow">YOUR NEXT EXPLORATION</p><h1>{% t '从一个问题，开始探索。' 'Start exploring with one question.' %}</h1><p>{% t '保存你的想法、原始材料和研究过程，在同一个工作台里持续验证。' 'Keep your ideas, original materials, and research history together as you test what matters.' %}</p></section>
+<form class="card n2-auth-form" method="post">{% csrf_token %}<p class="n2-eyebrow">CREATE ACCOUNT</p><h2>{% t '创建研究账户' 'Create your account' %}</h2>{{ form.non_field_errors }}
+<label for="{{ form.email.id_for_label }}">{% t '邮箱' 'Email' %}</label>{{ form.email }}{{ form.email.errors }}
+<label for="{{ form.name.id_for_label }}">{% t '称呼（可选）' 'Name (optional)' %}</label>{{ form.name }}{{ form.name.errors }}
+<label for="{{ form.password.id_for_label }}">{% t '密码' 'Password' %}</label>{{ form.password }}{{ form.password.errors }}
+<label for="{{ form.confirm_password.id_for_label }}">{% t '确认密码' 'Confirm password' %}</label>{{ form.confirm_password }}{{ form.confirm_password.errors }}
+<button aria-label="注册 / Sign up">{% t '注册' 'Sign up' %}</button><p class="n2-auth-switch">{% t '已有账户？' 'Already have an account?' %} <a href="/login">{% t '登录' 'Sign in' %}</a></p>
+</form></main>
+{% endblock %}

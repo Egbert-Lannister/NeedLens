@@ -51,3 +51,41 @@ class AgentRunJob(models.Model):
                 name="agent_job_status",
             ),
         ]
+
+
+class RunReadClock(models.Model):
+    """Database-maintained content generation; reading never creates a row."""
+
+    run = models.OneToOneField(
+        "core.ValidationRun",
+        primary_key=True,
+        on_delete=models.CASCADE,
+        related_name="read_clock",
+    )
+    version = models.PositiveBigIntegerField(default=1)
+
+
+class OwnerAccessClock(models.Model):
+    """Conservative owner-wide invalidation for current and historical sources."""
+
+    owner = models.OneToOneField(
+        "core.User",
+        primary_key=True,
+        on_delete=models.CASCADE,
+        related_name="access_clock",
+    )
+    version = models.PositiveBigIntegerField(default=1)
+
+
+class WorkerHeartbeat(models.Model):
+    """Process liveness only; never carries a claim token or business content."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    state = models.CharField(max_length=16, default="idle")
+    last_seen = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        indexes: ClassVar[list] = [
+            models.Index(fields=["expires_at"], name="agent_heartbeat_expiry")
+        ]

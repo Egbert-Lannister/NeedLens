@@ -80,10 +80,26 @@ def enqueue(owner, project_id, run_id, body):
             and job.claim_until > now
         ):
             raise ResearchError("RUN_BUSY")
-        if (
-            state.get("foregroundWork")
-            or AgentStep.objects.filter(runId=run, status="running").exists()
-            or ledger.pending_unknown_ids(owner, run_id, revision, unresolved_only=True)
+        allowed_unknown = []
+        work = state.get("foregroundWork")
+        if work:
+            if (
+                not isinstance(work, dict)
+                or not AgentStep.objects.filter(
+                    pk=work.get("stepId"), runId=run, status="pending"
+                ).exists()
+            ):
+                raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
+            # Explicit resume has already verified and authorized this pending
+            # checkpoint. Requeueing after a claim loss or limit increase must
+            # preserve that authorization, never grant another unknown retry.
+            foreground._work(run, state)
+            allowed_unknown = state.get("allowedUnknownAttemptIds", [])
+        unknown = ledger.pending_unknown_ids(
+            owner, run_id, revision, unresolved_only=True
+        )
+        if AgentStep.objects.filter(runId=run, status="running").exists() or any(
+            key not in allowed_unknown for key in unknown
         ):
             raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
         if job is None:
@@ -197,6 +213,73 @@ def input(owner, project_id, run_id, action, body):
 
 def execution(owner, project_id, run_id):
     return store.execution(owner, project_id, run_id)
+
+
+def extend_budget(owner, project_id, run_id, body):
+    """Increase absolute quotas without granting unknown-call retry permission."""
+    from need2code.research import agent_policy
+    from need2code.research.persistence import next_timestamp
+
+    if set(body) - {
+        "expectedRevision",
+        "expectedUpdatedAt",
+        "idempotencyKey",
+        "agent_budgets",
+        "step_limit",
+    }:
+        raise ResearchError("INVALID_INPUT", 400)
+    limits = agent_policy.validate_limits(body.get("agent_budgets"))
+
+    def perform():
+        run, state, operation, replayed = foreground._locked_run(
+            owner, project_id, run_id, body, "budget"
+        )
+        if replayed:
+            return
+        current = agent_policy.control(state)
+        if current is None or run.status in {"completed", "cancelled"}:
+            raise ResearchError("INVALID_STATE")
+        job = AgentRunJob.objects.filter(run=run).first()
+        if (
+            job
+            and job.status == "running"
+            and job.claim_until
+            and job.claim_until > timezone.now()
+        ):
+            raise ResearchError("RUN_BUSY")
+        previous = current["limits"]
+        if any(limits[key] < previous[key] for key in limits) or limits == previous:
+            raise ResearchError("AGENT_BUDGET_NOT_INCREASED", 400)
+        current["limits"] = limits
+        wait = current.get("wait") or {}
+        if run.status == "paused" and wait.get("reason") == "budget_exhausted":
+            run.status = "running"
+            if state.get("foregroundWork"):
+                step, _ = foreground._work(run, state)
+                if step.status != "pending":
+                    raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
+            elif AgentStep.objects.filter(runId=run, status="running").exists():
+                raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
+            allowed = state.get("allowedUnknownAttemptIds", [])
+            if any(
+                key not in allowed
+                for key in ledger.pending_unknown_ids(
+                    owner, run_id, state["revision"], unresolved_only=True
+                )
+            ):
+                raise ResearchError("MODEL_RECOVERY_RESUME_REQUIRED")
+            current["wait"] = None
+            state.pop("pausedFromStatus", None)
+            run.error = None
+        run.researchState = stringify(state)
+        run.updatedAt = next_timestamp(run.updatedAt)
+        run.save(update_fields=["researchState", "updatedAt", "status", "error"])
+        operation.result = stringify(
+            {"runId": run_id, "status": "completed", "limits": limits}
+        )
+        operation.save(update_fields=["result"])
+
+    return _mutate(owner, project_id, run_id, body, "budget", perform)
 
 
 def insight(owner, project_id, run_id, body):

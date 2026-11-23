@@ -1,1 +1,10 @@
-{% extends 'base.html' %}{% block content %}<h1>登录 / Sign in</h1><form class="card" method="post">{% csrf_token %}<label>邮箱 / Email<input name="email" type="email" required autocomplete="username"></label><label>密码 / Password<input name="password" type="password" required autocomplete="current-password"></label><p class="error">{{ error }}</p><button>登录</button></form>{% endblock %}
+{% extends 'base.html' %}{% load language %}{% block content %}
+<main class="n2-auth-page">
+<section class="n2-auth-intro"><p class="n2-eyebrow">FROM IDEA TO EVIDENCE</p><h1>{% t '让想法，找到依据。' 'Find the evidence behind your idea.' %}</h1><p>{% t '追踪来源，观察 Agent 的研究过程，让每一次判断都回到真实材料。' 'Trace sources, follow your research agents, and connect decisions to their original material.' %}</p></section>
+<form class="card n2-auth-form" method="post">{% csrf_token %}<p class="n2-eyebrow">WELCOME BACK</p><h2>{% t '登录研究工作台' 'Sign in to your workspace' %}</h2>
+<label>{% t '邮箱' 'Email' %}<input name="email" type="email" required autocomplete="username"></label>
+<label>{% t '密码' 'Password' %}<input name="password" type="password" required autocomplete="current-password"></label>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<button>{% t '登录' 'Sign in' %}</button><p class="n2-auth-switch">{% t '还没有账户？' 'New here?' %} <a href="/signup">{% t '创建账户' 'Create an account' %}</a></p>
+</form></main>
+{% endblock %}

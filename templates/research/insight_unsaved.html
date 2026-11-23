@@ -1,0 +1,2 @@
+{% load language %}
+{% if unsaved_insight_draft %}<details open class="card" data-insight-unsaved-draft><summary>{% t '未保存的表单草稿' 'Unsaved form draft' %}</summary><p>{% t '研究或实验状态已变化，当前无法提交。以下保留原始输入，供复制和重新核对。' 'The research or experiment state has changed and this form cannot be submitted now. Your original input is preserved below for copying and review.' %}</p><dl>{% for field in unsaved_insight_draft %}<dt>{{ field.name }}</dt><dd><pre>{{ field.value }}</pre></dd>{% endfor %}</dl></details>{% endif %}

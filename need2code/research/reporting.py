@@ -18,6 +18,7 @@ from . import analysis, decision_brief, evaluation, experiments
 from .access import authorize_evidence
 from .analysis import Strict
 from .collection import plan_row
+from .definition import prepare_model_work
 from .identity import bound_hash, stringify
 from .model_client import strict_json
 from .persistence import ResearchError
@@ -39,7 +40,7 @@ class ArtifactReview(Strict):
     reason: str = Field(min_length=1, max_length=4096)
 
 
-def prepare(run, state, target):
+def prepare(run, state, target, *, context_only=False):
     plan = json.loads(plan_row(run, state).data)
     if run.currentStage == "reporting":
         row = (
@@ -112,36 +113,21 @@ def prepare(run, state, target):
         }
     review = context["phase"] == "artifact_review"
     contract = ArtifactReview if review else Artifacts
-    prompt = analysis.COMMON + (
-        " Independently review the proposed PRD, coding prompt and action plan. Every factual statement must be justified by the verified report. Product design choices and experiments must be explicitly labeled proposals/assumptions. Unresolved validation cannot be advertised as validated demand. Scope must match the confirmed plan. No claim of sending messages, spending money, deploying, or executing experiments is allowed. Return four booleans and a reason."
-        if review
-        else " Produce a PRD, implementation prompt and action plan for the user-selected mode. These are proposed documents, not authorization or claims of execution. Use the objective language. Separate verified observations (with [evidence:ID] citations) from proposed features, assumptions, unknowns and validation work. Experiment mode MUST be described as an unvalidated trial; never imply proven demand or actual payment. MVP mode can use only the confirmed evidence gate. Preserve languages/regions, privacy constraints, data limitations and negative evidence. Include testable acceptance criteria, non-goals, next measurements and explicit undecided thresholds/budgets; do not invent research results. evidenceIds must exactly list IDs referenced by the three documents."
-    )
     payload = {
         "mode": context["mode"],
         "plan": context["plan"],
         "verifiedReport": snapshot.report,
         "draft": context["draft"],
     }
-    request = {
-        "model": target.model,
-        "messages": [
-            {
-                "role": "system",
-                "content": prompt
-                + "\nSchema: "
-                + stringify(contract.model_json_schema()),
-            },
-            {"role": "user", "content": stringify(payload)},
-        ],
-        "response_format": {"type": "json_object"},
-        "temperature": 0.2,
-    }
-    return {
-        "purpose": "research_" + context["phase"],
-        "context": context,
-        "request": request,
-    }
+    return prepare_model_work(
+        purpose="research_" + context["phase"],
+        context=context,
+        target=target,
+        skill_name="research-artifact-review" if review else "research-artifacts",
+        payload=payload,
+        contract=contract,
+        context_only=context_only,
+    )
 
 
 def authorize(run, state, work):

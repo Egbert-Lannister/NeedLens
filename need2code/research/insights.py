@@ -253,6 +253,7 @@ def new_revision(
         "snapshotId",
         "scopeReuseParent",
         "baseEvaluation",
+        "investigationProgress",
     ):
         state.pop(key, None)
     state.update(
@@ -266,6 +267,8 @@ def new_revision(
         questions=[],
         dirtyHypothesisIds=[h["id"] for h in plan["hypotheses"]],
     )
+    if state.get("orchestrationProtocol") == "research-agent-v1":
+        state["agentControl"].update(pendingAction=None, lastReceipt=None, wait=None)
     ResearchRevisionV3.objects.create(
         runId=run.pk,
         revision=revision,
@@ -337,7 +340,9 @@ def mutate(owner, project_id, run_id, body, *, defer_execution=False):
         or not 8 <= utf16_length(key) <= 200
         or type(revision) not in (int, float)
         or revision < 1
-        or int(revision) != revision
+        or isinstance(revision, float)
+        and not revision.is_integer()
+        or not isinstance(action, str)
         or action not in allowed
         or set(body)
         - {"action", "idempotencyKey", "expectedRevision", "expectedUpdatedAt"}

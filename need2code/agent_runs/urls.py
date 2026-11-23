@@ -18,5 +18,8 @@ urlpatterns = [
     path("runs/<str:run_id>/advance", views.advance),
     path("runs/<str:run_id>/resume", views.resume),
     path("runs/<str:run_id>/queue", views.queue),
+    path("runs/<str:run_id>/budget", views.budget),
+    path("runs/<str:run_id>/subagents/<str:step_id>/messages", views.subagent_message),
     path("runs/<str:run_id>/execution", views.execution),
+    path("runs/<str:run_id>/status", views.status_api),
 ]

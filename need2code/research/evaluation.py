@@ -19,10 +19,11 @@ from need2code.core.models import (
     ResearchTask,
 )
 
-from . import analysis
+from . import analysis, investigation_calibration
 from .analysis import Strict, Text
 from .approval import enqueue, gaps
 from .collection import plan_row
+from .definition import prepare_model_work
 from .identity import bound_hash, stringify
 from .model_client import strict_json
 from .persistence import ResearchError
@@ -160,8 +161,11 @@ def inputs(run, state):
     }
 
 
-def prepare(run, state, target):
-    contract: type[Strict]
+def prepare(run, state, target, *, selection=None):
+    if selection is not None and (
+        not isinstance(selection, dict) or set(selection) != {"kind", "ref"}
+    ):
+        raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     if state.get("evaluationProtocol") != PROTOCOL:
         raise ResearchError("EVALUATION_PROTOCOL_NOT_VERIFIED")
     source = inputs(run, state)
@@ -182,11 +186,30 @@ def prepare(run, state, target):
         "priorScopesHash": bound_hash(saved),
         "phase": "compile",
     }
+    from . import controller
+
+    if controller.investigation_enabled(state):
+        # Only newly prepared work captures the new stop policy. Old frozen
+        # evaluations continue with their original input and progress contract.
+        context["investigation"] = {
+            "protocol": state["agentControl"]["strategy"],
+            "priorProgressHash": bound_hash(state.get("investigationProgress")),
+            **investigation_calibration.investigation_marker(state),
+        }
     for scope in required:
         key = bound_hash(scope)
         previous = next((entry for entry in scopes if entry["key"] == key), None)
         if previous and "review" in previous:
             continue
+        if selection is not None:
+            if selection.get("kind") == "transition":
+                raise ResearchError("AGENT_ACTION_UNAVAILABLE")
+            if selection.get("ref") != key:
+                continue
+            if selection.get("kind") != (
+                "evaluate_review" if previous else "evaluate_draft"
+            ):
+                raise ResearchError("AGENT_ACTION_UNAVAILABLE")
         available = [
             item
             for item in source["observations"]
@@ -222,37 +245,18 @@ def prepare(run, state, target):
             "corrections": source["corrections"],
             "draft": context["draft"],
         }
-        if previous:
-            contract = Review
-            prompt = (
-                analysis.COMMON
-                + " Independently verify each gap judgment against original quotations. Passed/answered requires a direct relevant quotation supporting an actual answer to that exact gap. Provide verbatim UTF-16 witnesses for each used observation. Verify all omissions including contrary observations; reject cherry-picking or ungrounded absence claims. Judge whether the recommended decision is warranted without treating a lack of evidence as no demand. Uncollected counterevidence, unknown audience, unverified payment, or a different market remains unresolved. Pass an open/user_required judgment only when it truthfully retains that uncertainty. Do not turn a model claim or a coverage acknowledgement into a source fact."
-            )
-        else:
-            contract = Draft
-            prompt = (
-                analysis.COMMON
-                + " Evaluate ONE hypothesis/market. Return all seven supplied gap IDs in the supplied order. observationRefs select server-owned reviewed original observations; never author substitute facts. consideredRefs must exactly acknowledge every supplied observation, including contrary ones. For each observation not used by any judgment, return one omitted entry explaining why. Answered requires actual relevant support or explicit opposition, not generic background. An unperformed counterevidence check stays open. Direct feedback, payment and actual user behavior cannot be inferred from marketing or public self-reports. Choose a decisionFrame option ID (empty string if absent). Propose at most four narrowly focused source tasks only within approved plan scope; no invented extraction URLs. If no more informative public checks are feasible, needsPublicEvidence=false and retain user-required gaps. Read permission is not authority to execute proposed experiments or spend money."
-            )
-        request = {
-            "model": target.model,
-            "messages": [
-                {
-                    "role": "system",
-                    "content": prompt
-                    + "\nSchema: "
-                    + stringify(contract.model_json_schema()),
-                },
-                {"role": "user", "content": stringify(payload)},
-            ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0.2,
-        }
-        return {
-            "purpose": "research_evaluation_" + context["phase"],
-            "context": context,
-            "request": request,
-        }
+        return prepare_model_work(
+            purpose="research_evaluation_" + context["phase"],
+            context=context,
+            target=target,
+            skill_name="research-evaluation-review"
+            if previous
+            else "research-evaluation",
+            payload=payload,
+            contract=Review if previous else Draft,
+        )
+    if selection is not None and selection != {"kind": "transition", "ref": None}:
+        raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     return {
         "purpose": "research_evaluation_compile",
         "context": context,
@@ -269,6 +273,19 @@ def authorize(run, state, work):
         != context["priorScopesHash"]
     ):
         raise ResearchError("EVALUATION_INPUT_CHANGED")
+    if "investigation" in context:
+        from . import controller
+
+        if not controller.investigation_enabled(state) or context["investigation"] != {
+            "protocol": state["agentControl"]["strategy"],
+            "priorProgressHash": bound_hash(state.get("investigationProgress")),
+            **(
+                investigation_calibration.investigation_marker(state)
+                if "policyProfileHash" in context["investigation"]
+                else {}
+            ),
+        }:
+            raise ResearchError("INVESTIGATION_PROGRESS_CHANGED")
 
 
 execute = analysis.execute
@@ -366,10 +383,16 @@ def commit(run, state, value):
         scope = next(item for item in saved["scopes"] if item["key"] == context["key"])
         scope["review"] = value
     else:
-        compile_result(run, state, context["inputs"], saved)
+        compile_result(
+            run,
+            state,
+            context["inputs"],
+            saved,
+            investigation=context.get("investigation"),
+        )
 
 
-def compile_result(run, state, source, saved):
+def compile_result(run, state, source, saved, *, investigation=None):
     material_ids = {item["id"] for item in source["evidence"]}
     observation_map = {item["ref"]: item for item in source["observations"]}
     results = []
@@ -477,6 +500,33 @@ def compile_result(run, state, source, saved):
         "auditProtocol": "python-evaluation-audit-v1",
         "inputSnapshot": source,
     }
+    progress = None
+    if investigation is not None:
+        from . import controller, investigation_progress
+
+        if not controller.investigation_enabled(state) or investigation != {
+            "protocol": state["agentControl"]["strategy"],
+            "priorProgressHash": bound_hash(state.get("investigationProgress")),
+            **(
+                investigation_calibration.investigation_marker(state)
+                if "policyProfileHash" in investigation
+                else {}
+            ),
+        }:
+            raise ResearchError("INVESTIGATION_PROGRESS_CHANGED")
+        progress = investigation_progress.advance(
+            source,
+            saved,
+            state.get("investigationProgress"),
+            owner_id=run.projectId.userId_id,
+        )
+        evaluation["investigationProgress"] = progress
+    stopping = investigation_calibration.stopping_policy(state, investigation)
+    if investigation and "policyProfileHash" in investigation:
+        evaluation["investigationPolicy"] = {
+            "profileHash": investigation["policyProfileHash"],
+            "stopping": stopping,
+        }
     evaluation["compileHash"] = bound_hash(evaluation)
     new_count = max(
         0,
@@ -489,7 +539,7 @@ def compile_result(run, state, source, saved):
         )
         - state.get("lastEvidenceCount", 0),
     )
-    ResearchEvaluation.objects.create(
+    evaluation_row = ResearchEvaluation.objects.create(
         runId=run,
         revision=state["revision"],
         round=state["round"],
@@ -497,20 +547,34 @@ def compile_result(run, state, source, saved):
         newEvidenceCount=new_count,
     )
     state["lastEvidenceCount"] += new_count
-    state["noProgressRounds"] = 0 if new_count else state.get("noProgressRounds", 0) + 1
+    if progress is not None:
+        state["investigationProgress"] = progress
+        state["noProgressRounds"] = progress["noProgressRounds"]
+    else:
+        state["noProgressRounds"] = (
+            0 if new_count else state.get("noProgressRounds", 0) + 1
+        )
+    from . import capability_eval, inquiries
+
+    fixed_corpus = capability_eval.fixed_corpus(run, state)
     if (
         evaluation["needsPublicEvidence"]
+        and not fixed_corpus
         and suggested
-        and state["round"] < 3
-        and state["noProgressRounds"] < 2
+        and state["round"] < stopping["max_rounds"]
+        and state["noProgressRounds"] < stopping["no_progress_rounds"]
     ):
         count = ResearchTask.objects.filter(
             runId=run, revision=state["revision"]
         ).count()
         state["round"] += 1
-        enqueue(
-            run, state, parse_plan({**source["plan"], "tasks": suggested[:48]})["tasks"]
-        )
+        tasks = parse_plan({**source["plan"], "tasks": suggested[:48]})["tasks"]
+        if inquiries.enabled(state):
+            inquiries.enqueue_suggestions(
+                run, state, tasks, decision_ref=evaluation_row.pk
+            )
+        else:
+            enqueue(run, state, tasks)
         if (
             ResearchTask.objects.filter(runId=run, revision=state["revision"]).count()
             > count
@@ -522,10 +586,12 @@ def compile_result(run, state, source, saved):
     state["stopReason"] = (
         "questions_answered"
         if sufficient and not evaluation["needsPublicEvidence"]
-        else "no_new_evidence"
-        if state["noProgressRounds"] >= 2
+        else "fixed_corpus_exhausted"
+        if fixed_corpus
+        else ("no_verified_progress" if progress is not None else "no_new_evidence")
+        if state["noProgressRounds"] >= stopping["no_progress_rounds"]
         else "foreground_round_limit"
-        if state["round"] >= 3
+        if state["round"] >= stopping["max_rounds"]
         else "user_evidence_required"
     )
     run.currentStage = "reporting"

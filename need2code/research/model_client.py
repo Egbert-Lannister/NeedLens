@@ -25,6 +25,7 @@ from need2code.core.models import User
 from need2code.credentials import decrypt_secret
 
 from . import ledger
+from .http_tls import verified_context
 from .identity import stringify, text_hash
 from .persistence import ResearchError
 
@@ -35,6 +36,29 @@ class ModelTarget:
     model: str
     label: str
     key: str = field(repr=False)
+
+
+def _endpoint_identity(endpoint):
+    try:
+        url = urlsplit(endpoint)
+        port = url.port
+        if (
+            url.scheme not in ("http", "https")
+            or not url.hostname
+            or url.username
+            or url.password
+            or url.query
+            or url.fragment
+        ):
+            raise ValueError()
+    except ValueError:
+        raise ResearchError("MODEL_ENDPOINT_INVALID", 503) from None
+    return (
+        url.scheme,
+        url.hostname.lower(),
+        port if port is not None else 443 if url.scheme == "https" else 80,
+        url.path.rstrip("/"),
+    )
 
 
 def configured_target(owner_id):
@@ -52,25 +76,21 @@ def configured_target(owner_id):
     key = personal or os.environ.get(prefix + "_API_KEY")
     if not key:
         raise ResearchError("MODEL_NOT_CONFIGURED", 503)
-    endpoint = (
-        user.llmBaseUrl
-        or os.environ.get(prefix + "_BASE_URL")
-        or (
-            "https://api.deepseek.com"
-            if choice == "deepseek"
-            else "https://api.openai.com/v1"
-        )
+    server_endpoint = os.environ.get(prefix + "_BASE_URL") or (
+        "https://api.deepseek.com"
+        if choice == "deepseek"
+        else "https://api.openai.com/v1"
     )
-    url = urlsplit(endpoint)
+    endpoint = user.llmBaseUrl or server_endpoint
+    identity = _endpoint_identity(endpoint)
+    # An account can choose its own endpoint, but cannot redirect credentials
+    # inherited from the server to that endpoint (including a different path).
     if (
-        url.scheme not in ("http", "https")
-        or not url.hostname
-        or url.username
-        or url.password
-        or url.query
-        or url.fragment
+        not personal
+        and user.llmBaseUrl
+        and identity != _endpoint_identity(server_endpoint)
     ):
-        raise ResearchError("MODEL_ENDPOINT_INVALID", 503)
+        raise ResearchError("MODEL_ENDPOINT_REQUIRES_PERSONAL_KEY", 503)
     model = (
         user.llmModel
         or os.environ.get(prefix + "_MODEL")
@@ -103,7 +123,10 @@ async def _request(target, body, timeout, cancelled):
     async def send():
         async with (
             httpx.AsyncClient(
-                trust_env=False, follow_redirects=False, timeout=timeout
+                trust_env=False,
+                follow_redirects=False,
+                timeout=timeout,
+                verify=verified_context(),
             ) as client,
             client.stream(
                 "POST",

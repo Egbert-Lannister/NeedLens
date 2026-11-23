@@ -8,6 +8,29 @@ from typing import ClassVar
 def answer(request):
     system = request["messages"][0]["content"]
     payload = json.loads(request["messages"][1]["content"])
+    if (
+        "Choose exactly one of the server-authorized research candidates" in system
+        or "Choose exactly one server-authorized research candidate from investigation.eligible_ids."
+        in system
+    ):
+        assert payload["protocol"] == "research-agent-v1"
+        if payload.get("observation_version") == 3:
+            candidate = next(
+                item
+                for item in payload["candidates"]
+                if item["id"] in payload["investigation"]["eligible_ids"]
+            )
+        else:
+            candidate = next(
+                item
+                for item in payload["candidates"]
+                if item["kind"] not in ("request_input", "propose_revision")
+            )
+        return {
+            "candidate_id": candidate["id"],
+            "summary": "Use the approved action to inspect the remaining evidence gap.",
+            "gap_ids": candidate["gap_ids"],
+        }
     if "Evaluate authorized ORIGINAL materials" in system:
         return {
             "results": [

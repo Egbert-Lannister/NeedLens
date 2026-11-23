@@ -5,7 +5,9 @@ import os
 import subprocess
 import sys
 import uuid
+from contextlib import nullcontext
 from datetime import timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.core.management import call_command
@@ -23,7 +25,7 @@ from need2code.core.models import (
     User,
     ValidationRun,
 )
-from need2code.research import agent, approval, insights
+from need2code.research import agent, approval, insights, ledger, model_client
 from need2code.research.identity import bound_hash, stringify
 from need2code.research.persistence import ResearchError, next_timestamp
 
@@ -244,6 +246,113 @@ def test_expired_claim_is_interrupted_without_automatic_retry(project, monkeypat
 
 
 @pytest.mark.parametrize(
+    "checkpoint", ["{corrupt", "[]", '{"revision": true}', '{"revision": "1"}']
+)
+def test_worker_isolates_invalid_checkpoint_and_continues_other_jobs(
+    project, monkeypatch, checkpoint
+):
+    monkeypatch.setattr(
+        worker.health,
+        "monitor",
+        lambda: nullcontext(SimpleNamespace(check=lambda: None)),
+    )
+    broken, _ = create_run(project, execution_mode="worker")
+    other_project = Project.objects.create(
+        userId=project.userId, title="Healthy research", ideaDescription="Test"
+    )
+    healthy, _ = create_run(other_project, execution_mode="worker")
+    ValidationRun.objects.filter(pk=broken.pk).update(researchState=checkpoint)
+    AgentRunJob.objects.filter(run=broken).update(
+        available_at=timezone.now() - timedelta(seconds=1)
+    )
+    calls = fake_advance(monkeypatch, status="awaiting_plan")
+    monkeypatch.setattr(
+        worker.time, "sleep", lambda _: pytest.fail("Healthy job must remain runnable")
+    )
+    worker.run_forever(stop=lambda: bool(calls))
+    assert calls == [healthy.pk]
+    job = job_for(broken)
+    assert (job.status, job.error, job.steps) == (
+        "interrupted",
+        "INVALID_CHECKPOINT",
+        0,
+    )
+    assert job.claim_token is None and job.claim_until is None
+    assert job_for(healthy).status == "waiting"
+    assert worker.run_once() is False
+
+
+@pytest.mark.parametrize(
+    "run_status, job_status, error",
+    [
+        ("completed", "completed", None),
+        ("cancelled", "cancelled", None),
+        ("paused", "paused", None),
+        ("failed", "failed", "RESEARCH_FAILED"),
+        ("awaiting_plan", "waiting", None),
+        ("awaiting_approval", "waiting", None),
+        ("clarifying", "waiting", None),
+        ("running", "interrupted", "AGENT_WORKER_INTERRUPTED"),
+        ("pending", "interrupted", "AGENT_WORKER_INTERRUPTED"),
+    ],
+)
+def test_expired_claim_preserves_committed_domain_status(
+    project, monkeypatch, run_status, job_status, error
+):
+    run, _ = create_run(project, execution_mode="worker")
+    claim = store.claim_next()
+    # Simulate a committed domain transition followed by process exit before
+    # finish_claim can save the scheduling receipt.
+    ValidationRun.objects.filter(pk=run.pk).update(status=run_status)
+    AgentRunJob.objects.filter(pk=claim.pk).update(
+        claim_until=timezone.now() - timedelta(seconds=1)
+    )
+    calls = fake_advance(monkeypatch)
+    assert worker.run_once() is False
+    run.refresh_from_db()
+    job = job_for(run)
+    assert run.status == run_status
+    assert (job.status, job.error, job.steps) == (job_status, error, 1)
+    assert job.claim_token is None and job.claim_until is None
+    assert store.finish_claim(claim.pk, claim.claim_token) is False
+    assert calls == []
+
+
+@pytest.mark.parametrize(
+    "run_status, job_status, error",
+    [
+        ("completed", "completed", None),
+        ("cancelled", "cancelled", None),
+        ("paused", "paused", None),
+        ("failed", "failed", "RESEARCH_FAILED"),
+        ("awaiting_plan", "waiting", None),
+        ("awaiting_approval", "waiting", None),
+        ("clarifying", "waiting", None),
+        ("running", "interrupted", "MODEL_CONNECTION_FAILED"),
+        ("pending", "interrupted", "MODEL_CONNECTION_FAILED"),
+    ],
+)
+def test_worker_error_after_committed_stop_preserves_domain_status(
+    project, monkeypatch, run_status, job_status, error
+):
+    run, _ = create_run(project, execution_mode="worker")
+
+    def commit_then_fail(current):
+        ValidationRun.objects.filter(pk=current.pk).update(status=run_status)
+        raise ResearchError("MODEL_CONNECTION_FAILED")
+
+    calls = fake_advance(monkeypatch, callback=commit_then_fail)
+    assert worker.run_once() is True
+    run.refresh_from_db()
+    job = job_for(run)
+    assert run.status == run_status
+    assert (job.status, job.error, job.steps) == (job_status, error, 1)
+    assert job.claim_token is None and job.claim_until is None
+    assert worker.run_once() is False
+    assert calls == [run.pk]
+
+
+@pytest.mark.parametrize(
     "error",
     [
         ResearchError("MODEL_RECOVERY_RESUME_REQUIRED"),
@@ -318,6 +427,132 @@ def test_pending_frozen_work_can_run_only_after_explicit_resume(project):
     step.save(update_fields=["status"])
     AgentRunJob.objects.filter(run=run).update(status="queued")
     assert store.claim_next() is not None
+
+
+def interrupted_model_step(project, monkeypatch, *, step_limit):
+    """Freeze real planning work and journal an unknown call without networking."""
+    target = model_client.ModelTarget(
+        "https://fixture.invalid/v1", "fixture-model", "fixture", "synthetic-secret"
+    )
+    monkeypatch.setattr(model_client, "configured_target", lambda _: target)
+    execute_work = agent.execute_work
+
+    def lose_response(**kwargs):
+        ledger.begin(
+            kwargs["call"],
+            kwargs["work"]["requestSha256"],
+            {"endpoint": target.endpoint, "model": target.model},
+            kwargs["authorize"],
+        )
+        raise RuntimeError("Synthetic lost response")
+
+    monkeypatch.setattr(agent, "execute_work", lose_response)
+    run, _ = create_run(project, execution_mode="worker", step_limit=step_limit)
+    assert worker.run_once()
+    run.refresh_from_db()
+    assert job_for(run).status == "interrupted"
+    assert ledger.pending_unknown_ids(project.userId_id, run.pk, 1)
+    monkeypatch.setattr(agent, "execute_work", execute_work)
+    return run
+
+
+@pytest.mark.parametrize("interruption", ["step_limit", "expired_claim"])
+@pytest.mark.django_db(transaction=True)
+def test_resumed_pending_work_can_be_explicitly_requeued(
+    project, monkeypatch, interruption
+):
+    run = interrupted_model_step(
+        project, monkeypatch, step_limit=1 if interruption == "step_limit" else 3
+    )
+    # Queueing alone cannot authorize retrying the unknown physical request.
+    with pytest.raises(ResearchError, match="MODEL_RECOVERY_RESUME_REQUIRED"):
+        services.enqueue(project.userId_id, project.pk, run.pk, command(run))
+    services.resume(project.userId_id, project.pk, run.pk, command(run))
+    step = AgentStep.objects.get(runId=run)
+    assert step.status == "pending" and step.retryCount == 1
+    run.refresh_from_db()
+    authorized = store.state(run)["allowedUnknownAttemptIds"]
+    assert len(authorized) == 1
+    if interruption == "expired_claim":
+        claim = store.claim_next()
+        assert claim is not None
+        AgentRunJob.objects.filter(pk=claim.pk).update(
+            claim_until=timezone.now() - timedelta(seconds=1)
+        )
+        store.interrupt_expired()
+        assert job_for(run).status == "interrupted"
+    else:
+        assert job_for(run).error == "AGENT_STEP_LIMIT_REACHED"
+    assert worker.run_once() is False
+
+    services.enqueue(project.userId_id, project.pk, run.pk, command(run, step_limit=3))
+    run.refresh_from_db()
+    assert store.state(run)["allowedUnknownAttemptIds"] == authorized
+    calls = []
+
+    async def respond(target, body, timeout, cancelled):
+        calls.append(body)
+        return (
+            200,
+            {},
+            stringify(
+                {
+                    "choices": [
+                        {
+                            "message": {
+                                "content": stringify(
+                                    {
+                                        "questions": [
+                                            {
+                                                "id": "audience",
+                                                "question": "Who uses it?",
+                                            }
+                                        ],
+                                        "plan": None,
+                                    }
+                                )
+                            },
+                            "finish_reason": "stop",
+                        }
+                    ],
+                    "usage": {"prompt_tokens": 2, "completion_tokens": 3},
+                }
+            ).encode(),
+        )
+
+    monkeypatch.setattr(model_client, "_request", respond)
+    assert worker.run_once()
+    run.refresh_from_db()
+    step.refresh_from_db()
+    assert run.status == "clarifying", (run.error, job_for(run).error)
+    assert job_for(run).status == "waiting"
+    assert step.status == "completed" and len(calls) == 1
+    assert not ledger.pending_unknown_ids(
+        project.userId_id, run.pk, 1, unresolved_only=True
+    )
+
+
+@pytest.mark.parametrize("corruption", ["work_hash", "unknown_authorization"])
+def test_requeue_pending_work_preserves_recovery_validation(
+    project, monkeypatch, corruption
+):
+    run = interrupted_model_step(project, monkeypatch, step_limit=1)
+    services.resume(project.userId_id, project.pk, run.pk, command(run))
+    run.refresh_from_db()
+    state = store.state(run)
+    if corruption == "work_hash":
+        state["foregroundWork"]["workHash"] = "invalid"
+        expected = "FROZEN_WORK_CHANGED"
+    else:
+        state["allowedUnknownAttemptIds"] = []
+        expected = "MODEL_RECOVERY_RESUME_REQUIRED"
+    run.researchState = stringify(state)
+    run.save(update_fields=["researchState"])
+    with pytest.raises(ResearchError, match=expected):
+        services.enqueue(
+            project.userId_id, project.pk, run.pk, command(run, step_limit=3)
+        )
+    assert job_for(run).status == "waiting"
 
 
 def test_queue_api_owner_scoping_and_no_claim_token_exposure(project, client):

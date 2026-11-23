@@ -206,9 +206,19 @@ def test_legacy_report_resume_approval_and_completion_preserve_protocol(
     data = reads.run_detail(owner.pk, project.pk, run.pk)
     assert data["research"]["legacyReportSupported"] is True
     assert "decisionBriefMarkdown" not in data["research"]["artifacts"]
-    page = client.get(f"/projects/{project.pk}/research/{run.pk}")
-    assert page.status_code == 200 and b"data-decision-brief" in page.content
+    page_url = f"/projects/{project.pk}/research/{run.pk}"
+    page = client.get(page_url)
+    assert page.status_code == 200 and b"data-decision-brief" not in page.content
     assert b"UNSEALED MARKDOWN" not in page.content
+    report_url = page_url + "/content/report"
+    assert f'data-research-content-url="{report_url}"'.encode() in page.content
+    report = client.get(
+        report_url,
+        HTTP_X_RESEARCH_CONTENT_VERSION=page.context["live_status"]["content_version"],
+    )
+    assert report.status_code == 200 and b"data-decision-brief" in report.content
+    assert b"# Saved historical report" in report.content
+    assert b"UNSEALED MARKDOWN" not in report.content
     controls.stop(owner.pk, project.pk, run.pk, "pause", body())
     resume = body()
     foreground.resume(owner.pk, project.pk, run.pk, resume)

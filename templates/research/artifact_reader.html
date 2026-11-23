@@ -1,0 +1,59 @@
+{% extends 'base.html' %}{% load language static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'artifact-reader.css' %}">
+<script src="{% static 'artifact-reader.js' %}" defer></script>
+<main id="artifact-reader">
+  {% if error %}
+  <section class="artifact-empty" role="alert">
+    <h1>{% t '暂时无法读取成果' 'Saved artifact unavailable' %}</h1>
+    {% if error == 'SOURCE_PURGED' %}<p>{% t '相关来源已清除，成果正文不可再读取或下载。' 'The source material was purged. Related artifacts cannot be read or downloaded.' %}</p>
+    {% elif error == 'MEMORY_ACCESS_REVOKED' %}<p>{% t '相关来源的访问权限已撤销。' 'Access to the source material has been revoked.' %}</p>
+    {% elif error == 'RESEARCH_CONTENT_CHANGED' %}<p>{% t '研究版本已变化，请返回研究工作区重新打开成果。' 'The research version changed. Reopen the artifact from the research workspace.' %}</p>
+    {% elif error == 'NOT_FOUND' %}<p>{% t '此成果不存在或当前不可访问。' 'This artifact does not exist or is not currently accessible.' %}</p>
+    {% else %}<p>{% t '此成果当前未通过展示检查，请返回研究工作区查看状态。' 'This artifact is not currently cleared for display. Check its status in the research workspace.' %}</p>{% endif %}
+    <p><a href="/dashboard">{% t '返回项目列表' 'Back to projects' %}</a></p>
+  </section>
+  {% else %}
+  <header class="artifact-heading">
+    <a href="/projects/{{ project_id }}/research/{{ run_id }}">← {% t '返回研究工作区' 'Back to research workspace' %}</a>
+    <p class="artifact-eyebrow">{% t '已保存研究成果' 'SAVED RESEARCH ARTIFACTS' %}</p>
+    <h1>{{ run.objective|truncatechars:120 }}</h1>
+    {% if run.objective|length > 120 %}<details><summary>{% t '查看完整研究目标' 'Read the complete research objective' %}</summary><p>{{ run.objective|linebreaksbr }}</p></details>{% endif %}
+    <p class="artifact-meta">{% if revision %}{% t '研究版本' 'Research revision' %} {{ revision }} · {% endif %}{% t '只读' 'Read only' %}{% if artifact %} · <span>{% t '已保存' 'Saved' %}</span>{% endif %}</p>
+    <p class="artifact-note">{% t '阅读当前版本已保存且允许展示的内容；保存不代表结论已确认。' 'Read the current revision’s saved, available content. Saved does not mean the conclusion is confirmed.' %}</p>
+  </header>
+  {% if artifacts %}
+  <nav class="artifact-tabs" aria-label="{% t '成果类型' 'Artifact type' %}">
+    {% for item in artifacts %}<a href="{% url 'artifact-reader' project_id run_id item.key %}?snapshot={{ snapshot_id|urlencode }}" {% if item.key == artifact.key %}aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
+  </nav>
+  <section class="artifact-document" aria-labelledby="artifact-title">
+    <div class="artifact-toolbar">
+      <h2 id="artifact-title">{{ artifact.title }}</h2>
+      <div class="artifact-actions">
+        <a class="artifact-download" href="{% url 'artifact-download' project_id run_id artifact.key %}?snapshot={{ snapshot_id|urlencode }}">{% t '下载 Markdown' 'Download Markdown' %}</a>
+        <button type="button" data-copy-artifact hidden>{% t '复制原文' 'Copy original' %}</button>
+      </div>
+    </div>
+    <p class="artifact-copy-status" role="status" aria-live="polite"
+       data-copied="{% t '已复制原文。' 'Original copied.' %}"
+       data-copy-failed="{% t '无法访问剪贴板，请选择原文复制或下载 Markdown。' 'Clipboard unavailable. Select the original text to copy, or download Markdown.' %}"></p>
+    {% if large_text %}<p class="artifact-note">{% t '内容较长，已切换为原文阅读。下载可保留完整格式。' 'This long document is shown as original text. Download it to preserve the full formatting.' %}</p>{% endif %}
+    {% if raw_default %}
+      <h3>{% t '原文' 'Original text' %}</h3>
+      <pre class="artifact-raw" tabindex="0" aria-label="{% t '保存的原文' 'Saved original text' %}"><code>{{ artifact.content }}</code></pre>
+      {% if not large_text %}<details class="artifact-alternate"><summary>{% t '查看排版' 'View formatted text' %}</summary><div class="artifact-prose">{% include 'research/artifact_blocks.html' %}</div></details>{% endif %}
+    {% else %}
+      <div class="artifact-prose">{% include 'research/artifact_blocks.html' %}</div>
+      <details class="artifact-alternate"><summary>{% t '查看原文' 'View original text' %}</summary><pre class="artifact-raw" tabindex="0"><code>{{ artifact.content }}</code></pre></details>
+    {% endif %}
+    {{ artifact.content|json_script:"artifact-original" }}
+  </section>
+  {% else %}
+  <section class="artifact-empty">
+    <h2>{% t '暂无可阅读的已保存成果' 'No saved artifacts available' %}</h2>
+    <p>{% t '当前版本尚无可展示的报告、PRD、Prompt 或行动计划。请返回研究工作区查看进度。' 'No report, PRD, prompt or action plan is available for this revision. Check progress in the research workspace.' %}</p>
+  </section>
+  {% endif %}
+  {% endif %}
+</main>
+{% endblock %}

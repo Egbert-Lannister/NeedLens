@@ -1,0 +1,606 @@
+"""Read-only graph of observed research work, never a predicted workflow.
+
+The input is the owner-authorized projection from ``reads.run_detail``. The
+canvas does not query around its content checks or manufacture a numerical
+verdict. Sequence edges describe execution order; data edges require an actual
+saved task/material reference.
+"""
+
+import json
+import math
+from urllib.parse import urlsplit
+from uuid import UUID
+
+from need2code.sources.catalog import source_catalog
+
+
+def _object(value):
+    return value if isinstance(value, dict) else {}
+
+
+def _items(value):
+    return value if isinstance(value, list) else []
+
+
+def _text(value, limit=1200):
+    return value[:limit] if isinstance(value, str) else ""
+
+
+def _number(value):
+    return (
+        value
+        if isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+        else None
+    )
+
+
+def _url(value):
+    value = _text(value, 4096)
+    try:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme in ("http", "https")
+            and parsed.hostname
+            and not parsed.username
+            and not parsed.password
+        ):
+            return value
+    except ValueError:
+        pass
+    return ""
+
+
+def saved_step_metadata(rows, revision, evidence_ids, task_ids):
+    """Whitelist metadata from frozen work, never expose prompts or responses.
+
+    A step without an explicit matching revision cannot safely be attributed
+    to the current research. Unknown legacy checkpoints remain in their
+    existing historical views, instead of being guessed into this graph.
+    """
+    from .session_store import MESSAGE_TOOL, SESSION_TOOL, TURN_TOOL
+
+    result = []
+    links = {}
+    for row in rows:
+        if row.__dict__.get("tool") in (SESSION_TOOL, TURN_TOOL, MESSAGE_TOOL):
+            continue
+        try:
+            work = _object(json.loads(row.input))
+        except (TypeError, ValueError):
+            continue
+        if type(work.get("revision")) is not int or work["revision"] != revision:
+            continue
+        context = _object(work.get("context"))
+        candidates = [context.get("material")]
+        for value in (
+            context.get("materials"),
+            context.get("evidence"),
+            _object(context.get("inputs")).get("evidence"),
+            _object(work.get("source")).get("evidence"),
+        ):
+            candidates.extend(_items(value))
+        refs = [_object(item).get("id") for item in candidates]
+        refs.extend(_items(context.get("evidenceIds")))
+        refs.extend(_items(_object(context.get("claim")).get("evidenceIds")))
+        refs.append(_object(context.get("work")).get("evidenceId"))
+        refs = sorted(
+            {ref for ref in refs if isinstance(ref, str) and ref in evidence_ids}
+        )
+        task_id = context.get("taskId") or work.get("taskId")
+        result.append(
+            {
+                "id": row.pk,
+                "sequence": row.sequence,
+                "stage": row.stage,
+                "status": row.status,
+                "phase": _text(context.get("phase") or work.get("kind"), 100),
+                "attempt": max(1, row.retryCount + 1),
+                "taskId": task_id
+                if isinstance(task_id, str) and task_id in task_ids
+                else None,
+                "evidenceIds": refs,
+                **(
+                    {"round": context["round"]}
+                    if type(context.get("round")) is int
+                    else {}
+                ),
+            }
+        )
+        # Retain only the identifiers needed for a second-pass parent check.
+        # The caller loads runId_id with the other scalar columns. Reading the
+        # instance dictionary avoids a deferred query for each historical row.
+        stored_run = row.__dict__.get("runId_id", work.get("runId"))
+        links[row.pk] = {
+            "runId": work.get("runId")
+            if isinstance(stored_run, str) and stored_run == work.get("runId")
+            else None,
+            "sequence": row.sequence,
+            "protocol": context.get("protocol"),
+            "parentStepId": context.get("parentStepId"),
+            "batchId": context.get("batchId"),
+            "delegation": {
+                key: _object(work.get("delegation")).get(key)
+                for key in ("protocol", "parentStepId", "batchId", "index")
+            },
+        }
+    parents = {}
+    for step_id, link in links.items():
+        batch_id = link["batchId"]
+        if (
+            link["protocol"]
+            in {"research-parallel-v1", "research-question-parallel-v1"}
+            and link["parentStepId"] == step_id
+            and link["runId"]
+            and isinstance(batch_id, str)
+        ):
+            try:
+                UUID(batch_id)
+            except (ValueError, AttributeError):
+                continue
+            parents[step_id] = link
+    children: dict[str, list[tuple[dict, int]]] = {}
+    for item in result:
+        link = links[item["id"]]
+        delegation = link["delegation"]
+        parent_id = delegation["parentStepId"]
+        parent = parents.get(parent_id) if isinstance(parent_id, str) else None
+        if (
+            parent
+            and delegation["protocol"] == "research-subagent-v1"
+            and link["runId"] == parent["runId"]
+            and delegation["batchId"] == parent["batchId"]
+            and type(delegation["index"]) is int
+            and 0 <= delegation["index"] < 4
+            and link["sequence"] > parent["sequence"]
+        ):
+            children.setdefault(parent_id, []).append((item, delegation["index"]))
+        if item["id"] in parents:
+            item.update(batchId=parents[item["id"]]["batchId"], phase="parallel")
+    for parent_id, group in children.items():
+        if len(group) > 4 or len({index for _, index in group}) != len(group):
+            continue
+        for item, _ in group:
+            item.update(parentStepId=parent_id, batchId=parents[parent_id]["batchId"])
+    return result
+
+
+def build_canvas_snapshot(run, language="zh"):
+    """Project saved work into stable node identities for incremental updates."""
+    english = language == "en"
+
+    def tr(zh, en):
+        return en if english else zh
+
+    stages = {
+        "clarifying": tr("澄清研究目标", "Clarify the objective"),
+        "planning": tr("制定研究计划", "Research planning"),
+        "executing": tr("采集来源材料", "Source collection"),
+        "analyzing": tr("分析证据", "Evidence analysis"),
+        "evaluating": tr("评估研究结论", "Research evaluation"),
+        "replanning": tr("调整研究计划", "Research replanning"),
+        "reporting": tr("整理研究报告", "Research reporting"),
+        "experiment_design": tr("设计验证实验", "Experiment design"),
+        "generating": tr("生成交付材料", "Generate documents"),
+        "handoff": tr("生成交付材料", "Generate documents"),
+    }
+    phases = {
+        "parallel": tr("并行研究任务", "Parallel research tasks"),
+        "analysis": tr("提取证据信号", "Extract evidence signals"),
+        "semantic": tr("检查语义依据", "Review semantic grounding"),
+        "semantic_review": tr("检查语义依据", "Review semantic grounding"),
+        "fidelity": tr("核对原文引用", "Check original quotations"),
+        "quote_fidelity": tr("核对原文引用", "Check original quotations"),
+        "report": tr("整理研究报告", "Research reporting"),
+        "artifact_review": tr("审核交付材料", "Review generated documents"),
+        "artifacts": tr("生成交付材料", "Generate documents"),
+        "registered_experiment_handoff": tr(
+            "整理实验交付材料", "Prepare experiment documents"
+        ),
+    }
+    status_labels = {
+        "succeeded": tr("已保存", "Saved"),
+        "running": tr("处理中", "Processing"),
+        "queued": tr("等待执行", "Queued"),
+        "failed": tr("需要处理", "Needs attention"),
+        "paused": tr("已暂停", "Paused"),
+        "cancelled": tr("已取消", "Cancelled"),
+        "waiting": tr("等待确认", "Awaiting input"),
+    }
+
+    def state(value):
+        if value in (
+            "completed",
+            "succeeded",
+            "success",
+            "available",
+            "partial",
+            "empty",
+        ):
+            return "succeeded"
+        if value in ("pending", "queued", "ready"):
+            return "queued"
+        if value in ("running", "retrying", "paused", "cancelled"):
+            return value
+        if value in ("failed", "interrupted", "blocked"):
+            return "failed"
+        return "waiting"
+
+    def execution_state(value):
+        if value in (
+            "running",
+            "pending",
+            "queued",
+            "response_saved",
+            "interrupted",
+        ) and run.get("status") in ("paused", "cancelled"):
+            return run["status"]
+        return state(value)
+
+    research = _object(run.get("research"))
+    revision = research.get("revision", 1)
+    snapshot = {
+        "runId": _text(run.get("id"), 200),
+        "revision": revision,
+        "updatedAt": _text(run.get("updated_at"), 100),
+        "status": _text(run.get("status"), 100),
+        "completed": run.get("status") == "completed",
+        "nodes": [],
+        "edges": [],
+        "result": None,
+        "questions": [
+            {"id": item.get("id"), "question": _text(item.get("question"), 160)}
+            for item in _items(_object(research.get("plan")).get("hypotheses"))
+            if isinstance(item, dict)
+        ],
+    }
+    nodes, edges = snapshot["nodes"], snapshot["edges"]
+    known, edge_ids = set(), set()
+
+    def add(node_id, kind, label, status="succeeded", **extra):
+        if node_id in known:
+            return
+        known.add(node_id)
+        nodes.append(
+            {
+                "id": node_id,
+                "kind": kind,
+                "label": label,
+                "status": status,
+                "detail": status_labels.get(status, status),
+                **extra,
+            }
+        )
+
+    def connect(source, target, relation="data"):
+        edge_id = f"{source}>{target}:{relation}"
+        if (
+            source == target
+            or source not in known
+            or target not in known
+            or edge_id in edge_ids
+        ):
+            return
+        edge_ids.add(edge_id)
+        edges.append(
+            {
+                "id": edge_id,
+                "from": source,
+                "to": target,
+                "relation": relation,
+                "label": {
+                    "sequence": tr("执行顺序", "Execution order"),
+                    "delegation": tr("委派任务", "Delegated task"),
+                }.get(relation, tr("已保存关联", "Saved reference")),
+            }
+        )
+
+    add(
+        "idea",
+        "idea",
+        _text(run.get("objective"), 240) or tr("研究目标", "Research objective"),
+    )
+    # The same boundary applies even if a caller accidentally leaves stale
+    # payloads in a purged/content-blocked response.
+    if research.get("purged") or research.get("contentBlock"):
+        snapshot["contentBlocked"] = True
+        return snapshot
+
+    catalog = {item["id"]: item["name"] for item in source_catalog()}
+
+    def source_name(source_id):
+        return catalog.get(source_id, source_id) or tr(
+            "来源待标注", "Unspecified source"
+        )
+
+    tasks = [_object(item) for item in _items(research.get("tasks"))]
+    evidence = [
+        _object(item)
+        for item in _items(research.get("evidence"))
+        if not _object(_object(item).get("metadata")).get("excluded")
+        and _object(item).get("kind") != "excluded"
+    ]
+    snapshot["window"] = {
+        "omitted_tasks": max(0, len(tasks) - 40),
+        "omitted_evidence": max(0, len(evidence) - 80),
+        "earlier_steps": _object(research.get("canvasWindow")).get(
+            "has_earlier", False
+        ),
+    }
+    snapshot["counts"] = {"evidence": len(evidence), "tasks": len(tasks)}
+    tasks, evidence = tasks[-40:], evidence[-80:]
+    hypothesis_refs = {
+        item.get("id"): _items(item.get("hypothesisIds")) for item in evidence
+    }
+    task_ids, evidence_ids = {}, {}
+    material_tasks: dict[tuple[str, ...], set[str]] = {}
+    referenced_tasks: dict[str, set[str]] = {}
+
+    def material_key(item):
+        values = tuple(item.get(key) for key in ("sourceId", "url", "kind", "text"))
+        return (
+            values
+            if all(isinstance(value, str) for value in values) and values[-1]
+            else None
+        )
+
+    for index, task in enumerate(tasks):
+        raw_id = _text(task.get("id"), 200)
+        if not raw_id:
+            continue
+        node_id = "task:" + raw_id
+        task_ids[raw_id] = node_id
+        source = source_name(_text(task.get("sourceId"), 200))
+        kind = _text(task.get("kind"), 100)
+        label = _text(task.get("query") or task.get("title"), 160) or {
+            "discover": tr("检索讨论与材料", "Discover source material"),
+            "extract": tr("读取原始材料", "Read original material"),
+        }.get(kind, kind or tr("来源任务", "Source task"))
+        attempts = task.get("attempts", 0)
+        add(
+            node_id,
+            "retrieval",
+            label,
+            execution_state(task.get("status")),
+            source=source,
+            ref=f"T{index + 1:02}",
+            attempt=max(1, attempts) if type(attempts) is int else 1,
+            url=_url(task.get("url")),
+            input=_text(task.get("query") or task.get("url")),
+            hypothesisIds=_items(task.get("hypothesisIds")),
+        )
+        connect("idea", node_id)
+        response = _object(task.get("result"))
+        references = list(_items(response.get("evidenceIds")))
+        records = [_object(value) for value in _items(response.get("evidence"))]
+        references.extend(record.get("id") for record in records)
+        for reference in references:
+            if isinstance(reference, str):
+                referenced_tasks.setdefault(reference, set()).add(node_id)
+        records.extend(
+            {
+                "sourceId": candidate.get("sourceId"),
+                "url": candidate.get("url"),
+                "kind": "search_snippet",
+                "text": candidate.get("snippet"),
+            }
+            for candidate in map(_object, _items(response.get("candidates")))
+        )
+        for record in records:
+            key = material_key(record)
+            if key:
+                material_tasks.setdefault(key, set()).add(node_id)
+
+    for index, item in enumerate(evidence):
+        raw_id = _text(item.get("id"), 200)
+        if not raw_id:
+            continue
+        node_id = "evidence:" + raw_id
+        evidence_ids[raw_id] = node_id
+        source = source_name(_text(item.get("sourceId"), 200))
+        add(
+            node_id,
+            "evidence",
+            _text(item.get("title"), 180) or source,
+            source=source,
+            ref=f"E{index + 1:02}",
+            snippet=_text(item.get("text"), 260),
+            output=_text(item.get("text")),
+            url=_url(item.get("url")),
+            hypothesisIds=_items(item.get("hypothesisIds")),
+        )
+        # Material associations come from the task's saved response, not just
+        # a matching platform name or a guessed temporal neighbour.
+        parents = referenced_tasks.get(raw_id, set()) | material_tasks.get(
+            material_key(item), set()
+        )
+        for task_node in sorted(parents):
+            connect(task_node, node_id)
+
+    steps = [
+        _object(item)
+        for item in _items(
+            research.get("canvasSteps") if research else run.get("steps")
+        )
+    ]
+    steps = [
+        step
+        for step in steps
+        if isinstance(step.get("id"), str) and 1 <= len(step["id"]) <= 200
+    ]
+    by_id = {_text(step.get("id"), 200): step for step in steps}
+    children_by_parent: dict[str, list[dict]] = {}
+    child_ids = set()
+    for step in steps:
+        parent_id = step.get("parentStepId")
+        parent = by_id.get(parent_id) if isinstance(parent_id, str) else None
+        if (
+            parent
+            and parent_id != step.get("id")
+            and not parent.get("parentStepId")
+            and isinstance(step.get("batchId"), str)
+            and step["batchId"]
+            and parent.get("batchId") == step["batchId"]
+        ):
+            children_by_parent.setdefault(parent_id, []).append(step)
+            child_ids.add(step.get("id"))
+    previous = ["idea"]
+    positions = {step.get("id"): index for index, step in enumerate(steps)}
+
+    def add_step(step):
+        raw_id = _text(step.get("id"), 200)
+        if not raw_id:
+            return None
+        node_id = "step:" + raw_id
+        stage, phase = _text(step.get("stage"), 100), _text(step.get("phase"), 100)
+        label = (
+            phases.get(phase)
+            or stages.get(stage)
+            or stage
+            or tr("Agent 任务", "Agent task")
+        )
+        add(
+            node_id,
+            "agent",
+            label,
+            execution_state(step.get("status")),
+            ref=f"A{positions[step.get('id')] + 1:02}",
+            attempt=step.get("attempt", 1),
+            round=step.get("round"),
+            hypothesisIds=sorted(
+                {
+                    key
+                    for ref in step.get("evidenceIds", [])
+                    for key in hypothesis_refs.get(ref, [])
+                    if isinstance(key, str)
+                }
+            ),
+            input=tr("已绑定的证据", "Bound evidence")
+            + ": "
+            + ", ".join(step.get("evidenceIds", []))
+            if step.get("evidenceIds")
+            else tr(
+                "执行元数据；未保存可展示的输入摘要",
+                "Execution metadata; no displayable input summary recorded",
+            ),
+            output=tr(
+                "执行状态已保存；结论与引用请查看研究问题和证据面板",
+                "Execution status recorded; see research questions and evidence for findings and citations",
+            )
+            if step.get("status") in ("completed", "succeeded", "response_saved")
+            else tr("尚未提交研究产出", "Research output has not been committed"),
+            **(
+                {
+                    "detail": tr(
+                        "结果已保存，等待汇总", "Response saved, awaiting consolidation"
+                    )
+                }
+                if step.get("status") == "response_saved"
+                and run.get("status") not in ("paused", "cancelled")
+                else {}
+            ),
+        )
+        if isinstance(step.get("taskId"), str) and step["taskId"] in task_ids:
+            connect(task_ids[step["taskId"]], node_id)
+        for evidence_id in _items(step.get("evidenceIds")):
+            if isinstance(evidence_id, str) and evidence_id in evidence_ids:
+                connect(evidence_ids[evidence_id], node_id)
+        return node_id
+
+    for step in steps:
+        if step.get("id") in child_ids:
+            continue
+        node_id = add_step(step)
+        if not node_id:
+            continue
+        for predecessor in previous:
+            connect(predecessor, node_id, "sequence")
+        next_nodes = []
+        for child in children_by_parent.get(step.get("id"), []):
+            child_node = add_step(child)
+            if child_node:
+                connect(node_id, child_node, "delegation")
+                next_nodes.append(child_node)
+        previous = next_nodes or [node_id]
+
+    # Current stage is a server-reported state, not a forecast of future steps.
+    stage = _text(run.get("current_stage"), 100)
+    if (
+        stage
+        and run.get("status")
+        in ("running", "clarifying", "awaiting_plan", "paused", "failed")
+        and not any(step.get("stage") == stage for step in steps)
+    ):
+        node_id = "stage:" + stage
+        add(
+            node_id,
+            "agent",
+            stages.get(stage, stage),
+            state(run.get("status")),
+            ref="NOW",
+        )
+        for predecessor in previous:
+            connect(predecessor, node_id, "sequence")
+        previous = [node_id]
+
+    evaluation = _object(research.get("evaluation"))
+    artifacts = _object(research.get("artifacts"))
+    legacy_result = _object(run.get("result"))
+    if evaluation or artifacts or legacy_result:
+        result = evaluation or legacy_result
+        content = _object(_object(artifacts.get("decisionBrief")).get("content"))
+        recommendation = _object(content.get("recommendation"))
+        title = _text(recommendation.get("headline"), 200) or tr(
+            "已保存研究结论", "Saved research findings"
+        )
+        score = _number(result.get("score"))
+        rows = []
+        values = {
+            "sufficient": tr("充分", "Sufficient"),
+            "insufficient": tr("仍需补充", "Insufficient"),
+            "promising": tr("有潜力", "Promising"),
+            "mixed": tr("存在分歧", "Mixed"),
+            "unpromising": tr("暂不看好", "Unpromising"),
+            "unknown": tr("尚不确定", "Unknown"),
+        }
+        for key, label in (
+            ("sufficiency", tr("证据充分性", "Evidence sufficiency")),
+            ("opportunity", tr("机会判断", "Opportunity")),
+        ):
+            if result.get(key):
+                raw = _text(result[key], 100)
+                rows.append(
+                    [label, values.get(raw, raw), tr("已保存评估", "Saved evaluation")]
+                )
+        for finding in map(_object, _items(content.get("findings"))):
+            rows.append(
+                [
+                    _text(finding.get("title")),
+                    _text(finding.get("implication")),
+                    tr("报告发现", "Report finding"),
+                ]
+            )
+        if not rows and artifacts.get("report"):
+            rows.append(
+                [
+                    tr("研究报告", "Research report"),
+                    tr("已保存，可在下方查看", "Saved; available below"),
+                    "",
+                ]
+            )
+        snapshot["result"] = {
+            "title": title,
+            "score": score,
+            "scoreLabel": _text(result.get("scoreLabel"), 100)
+            or tr("已保存评分", "Saved score")
+            if score is not None
+            else tr("未提供数值评分", "No numeric score supplied"),
+            "rows": rows,
+        }
+        add("result", "result", title, output=_text(recommendation.get("rationale")))
+        # The report/evaluation is an observed artifact. Its incoming edge is
+        # execution order, not a fabricated claim that every source supports it.
+        for predecessor in previous:
+            connect(predecessor, "result", "sequence")
+    return snapshot

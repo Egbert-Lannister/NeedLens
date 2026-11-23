@@ -1,0 +1,23 @@
+{% load language %}
+{% for block in blocks %}
+{% if block.kind == 'heading' %}
+  {% if block.level == 1 %}<h2>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</h2>
+  {% elif block.level == 2 %}<h3>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</h3>
+  {% elif block.level == 3 %}<h4>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</h4>
+  {% elif block.level == 4 %}<h5>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</h5>
+  {% else %}<h6>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</h6>{% endif %}
+{% elif block.kind == 'paragraph' %}<p>{% include 'research/artifact_inline.html' with tokens=block.tokens request=request only %}</p>
+{% elif block.kind == 'rule' %}<hr>
+{% elif block.kind == 'code' %}<div class="artifact-code">{% if block.language %}<span>{{ block.language }}</span>{% endif %}<pre tabindex="0" aria-label="{% t '代码块' 'Code block' %}"><code>{{ block.text }}</code></pre></div>
+{% elif block.kind == 'quote' %}<blockquote>{% include 'research/artifact_blocks.html' with blocks=block.blocks %}</blockquote>
+{% elif block.kind == 'list' %}
+  {% if block.ordered %}<ol start="{{ block.start }}">{% else %}<ul>{% endif %}
+  {% for item in block.items %}<li>{% include 'research/artifact_blocks.html' with blocks=item %}</li>{% endfor %}
+  {% if block.ordered %}</ol>{% else %}</ul>{% endif %}
+{% elif block.kind == 'table' %}
+  <div class="artifact-table" role="region" tabindex="0" aria-label="{% t '表格，可横向滚动' 'Table, scroll horizontally' %}"><table>
+    <thead><tr>{% for cell in block.header %}<th scope="col">{% include 'research/artifact_inline.html' with tokens=cell request=request only %}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in block.rows %}<tr>{% for cell in row %}<td>{% include 'research/artifact_inline.html' with tokens=cell request=request only %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+{% endif %}
+{% endfor %}

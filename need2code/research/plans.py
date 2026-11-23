@@ -36,6 +36,42 @@ Text = Annotated[str, AfterValidator(nonempty)]
 class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    @classmethod
+    def __get_pydantic_json_schema__(cls, core_schema, handler):
+        schema = handler(core_schema)
+        if handler.mode != "validation":
+            return schema
+        schema = handler.resolve_ref_schema(schema)
+        # None defaults mean omission, not an allowed explicit JSON null. Apply
+        # this to each Contract's own properties so nested Contract definitions
+        # agree with no_explicit_null without changing unrelated model schemas.
+        for field in schema.get("properties", {}).values():
+            if field.get("default", ...) is None:
+                field.pop("default")
+            if "anyOf" in field:
+                choices = [item for item in field["anyOf"] if item != {"type": "null"}]
+                if not choices:
+                    field.pop("anyOf")
+                    field["not"] = {}
+                elif len(choices) == 1:
+                    field.pop("anyOf")
+                    field.update(choices[0])
+                else:
+                    field["anyOf"] = choices
+            elif isinstance(field.get("type"), list):
+                kinds = [item for item in field["type"] if item != "null"]
+                if kinds:
+                    field["type"] = kinds
+                else:
+                    field.pop("type")
+                    field["not"] = {}
+            elif field.get("type") == "null":
+                field["not"] = {}
+            elif "type" not in field and "$ref" not in field:
+                # An unconstrained/Any field still obeys the shared validator.
+                field["not"] = {"type": "null"}
+        return schema
+
     @model_validator(mode="before")
     @classmethod
     def no_explicit_null(cls, data):
@@ -136,11 +172,20 @@ class Task(Contract):
         return self
 
 
+class ResearchAutonomy(Contract):
+    protocol: Literal["research-autonomy-v1"] = "research-autonomy-v1"
+    maxDerivedQueries: int = Field(default=12, ge=0, le=48)
+    # Per run, not per mission or revision: identities cannot replenish quota.
+    maxMissionSegments: int = Field(default=8, ge=0, le=100)
+    maxEmbeddingCalls: int = Field(default=100, ge=0, le=10000)
+
+
 class Plan(Contract):
     objective: Text
     targetUsers: Text
     markets: list[Market] = Field(min_length=1, max_length=8)
     decisionFrame: DecisionFrame | None = None
+    autonomy: ResearchAutonomy | None = None
     hypotheses: list[Hypothesis] = Field(min_length=1, max_length=12)
     sourceIds: list[Text] = Field(min_length=1)
     tasks: list[Task] = Field(max_length=48)

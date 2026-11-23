@@ -1,5 +1,30 @@
 {% extends 'base.html' %}{% load language static %}{% block content %}
+<link rel="stylesheet" href="{% static 'research-canvas.css' %}">
+<link rel="stylesheet" href="{% static 'research-workspace.css' %}">
+<script src="{% static 'research-canvas.js' %}" defer></script>
 <script src="{% static 'research.js' %}" defer></script>
-<p><a href="/projects/{{ project_id }}">{% t '返回项目' 'Back to project' %}</a></p>
-<h1>{% t '研究记录' 'Research record' %}</h1>{% include 'research/progress.html' %}
+<script src="{% static 'research-workspace.js' %}" defer></script>
+<main id="research-workspace">
+  <header class="research-heading">
+    <div>
+      <a class="research-back" href="/projects/{{ project_id }}">← {% t '返回项目' 'Back to project' %}</a>
+      <p class="research-eyebrow">RESEARCH WORKSPACE</p>
+      <h1>{{ run.objective|default:''|truncatechars:120 }}{% if not run %}{% t '研究记录' 'Research record' %}{% endif %}</h1>
+      {% if run.objective|length > 120 %}<details data-research-detail-key="objective"><summary>{% t '查看完整研究目标' 'Read the complete research objective' %}</summary><p>{{ run.objective|linebreaksbr }}</p></details>{% endif %}
+      <p class="research-intro">{% t '沿着真实任务，追踪每一条证据与判断。' 'Follow the tasks, evidence and decisions behind this research.' %}</p>
+    </div>
+    {% if run %}<div class="research-section-links">
+      <a href="#research-progress">{% t '研究操作' 'Run controls' %}<span aria-hidden="true">↗</span></a>
+      <a href="#research-evidence">{% t '证据面板' 'Evidence' %}<span aria-hidden="true">↗</span></a>
+      <a href="{% url 'artifact-index' project_id run_id %}">{% t '阅读已保存成果' 'Read saved artifacts' %}<span aria-hidden="true">↗</span></a>
+    </div>{% endif %}
+  </header>
+  <div id="research-question-view">{% include 'research/workspace_summary.html' %}</div>
+  {% if run %}{% include 'research/canvas.html' %}{% endif %}
+  <aside id="research-evidence-drawer" class="rw-drawer" hidden aria-label="{% t '证据与调查记录' 'Evidence and investigation records' %}" tabindex="-1"><button type="button" data-workspace-close>{% t '关闭侧栏' 'Close panel' %} ×</button><div data-workspace-panel aria-live="polite"></div></aside>
+  <div class="research-saved-content">
+    <div class="research-section-heading"><span class="research-eyebrow">WORKSPACE / {% t '研究工作区' 'RESEARCH' %}</span><span>{% t '操作 · 证据 · 分析报告' 'Controls · Evidence · Analysis' %}</span></div>
+    {% include 'research/progress.html' %}
+  </div>
+</main>
 {% endblock %}

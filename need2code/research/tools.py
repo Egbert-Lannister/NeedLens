@@ -10,35 +10,9 @@ from .persistence import ResearchError
 
 
 def handler_for(stage):
-    if stage == "planning":
-        from . import planning
+    from .capabilities import handler_for as registered_handler
 
-        return planning
-    if stage == "executing":
-        from . import collection
-
-        return collection
-    if stage == "analyzing":
-        from . import analysis
-
-        return analysis
-    if stage == "evaluating":
-        from . import evaluation
-
-        return evaluation
-    if stage in ("reporting", "artifacts"):
-        from . import reporting
-
-        return reporting
-    if stage == "experiment_design":
-        from . import experiments
-
-        return experiments
-    if stage == "memory":
-        from . import memory_query
-
-        return memory_query
-    raise ResearchError("RESEARCH_STAGE_EXECUTOR_NOT_VERIFIED")
+    return registered_handler(stage)
 
 
 class CommitInput(BaseModel):
@@ -68,6 +42,31 @@ def commit_tools(commit):
                 description="Commit a validated research result using its held lease.",
                 input_model=CommitInput,
                 execute=save,
+                permission="research.commit",
+            )
+        ]
+    )
+
+
+class SelectedActionInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    candidate_id: str
+
+
+def action_tools(name, candidate_id, execute):
+    def perform(arguments, context):
+        if arguments.candidate_id != candidate_id:
+            raise ResearchError("AGENT_ACTION_UNAVAILABLE")
+        return execute()
+
+    return ToolRegistry(
+        [
+            Tool(
+                name=name,
+                description="Execute the saved, authorized research action and commit its receipt.",
+                input_model=SelectedActionInput,
+                execute=perform,
                 permission="research.commit",
             )
         ]

@@ -22,6 +22,11 @@ EXECUTION_POLICIES = {
 }
 FOREGROUND_PROTOCOL = "python-foreground-v1"
 PLANNING_PROTOCOL = "python-planning-v1"
+HUMAN_WAIT_STAGES = {
+    "clarifying": "planning",
+    "awaiting_plan": "planning",
+    "awaiting_approval": "reporting",
+}
 PYTHON_POLICIES = {
     **EXECUTION_POLICIES,
     "executionPolicyBundle": "python-research-v1",

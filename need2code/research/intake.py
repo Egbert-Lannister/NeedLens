@@ -15,6 +15,7 @@ from need2code.core.models import (
 )
 from need2code.sources.catalog import source_catalog
 
+from . import agent_policy
 from .identity import bound_hash, stringify
 from .persistence import ResearchError
 from .plans import Market
@@ -85,6 +86,12 @@ def create(owner_id, project_id, body):
     sources = list(dict.fromkeys(source_ids)) or available
     if any(source not in available for source in sources):
         raise ResearchError("INVALID_SOURCE", 400)
+    # A profile is a small strict schema. Validate it before the legacy request
+    # hasher traverses user-supplied objects, including unknown nested fields.
+    # Preserve the exact creation hash for every valid request and old form.
+    selected_agent_state = (
+        agent_policy.initial_state(body) if "agent_policy_profile" in body else None
+    )
     digest = bound_hash(body)
     with transaction.atomic():
         if not Project.objects.filter(pk=project_id, userId_id=owner_id).update(
@@ -151,6 +158,11 @@ def create(owner_id, project_id, body):
             "foregroundProtocol": FOREGROUND_PROTOCOL,
             "planningProtocol": PLANNING_PROTOCOL,
         }
+        state.update(
+            selected_agent_state
+            if selected_agent_state is not None
+            else agent_policy.initial_state(body)
+        )
         run = ValidationRun.objects.create(
             projectId=project,
             objective=objective,

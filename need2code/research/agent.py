@@ -1,5 +1,6 @@
 """Compose the execution kernel with existing research protocols and ledgers."""
 
+from need2code.harness.agent import Agent, AgentDefinition
 from need2code.harness.contracts import (
     HarnessError,
     ModelReply,
@@ -7,11 +8,39 @@ from need2code.harness.contracts import (
     ToolCall,
 )
 from need2code.harness.policy import ExecutionPolicy
-from need2code.harness.runtime import Runtime
 
 from . import acceptance, model_client
+from .definition import AGENT_NAME
 from .persistence import ResearchError
 from .tools import commit_tools
+
+
+class SelectedActionAdapter:
+    """The server's saved choice invokes exactly one registered domain tool."""
+
+    def __init__(self, name, candidate_id, call_id):
+        self.name, self.candidate_id, self.call_id = name, candidate_id, call_id
+        self.executed = False
+
+    def complete(self, context, tool_definitions):
+        if self.executed:
+            if (
+                len(context.tool_results) != 1
+                or context.tool_results[0].call_id != self.call_id
+                or context.tool_results[0].name != self.name
+            ):
+                raise ResearchError("RESEARCH_COMMIT_RECEIPT_MISSING", 500)
+            return ModelReply(value=context.tool_results[0].value)
+        self.executed = True
+        return ModelReply(
+            tool_calls=(
+                ToolCall(
+                    name=self.name,
+                    arguments={"candidate_id": self.candidate_id},
+                    call_id=self.call_id,
+                ),
+            )
+        )
 
 
 class ResearchModelAdapter:
@@ -70,8 +99,31 @@ class ResearchModelAdapter:
 
 
 def execute_work(
-    *, call, work, target, handler, authorize, cancelled, commit, runtime_cancelled
+    *,
+    call,
+    work,
+    target,
+    handler,
+    authorize,
+    cancelled,
+    commit,
+    runtime_cancelled,
+    agent_name=AGENT_NAME,
 ):
+    from . import tool_loop
+
+    if tool_loop.is_work(work):
+        return tool_loop.execute_work(
+            call=call,
+            work=work,
+            target=target,
+            handler=handler,
+            authorize=authorize,
+            cancelled=cancelled,
+            commit=commit,
+            runtime_cancelled=runtime_cancelled,
+            agent_name=agent_name,
+        )
     context = RunContext(
         run_id=call.run_id,
         owner_id=call.owner_id,
@@ -80,17 +132,64 @@ def execute_work(
             "stage": work["stage"],
             "logical_task_key": call.logical_task_key,
             "request_sha256": work["requestSha256"],
+            "agent": work.get("agent", {"name": AGENT_NAME, "skills": []}),
+            "delegation": work.get("delegation"),
         },
     )
-    runtime = Runtime(
-        ResearchModelAdapter(call, work, target, handler, authorize, cancelled),
-        commit_tools(commit),
+    adapter: ResearchModelAdapter | SelectedActionAdapter = ResearchModelAdapter(
+        call, work, target, handler, authorize, cancelled
+    )
+    registry, tool_names = commit_tools(commit), frozenset({"research_commit"})
+    action_committed = False
+    if work.get("agentAction"):
+        from .tools import action_tools
+
+        action = work["agentAction"]["candidate"]
+        name = "research_" + action["kind"]
+
+        def execute_action():
+            nonlocal action_committed
+            authorize()
+            result = acceptance.execution_result(
+                getattr(handler, "execute", model_client.execute)(
+                    call,
+                    work["request"],
+                    target=target,
+                    authorize=authorize,
+                    validate=lambda raw: acceptance.validate_response(
+                        handler, raw, work["context"]
+                    ),
+                    cancelled=cancelled,
+                )
+            )
+            commit(result)
+            action_committed = True
+            return {"attemptId": result["attemptId"], "replayed": result["replayed"]}
+
+        adapter = SelectedActionAdapter(
+            name, action["id"], "action_" + call.logical_task_key
+        )
+        registry = action_tools(name, action["id"], execute_action)
+        tool_names = frozenset({name})
+    runtime = Agent(
+        AgentDefinition(agent_name),
+        adapter,
+        registry,
         ExecutionPolicy(
             max_model_turns=2,
             max_tool_calls=1,
-            allowed_tools=frozenset({"research_commit"}),
+            allowed_tools=tool_names,
             permissions=frozenset({"research.commit"}),
-            cancelled=runtime_cancelled,
+            # A successful handoff may pause the run before the local receipt
+            # turn; cancellation must still be checked before its tool executes.
+            cancelled=lambda: (
+                runtime_cancelled()
+                and not (
+                    work.get("agentAction", {}).get("candidate", {}).get("kind")
+                    in {"request_input", "propose_revision"}
+                    and action_committed
+                )
+            ),
             # Source pages allow 2M UTF-16 units; JSON escaping can expand them.
             max_context_bytes=16 * 1024 * 1024,
         ),

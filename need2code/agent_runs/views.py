@@ -1,7 +1,7 @@
 """Authenticated HTTP boundary for research runs and explicit scheduling."""
 
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
@@ -95,10 +95,60 @@ def execution(request, project_id, run_id):
 
 @api_user
 @research_errors
+@never_cache
+@require_http_methods(["GET"])
+def status_api(request, project_id, run_id):
+    from need2code.research.identity import bound_hash
+
+    from . import status
+
+    data = status.read(
+        request.user.pk,
+        project_id,
+        run_id,
+        language=request.session.get("language", "zh"),
+    )
+    etag = '"' + bound_hash(data) + '"'
+    response = (
+        HttpResponse(status=304)
+        if request.headers.get("If-None-Match") == etag
+        else JsonResponse(data)
+    )
+    response["ETag"] = etag
+    response["Vary"] = "Cookie"
+    return response
+
+
+@api_user
+@research_errors
 @require_http_methods(["POST"])
 def queue(request, project_id, run_id):
     job = services.enqueue(request.user.pk, project_id, run_id, read_json(request))
     return JsonResponse({"execution": store.summary(job)}, status=202)
+
+
+@api_user
+@research_errors
+@require_http_methods(["POST"])
+def budget(request, project_id, run_id):
+    services.extend_budget(request.user.pk, project_id, run_id, read_json(request))
+    return _detail(request, project_id, run_id)
+
+
+@api_user
+@research_errors
+@require_http_methods(["POST"])
+def subagent_message(request, project_id, run_id, step_id):
+    from need2code.research import agent_messages
+
+    message = agent_messages.enqueue(
+        request.user.pk,
+        project_id,
+        run_id,
+        step_id,
+        read_json(request, maximum=128000),
+    )
+    return JsonResponse({"message": message}, status=202)
 
 
 @api_user

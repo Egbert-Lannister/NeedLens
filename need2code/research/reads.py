@@ -18,8 +18,10 @@ from need2code.core.models import (
     ValidationRun,
 )
 
+from . import agent_policy
 from .access import authorize_evidence
 from .persistence import ResearchError
+from .session_store import MESSAGE_TOOL, SESSION_TOOL, TURN_TOOL
 
 
 def owned_run(owner_id, project_id, run_id):
@@ -140,7 +142,9 @@ def run_detail(owner_id, project_id, run_id):
                 result=json.loads(run.result) if run.result else None,
                 steps=[
                     row_data(s)
-                    for s in AgentStep.objects.filter(runId=run).order_by("sequence")
+                    for s in AgentStep.objects.filter(runId=run)
+                    .exclude(tool__in=(SESSION_TOOL, TURN_TOOL, MESSAGE_TOOL))
+                    .order_by("sequence")
                 ],
                 decisions=[
                     row_data(d)
@@ -315,6 +319,7 @@ def run_detail(owner_id, project_id, run_id):
                 for h in history
             ],
             usage=usage_data(run, owner_id),
+            agent=agent_policy.public_state(run, state) if not purged else None,
             purged=purged,
         )
         if not purged and not research["executionSupported"] and run.engineVersion == 3:
@@ -421,6 +426,45 @@ def run_detail(owner_id, project_id, run_id):
             research["presentationWarnings"] = presentation_warnings
         if purged:
             research.update(questions=[], answers={}, messages=[], sourceStatuses=[])
+        # Only metadata from this revision reaches the interactive canvas.
+        # Frozen work contains prompts, source bodies and model configuration;
+        # never serialize those inputs/outputs as a shortcut for graph history.
+        from .canvas import saved_step_metadata
+        from .workspace_view import GRAPH_STEPS, step_page
+
+        canvas_rows, canvas_cursor = ([], None)
+        if not purged and not research.get("contentBlock"):
+            canvas_rows, canvas_cursor = step_page(
+                run.pk, research["revision"], limit=GRAPH_STEPS
+            )
+
+        research["canvasSteps"] = (
+            []
+            if purged or research.get("contentBlock")
+            else saved_step_metadata(
+                reversed(canvas_rows),
+                research["revision"],
+                {
+                    item["id"]
+                    for item in evidence
+                    if item.get("metadata", {}).get("excluded") is not True
+                },
+                {task["id"] for task in research["tasks"]},
+            )
+        )
+        research["canvasWindow"] = {
+            "limit": GRAPH_STEPS,
+            "has_earlier": canvas_cursor is not None,
+            "before": canvas_cursor,
+        }
+        if (
+            state.get("inquiryProtocol")
+            and not purged
+            and not research.get("contentBlock")
+        ):
+            from .inquiries import public_projection
+
+            research["inquiry"] = public_projection(run, state)
         result["research"] = research
         return result
 

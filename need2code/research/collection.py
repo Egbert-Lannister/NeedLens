@@ -46,20 +46,36 @@ def plan_row(run, state):
     return row
 
 
-def prepare(run, state, target):
+def prepare(run, state, target, *, selection=None):
+    if selection is not None and (
+        not isinstance(selection, dict) or set(selection) != {"kind", "ref"}
+    ):
+        raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     plan = plan_row(run, state)
     scope = ResearchTask.objects.filter(runId=run, revision=state["revision"])
     if scope.filter(status="running").exists():
         raise ResearchError("COLLECTION_CHECKPOINT_REQUIRES_REVIEW")
     pending = scope.filter(status="pending").order_by("createdAt", "id")
-    task = next(
-        (
-            row
-            for row in pending
-            if not row.nextAttemptAt or row.nextAttemptAt <= timezone.now()
-        ),
-        None,
-    )
+    if selection is None:
+        task = next(
+            (
+                row
+                for row in pending
+                if not row.nextAttemptAt or row.nextAttemptAt <= timezone.now()
+            ),
+            None,
+        )
+    else:
+        if selection.get("kind") == "collect_page" and isinstance(
+            selection.get("ref"), str
+        ):
+            task = pending.filter(pk=selection["ref"]).first()
+            if not task or task.nextAttemptAt and task.nextAttemptAt > timezone.now():
+                raise ResearchError("AGENT_ACTION_UNAVAILABLE")
+        elif selection == {"kind": "transition", "ref": None} and not pending.exists():
+            task = None
+        else:
+            raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     if task is None and pending.exists():
         raise ResearchError("SOURCE_RETRY_NOT_BEFORE", 503)
     context = {
@@ -70,7 +86,15 @@ def prepare(run, state, target):
     }
     request = {"protocol": PROTOCOL, "owner": run.projectId.userId_id, "task": None}
     if task:
+        from . import inquiries
+
+        inquiries.authorize_task(run, state, task)
         spec = json.loads(task.spec)
+        if selection is not None:
+            parse_plan({**json.loads(plan.data), "tasks": [spec]})
+            context["taskNotBefore"] = (
+                iso_milliseconds(task.nextAttemptAt) if task.nextAttemptAt else None
+            )
         cp = CollectionCheckpointV3.objects.filter(
             runId=run.pk, revision=state["revision"], taskKey=task.taskKey
         ).first()
@@ -111,6 +135,16 @@ def authorize(run, state, work):
             status="pending",
         ).first()
         if not task or text_hash(task.spec) != context["specHash"]:
+            raise ResearchError("COLLECTION_TASK_CHANGED")
+        from . import inquiries
+
+        inquiries.authorize_task(run, state, task)
+        if "taskNotBefore" in context and (
+            context["taskNotBefore"]
+            != (iso_milliseconds(task.nextAttemptAt) if task.nextAttemptAt else None)
+            or task.nextAttemptAt
+            and task.nextAttemptAt > timezone.now()
+        ):
             raise ResearchError("COLLECTION_TASK_CHANGED")
         cp = CollectionCheckpointV3.objects.filter(
             runId=run.pk, revision=state["revision"], taskKey=task.taskKey
@@ -182,7 +216,7 @@ def validate(raw, context):
     return value
 
 
-def commit(run, state, result):
+def commit(run, state, result, *, work=None):
     if result.get("transition"):
         run.currentStage = "analyzing"
         return
@@ -190,7 +224,10 @@ def commit(run, state, result):
     # possibly changed task or a fresh source response.
     from need2code.core.models import AgentStep
 
-    work = json.loads(AgentStep.objects.get(pk=state["foregroundWork"]["stepId"]).input)
+    if work is None:
+        work = json.loads(
+            AgentStep.objects.get(pk=state["foregroundWork"]["stepId"]).input
+        )
     task = ResearchTask.objects.get(pk=work["context"]["taskId"])
     spec = json.loads(task.spec)
     plan = json.loads(plan_row(run, state).data)
@@ -217,10 +254,16 @@ def commit(run, state, result):
                     "metadata": {"languageVerified": False, "marketVerified": False},
                 }
             )
+    from . import analysis, investigation_cycle
+
+    previous = (
+        analysis.originals(run, state) if investigation_cycle.active(run, state) else []
+    )
     legacy_materials.retire_changed(
         run, state["revision"], spec["sourceId"], materials, result.get("changes", [])
     )
     evidence.store(run, state["revision"], materials, spec["hypothesisIds"])
+    investigation_cycle.retire_changed_analysis(run, state, plan, previous)
     followups = []
     for index, candidate in enumerate(result.get("candidates", [])[:6]):
         if candidate.get("sourceId") != spec["sourceId"]:
@@ -237,7 +280,12 @@ def commit(run, state, result):
         # Source results are untrusted too: URL/domain/market validation applies
         # equally to discovered tasks, without trusting a remote task payload.
         followups = parse_plan({**plan, "tasks": followups})["tasks"]
-        enqueue(run, state, followups)
+        from . import inquiries
+
+        if inquiries.enabled(state):
+            inquiries.enqueue_followups(run, state, task, followups, result)
+        else:
+            enqueue(run, state, followups)
     cp = CollectionCheckpointV3.objects.filter(
         runId=run.pk, revision=state["revision"], taskKey=task.taskKey
     ).first()

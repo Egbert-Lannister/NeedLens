@@ -111,6 +111,21 @@ def status_for(run, job):
     return "waiting", None
 
 
+def committed_stop_status(run, job):
+    """Only explicit domain stops can supersede an execution interruption."""
+    if run.status in {
+        "completed",
+        "cancelled",
+        "paused",
+        "failed",
+        "awaiting_plan",
+        "awaiting_approval",
+        "clarifying",
+    }:
+        return status_for(run, job)
+    return None
+
+
 def safe_error(error):
     code = getattr(error, "code", None)
     return (
@@ -118,6 +133,23 @@ def safe_error(error):
         if isinstance(code, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,127}", code)
         else "AGENT_EXECUTION_INTERRUPTED"
     )
+
+
+def source_due(run, run_state=None):
+    """Delay an undecided agent until source work is ready, without a claim."""
+    if run.status != "running" or run.currentStage != "executing":
+        return None
+    run_state = state(run) if run_state is None else run_state
+    if run_state.get("orchestrationProtocol") != "research-agent-v1":
+        return None
+    control = run_state.get("agentControl")
+    if not isinstance(control, dict):
+        raise ResearchError("INVALID_CHECKPOINT")
+    if run_state.get("foregroundWork") or control.get("pendingAction"):
+        return None
+    from need2code.research.agent_actions import wait_until
+
+    return wait_until(run, run_state)
 
 
 def sync_job(run, *, limit=None):
@@ -131,12 +163,14 @@ def sync_job(run, *, limit=None):
     job.status, job.error = status_for(run, job)
     job.claim_token = job.claim_until = None
     job.available_at = job.updated_at = timezone.now()
+    if job.status == "queued":
+        job.available_at = source_due(run) or job.available_at
     job.save()
     return job
 
 
 def interrupt_expired():
-    """Unknown in-flight work requires human resume, never automatic retry."""
+    """Reconcile committed stops; unknown work still requires human resume."""
     now = timezone.now()
     candidates = list(
         AgentRunJob.objects.filter(status="running", claim_until__lte=now).values_list(
@@ -146,13 +180,27 @@ def interrupt_expired():
     for job_id, run_id in candidates:
         with transaction.atomic():
             ValidationRun.objects.filter(pk=run_id).update(status=F("status"))
+            job = (
+                AgentRunJob.objects.select_related("run")
+                .filter(pk=job_id, status="running", claim_until__lte=now)
+                .first()
+            )
+            if job is None:
+                continue
+            # A process can exit after the research transaction commits but
+            # before finish_claim saves its receipt. Those persisted stops do
+            # not represent unknown work and must remain stopped.
+            status, error = committed_stop_status(job.run, job) or (
+                "interrupted",
+                "AGENT_WORKER_INTERRUPTED",
+            )
             AgentRunJob.objects.filter(
                 pk=job_id, status="running", claim_until__lte=now
             ).update(
-                status="interrupted",
+                status=status,
                 claim_token=None,
                 claim_until=None,
-                error="AGENT_WORKER_INTERRUPTED",
+                error=error,
                 updated_at=now,
             )
 
@@ -175,11 +223,31 @@ def claim_next():
             if job is None:
                 continue
             run = job.run
-            run_state = state(run)
             status, error = status_for(run, job)
             if status != "queued":
                 job.status, job.error, job.updated_at = status, error, timezone.now()
                 job.save(update_fields=["status", "error", "updated_at"])
+                continue
+            try:
+                run_state = state(run)
+            except ResearchError as error:
+                # One damaged checkpoint must not take down every worker and
+                # repeatedly block unrelated runs at the head of the queue.
+                job.status, job.error, job.updated_at = (
+                    "interrupted",
+                    error.code,
+                    timezone.now(),
+                )
+                job.claim_token = job.claim_until = None
+                job.save(
+                    update_fields=[
+                        "status",
+                        "error",
+                        "updated_at",
+                        "claim_token",
+                        "claim_until",
+                    ]
+                )
                 continue
             work = run_state.get("foregroundWork")
             pending = not work or (
@@ -198,6 +266,20 @@ def claim_next():
                 continue
             now = timezone.now()
             if run.leaseUntil and run.leaseUntil > now:
+                continue
+            try:
+                due = source_due(run, run_state)
+            except ResearchError as error:
+                job.status, job.error, job.updated_at = (
+                    "interrupted",
+                    safe_error(error),
+                    now,
+                )
+                job.save(update_fields=["status", "error", "updated_at"])
+                continue
+            if due and due > now:
+                job.available_at, job.updated_at = due, now
+                job.save(update_fields=["available_at", "updated_at"])
                 continue
             token = uuid.uuid4().hex
             if AgentRunJob.objects.filter(
@@ -238,10 +320,17 @@ def finish_claim(job_id, token, *, error=None):
         if job is None:
             return False
         status, code = (
-            ("interrupted", safe_error(error))
+            committed_stop_status(job.run, job) or ("interrupted", safe_error(error))
             if error is not None
             else status_for(job.run, job)
         )
+        now = timezone.now()
+        available_at = now
+        if status == "queued":
+            try:
+                available_at = source_due(job.run) or now
+            except ResearchError as failure:
+                status, code = "interrupted", safe_error(failure)
         return (
             AgentRunJob.objects.filter(
                 pk=job_id,
@@ -253,8 +342,8 @@ def finish_claim(job_id, token, *, error=None):
                 error=code,
                 claim_token=None,
                 claim_until=None,
-                available_at=timezone.now(),
-                updated_at=timezone.now(),
+                available_at=available_at,
+                updated_at=now,
             )
             == 1
         )

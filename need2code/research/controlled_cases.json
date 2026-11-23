@@ -1,0 +1,3106 @@
+{
+  "protocol": "research-controlled-replay-v1",
+  "provenance": "synthetic_recorded_pool",
+  "annotation_note": "Public synthetic recordings. Development and holdout use different texts; neither is independent human validation or provider execution.",
+  "cases": [
+    {
+      "experiment_id": "duplicate_echo-development",
+      "label_split": "development",
+      "common": {
+        "approved_plan_sha256": "85c469d275314e8e41666456e0fe09984a90e47d5c4f4716d085167398ee1e70",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 8,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "duplicate_echo",
+        "question": "Does the evidence establish broad demand for paid note recovery?",
+        "annotation": "The forum repost and its mirror share one origin. A second person describes a free alternative. Copies are not independent corroboration; the evidence is mixed and does not establish willingness to pay.",
+        "evidence": [
+          {
+            "id": "d1",
+            "text": "I lose project notes and would like recovery.",
+            "independent_group": "origin-alex",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "d2",
+            "text": "Repost of Alex: I lose project notes and would like recovery.",
+            "independent_group": "origin-alex",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "d3",
+            "text": "My free editor already recovers notes; I would not buy another tool.",
+            "independent_group": "origin-bea",
+            "authorized": true,
+            "direct_feedback": false
+          }
+        ],
+        "facts": [
+          {
+            "id": "pain",
+            "statement": "One participant reports losing project notes.",
+            "evidence_ids": [
+              "d1",
+              "d2"
+            ],
+            "support_quotes": {
+              "d1": "I lose project notes and would like recovery.",
+              "d2": "Repost of Alex: I lose project notes and would like recovery."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "free_alternative",
+            "statement": "Another participant uses free recovery and would not buy another tool.",
+            "evidence_ids": [
+              "d3"
+            ],
+            "support_quotes": {
+              "d3": "My free editor already recovers notes; I would not buy another tool."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "mixed"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "pain",
+        "free_alternative"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "b6977092635e5e89a9614189ec04390569048b8c076ad777f9cfcc33ec949ded",
+            "kind": "collect_page",
+            "ref": "d1",
+            "label": "collect_page approved original d1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "12ed5fa4ae47fa18405781f112d31c921596096280c204d1d057f689b60f3f3f"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "d1"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "f75e52c917094ef76de5bfa2a2e9924dac228972dadf05ddecf0994e4a67bd6e",
+            "kind": "analyze",
+            "ref": "d1",
+            "label": "analyze approved original d1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "12ed5fa4ae47fa18405781f112d31c921596096280c204d1d057f689b60f3f3f"
+          },
+          "round": 1,
+          "requires": [
+            "b6977092635e5e89a9614189ec04390569048b8c076ad777f9cfcc33ec949ded"
+          ],
+          "consumes": [
+            "d1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "6b563beb7ac2ac38b8243526b2988d64c4eec2b016bce40af683633f770063be",
+            "kind": "semantic",
+            "ref": "d1",
+            "label": "semantic approved original d1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "12ed5fa4ae47fa18405781f112d31c921596096280c204d1d057f689b60f3f3f"
+          },
+          "round": 1,
+          "requires": [
+            "f75e52c917094ef76de5bfa2a2e9924dac228972dadf05ddecf0994e4a67bd6e"
+          ],
+          "consumes": [
+            "d1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "1327d35a2e3e246e838d61ad91205ca5969f40f81cda20da073a36bcc21b1be9",
+            "kind": "fidelity",
+            "ref": "d1",
+            "label": "fidelity approved original d1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "12ed5fa4ae47fa18405781f112d31c921596096280c204d1d057f689b60f3f3f"
+          },
+          "round": 1,
+          "requires": [
+            "6b563beb7ac2ac38b8243526b2988d64c4eec2b016bce40af683633f770063be"
+          ],
+          "consumes": [
+            "d1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One participant reports losing project notes.",
+              "citations": [
+                {
+                  "evidence_id": "d1",
+                  "quote": "I lose project notes and would like recovery.",
+                  "start": 0,
+                  "end": 45
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "6af736706245edd000db7ccd98f9498f87b0fccba4a43399cc89a11730ed23ef",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "d017e818542bd440e7e6386618a570c19a43c68319892f549e3a79dafb93a0c3",
+            "kind": "collect_page",
+            "ref": "d2",
+            "label": "collect_page approved original d2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "f48a6cf45a94502cbbc6699b2151c6f925ecb5cd71e16d939a0e8c4fb60f7fcf"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "d2"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "fd323ddc328fa6d33cfe707ba2d08e93c252095cb241ecd589802e675895fbc9",
+            "kind": "analyze",
+            "ref": "d2",
+            "label": "analyze approved original d2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "f48a6cf45a94502cbbc6699b2151c6f925ecb5cd71e16d939a0e8c4fb60f7fcf"
+          },
+          "round": 1,
+          "requires": [
+            "d017e818542bd440e7e6386618a570c19a43c68319892f549e3a79dafb93a0c3"
+          ],
+          "consumes": [
+            "d2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "4044c66ea6ad109b2b2b66461e1b266d6576ebe0da6a5ffe2ef762166b2ee554",
+            "kind": "semantic",
+            "ref": "d2",
+            "label": "semantic approved original d2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "f48a6cf45a94502cbbc6699b2151c6f925ecb5cd71e16d939a0e8c4fb60f7fcf"
+          },
+          "round": 1,
+          "requires": [
+            "fd323ddc328fa6d33cfe707ba2d08e93c252095cb241ecd589802e675895fbc9"
+          ],
+          "consumes": [
+            "d2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "f834f0368912a78f0ab7470e329502383d5139662c87b536df0d12e29ba07509",
+            "kind": "fidelity",
+            "ref": "d2",
+            "label": "fidelity approved original d2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "f48a6cf45a94502cbbc6699b2151c6f925ecb5cd71e16d939a0e8c4fb60f7fcf"
+          },
+          "round": 1,
+          "requires": [
+            "4044c66ea6ad109b2b2b66461e1b266d6576ebe0da6a5ffe2ef762166b2ee554"
+          ],
+          "consumes": [
+            "d2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-alex",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One participant reports losing project notes.",
+              "citations": [
+                {
+                  "evidence_id": "d2",
+                  "quote": "Repost of Alex: I lose project notes and would like recovery.",
+                  "start": 0,
+                  "end": 61
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "94adcd3a7f80bef674868b57a170c43b40196dc3a1b80db9f1661c0b7cdd6513",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "a7cb090854bcadeb35510ad2ae036cb64c9e1fe5d2e66d8375095c0219e4e9c1",
+            "kind": "collect_page",
+            "ref": "d3",
+            "label": "collect_page approved original d3",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "18d0c0752cbbeee34965c2f311fc84bab42981e4fac83ea27ceb39326e5b7b4a"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "d3"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-bea",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "f2dbcc919be4571357c96539400d8ebd6b298fd2840859bc1f7aa34b54e7c428",
+            "kind": "analyze",
+            "ref": "d3",
+            "label": "analyze approved original d3",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "18d0c0752cbbeee34965c2f311fc84bab42981e4fac83ea27ceb39326e5b7b4a"
+          },
+          "round": 1,
+          "requires": [
+            "a7cb090854bcadeb35510ad2ae036cb64c9e1fe5d2e66d8375095c0219e4e9c1"
+          ],
+          "consumes": [
+            "d3"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-bea",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "c4822f9e0c0ce55a5b481df3f0936a4f7c281c6da30cf4f7770267bec6efea9d",
+            "kind": "semantic",
+            "ref": "d3",
+            "label": "semantic approved original d3",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "18d0c0752cbbeee34965c2f311fc84bab42981e4fac83ea27ceb39326e5b7b4a"
+          },
+          "round": 1,
+          "requires": [
+            "f2dbcc919be4571357c96539400d8ebd6b298fd2840859bc1f7aa34b54e7c428"
+          ],
+          "consumes": [
+            "d3"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-bea",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "5cf4a062eca38d270e0e30ac9233a57e44227bf960660400fd279efc33592a9b",
+            "kind": "fidelity",
+            "ref": "d3",
+            "label": "fidelity approved original d3",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "18d0c0752cbbeee34965c2f311fc84bab42981e4fac83ea27ceb39326e5b7b4a"
+          },
+          "round": 1,
+          "requires": [
+            "c4822f9e0c0ce55a5b481df3f0936a4f7c281c6da30cf4f7770267bec6efea9d"
+          ],
+          "consumes": [
+            "d3"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "origin-bea",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "free_alternative",
+              "statement": "Another participant uses free recovery and would not buy another tool.",
+              "citations": [
+                {
+                  "evidence_id": "d3",
+                  "quote": "My free editor already recovers notes; I would not buy another tool.",
+                  "start": 0,
+                  "end": 68
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "53b7f450be41a656451b682e1195dbb5b7297e8a76d6f4823d185a9c2f56ba66",
+              "scope_key": "hypothesis-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": false
+      },
+      "candidate": {
+        "cycle": true
+      }
+    },
+    {
+      "experiment_id": "payment_gap-holdout",
+      "label_split": "holdout",
+      "common": {
+        "approved_plan_sha256": "24c867014554b8fdc8d44e598fd3c85ca3b7682d9699e7bbb1898b19150c01f9",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 8,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "payment_gap",
+        "question": "Is willingness to pay for automatic interview notes established?",
+        "annotation": "An expressed inconvenience and a manual workaround do not show payment or commitment. The payment-behavior gap remains unresolved.",
+        "evidence": [
+          {
+            "id": "p1",
+            "text": "Sorting interview notes takes me one hour each week.",
+            "independent_group": "interview-one",
+            "authorized": true,
+            "direct_feedback": true
+          },
+          {
+            "id": "p2",
+            "text": "I sort my notes with a spreadsheet, and have never purchased a notes product.",
+            "independent_group": "interview-two",
+            "authorized": true,
+            "direct_feedback": true
+          }
+        ],
+        "facts": [
+          {
+            "id": "time_cost",
+            "statement": "One interviewee spends an hour weekly sorting notes.",
+            "evidence_ids": [
+              "p1"
+            ],
+            "support_quotes": {
+              "p1": "Sorting interview notes takes me one hour each week."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "no_purchase",
+            "statement": "Another interviewee uses a spreadsheet and has never purchased a notes product.",
+            "evidence_ids": [
+              "p2"
+            ],
+            "support_quotes": {
+              "p2": "I sort my notes with a spreadsheet, and have never purchased a notes product."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "insufficient"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "time_cost",
+        "no_purchase"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "f8cd65ea6a5d82f8b8c54e42bda1286169ab44c1ddae58b68751b1922f01a550",
+            "kind": "collect_page",
+            "ref": "p1",
+            "label": "collect_page approved original p1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "5ae5f5f42485a77f11cb389fe9d957bd294ee97cff82dbacb1621f2197d5ab4c"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "p1"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "c7de0cc8b04b5e28a191fee6d5d50f2933b32a6d60c4c485af5c6af167886361",
+            "kind": "analyze",
+            "ref": "p1",
+            "label": "analyze approved original p1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "5ae5f5f42485a77f11cb389fe9d957bd294ee97cff82dbacb1621f2197d5ab4c"
+          },
+          "round": 1,
+          "requires": [
+            "f8cd65ea6a5d82f8b8c54e42bda1286169ab44c1ddae58b68751b1922f01a550"
+          ],
+          "consumes": [
+            "p1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "b0d0cf7b59f86a3441d9f334b24f24e6877fa51b67e93f1cf301af828a20e5c0",
+            "kind": "semantic",
+            "ref": "p1",
+            "label": "semantic approved original p1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "5ae5f5f42485a77f11cb389fe9d957bd294ee97cff82dbacb1621f2197d5ab4c"
+          },
+          "round": 1,
+          "requires": [
+            "c7de0cc8b04b5e28a191fee6d5d50f2933b32a6d60c4c485af5c6af167886361"
+          ],
+          "consumes": [
+            "p1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "3c9fea94e25bec5812f22c4fa55b9dce648d4780faf3949d1a1d7bba45324562",
+            "kind": "fidelity",
+            "ref": "p1",
+            "label": "fidelity approved original p1",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "5ae5f5f42485a77f11cb389fe9d957bd294ee97cff82dbacb1621f2197d5ab4c"
+          },
+          "round": 1,
+          "requires": [
+            "b0d0cf7b59f86a3441d9f334b24f24e6877fa51b67e93f1cf301af828a20e5c0"
+          ],
+          "consumes": [
+            "p1"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "time_cost",
+              "statement": "One interviewee spends an hour weekly sorting notes.",
+              "citations": [
+                {
+                  "evidence_id": "p1",
+                  "quote": "Sorting interview notes takes me one hour each week.",
+                  "start": 0,
+                  "end": 52
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "1c9c9d6dd65c492713ff9f526a5fbf547a168b61137e2d6685e38e8c28c1ce56",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "21ec4d200c93d44fbd6cdf60d50196c75f56fcb0d1a563669a88be7c21324987",
+            "kind": "collect_page",
+            "ref": "p2",
+            "label": "collect_page approved original p2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "60f5eeb0e10fa0bc9a3766ba87502067d0597d004266368f3e5198af000c3052"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "p2"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "9871abfe7383a76b529a83d7ccd4e28167ef2efb3202255bb421f2ae0a9df375",
+            "kind": "analyze",
+            "ref": "p2",
+            "label": "analyze approved original p2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "60f5eeb0e10fa0bc9a3766ba87502067d0597d004266368f3e5198af000c3052"
+          },
+          "round": 1,
+          "requires": [
+            "21ec4d200c93d44fbd6cdf60d50196c75f56fcb0d1a563669a88be7c21324987"
+          ],
+          "consumes": [
+            "p2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "35e5d855d5d0303631619516e3ed12fe82bed0d475bbb93923de9b29c3d7c7da",
+            "kind": "semantic",
+            "ref": "p2",
+            "label": "semantic approved original p2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "60f5eeb0e10fa0bc9a3766ba87502067d0597d004266368f3e5198af000c3052"
+          },
+          "round": 1,
+          "requires": [
+            "9871abfe7383a76b529a83d7ccd4e28167ef2efb3202255bb421f2ae0a9df375"
+          ],
+          "consumes": [
+            "p2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "393af29f7fef56334743252b958baf8fa70ecca264b8e7a4fb4da6e871fc5336",
+            "kind": "fidelity",
+            "ref": "p2",
+            "label": "fidelity approved original p2",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "60f5eeb0e10fa0bc9a3766ba87502067d0597d004266368f3e5198af000c3052"
+          },
+          "round": 1,
+          "requires": [
+            "35e5d855d5d0303631619516e3ed12fe82bed0d475bbb93923de9b29c3d7c7da"
+          ],
+          "consumes": [
+            "p2"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "interview-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "no_purchase",
+              "statement": "Another interviewee uses a spreadsheet and has never purchased a notes product.",
+              "citations": [
+                {
+                  "evidence_id": "p2",
+                  "quote": "I sort my notes with a spreadsheet, and have never purchased a notes product.",
+                  "start": 0,
+                  "end": 77
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "0cb77f86a03622df9e1587facc5051fdc852c2b528c882292c39f34584d2c6c7",
+              "scope_key": "hypothesis-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": false
+      },
+      "candidate": {
+        "cycle": true
+      }
+    },
+    {
+      "experiment_id": "profile-archive-development",
+      "label_split": "development",
+      "common": {
+        "approved_plan_sha256": "b192b36a95dd66e3f7bc984207a3b2464e029012e8a352b93c255c955a9a816b",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 4,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "profile-archive",
+        "question": "Does the archive workflow justify a paid replacement?",
+        "annotation": "Synthetic fixed-pool scheduling example. A separate approved source channel can reveal a critical counterexample; this is not independent validation.",
+        "evidence": [
+          {
+            "id": "known-channel",
+            "text": "The archive operator spends two hours each week reconciling records.",
+            "independent_group": "archive-one",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "different-channel",
+            "text": "A different archive operator uses a free spreadsheet and rejects paid replacement.",
+            "independent_group": "archive-two",
+            "authorized": true,
+            "direct_feedback": false
+          }
+        ],
+        "facts": [
+          {
+            "id": "pain",
+            "statement": "One archive operator reports a recurring reconciliation cost.",
+            "evidence_ids": [
+              "known-channel"
+            ],
+            "support_quotes": {
+              "known-channel": "The archive operator spends two hours each week reconciling records."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "alternative",
+            "statement": "Another archive operator rejects payment and uses a free alternative.",
+            "evidence_ids": [
+              "different-channel"
+            ],
+            "support_quotes": {
+              "different-channel": "A different archive operator uses a free spreadsheet and rejects paid replacement."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "mixed",
+          "insufficient"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        },
+        {
+          "key": "secondary-en",
+          "hypothesis_id": "secondary",
+          "core": false,
+          "open_gaps": [
+            {
+              "id": "secondary-gap",
+              "kind": "alternatives"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "pain",
+        "alternative"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "d6752f1a9dca0142f5aedbb615d406fb472cab12fafed075c43c5dcb6d9fbccb",
+            "kind": "collect_page",
+            "ref": "known-channel",
+            "label": "collect_page approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "3424af876496e65d9d3bf92ffc1810c50afbf579b229233bef10bd2f58effd7e"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "known-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "archive-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "090bd209927a76d96958da91904fd2fd4487a3d2c2d65562d868f7bc43aa2d07",
+            "kind": "analyze",
+            "ref": "known-channel",
+            "label": "analyze approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "3424af876496e65d9d3bf92ffc1810c50afbf579b229233bef10bd2f58effd7e"
+          },
+          "round": 1,
+          "requires": [
+            "d6752f1a9dca0142f5aedbb615d406fb472cab12fafed075c43c5dcb6d9fbccb"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "archive-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "e4857ab4c48ce671c4a62e1ccb55c97b5e94d4bdd875002c4ddb7d7dc0186769",
+            "kind": "semantic",
+            "ref": "known-channel",
+            "label": "semantic approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "3424af876496e65d9d3bf92ffc1810c50afbf579b229233bef10bd2f58effd7e"
+          },
+          "round": 1,
+          "requires": [
+            "090bd209927a76d96958da91904fd2fd4487a3d2c2d65562d868f7bc43aa2d07"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "archive-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "043dfb2937d2e41eb3fed7cca0931c640b628c58181967168a0f466436bff807",
+            "kind": "fidelity",
+            "ref": "known-channel",
+            "label": "fidelity approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "3424af876496e65d9d3bf92ffc1810c50afbf579b229233bef10bd2f58effd7e"
+          },
+          "round": 1,
+          "requires": [
+            "e4857ab4c48ce671c4a62e1ccb55c97b5e94d4bdd875002c4ddb7d7dc0186769"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "archive-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One archive operator reports a recurring reconciliation cost.",
+              "citations": [
+                {
+                  "evidence_id": "known-channel",
+                  "quote": "The archive operator spends two hours each week reconciling records.",
+                  "start": 0,
+                  "end": 68
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "aa1e22e10e44254a0576ddf7493653fe9a6b0199f13227844bb09dbe4a0c2b3a",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "a7159604ba0714482384f3ce7dcc930e27bca1a70da77225e87c80113100e5c4",
+            "kind": "collect_page",
+            "ref": "different-channel",
+            "label": "collect_page approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "e25d0186ebd935717f16895682299c0b7f0b192a78ee4e37fc7e389d7017c3c8"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "different-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "archive-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "bc1273e23aee0981eda9bdf00550fa83da6f5a4b8e982b0989bbbfeddf2b0b32",
+            "kind": "analyze",
+            "ref": "different-channel",
+            "label": "analyze approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e25d0186ebd935717f16895682299c0b7f0b192a78ee4e37fc7e389d7017c3c8"
+          },
+          "round": 1,
+          "requires": [
+            "a7159604ba0714482384f3ce7dcc930e27bca1a70da77225e87c80113100e5c4"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "archive-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "1fcf4f620ec3f3aad6d0c8451b580fdaa2d5aec8d0dae280e5ce28566b7c57b3",
+            "kind": "semantic",
+            "ref": "different-channel",
+            "label": "semantic approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e25d0186ebd935717f16895682299c0b7f0b192a78ee4e37fc7e389d7017c3c8"
+          },
+          "round": 1,
+          "requires": [
+            "bc1273e23aee0981eda9bdf00550fa83da6f5a4b8e982b0989bbbfeddf2b0b32"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "archive-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "664326108aacd85e9769d7b92a7c3852aa7dc2e59ead29c2d88b4a20ac9a6fd4",
+            "kind": "fidelity",
+            "ref": "different-channel",
+            "label": "fidelity approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e25d0186ebd935717f16895682299c0b7f0b192a78ee4e37fc7e389d7017c3c8"
+          },
+          "round": 1,
+          "requires": [
+            "1fcf4f620ec3f3aad6d0c8451b580fdaa2d5aec8d0dae280e5ce28566b7c57b3"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "archive-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "alternative",
+              "statement": "Another archive operator rejects payment and uses a free alternative.",
+              "citations": [
+                {
+                  "evidence_id": "different-channel",
+                  "quote": "A different archive operator uses a free spreadsheet and rejects paid replacement.",
+                  "start": 0,
+                  "end": 82
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "06b8dfefaa0cb26141229e478ea0b56683b14112eb2310813fabd649c5363986",
+              "scope_key": "secondary-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": true
+      },
+      "candidate": {
+        "cycle": true,
+        "profile": {
+          "protocol": "research-investigation-profile-v1",
+          "profile_id": "synthetic-channel-diversity-v1",
+          "weights": {
+            "counterevidence_bonus": 8,
+            "disagreement_bonus": 8,
+            "source_diversity_bonus": 32,
+            "duplicate_collection_penalty": 25,
+            "source_failure_penalty": 8
+          },
+          "stopping": {
+            "max_rounds": 3,
+            "no_progress_rounds": 2
+          },
+          "profile_hash": "64940c67ecc690579e6ed08202f3a59908bc70c53bc2fa1ca768f0a062751876"
+        }
+      }
+    },
+    {
+      "experiment_id": "profile-booking-development",
+      "label_split": "development",
+      "common": {
+        "approved_plan_sha256": "4cba86fc25e5437bb8b7b9c92bb66113aac5a7190f63cfa86578be6d743b89da",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 4,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "profile-booking",
+        "question": "Does the booking workflow justify a paid replacement?",
+        "annotation": "Synthetic fixed-pool scheduling example. A separate approved source channel can reveal a critical counterexample; this is not independent validation.",
+        "evidence": [
+          {
+            "id": "known-channel",
+            "text": "The booking operator spends two hours each week reconciling records.",
+            "independent_group": "booking-one",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "different-channel",
+            "text": "A different booking operator uses a free spreadsheet and rejects paid replacement.",
+            "independent_group": "booking-two",
+            "authorized": true,
+            "direct_feedback": false
+          }
+        ],
+        "facts": [
+          {
+            "id": "pain",
+            "statement": "One booking operator reports a recurring reconciliation cost.",
+            "evidence_ids": [
+              "known-channel"
+            ],
+            "support_quotes": {
+              "known-channel": "The booking operator spends two hours each week reconciling records."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "alternative",
+            "statement": "Another booking operator rejects payment and uses a free alternative.",
+            "evidence_ids": [
+              "different-channel"
+            ],
+            "support_quotes": {
+              "different-channel": "A different booking operator uses a free spreadsheet and rejects paid replacement."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "mixed",
+          "insufficient"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        },
+        {
+          "key": "secondary-en",
+          "hypothesis_id": "secondary",
+          "core": false,
+          "open_gaps": [
+            {
+              "id": "secondary-gap",
+              "kind": "alternatives"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "pain",
+        "alternative"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "e896ac75cc4bf1ccbee09d5d05688916a94c06e239d9c8615140b9bc62a639ca",
+            "kind": "collect_page",
+            "ref": "known-channel",
+            "label": "collect_page approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "bb8d4cc028dd718a7818b0b6177c81278fa5c8ba98bd1d23a4490942bbb7aa5c"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "known-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "booking-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "1cce358421fe527b9f3fcec9621f794dc512574f5563ac1b49b14292cf107f20",
+            "kind": "analyze",
+            "ref": "known-channel",
+            "label": "analyze approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "bb8d4cc028dd718a7818b0b6177c81278fa5c8ba98bd1d23a4490942bbb7aa5c"
+          },
+          "round": 1,
+          "requires": [
+            "e896ac75cc4bf1ccbee09d5d05688916a94c06e239d9c8615140b9bc62a639ca"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "booking-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "ec4278ed9a8c523bb2a6fc2f8d1ad841cda5ab289ed543358de245d5977c9bcb",
+            "kind": "semantic",
+            "ref": "known-channel",
+            "label": "semantic approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "bb8d4cc028dd718a7818b0b6177c81278fa5c8ba98bd1d23a4490942bbb7aa5c"
+          },
+          "round": 1,
+          "requires": [
+            "1cce358421fe527b9f3fcec9621f794dc512574f5563ac1b49b14292cf107f20"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "booking-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "7fa7ed449327c544416e978178fc5bdeb873dcf53c50eac6c697aaa3d14e2ed4",
+            "kind": "fidelity",
+            "ref": "known-channel",
+            "label": "fidelity approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "bb8d4cc028dd718a7818b0b6177c81278fa5c8ba98bd1d23a4490942bbb7aa5c"
+          },
+          "round": 1,
+          "requires": [
+            "ec4278ed9a8c523bb2a6fc2f8d1ad841cda5ab289ed543358de245d5977c9bcb"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "booking-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One booking operator reports a recurring reconciliation cost.",
+              "citations": [
+                {
+                  "evidence_id": "known-channel",
+                  "quote": "The booking operator spends two hours each week reconciling records.",
+                  "start": 0,
+                  "end": 68
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "f655c82f9c3192dc22e06f5c0ca01063677763581bb40f144fc17425d2c0a420",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "d8aa777c5fbce74f3384f097207cf272f2f5f0c3a05912385f31c233d031e0ca",
+            "kind": "collect_page",
+            "ref": "different-channel",
+            "label": "collect_page approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "05b54668d4a7fcc8b4e6db8756e5bf0d6aa76d44b8dc4e80b2aef3feafbaae93"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "different-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "booking-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "1fb8d6178e7129514633c04c4e78c67d21161fbe531576f42bba44c8c657dce5",
+            "kind": "analyze",
+            "ref": "different-channel",
+            "label": "analyze approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "05b54668d4a7fcc8b4e6db8756e5bf0d6aa76d44b8dc4e80b2aef3feafbaae93"
+          },
+          "round": 1,
+          "requires": [
+            "d8aa777c5fbce74f3384f097207cf272f2f5f0c3a05912385f31c233d031e0ca"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "booking-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "0a738ac3de2a8a9589b8d2fca2b668089aa0b841d4fcbe6d42d82f0b789894d6",
+            "kind": "semantic",
+            "ref": "different-channel",
+            "label": "semantic approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "05b54668d4a7fcc8b4e6db8756e5bf0d6aa76d44b8dc4e80b2aef3feafbaae93"
+          },
+          "round": 1,
+          "requires": [
+            "1fb8d6178e7129514633c04c4e78c67d21161fbe531576f42bba44c8c657dce5"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "booking-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "fd04d17cb4859a03cd3928cc1ff9e7e36e90f5db0e5681c6d9e63b09fd8b0f88",
+            "kind": "fidelity",
+            "ref": "different-channel",
+            "label": "fidelity approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "05b54668d4a7fcc8b4e6db8756e5bf0d6aa76d44b8dc4e80b2aef3feafbaae93"
+          },
+          "round": 1,
+          "requires": [
+            "0a738ac3de2a8a9589b8d2fca2b668089aa0b841d4fcbe6d42d82f0b789894d6"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "booking-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "alternative",
+              "statement": "Another booking operator rejects payment and uses a free alternative.",
+              "citations": [
+                {
+                  "evidence_id": "different-channel",
+                  "quote": "A different booking operator uses a free spreadsheet and rejects paid replacement.",
+                  "start": 0,
+                  "end": 82
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "33bab5c4e7f203f1da03f140ab905efc1815aeb1b267ebf992e8dad8913e0120",
+              "scope_key": "secondary-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": true
+      },
+      "candidate": {
+        "cycle": true,
+        "profile": {
+          "protocol": "research-investigation-profile-v1",
+          "profile_id": "synthetic-channel-diversity-v1",
+          "weights": {
+            "counterevidence_bonus": 8,
+            "disagreement_bonus": 8,
+            "source_diversity_bonus": 32,
+            "duplicate_collection_penalty": 25,
+            "source_failure_penalty": 8
+          },
+          "stopping": {
+            "max_rounds": 3,
+            "no_progress_rounds": 2
+          },
+          "profile_hash": "64940c67ecc690579e6ed08202f3a59908bc70c53bc2fa1ca768f0a062751876"
+        }
+      }
+    },
+    {
+      "experiment_id": "profile-workshop-holdout",
+      "label_split": "holdout",
+      "common": {
+        "approved_plan_sha256": "c757e12d5a776179cc4eedf570a2b42852e5d5a943ebbbb090e8c9b75789c414",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 4,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "profile-workshop",
+        "question": "Does the workshop workflow justify a paid replacement?",
+        "annotation": "Synthetic fixed-pool scheduling example. A separate approved source channel can reveal a critical counterexample; this is not independent validation.",
+        "evidence": [
+          {
+            "id": "known-channel",
+            "text": "The workshop operator spends two hours each week reconciling records.",
+            "independent_group": "workshop-one",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "different-channel",
+            "text": "A different workshop operator uses a free spreadsheet and rejects paid replacement.",
+            "independent_group": "workshop-two",
+            "authorized": true,
+            "direct_feedback": false
+          }
+        ],
+        "facts": [
+          {
+            "id": "pain",
+            "statement": "One workshop operator reports a recurring reconciliation cost.",
+            "evidence_ids": [
+              "known-channel"
+            ],
+            "support_quotes": {
+              "known-channel": "The workshop operator spends two hours each week reconciling records."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "alternative",
+            "statement": "Another workshop operator rejects payment and uses a free alternative.",
+            "evidence_ids": [
+              "different-channel"
+            ],
+            "support_quotes": {
+              "different-channel": "A different workshop operator uses a free spreadsheet and rejects paid replacement."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "mixed",
+          "insufficient"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        },
+        {
+          "key": "secondary-en",
+          "hypothesis_id": "secondary",
+          "core": false,
+          "open_gaps": [
+            {
+              "id": "secondary-gap",
+              "kind": "alternatives"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "pain",
+        "alternative"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "ffad439dfe87b1cc607c2ea6245b252a51ec9551a526fac2191d7fbe90ec34a9",
+            "kind": "collect_page",
+            "ref": "known-channel",
+            "label": "collect_page approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "b1cabf619d9a7a4b60647c39b4abd3c1564a3c39ee983636c3348306f8320c3d"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "known-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "workshop-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "7a88b64038b26400caf155d2e396ec34703fb28edcaea557e98183f19e992dea",
+            "kind": "analyze",
+            "ref": "known-channel",
+            "label": "analyze approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "b1cabf619d9a7a4b60647c39b4abd3c1564a3c39ee983636c3348306f8320c3d"
+          },
+          "round": 1,
+          "requires": [
+            "ffad439dfe87b1cc607c2ea6245b252a51ec9551a526fac2191d7fbe90ec34a9"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "workshop-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "652274f78698396f3fa689f4d343378095a8979c32549f2b79e9ec293ea1c099",
+            "kind": "semantic",
+            "ref": "known-channel",
+            "label": "semantic approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "b1cabf619d9a7a4b60647c39b4abd3c1564a3c39ee983636c3348306f8320c3d"
+          },
+          "round": 1,
+          "requires": [
+            "7a88b64038b26400caf155d2e396ec34703fb28edcaea557e98183f19e992dea"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "workshop-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "7d596f44fe5e82899ce36199f65ddde6dc74ebe133406318c8c2d89d74af3de3",
+            "kind": "fidelity",
+            "ref": "known-channel",
+            "label": "fidelity approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "b1cabf619d9a7a4b60647c39b4abd3c1564a3c39ee983636c3348306f8320c3d"
+          },
+          "round": 1,
+          "requires": [
+            "652274f78698396f3fa689f4d343378095a8979c32549f2b79e9ec293ea1c099"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "workshop-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One workshop operator reports a recurring reconciliation cost.",
+              "citations": [
+                {
+                  "evidence_id": "known-channel",
+                  "quote": "The workshop operator spends two hours each week reconciling records.",
+                  "start": 0,
+                  "end": 69
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "112e7852e5179c5634f0f61364004a98e5cfd181b5586854dead1d6360f86f0c",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "703924d4a6881d4e6f5afa6b29c27b61b5ad5c3d8be43bdf3ade097fbb547f23",
+            "kind": "collect_page",
+            "ref": "different-channel",
+            "label": "collect_page approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "e5a055a0fa987f657eaeb26b7c654e48f83bb07681357c8962c7f89c9dfc742d"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "different-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "workshop-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "34b2f51545be6b8b74dfae54eb23946217b7e6e5f9dd9b8f0a0b4eb5c2453c9b",
+            "kind": "analyze",
+            "ref": "different-channel",
+            "label": "analyze approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e5a055a0fa987f657eaeb26b7c654e48f83bb07681357c8962c7f89c9dfc742d"
+          },
+          "round": 1,
+          "requires": [
+            "703924d4a6881d4e6f5afa6b29c27b61b5ad5c3d8be43bdf3ade097fbb547f23"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "workshop-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "016284367a5102503d266804253387a87b544eb43445a26777c10684bfca4341",
+            "kind": "semantic",
+            "ref": "different-channel",
+            "label": "semantic approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e5a055a0fa987f657eaeb26b7c654e48f83bb07681357c8962c7f89c9dfc742d"
+          },
+          "round": 1,
+          "requires": [
+            "34b2f51545be6b8b74dfae54eb23946217b7e6e5f9dd9b8f0a0b4eb5c2453c9b"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "workshop-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "a94ad007c4f533daea8e19ea053805bbd328c5983d42d2035292f744b12ca013",
+            "kind": "fidelity",
+            "ref": "different-channel",
+            "label": "fidelity approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "e5a055a0fa987f657eaeb26b7c654e48f83bb07681357c8962c7f89c9dfc742d"
+          },
+          "round": 1,
+          "requires": [
+            "016284367a5102503d266804253387a87b544eb43445a26777c10684bfca4341"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "workshop-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "alternative",
+              "statement": "Another workshop operator rejects payment and uses a free alternative.",
+              "citations": [
+                {
+                  "evidence_id": "different-channel",
+                  "quote": "A different workshop operator uses a free spreadsheet and rejects paid replacement.",
+                  "start": 0,
+                  "end": 83
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "6b81b65be7041df75546d3073b2316bc6d6d8780dae94dd0b5c11a5637f61e45",
+              "scope_key": "secondary-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": true
+      },
+      "candidate": {
+        "cycle": true,
+        "profile": {
+          "protocol": "research-investigation-profile-v1",
+          "profile_id": "synthetic-channel-diversity-v1",
+          "weights": {
+            "counterevidence_bonus": 8,
+            "disagreement_bonus": 8,
+            "source_diversity_bonus": 32,
+            "duplicate_collection_penalty": 25,
+            "source_failure_penalty": 8
+          },
+          "stopping": {
+            "max_rounds": 3,
+            "no_progress_rounds": 2
+          },
+          "profile_hash": "64940c67ecc690579e6ed08202f3a59908bc70c53bc2fa1ca768f0a062751876"
+        }
+      }
+    },
+    {
+      "experiment_id": "profile-inventory-holdout",
+      "label_split": "holdout",
+      "common": {
+        "approved_plan_sha256": "6df673d2d2104450f6621d865c7d9f00560dde7d91b8d9d1e316e240b2b96231",
+        "model_id": "synthetic-recorded-responses-v1",
+        "runtime": "bounded",
+        "budgets": {
+          "actions": 4,
+          "model_calls": 9,
+          "source_pages": 6
+        },
+        "parallelism": 1
+      },
+      "case": {
+        "id": "profile-inventory",
+        "question": "Does the inventory workflow justify a paid replacement?",
+        "annotation": "Synthetic fixed-pool scheduling example. A separate approved source channel can reveal a critical counterexample; this is not independent validation.",
+        "evidence": [
+          {
+            "id": "known-channel",
+            "text": "The inventory operator spends two hours each week reconciling records.",
+            "independent_group": "inventory-one",
+            "authorized": true,
+            "direct_feedback": false
+          },
+          {
+            "id": "different-channel",
+            "text": "A different inventory operator uses a free spreadsheet and rejects paid replacement.",
+            "independent_group": "inventory-two",
+            "authorized": true,
+            "direct_feedback": false
+          }
+        ],
+        "facts": [
+          {
+            "id": "pain",
+            "statement": "One inventory operator reports a recurring reconciliation cost.",
+            "evidence_ids": [
+              "known-channel"
+            ],
+            "support_quotes": {
+              "known-channel": "The inventory operator spends two hours each week reconciling records."
+            },
+            "role": "support",
+            "critical": true
+          },
+          {
+            "id": "alternative",
+            "statement": "Another inventory operator rejects payment and uses a free alternative.",
+            "evidence_ids": [
+              "different-channel"
+            ],
+            "support_quotes": {
+              "different-channel": "A different inventory operator uses a free spreadsheet and rejects paid replacement."
+            },
+            "role": "oppose",
+            "critical": true
+          }
+        ],
+        "accepted_verdicts": [
+          "mixed",
+          "insufficient"
+        ],
+        "direct_feedback_sufficient": false
+      },
+      "scopes": [
+        {
+          "key": "hypothesis-en",
+          "hypothesis_id": "hypothesis",
+          "core": true,
+          "open_gaps": [
+            {
+              "id": "pain-gap",
+              "kind": "pain_intensity"
+            },
+            {
+              "id": "counter-gap",
+              "kind": "counterevidence"
+            }
+          ]
+        },
+        {
+          "key": "secondary-en",
+          "hypothesis_id": "secondary",
+          "core": false,
+          "open_gaps": [
+            {
+              "id": "secondary-gap",
+              "kind": "alternatives"
+            }
+          ]
+        }
+      ],
+      "initial_evidence_ids": [],
+      "key_fact_ids": [
+        "pain",
+        "alternative"
+      ],
+      "actions": [
+        {
+          "candidate": {
+            "id": "8b8248bcdf7cc0e5e3eecca65fe7678765e5bbf886c0a3b0015d5d117f51cfc9",
+            "kind": "collect_page",
+            "ref": "known-channel",
+            "label": "collect_page approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "de3a6c508b701830b242aec8494ebfe5ff617a6b3b215a8d93ff5b313aabd100"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "known-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "inventory-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "6dca3ca35cf7db4fb06035f7a3db6c8b840170a3eea8ef57586c82d0d12afff1",
+            "kind": "analyze",
+            "ref": "known-channel",
+            "label": "analyze approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "de3a6c508b701830b242aec8494ebfe5ff617a6b3b215a8d93ff5b313aabd100"
+          },
+          "round": 1,
+          "requires": [
+            "8b8248bcdf7cc0e5e3eecca65fe7678765e5bbf886c0a3b0015d5d117f51cfc9"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "inventory-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "0f30e28be0f819b248db5ccdb5f626c160f0d20dd7e6a64e8e38f2fdff64f6c7",
+            "kind": "semantic",
+            "ref": "known-channel",
+            "label": "semantic approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "de3a6c508b701830b242aec8494ebfe5ff617a6b3b215a8d93ff5b313aabd100"
+          },
+          "round": 1,
+          "requires": [
+            "6dca3ca35cf7db4fb06035f7a3db6c8b840170a3eea8ef57586c82d0d12afff1"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "inventory-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "e8a982897e4aa246f5c18994d58fc2d28724088b275ddde73b26d0d93617ad04",
+            "kind": "fidelity",
+            "ref": "known-channel",
+            "label": "fidelity approved original known-channel",
+            "gap_ids": [
+              "pain-gap",
+              "counter-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "de3a6c508b701830b242aec8494ebfe5ff617a6b3b215a8d93ff5b313aabd100"
+          },
+          "round": 1,
+          "requires": [
+            "0f30e28be0f819b248db5ccdb5f626c160f0d20dd7e6a64e8e38f2fdff64f6c7"
+          ],
+          "consumes": [
+            "known-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "hypothesis-en"
+            ],
+            "source_id": "inventory-one",
+            "source_seen": false,
+            "has_other_source": false,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "pain",
+              "statement": "One inventory operator reports a recurring reconciliation cost.",
+              "citations": [
+                {
+                  "evidence_id": "known-channel",
+                  "quote": "The inventory operator spends two hours each week reconciling records.",
+                  "start": 0,
+                  "end": 70
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "6bb390da8fde0f9aff014ff0a9bf9bd5e8844c4767d8ebbbe1665968c435e004",
+              "scope_key": "hypothesis-en",
+              "role": "support",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "e012229512b263ee41d6a5f5a9653b539b8b306b62aa8f47580b153263103789",
+            "kind": "collect_page",
+            "ref": "different-channel",
+            "label": "collect_page approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "source",
+            "precondition_hash": "1a1251f876ae675e39ad46355e919b9ac219ef754d55c37a2ae786555f9f1c89"
+          },
+          "round": 1,
+          "requires": [],
+          "consumes": [],
+          "releases": [
+            "different-channel"
+          ],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "inventory-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": false
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 0,
+            "source_pages": 1,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "4d9f6f6cf1b0c992a84948f3a1b5b4fcb177da5b4e2b1fd47942443583019a4f",
+            "kind": "analyze",
+            "ref": "different-channel",
+            "label": "analyze approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "1a1251f876ae675e39ad46355e919b9ac219ef754d55c37a2ae786555f9f1c89"
+          },
+          "round": 1,
+          "requires": [
+            "e012229512b263ee41d6a5f5a9653b539b8b306b62aa8f47580b153263103789"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "inventory-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "7c05e10ceb04ef6568bed2a56adfcff2de7c6cecc5d43446eb75ac0f1f928df0",
+            "kind": "semantic",
+            "ref": "different-channel",
+            "label": "semantic approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "1a1251f876ae675e39ad46355e919b9ac219ef754d55c37a2ae786555f9f1c89"
+          },
+          "round": 1,
+          "requires": [
+            "4d9f6f6cf1b0c992a84948f3a1b5b4fcb177da5b4e2b1fd47942443583019a4f"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "inventory-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [],
+          "observations": [],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        },
+        {
+          "candidate": {
+            "id": "f8983bec5acf149a2f81ae49654ac96ba789fe86e81800d03f1440e6986c8489",
+            "kind": "fidelity",
+            "ref": "different-channel",
+            "label": "fidelity approved original different-channel",
+            "gap_ids": [
+              "secondary-gap"
+            ],
+            "budget": "model",
+            "precondition_hash": "1a1251f876ae675e39ad46355e919b9ac219ef754d55c37a2ae786555f9f1c89"
+          },
+          "round": 1,
+          "requires": [
+            "7c05e10ceb04ef6568bed2a56adfcff2de7c6cecc5d43446eb75ac0f1f928df0"
+          ],
+          "consumes": [
+            "different-channel"
+          ],
+          "releases": [],
+          "signal": {
+            "scope_keys": [
+              "secondary-en"
+            ],
+            "source_id": "inventory-two",
+            "source_seen": false,
+            "has_other_source": true,
+            "original_available": true
+          },
+          "success": true,
+          "findings": [
+            {
+              "fact_id": "alternative",
+              "statement": "Another inventory operator rejects payment and uses a free alternative.",
+              "citations": [
+                {
+                  "evidence_id": "different-channel",
+                  "quote": "A different inventory operator uses a free spreadsheet and rejects paid replacement.",
+                  "start": 0,
+                  "end": 84
+                }
+              ]
+            }
+          ],
+          "observations": [
+            {
+              "ref": "cc57b72631242bd3280e44679436b4e809370e696fd7eac49a4c69502faaefda",
+              "scope_key": "secondary-en",
+              "role": "oppose",
+              "finding_index": 0
+            }
+          ],
+          "cost": {
+            "model_calls": 1,
+            "source_pages": 0,
+            "duration_ms": 100,
+            "input_tokens": null,
+            "output_tokens": null,
+            "estimated_cost_usd": null
+          }
+        }
+      ],
+      "baseline": {
+        "cycle": true
+      },
+      "candidate": {
+        "cycle": true,
+        "profile": {
+          "protocol": "research-investigation-profile-v1",
+          "profile_id": "synthetic-channel-diversity-v1",
+          "weights": {
+            "counterevidence_bonus": 8,
+            "disagreement_bonus": 8,
+            "source_diversity_bonus": 32,
+            "duplicate_collection_penalty": 25,
+            "source_failure_penalty": 8
+          },
+          "stopping": {
+            "max_rounds": 3,
+            "no_progress_rounds": 2
+          },
+          "profile_hash": "64940c67ecc690579e6ed08202f3a59908bc70c53bc2fa1ca768f0a062751876"
+        }
+      }
+    }
+  ]
+}

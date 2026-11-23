@@ -13,7 +13,7 @@
 <button>{% t '确认并保存历史报告' 'Confirm and save historical report' %}</button></form>
 {% elif run.research.needsResume %}
 <form method="post">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="resume"><p>{% t '恢复会核对原请求并重放已保存响应；未知调用可能使用剩余额度重试。' 'Resume verifies original requests and replays saved responses. Unknown calls may use their remaining retry budget.' %}</p><button>{% t '核对并恢复历史任务' 'Verify and resume historical work' %}</button></form>
-{% elif run.status == 'running' %}
+{% elif run.status == 'running' and not error %}
 <form data-advance-form hidden method="post">{% include 'research/envelope.html' %}<input name="action" value="advance"></form>
 <p data-advance-notice hidden role="status">{% t '正在推进已确认的历史任务；隐藏页面停止后续推进。' 'Advancing the confirmed historical work; hiding this page stops subsequent steps.' %}</p>
 {% elif run.status == 'paused' or run.status == 'failed' %}

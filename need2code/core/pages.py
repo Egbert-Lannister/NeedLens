@@ -61,12 +61,20 @@ def settings_page(request):
             "tavily_api_key",
             "firecrawl_api_key",
             "github_token",
+            "embedding_api_key",
         ):
             if not data.get(key):
                 data.pop(key, None)
             if data.get("clear_" + key) == "on":
                 data["clear_" + key] = True
         try:
+            if "embedding_batch_size" in data:
+                try:
+                    data["embedding_batch_size"] = int(data["embedding_batch_size"])
+                except (TypeError, ValueError):
+                    raise ValueError(
+                        "每批文本数须为 1–32 的整数。 / Texts per batch must be a whole number from 1 to 32."
+                    ) from None
             update_settings(request.user.pk, data)
             request.user.refresh_from_db()
             saved = True

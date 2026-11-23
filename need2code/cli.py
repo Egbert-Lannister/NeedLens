@@ -20,6 +20,71 @@ def main():
     )
     local.add_argument("--output-dir", type=Path, required=True)
     local.add_argument("--browser", action="store_true")
+    quality = commands.add_parser(
+        "evaluate-research",
+        help="Run offline research-quality cases and score optional saved model outputs; no database, network or paid calls",
+    )
+    quality.add_argument("--output-dir", type=Path, required=True)
+    quality.add_argument("--results", type=Path)
+    quality.add_argument("--cases", type=Path)
+    replay = commands.add_parser(
+        "evaluate-investigation",
+        help="Compare policies on a fixed synthetic response pool; no database, network or paid calls",
+    )
+    replay.add_argument("--suite", type=Path)
+    replay.add_argument("--output-dir", type=Path, required=True)
+    calibration = commands.add_parser(
+        "calibrate-investigation",
+        help="Select a policy on development comparisons and check separate holdout cases; never applies it automatically",
+    )
+    calibration.add_argument("--reports", type=Path, nargs="+", required=True)
+    calibration.add_argument("--output-dir", type=Path, required=True)
+    calibration.add_argument("--min-development-cases", type=int, default=2)
+    calibration.add_argument("--min-holdout-cases", type=int, default=2)
+    comparison = commands.add_parser(
+        "compare-research-runs",
+        help="Reauthorize and rescore two annotated DB runs as a matched observational comparison; no external calls",
+    )
+    comparison.add_argument("--owner-id", required=True)
+    comparison.add_argument("--manifest", type=Path, required=True)
+    comparison.add_argument("--output-dir", type=Path, required=True)
+    registration = commands.add_parser(
+        "register-capability-experiment",
+        help="Preregister two approved task-free runs, fixed materials/labels and one capability change; does not start workers or call providers",
+    )
+    registration.add_argument("--owner-id", required=True)
+    registration.add_argument("--manifest", type=Path, required=True)
+    registration.add_argument("--output-dir", type=Path, required=True)
+    measured = commands.add_parser(
+        "compare-capability-runs",
+        help="Verify preregistration and rescore actual authorized runs; no provider calls",
+    )
+    measured.add_argument("--owner-id", required=True)
+    measured.add_argument("--registration-id", required=True)
+    measured.add_argument("--manifest", type=Path, required=True)
+    measured.add_argument("--output-dir", type=Path, required=True)
+    for name, help_text in (
+        (
+            "export-research-quality",
+            "Export an authorized run for human quality annotation; no external calls",
+        ),
+        (
+            "score-research-run",
+            "Recheck run permissions and ledger, then score human annotations; no external calls",
+        ),
+        (
+            "export-investigation-outcomes",
+            "Export investigation receipts, current validity and bound call costs; no external calls",
+        ),
+    ):
+        run_quality = commands.add_parser(name, help=help_text)
+        run_quality.add_argument("--owner-id", required=True)
+        run_quality.add_argument("--project-id", required=True)
+        run_quality.add_argument("--run-id", required=True)
+        run_quality.add_argument("--revision", type=int, required=True)
+        run_quality.add_argument("--output-dir", type=Path, required=True)
+        if name == "score-research-run":
+            run_quality.add_argument("--annotations", type=Path, required=True)
     wheel = commands.add_parser(
         "verify-wheel",
         help="Install a clean non-editable Python wheel and test without the source package or Node application",
@@ -86,6 +151,60 @@ def main():
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
+    if args.command in ("evaluate-investigation", "calibrate-investigation"):
+        from .research.controlled_eval import _write, run_replay
+
+        try:
+            if args.command == "evaluate-investigation":
+                report = run_replay(args.suite, args.output_dir)
+            else:
+                from .research.investigation_calibration import calibrate
+                from .research.quality_eval import _read
+
+                comparisons = []
+                input_bytes = 0
+                for path in args.reports:
+                    input_bytes += path.stat().st_size
+                    if input_bytes > 32 * 1024 * 1024:
+                        raise ValueError("Calibration input exceeds the 32 MiB limit")
+                    supplied = _read(path)
+                    if not isinstance(supplied, dict):
+                        raise TypeError("Expected a comparison report object")
+                    if (
+                        supplied.get("protocol")
+                        == "research-controlled-replay-report-v1"
+                    ):
+                        if not isinstance(supplied.get("comparisons"), list):
+                            raise ValueError("Invalid replay comparison list")
+                        comparisons.extend(supplied["comparisons"])
+                    else:
+                        comparisons.append(supplied)
+                    if len(comparisons) > 256:
+                        raise ValueError("Calibration accepts at most 256 comparisons")
+                report = calibrate(
+                    comparisons,
+                    min_development_cases=args.min_development_cases,
+                    min_holdout_cases=args.min_holdout_cases,
+                )
+                artifacts = {"calibration-report.json": report}
+                if report.get("recommended_profile"):
+                    artifacts["profile.json"] = report["recommended_profile"]
+                _write(args.output_dir, artifacts)
+        except (TypeError, ValueError, OSError) as error:
+            parser.error(str(error))
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return
+    if args.command == "evaluate-research":
+        from .research.quality_eval import run
+
+        try:
+            report = run(
+                args.output_dir, results_path=args.results, cases_path=args.cases
+            )
+        except (ValueError, FileExistsError) as error:
+            parser.error(str(error))
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if report["passed"] else 1)
     if args.command == "verify-wheel":
         from .acceptance import run_wheel
 
@@ -151,7 +270,73 @@ def main():
                 )
         elif args.command != "init-db":
             parser.error("Database does not exist. Run need2code init-db first.")
-    if args.command == "init-db":
+    if args.command in {"register-capability-experiment", "compare-capability-runs"}:
+        from .core.http import ApiError
+        from .research import capability_eval
+        from .research.persistence import ResearchError
+
+        try:
+            result = (
+                capability_eval.register(args.owner_id, args.manifest, args.output_dir)
+                if args.command == "register-capability-experiment"
+                else capability_eval.compare_registered(
+                    args.owner_id, args.registration_id, args.manifest, args.output_dir
+                )
+            )
+        except (ApiError, ResearchError, ValueError, OSError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command == "compare-research-runs":
+        from .core.http import ApiError
+        from .research.controlled_eval import compare_runs
+        from .research.persistence import ResearchError
+
+        try:
+            result = compare_runs(args.owner_id, args.manifest, args.output_dir)
+        except (ApiError, ResearchError, ValueError, OSError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif args.command in (
+        "export-research-quality",
+        "score-research-run",
+        "export-investigation-outcomes",
+    ):
+        from .core.http import ApiError
+        from .research.persistence import ResearchError
+        from .research.quality_runs import export_outcomes, export_run, score_run
+
+        try:
+            if args.command in (
+                "export-research-quality",
+                "export-investigation-outcomes",
+            ):
+                export = (
+                    export_outcomes
+                    if args.command == "export-investigation-outcomes"
+                    else export_run
+                )
+                result = export(
+                    args.owner_id,
+                    args.project_id,
+                    args.run_id,
+                    args.revision,
+                    args.output_dir,
+                )
+            else:
+                result = score_run(
+                    args.owner_id,
+                    args.project_id,
+                    args.run_id,
+                    args.revision,
+                    args.annotations,
+                    args.output_dir,
+                )
+        except (ApiError, ResearchError, ValueError, OSError) as error:
+            parser.error(str(error))
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.command == "score-research-run" and not result["passed"]:
+            raise SystemExit(1)
+    elif args.command == "init-db":
         call_command("migrate", interactive=False)
     elif args.command == "check":
         call_command("check")

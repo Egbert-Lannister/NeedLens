@@ -29,3 +29,20 @@ def settings_api(request):
     except ValueError as exc:
         raise ApiError(str(exc)) from None
     return JsonResponse({"settings": value})
+
+
+@api_user
+@never_cache
+@require_http_methods(["POST"])
+def embedding_probe_api(request):
+    from need2code.research import embedding_probe
+    from need2code.research.persistence import ResearchError
+
+    body = read_json(request)
+    if set(body) != {"idempotencyKey"}:
+        raise ApiError("Only idempotencyKey is accepted")
+    try:
+        result = embedding_probe.execute(request.user.pk, body["idempotencyKey"])
+    except ResearchError as error:
+        raise ApiError(error.code, error.status, error.code) from None
+    return JsonResponse({"probe": result})

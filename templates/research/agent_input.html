@@ -1,0 +1,11 @@
+{% load language %}
+<form method="post" class="card" data-agent-input>
+  {% include 'research/envelope.html' %}
+  <input type="hidden" name="action" value="resume"><input type="hidden" name="research_again" value="true">
+  <label>{% if run.research.agent.wait.reason == 'user_input' %}{% t '补充原始材料后创建新研究版本' 'Add original material to create a new research revision' %}{% else %}{% t '确认修订，可补充原始材料' 'Confirm revision and optionally add original material' %}{% endif %}
+    <textarea name="supplement" maxlength="200000" rows="5"{% if run.research.agent.wait.reason == 'user_input' %} required{% endif %}>{% if submitted.action == 'resume' %}{{ submitted.supplement }}{% endif %}</textarea>
+  </label>
+  <label><input type="checkbox" name="direct_feedback_confirmed" value="true"{% if submitted.direct_feedback_confirmed == 'true' %} checked{% endif %}>{% t '我确认补充内容为亲自收集的一手反馈' 'I attest that this is first-hand feedback I collected' %}</label>
+  <p>{% t '所有历史版本都会保留。新计划需要你再次审批后才会执行。' 'All historical revisions are retained. The new plan requires your approval before execution.' %}</p>
+  <button>{% t '确认并创建新研究版本' 'Confirm and create a new research revision' %}</button>
+</form>
