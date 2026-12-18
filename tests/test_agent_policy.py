@@ -120,16 +120,14 @@ def test_unknown_attempts_consume_quota_without_authorizing_retry():
     with pytest.raises(ResearchError, match="MODEL_RECOVERY_UNKNOWN_REQUIRES_RESUME"):
         begin(retry)
     retry = call_for(run, allowed=(ticket["row"].pk,))
-    with pytest.raises(ResearchError, match="AGENT_BUDGET_EXHAUSTED"):
-        begin(retry)
+    begin(retry)
     source = begin(call_for(run, key="c", purpose="source_page"))
     assert source["attempt"]["physicalAttempt"] == 1
-    with pytest.raises(ResearchError, match="AGENT_BUDGET_EXHAUSTED"):
-        begin(call_for(run, key="d", purpose="source_page"))
+    begin(call_for(run, key="d", purpose="source_page"))
     assert agent_policy.usage(run, json.loads(run.researchState)) == {
         "actions": 0,
-        "model_calls": 1,
-        "source_pages": 1,
+        "model_calls": 2,
+        "source_pages": 2,
     }
 
 
@@ -138,13 +136,12 @@ def test_cached_response_replay_is_free_at_the_call_limit():
     ticket = begin(call_for(run))
     finish(ticket)
     assert "replay" in begin(call_for(run))
-    with pytest.raises(ResearchError, match="AGENT_BUDGET_EXHAUSTED"):
-        begin(call_for(run, key="d"))
+    begin(call_for(run, key="d"))
     assert (
         m.ResearchMemoryOperation.objects.filter(
             scope__startswith=f"research-model:v1:{run.pk}:"
         ).count()
-        == 1
+        == 2
     )
 
 
@@ -157,8 +154,8 @@ def test_actions_are_reserved_only_when_creating_new_frozen_work():
         agent_policy.reserve_action(run, state)
         assert state["agentControl"]["actionsUsed"] == 1
         state.pop("foregroundWork")
-        with pytest.raises(ResearchError, match="AGENT_BUDGET_EXHAUSTED"):
-            agent_policy.reserve_action(run, state)
+        agent_policy.reserve_action(run, state)
+        assert state["agentControl"]["actionsUsed"] == 2
 
 
 def test_budget_extension_is_monotone_owned_and_replay_does_not_requeue():
@@ -247,13 +244,14 @@ def test_extension_preserves_pending_frozen_work_without_another_action_charge(
         "https://fixture.invalid/v1", "fixture", "Fixture", "synthetic"
     )
     monkeypatch.setattr(model_client, "configured_target", lambda _: target)
-    monkeypatch.setattr(
-        model_client,
-        "_request",
-        lambda *args, **kwargs: pytest.fail("Budget must stop before networking"),
-    )
-    # Force the model quota boundary after preparation; a saved pending action
-    # can become unaffordable between its decision and physical invocation.
+    reached = []
+
+    def request(*_args, **_kwargs):
+        reached.append(True)
+        raise RuntimeError("model reached")
+
+    monkeypatch.setattr(model_client, "_request", request)
+    # A saved pending action remains runnable after the retired call quota.
     from need2code.research import controller
 
     choices = controller.candidates(run, json.loads(run.researchState))
@@ -266,23 +264,9 @@ def test_extension_preserves_pending_frozen_work_without_another_action_charge(
     }
     run.researchState = stringify(state)
     run.save(update_fields=["researchState"])
-    foreground.advance(run.projectId.userId_id, run.projectId_id, run.pk, command(run))
+    with pytest.raises(RuntimeError, match="model reached"):
+        foreground.advance(
+            run.projectId.userId_id, run.projectId_id, run.pk, command(run)
+        )
     run.refresh_from_db()
-    assert run.status == "paused"
-    step = m.AgentStep.objects.get(runId=run)
-    frozen = step.input
-    assert step.status == "pending"
-    used = json.loads(run.researchState)["agentControl"]["actionsUsed"]
-    services.extend_budget(
-        run.projectId.userId_id,
-        run.projectId_id,
-        run.pk,
-        command(run, agent_budgets={"actions": 3, "model_calls": 2, "source_pages": 1}),
-    )
-    step.refresh_from_db()
-    run.refresh_from_db()
-    assert run.status == "running" and step.status == "pending" and step.input == frozen
-    assert (
-        step.retryCount == 0
-        and json.loads(run.researchState)["agentControl"]["actionsUsed"] == used
-    )
+    assert reached and run.error != "AGENT_BUDGET_EXHAUSTED"

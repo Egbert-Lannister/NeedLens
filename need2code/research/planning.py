@@ -4,6 +4,8 @@ import os
 import re
 from urllib.parse import urlsplit
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from need2code.compat import js_trim, utf16_length
 from need2code.core.models import (
     AgentDecision,
@@ -18,8 +20,22 @@ from .definition import prepare_model_work
 from .identity import bound_hash, stringify
 from .model_client import strict_json
 from .persistence import ResearchError, next_timestamp
-from .plans import Plan, normalized, parse_plan
+from .plans import Contract, Plan, Text, normalized, parse_plan
 from .policies import PLANNING_PROTOCOL
+
+
+class Clarification(Contract):
+    id: Text
+    question: Text
+    reason: Text | None = None
+
+
+class PlanningReply(BaseModel):
+    """Request schema only. Validation stays in validate(); plan may be JSON null."""
+
+    model_config = ConfigDict(extra="forbid")
+    questions: list[Clarification] = Field(max_length=3)
+    plan: Plan | None
 
 
 def preferences(owner, project_id):
@@ -136,7 +152,7 @@ def prepare(run, state, target, *, context_only=False):
         target=target,
         skill_name="research-planning",
         payload=context,
-        contract=Plan,
+        contract=PlanningReply,
         schema_prefix="\nPlan schema: ",
         context_only=context_only,
     )

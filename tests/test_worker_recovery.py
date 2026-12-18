@@ -264,6 +264,10 @@ def test_execution_failure_and_failed_finish_do_not_block_other_jobs(
     calls, attempts = [], []
     original = store.finish_claim
     first_job = AgentRunJob.objects.get(run=first)
+    # The failing job must be claimed first, even if both were queued at once.
+    AgentRunJob.objects.filter(pk=first_job.pk).update(
+        available_at=first_job.available_at - timedelta(seconds=1)
+    )
 
     def advance(owner, project_id, run_id, body, *, job_token):
         store.assert_execution_allowed(run_id)

@@ -17,9 +17,10 @@ from test_agent_observation import (
     material,
     reviewed_fixture,
 )
+from test_research_context_tools import invoke
 
 from need2code.core import models as m
-from need2code.research import evidence_corpus
+from need2code.research import context_tools, evidence_corpus
 from need2code.research import working_memory as memory
 from need2code.research.identity import bound_hash, stringify, text_hash
 from need2code.research.persistence import ResearchError
@@ -373,6 +374,60 @@ def test_pagination_covers_frozen_memory_once_and_cursors_bind_filters():
         )
     with pytest.raises(ResearchError, match="CONTEXT_REFERENCE_UNAVAILABLE"):
         memory.read_page(run, state, snapshot, hypothesis_id="another-run-hypothesis")
+
+
+def test_mismatched_memory_cursor_is_rejected_without_reading_a_page():
+    run, state, _, _ = reviewed_fixture()
+    scope = context_tools.freeze_full_scope(run, state)
+    page = invoke(
+        scope, "research_read_working_memory", {"kind": "finding", "limit": 1}
+    )
+    cursor = page["next_cursor"]
+    assert cursor
+    rejected = invoke(
+        scope,
+        "research_read_working_memory",
+        {
+            "kind": "finding",
+            "limit": 1,
+            "cursor": cursor,
+            "hypothesis_id": "h1",
+        },
+    )
+    assert rejected == {
+        "status": "request_rejected",
+        "read_executed": False,
+        "error_code": "WORKING_MEMORY_INVALID_CURSOR",
+        "guidance": (
+            "No memory page was read. This cursor is bound to the kind, query, "
+            "and hypothesis_id that issued it. Repeat those filters exactly, or "
+            "omit the cursor to read the first page of a different filter. This "
+            "rejection is not an empty memory page."
+        ),
+    }
+    with pytest.raises(ResearchError, match="WORKING_MEMORY_INVALID_CURSOR"):
+        memory.read_page(
+            run,
+            state,
+            scope["workingMemory"],
+            kind="finding",
+            cursor=cursor,
+            hypothesis_id="h1",
+            limit=1,
+        )
+    continued = invoke(
+        scope,
+        "research_read_working_memory",
+        {"kind": "finding", "limit": 1, "cursor": cursor},
+    )
+    assert continued["entries"]
+    assert continued["memory_hash"] == page["memory_hash"]
+    with pytest.raises(ResearchError, match="CONTEXT_REFERENCE_UNAVAILABLE"):
+        invoke(
+            scope,
+            "research_read_working_memory",
+            {"hypothesis_id": "another-run-hypothesis"},
+        )
 
 
 def test_oversized_originals_have_explicit_incomplete_coverage(monkeypatch):

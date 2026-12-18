@@ -40,28 +40,45 @@ target users answering the question. Return JSON:
 "accepted_verdicts":["mixed"],"direct_feedback_sufficient":false}"""
 
 
-def judge_target():
-    """Judge model from BENCHMARK_JUDGE_* or the server's model settings."""
-    provider = os.environ.get("AI_PROVIDER", "auto")
-    prefix = (
-        "DEEPSEEK"
-        if provider == "deepseek"
-        or provider == "auto"
+def _server_prefix():
+    provider = (os.environ.get("AI_PROVIDER") or "auto").strip() or "auto"
+    if provider == "custom":
+        return "CUSTOM"
+    if provider == "deepseek" or (
+        provider == "auto"
         and os.environ.get("DEEPSEEK_API_KEY")
         and not os.environ.get("OPENAI_API_KEY")
-        else "OPENAI"
-    )
-    endpoint = os.environ.get("BENCHMARK_JUDGE_BASE_URL") or os.environ.get(
-        prefix + "_BASE_URL",
-        "https://api.deepseek.com"
-        if prefix == "DEEPSEEK"
-        else "https://api.openai.com/v1",
+    ):
+        return "DEEPSEEK"
+    if (
+        provider == "auto"
+        and os.environ.get("CUSTOM_API_KEY")
+        and not os.environ.get("OPENAI_API_KEY")
+    ):
+        return "CUSTOM"
+    return "OPENAI"
+
+
+def judge_target():
+    """Judge model from BENCHMARK_JUDGE_* or the server's model settings."""
+    prefix = _server_prefix()
+    default = {
+        "DEEPSEEK": "https://api.deepseek.com",
+        "OPENAI": "https://api.openai.com/v1",
+    }.get(prefix)
+    endpoint = (
+        os.environ.get("BENCHMARK_JUDGE_BASE_URL")
+        or (os.environ.get(prefix + "_BASE_URL") or "").strip()
+        or default
     )
     key = os.environ.get("BENCHMARK_JUDGE_API_KEY") or os.environ.get(
         prefix + "_API_KEY"
     )
-    model = os.environ.get("BENCHMARK_JUDGE_MODEL") or os.environ.get(prefix + "_MODEL")
-    if not key or not model:
+    model = (
+        os.environ.get("BENCHMARK_JUDGE_MODEL")
+        or (os.environ.get(prefix + "_MODEL") or "").strip()
+    )
+    if not key or not model or not endpoint:
         raise b.BenchmarkError(
             "Set BENCHMARK_JUDGE_MODEL and BENCHMARK_JUDGE_API_KEY (or the server model settings)"
         )

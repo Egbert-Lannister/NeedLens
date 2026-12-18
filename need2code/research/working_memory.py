@@ -287,7 +287,9 @@ def _hydrate(run, state, snapshot, *, materials=None):
         visit=lambda item: originals.update({item["id"]: item}),
     )
     if (
-        corpus["evidence"] != snapshot["evidence"]
+        not evidence_corpus.frozen_evidence_matches(
+            snapshot["evidence"], corpus["evidence"], originals
+        )
         or corpus["dependencies"] != snapshot["dependencies"]
         or corpus["truncationReasons"]
     ):

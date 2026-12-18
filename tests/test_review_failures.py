@@ -20,8 +20,10 @@ call_command('migrate',verbosity=0)
 original=fixture_model.answer
 failed=[]
 def sometimes_invalid(request):
-    if 'citationIndex' in request['messages'][0]['content'] and 'quoteSpans' in request['messages'][0]['content'] and not failed:
-        failed.append(True)
+    # Reject every attempt for one frozen quote check, leaving other claims intact.
+    system=request['messages'][0]['content']
+    if 'citationIndex' in system and 'quoteSpans' in system and (not failed or request==failed[0]):
+        failed.append(request)
         return {'citations':[]}
     return original(request)
 fixture_model.answer=sometimes_invalid
@@ -42,14 +44,25 @@ for _ in range(35):
     if current().status!='running': break
     advance()
 assert current().status=='awaiting_approval',(current().status,current().error)
-assert failed
+assert len(failed)==3
 snapshot=ResearchSnapshot.objects.get(runId_id=run_id,revision=1)
 saved=(snapshot.evaluation,snapshot.report)
 evaluation=json.loads(snapshot.evaluation)
 assert len(evaluation['technicalReviewFailures'])==1
 assert 'Quote review failed technically' in snapshot.report
-assert ResearchClaimV3.objects.filter(runId=run_id,revision=1,data__contains='technical_failed').count()==1
-assert ResearchUsage.objects.filter(runId_id=run_id,status='failed').count()==1
+claim=ResearchClaimV3.objects.get(runId=run_id,revision=1,data__contains='technical_failed')
+failure=json.loads(claim.data)['quoteFidelity']
+assert failure['status']=='technical_failed' and failure['retryRequiresNewRevision'] is True
+assert len(failure['attemptIds'])==3
+attempts=ResearchMemoryOperation.objects.filter(pk__in=failure['attemptIds']).order_by('key')
+receipts=list(attempts.values_list('result',flat=True))
+records=[json.loads(raw) for raw in receipts]
+assert [record['physicalAttempt'] for record in records]==[1,2,3]
+assert all(record['errorCode']=='INVALID_ANALYSIS_OUTPUT' and 'response' not in record for record in records)
+usage=ResearchUsage.objects.filter(runId_id=run_id,purpose='research_fidelity')
+assert {record['usageId'] for record in records}==set(usage.filter(revision=1,status='failed').values_list('pk',flat=True))
+assert usage.filter(revision=1,status='success').count()==1
+fixture_model.answer=original
 request=body(action='retryQuoteChecks')
 result=insights.mutate(owner.pk,project.pk,run_id,request)
 assert result['revision']==2
@@ -60,6 +73,9 @@ for _ in range(35):
 assert current().status=='awaiting_approval'
 rechecked=ResearchSnapshot.objects.get(runId_id=run_id,revision=2)
 assert json.loads(rechecked.evaluation)['technicalReviewFailures']==[]
+assert usage.filter(revision=2,status='success').exists()
+assert ResearchUsage.objects.filter(runId_id=run_id,status='failed').count()==3
+assert list(attempts.values_list('result',flat=True))==receipts
 snapshot.refresh_from_db();assert (snapshot.evaluation,snapshot.report)==saved
 assert ResearchMemoryOperation.objects.filter(scope__startswith=f'research-model:v1:{run_id}:1:').exists()
 assert ResearchMemoryOperation.objects.filter(scope__startswith=f'research-model:v1:{run_id}:2:').exists()

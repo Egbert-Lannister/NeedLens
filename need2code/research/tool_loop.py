@@ -72,7 +72,10 @@ permission to repeat collection, retry calls, change scope or skip review.
 _V1_SINGLE_CALL = "Return one tool call per turn."
 _V2_BATCH_CALLS = """When several independent read-only lookups are needed, request them
 together as {\"tools\":[{\"name\":\"tool_name\",\"arguments\":{}}]} with at most 4
-calls; results return in the same order. research_message_subagent and
+calls; results return in the same order. The whole reply must be one JSON object.
+Put several read-only calls in tools; do not write several {\"tool\":...} objects
+one after another, and do not append tool results after that object.
+research_message_subagent and
 research_collect_page must be the only call in their turn. Every call in a batch
 counts toward the tool-call limit."""
 assert _V1_SINGLE_CALL in RETRIEVAL_INSTRUCTIONS
@@ -94,6 +97,88 @@ _RUNTIME_KEYS = frozenset(
 class PeerMessage(context_tools.Empty):
     session_id: str = Field(min_length=1, max_length=160)
     text: str = Field(min_length=1, max_length=2000)
+
+
+def _json_pairs(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ResearchError("MODEL_DUPLICATE_JSON_KEYS", 422)
+        result[key] = value
+    return result
+
+
+def _single_tool_call(value):
+    tool = value.get("tool") if isinstance(value, dict) else None
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"tool"}
+        or not isinstance(tool, dict)
+        or set(tool) != {"name", "arguments"}
+    ):
+        return None
+    return tool
+
+
+def concatenated_tool_calls(raw, limit):
+    """Read several single-tool JSON documents as one batch.
+
+    None means the body is not that shape. Callers keep MODEL_INVALID_JSON.
+    """
+    if not isinstance(raw, str) or type(limit) is not int or limit < 2:
+        return None
+    decoder = json.JSONDecoder(object_pairs_hook=_json_pairs)
+    index, calls, length = 0, [], len(raw)
+    try:
+        while index < length:
+            while index < length and raw[index].isspace():
+                index += 1
+            if index >= length:
+                break
+            value, end = decoder.raw_decode(raw, index)
+            tool = _single_tool_call(value)
+            if tool is None:
+                return None
+            calls.append(tool)
+            index = end
+    except (ValueError, RecursionError, ResearchError):
+        return None
+    if not 2 <= len(calls) <= limit:
+        return None
+    return calls
+
+
+def leading_tool_value(raw):
+    """Return the first tool reply when more JSON was appended after it."""
+    if not isinstance(raw, str):
+        return None
+    decoder = json.JSONDecoder(object_pairs_hook=_json_pairs)
+    index, length = 0, len(raw)
+    while index < length and raw[index].isspace():
+        index += 1
+    if index >= length:
+        return None
+    try:
+        value, end = decoder.raw_decode(raw, index)
+    except (ValueError, RecursionError, ResearchError):
+        return None
+    if not raw[end:].strip():
+        return None
+    if _single_tool_call(value) is None and _tools_value(value) is None:
+        return None
+    return value
+
+
+def _tools_value(value):
+    items = value.get("tools") if isinstance(value, dict) else None
+    if (
+        not isinstance(value, dict)
+        or set(value) != {"tools"}
+        or not isinstance(items, list)
+        or not items
+    ):
+        return None
+    return value
 
 
 def is_work(work):
@@ -421,6 +506,8 @@ class PersistentAdapter:
         self.source = work["purpose"] == "source_page"
         self.store = session_store.SessionStore(call, work, authorize)
         self.turn = self.result = None
+        self._saved_tool_calls = 0
+        self._reply_context = None
         self.new_turns = 0
         self.batched = self.runtime["protocol"] == PROTOCOL
         # Tool calls of the current turn still to run before its receipt saves.
@@ -602,21 +689,32 @@ class PersistentAdapter:
         try:
             value = model_client.strict_json(raw)
         except ResearchError as error:
-            if (
-                error.code == "MODEL_INVALID_JSON"
-                and self.work.get("context", {})
-                .get("observation", {})
-                .get("observation_version")
-                == 4
-            ):
-                return acceptance.validate_response(
-                    self.handler, raw, self.work["context"]
+            value = None
+            if error.code == "MODEL_INVALID_JSON" and self.batched:
+                calls = concatenated_tool_calls(
+                    raw, self.runtime["maxToolCallsPerTurn"]
                 )
-            raise
+                if calls is not None:
+                    value = {"tools": calls}
+                else:
+                    value = leading_tool_value(raw)
+            if value is None:
+                if (
+                    error.code == "MODEL_INVALID_JSON"
+                    and self.work.get("context", {})
+                    .get("observation", {})
+                    .get("observation_version")
+                    == 4
+                ):
+                    return acceptance.validate_response(
+                        self.handler, raw, self.work["context"]
+                    )
+                raise
         if isinstance(value, dict) and "tool" in value:
             if set(value) != {"tool"}:
                 raise ResearchError("INVALID_AGENT_TOOL_REPLY", 422)
             self._validate_calls([value["tool"]])
+            self._reject_closed_tool_turn([value["tool"]])
             return value
         if self.batched and isinstance(value, dict) and "tools" in value:
             items = value["tools"]
@@ -634,14 +732,30 @@ class PersistentAdapter:
                 # Messages and source execution have side effects and per-turn
                 # idempotency keys; only pure reads may share a model turn.
                 raise ResearchError("AGENT_TOOL_BATCH_NOT_READ_ONLY", 422)
+            self._reject_closed_tool_turn(items)
             return value
         if self.source:
             if value != {"finish": True} or type(value.get("finish")) is not bool:
                 raise ResearchError("INVALID_AGENT_FINAL_REPLY", 422)
+            if self._reply_context is None or not self._reply_context.metadata.get(
+                "sourceAttemptId"
+            ):
+                raise ResearchError("AGENT_COLLECTION_NOT_EXECUTED")
             return value
         return acceptance.validate_response(self.handler, raw, self.work["context"])
 
+    def _reject_closed_tool_turn(self, items):
+        # Reject before the provider body is sealed. A later resume can ask
+        # again; replaying this reply would fail the same check forever.
+        assert self.turn is not None
+        if (
+            self._saved_tool_calls + len(items) > self.runtime["maxToolCalls"]
+            or self.turn["index"] + 1 >= self.runtime["maxModelTurns"]
+        ):
+            raise ResearchError("AGENT_SESSION_TOOL_LIMIT")
+
     def complete(self, context, tool_definitions):
+        self._reply_context = context
         self.authorize()
         snapshot = self.store.load()
         pending = snapshot["pendingTurn"]
@@ -728,6 +842,7 @@ class PersistentAdapter:
         }:
             raise ResearchError("MODEL_RECOVERY_REQUEST_CHANGED")
         self.turn = pending
+        self._saved_tool_calls = snapshot["toolCalls"]
         self.renew_lease()
         self.result = model_client.execute(
             replace(
@@ -752,11 +867,6 @@ class PersistentAdapter:
             else None
         )
         if items is not None:
-            if (
-                snapshot["toolCalls"] + len(items) > self.runtime["maxToolCalls"]
-                or pending["index"] + 1 >= self.runtime["maxModelTurns"]
-            ):
-                raise ResearchError("AGENT_SESSION_TOOL_LIMIT")
             key = pending["logicalTaskKey"]
             self.batch_size = self.batch_left = len(items)
             return ModelReply(
@@ -769,8 +879,6 @@ class PersistentAdapter:
                     for index, item in enumerate(items)
                 )
             )
-        if self.source and not context.metadata.get("sourceAttemptId"):
-            raise ResearchError("AGENT_COLLECTION_NOT_EXECUTED")
         return ModelReply(value=value)
 
     def checkpoint(self, context, event):

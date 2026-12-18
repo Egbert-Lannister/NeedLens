@@ -168,15 +168,22 @@ def test_invalid_tool_response_is_billed_saved_and_never_executes(tmp_path):
         r"""
 run=setup('analyzing',width=1)
 async def request(target,body,timeout,cancelled):
-    calls.append(body);return reply(ask('research_approve_plan'))
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:return reply(ask('research_approve_plan'))
+    return reply(final(req))
 model_client._request=request
 try:advance(run)
 except ResearchError as e:assert e.code=='UNKNOWN_TOOL',e.code
 else:raise AssertionError('must reject tool')
 assert len(calls)==1 and ResearchUsage.objects.filter(runId=run).count()==1
 ops=ResearchMemoryOperation.objects.filter(scope__startswith=f'research-model:v1:{run.pk}:')
-assert json.loads(ops.get().result)['status']=='response'
-assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+record=json.loads(ops.get().result)
+assert record['status']=='transport_failed' and record['hostRejected'] is True
+assert record['retryable'] is True and record['errorCode']=='UNKNOWN_TOOL'
+assert 'response' not in record and not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+resume(run);advance(run)
+assert len(calls)==2 and ResearchUsage.objects.filter(runId=run).count()==2
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
 """,
     )
 
@@ -193,9 +200,8 @@ async def request(target,body,timeout,cancelled):
 model_client._request=request
 advance(run)
 if run.status=='running': advance(run)
-assert run.status=='paused' and run.error=='AGENT_BUDGET_EXHAUSTED'
-assert len(calls)==3 and ResearchUsage.objects.filter(runId=run).count()==3
-assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+assert run.error!='AGENT_BUDGET_EXHAUSTED'
+assert len(calls)>=3 and ResearchUsage.objects.filter(runId=run).count()==len(calls)
 assert json.loads(run.researchState)['foregroundWork']
 """,
     )
@@ -275,7 +281,16 @@ else:raise AssertionError('must stop at cumulative limit')
 run.refresh_from_db()
 assert len(calls)==4 and snapshots(run)[0]['toolCalls']==3
 assert run.status=='failed' and ResearchUsage.objects.filter(runId=run).count()==4
+rejected=[json.loads(row.result) for row in ResearchMemoryOperation.objects.filter(
+    scope__startswith=f'research-model:v1:{run.pk}:')]
+assert any(row['status']=='transport_failed' and row.get('hostRejected') is True and 'response' not in row for row in rejected)
 assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
+resume(run)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req);return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==5 and ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
 """,
     )
 
@@ -371,6 +386,11 @@ assert not json.loads(run.researchState).get('allowedUnknownAttemptIds')
 
 BATCH = r"""
 def batch(*items): return {'tools':[{'name':name,'arguments':args} for name,args in items]}
+"""
+
+V1_REJECTION = (
+    BATCH
+    + r"""
 def legacy_v1():
     new_prepare=tool_loop.prepare
     def prepare(run,state,prepared,target):
@@ -382,7 +402,46 @@ def legacy_v1():
             del runtime['maxToolCallsPerTurn']
         return result
     tool_loop.prepare=prepare
+
+def assert_v1_rejection(run, error_code):
+    try:
+        advance(run)
+    except ResearchError as error:
+        assert error.code == error_code, error.code
+    else:
+        raise AssertionError('V1 must reject multiple tool calls in one turn')
+    work = frozen(run)
+    assert work['agentRuntime']['protocol'] == tool_loop.PROTOCOL_V1
+    assert len(calls) == 3 and calls[0] == calls[1] == calls[2]
+    session, = snapshots(run)
+    assert session['modelTurns'] == 1 and session['toolCalls'] == 0
+    attempts = ResearchMemoryOperation.objects.filter(
+        scope__startswith=f'research-model:v1:{run.pk}:'
+    ).order_by('key')
+    receipts = list(attempts.values_list('result', flat=True))
+    records = [json.loads(raw) for raw in receipts]
+    assert [record['physicalAttempt'] for record in records] == [1, 2, 3]
+    for record in records:
+        assert record['status'] == 'transport_failed' and record['errorCode'] == error_code
+        assert record['hostRejected'] is True and 'response' not in record
+        assert record['unknownOutcomePossible'] is False
+    usage = ResearchUsage.objects.filter(runId=run)
+    assert list(usage.values_list('status', 'totalTokens')) == [('failed', 15)] * 3
+    assert {record['usageId'] for record in records} == set(usage.values_list('pk', flat=True))
+    # Resume must preserve both the V1 turn and its exhausted physical budget.
+    resume(run)
+    try:
+        advance(run)
+    except ResearchError as error:
+        assert error.code == 'MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED', error.code
+    else:
+        raise AssertionError('resume must not reserve a fourth attempt')
+    assert frozen(run) == work and snapshots(run)[0]['toolCalls'] == 0
+    assert list(attempts.values_list('result', flat=True)) == receipts
+    assert len(calls) == usage.count() == 3
+    assert not ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).exists()
 """
+)
 
 
 def test_v2_runs_independent_reads_in_one_turn(tmp_path):
@@ -423,6 +482,148 @@ assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
     )
 
 
+CAPTURED_TOOL_DOCUMENTS = """
+{"tool":{"name":"research_state","arguments":{}}}
+
+{"tool":{"name":"research_find_evidence","arguments":{"query":"read-later backlog unread saved articles guilt anxiety friction","hypothesis_id":"h1","limit":8}}}
+
+{"tool":{"name":"research_list_skills","arguments":{}}}"""
+
+
+def test_concatenated_single_tool_documents_parse_as_one_batch():
+    from need2code.research import tool_loop
+
+    calls = tool_loop.concatenated_tool_calls(CAPTURED_TOOL_DOCUMENTS, 4)
+    assert [item["name"] for item in calls] == [
+        "research_state",
+        "research_find_evidence",
+        "research_list_skills",
+    ]
+    assert (
+        tool_loop.concatenated_tool_calls(CAPTURED_TOOL_DOCUMENTS + " trailing", 4)
+        is None
+    )
+    assert (
+        tool_loop.concatenated_tool_calls(
+            '{"tool":{"name":"research_state","name":"other","arguments":{}}}\n'
+            '{"tool":{"name":"research_list_skills","arguments":{}}}',
+            4,
+        )
+        is None
+    )
+    assert (
+        tool_loop.concatenated_tool_calls(
+            '{"tool":{"name":"research_state","arguments":{}}}', 4
+        )
+        is None
+    )
+    assert tool_loop.concatenated_tool_calls(CAPTURED_TOOL_DOCUMENTS, 2) is None
+    appended = (
+        '{"tools":[{"name":"research_find_evidence","arguments":{"query":"read later","hypothesis_id":"h1","limit":8}}]}'
+        '\n[{"tool_call_id":"call_0","name":"research_find_evidence","content":{"hits":[]}}]'
+    )
+    leading = tool_loop.leading_tool_value(appended)
+    assert leading["tools"][0]["arguments"]["query"] == "read later"
+    assert (
+        tool_loop.leading_tool_value(
+            '{"tool":{"name":"research_state","arguments":{}}}'
+        )
+        is None
+    )
+
+
+def test_v2_runs_concatenated_read_only_tool_documents(tmp_path):
+    run_script(
+        tmp_path,
+        "captured = "
+        + repr(CAPTURED_TOOL_DOCUMENTS)
+        + r"""
+def raw_reply(text):
+    return 200,{},json.dumps({'choices':[{'message':{'content':text,'finish_reason':'stop'}}],
+        'usage':{'prompt_tokens':10,'completion_tokens':5,'total_tokens':15}}).encode()
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:return raw_reply(captured)
+    history=json.loads(req['messages'][-1]['content'])['conversation']
+    assert [m['name'] for m in history if m.get('role')=='tool']==[
+        'research_state','research_find_evidence','research_list_skills']
+    return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==2 and snapshots(run)[0]['toolCalls']==3
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_v2_rejects_concatenated_side_effect_tool(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+def raw_reply(text):
+    return 200,{},json.dumps({'choices':[{'message':{'content':text,'finish_reason':'stop'}}],
+        'usage':{'prompt_tokens':10,'completion_tokens':5,'total_tokens':15}}).encode()
+run=setup('executing',width=1)
+captured='{"tool":{"name":"research_state","arguments":{}}}\n{"tool":{"name":"research_collect_page","arguments":{}}}'
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return raw_reply(captured)
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code=='AGENT_TOOL_BATCH_NOT_READ_ONLY',e.code
+else:raise AssertionError('collection must not share a concatenated turn')
+assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+""",
+    )
+
+
+def test_unknown_evidence_id_does_not_drop_the_real_read(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+from need2code.core.models import ResearchEvidence
+run=setup('analyzing',width=1)
+evidence=ResearchEvidence.objects.filter(runId=run).values_list('id',flat=True).first()
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:
+        return reply({'tools':[
+            {'name':'research_read_evidence','arguments':{'evidence_id':'does-not-exist'}},
+            {'name':'research_read_evidence','arguments':{'evidence_id':evidence}},
+        ]})
+    history=json.loads(req['messages'][-1]['content'])['conversation']
+    results=[m['content'] for m in history if m.get('role')=='tool']
+    assert results[0]=={'error':'CONTEXT_REFERENCE_UNAVAILABLE','evidence_id':'does-not-exist'}
+    assert results[1]['evidence_id']==evidence and 'text' in results[1]
+    return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==2 and snapshots(run)[0]['toolCalls']==2
+assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_v1_rejects_concatenated_tool_documents(tmp_path):
+    run_script(
+        tmp_path,
+        V1_REJECTION
+        + "captured = "
+        + repr(CAPTURED_TOOL_DOCUMENTS)
+        + r"""
+def raw_reply(text):
+    return 200,{},json.dumps({'choices':[{'message':{'content':text,'finish_reason':'stop'}}],
+        'usage':{'prompt_tokens':10,'completion_tokens':5,'total_tokens':15}}).encode()
+legacy_v1()
+run=setup('analyzing',width=1)
+async def request(target,body,timeout,cancelled):
+    calls.append(body);return raw_reply(captured)
+model_client._request=request
+assert_v1_rejection(run,'MODEL_INVALID_JSON')
+""",
+    )
+
+
 def test_v2_rejects_side_effect_tools_inside_a_batch(tmp_path):
     run_script(
         tmp_path,
@@ -439,7 +640,44 @@ except ResearchError as e:assert e.code=='AGENT_TOOL_BATCH_NOT_READ_ONLY',e.code
 else:raise AssertionError('side-effect tool must not share a turn')
 assert len(calls)==1 and ResearchUsage.objects.filter(runId=run).count()==1
 assert snapshots(run)[0]['toolCalls']==0
+record=json.loads(ResearchMemoryOperation.objects.get(scope__startswith=f'research-model:v1:{run.pk}:').result)
+assert record['status']=='transport_failed' and record['hostRejected'] is True and 'response' not in record
 assert not AgentStep.objects.filter(runId=run,tool=session_store.MESSAGE_TOOL).exists()
+resume(run)
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req);return reply(final(req))
+model_client._request=request
+advance(run)
+assert len(calls)==2 and ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
+""",
+    )
+
+
+def test_collection_finish_without_page_can_resume(tmp_path):
+    run_script(
+        tmp_path,
+        r"""
+run=setup('executing',width=1)
+source_calls=[]
+def collect(source,owner,spec,saved,**kwargs):
+    source_calls.append(spec);return EMPTY.copy()
+collection.deep.collect_page=collect
+async def request(target,body,timeout,cancelled):
+    req=json.loads(body);calls.append(req)
+    if len(calls)==1:return reply({'finish':True})
+    history=json.loads(req['messages'][-1]['content'])['conversation']
+    return reply({'finish':True} if history else ask('research_collect_page'))
+model_client._request=request
+try:advance(run)
+except ResearchError as e:assert e.code=='AGENT_COLLECTION_NOT_EXECUTED',e.code
+else:raise AssertionError('finish without the frozen page must fail')
+assert source_calls==[] and len(calls)==1
+record=json.loads(ResearchMemoryOperation.objects.get(scope__startswith=f'research-model:v1:{run.pk}:').result)
+assert record['status']=='transport_failed' and record['hostRejected'] is True
+assert record['errorCode']=='AGENT_COLLECTION_NOT_EXECUTED' and 'response' not in record
+resume(run);advance(run)
+assert len(calls)==3 and len(source_calls)==1
+assert ResearchTask.objects.filter(runId=run,status='completed').count()==1
 """,
     )
 
@@ -494,7 +732,7 @@ assert ResearchProcessedEvidenceV3.objects.filter(runId=run.pk).count()==1
 def test_frozen_v1_session_keeps_single_call_protocol(tmp_path):
     run_script(
         tmp_path,
-        BATCH
+        V1_REJECTION
         + r"""
 legacy_v1()
 run=setup('analyzing',width=1)
@@ -503,11 +741,7 @@ async def request(target,body,timeout,cancelled):
     assert req['messages'][-2]['content']==tool_loop.RETRIEVAL_INSTRUCTIONS
     return reply(batch(('research_state',{}),('research_list_skills',{})))
 model_client._request=request
-try:advance(run)
-except ResearchError as e:assert e.code!='AGENT_SESSION_TOOL_LIMIT',e.code
-else:raise AssertionError('V1 must not accept a tool batch')
-assert frozen(run)['agentRuntime']['protocol']==tool_loop.PROTOCOL_V1
-assert len(calls)==1 and snapshots(run)[0]['toolCalls']==0
+assert_v1_rejection(run,'INVALID_ANALYSIS_OUTPUT')
 """,
     )
 

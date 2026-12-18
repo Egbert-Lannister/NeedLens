@@ -24,10 +24,10 @@ from .analysis import Strict, Text
 from .approval import enqueue, gaps
 from .collection import plan_row
 from .definition import prepare_model_work
-from .identity import bound_hash, stringify
+from .identity import bound_hash, stringify, text_hash
 from .model_client import strict_json
 from .persistence import ResearchError
-from .plans import parse_plan
+from .plans import normalized, parse_plan
 
 PROTOCOL = "python-bound-evaluation-v1"
 
@@ -43,7 +43,7 @@ class Omission(Strict):
     reason: Text
 
 
-class Draft(Strict):
+class _DraftFields(Strict):
     judgments: list[Judgment] = Field(min_length=7, max_length=7)
     consideredRefs: list[str]
     omitted: list[Omission]
@@ -51,7 +51,25 @@ class Draft(Strict):
     optionId: str
     needsPublicEvidence: bool
     needsUserEvidence: bool
+
+
+class Draft(_DraftFields):
     suggestedTasks: list[dict] = Field(max_length=4)
+
+
+class SuggestedTask(Strict):
+    kind: Literal["discover"]
+    sourceId: str = Field(min_length=1)
+    query: str = Field(min_length=1)
+    language: Literal["zh", "en"]
+    hypothesisIds: list[str] = Field(min_length=1)
+    rationale: str = Field(min_length=1)
+
+
+class DraftSchema(_DraftFields):
+    """Schema shown to a newly prepared draft. Stored replies stay loose dicts."""
+
+    suggestedTasks: list[SuggestedTask] = Field(max_length=4)
 
 
 class Witness(Strict):
@@ -253,7 +271,7 @@ def prepare(run, state, target, *, selection=None):
             if previous
             else "research-evaluation",
             payload=payload,
-            contract=Review if previous else Draft,
+            contract=Review if previous else DraftSchema,
         )
     if selection is not None and selection != {"kind": "transition", "ref": None}:
         raise ResearchError("AGENT_ACTION_UNAVAILABLE")
@@ -289,6 +307,108 @@ def authorize(run, state, work):
 
 
 execute = analysis.execute
+
+
+def _quote_witness(citation, witness):
+    """Keep a witness inside the quote, or translate its original-document range."""
+    quote = citation["quote"]
+    start, end, text = witness["start"], witness["end"], witness["text"]
+    if (
+        end <= utf16_length(quote)
+        and start < end
+        and utf16_slice(quote, start, end) == text
+    ):
+        return
+    doc_start, doc_end = citation.get("start"), citation.get("end")
+    if (
+        type(doc_start) is int
+        and type(doc_end) is int
+        and doc_start <= start < end <= doc_end
+    ):
+        relative_start = start - doc_start
+        relative_end = end - doc_start
+        if (
+            relative_end <= utf16_length(quote)
+            and utf16_slice(quote, relative_start, relative_end) == text
+        ):
+            witness["start"], witness["end"] = relative_start, relative_end
+            return
+    raise ResearchError("QUOTE_LOCATOR_MISMATCH", 422)
+
+
+def _discover_identity(task_key):
+    if isinstance(task_key, str):
+        try:
+            task_key = json.loads(task_key)
+        except ValueError:
+            return None
+    if (
+        not isinstance(task_key, list)
+        or len(task_key) != 5
+        or any(type(item) is not str for item in task_key)
+    ):
+        return None
+    return task_key
+
+
+def _restore_suggested_task(task, plan, hypothesis_id):
+    """Fill the task id for an approved discover task that omitted it."""
+    if not isinstance(task, dict) or not hypothesis_id:
+        return task
+    if {
+        "id",
+        "kind",
+        "sourceId",
+        "language",
+        "hypothesisIds",
+        "rationale",
+    } <= set(task):
+        return task
+    identity = _discover_identity(task.get("taskKey"))
+    if identity is not None:
+        kind, source_id, language, region, query = identity
+        rationale = task.get("rationale") or task.get("purpose")
+        if task.get("sourceId") not in (None, source_id):
+            return task
+    else:
+        kind = task.get("kind")
+        source_id = task.get("sourceId")
+        language = task.get("language")
+        region = task.get("region") or ""
+        query = task.get("query")
+        rationale = task.get("rationale")
+    markets = {
+        (market.get("language"), normalized(market.get("region") or ""))
+        for market in plan.get("markets") or []
+        if isinstance(market, dict)
+    }
+    if (
+        kind != "discover"
+        or type(query) is not str
+        or not query
+        or type(source_id) is not str
+        or source_id not in set(plan.get("sourceIds") or [])
+        or type(language) is not str
+        or type(region) is not str
+        or (language, normalized(region)) not in markets
+        or type(rationale) is not str
+        or not rationale.strip()
+    ):
+        return task
+    restored = {
+        "id": text_hash(
+            stringify([kind, source_id, language, normalized(region), query])
+        ),
+        "kind": "discover",
+        "sourceId": source_id,
+        "query": query,
+        "language": language,
+        "hypothesisIds": [hypothesis_id],
+        "rationale": rationale,
+    }
+    if region:
+        restored["region"] = region
+    return restored
 
 
 def validate(raw, context):
@@ -334,6 +454,11 @@ def validate(raw, context):
         ]
         if result["optionId"] not in (options or [""]):
             raise ResearchError("DECISION_OPTION_CHANGED", 422)
+        hypothesis_id = context.get("scope", {}).get("hypothesis", {}).get("id")
+        result["suggestedTasks"] = [
+            _restore_suggested_task(task, plan, hypothesis_id)
+            for task in result["suggestedTasks"]
+        ]
         tasks = parse_plan({**plan, "tasks": result["suggestedTasks"]})["tasks"]
         known_urls = {item["url"] for item in context["inputs"]["evidence"]}
         if any(
@@ -347,18 +472,23 @@ def validate(raw, context):
             result["judgments"], context["draft"]["judgments"], strict=True
         ):
             witnessed = set()
+            kept = []
             for witness in item["witnesses"]:
                 if witness["ref"] not in draft["observationRefs"]:
+                    # An empty user_required gap stays unresolved. A passed
+                    # review may mention another gap's quotation; that quotation
+                    # is not evidence for this gap, so drop it.
+                    if (
+                        item["verdict"] == "passed"
+                        and draft["status"] == "user_required"
+                        and not draft["observationRefs"]
+                    ):
+                        continue
                     raise ResearchError("UNREGISTERED_REVIEW_WITNESS", 422)
-                quote = available[witness["ref"]]["citation"]["quote"]
-                if (
-                    witness["end"] > utf16_length(quote)
-                    or witness["start"] >= witness["end"]
-                    or utf16_slice(quote, witness["start"], witness["end"])
-                    != witness["text"]
-                ):
-                    raise ResearchError("QUOTE_LOCATOR_MISMATCH", 422)
+                _quote_witness(available[witness["ref"]]["citation"], witness)
+                kept.append(witness)
                 witnessed.add(witness["ref"])
+            item["witnesses"] = kept
             if (
                 item["verdict"] == "passed"
                 and draft["status"] == "answered"

@@ -6,8 +6,8 @@ the application's database. It never reads hidden application/API state.
 """
 
 import json
-import os
 import queue
+import sys
 import threading
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
@@ -129,6 +129,44 @@ def persist(owner, source, storage):
             key=source,
             defaults={"requestHash": bound_hash([owner, source]), "result": encrypted},
         )
+
+
+def _launch_browser(chromium, headless):
+    def launch(channel):
+        return chromium.launch(
+            headless=headless,
+            chromium_sandbox=True,
+            channel=channel,
+            args=[
+                "--disable-background-networking",
+                "--disable-quic",
+                "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
+                "--disable-features=Prerender2,SpeculationRulesPrefetch,PreconnectToSearch",
+            ],
+        )
+
+    if (
+        sys.platform == "win32"
+        and Path(
+            r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+        ).is_file()
+    ):
+        return launch("msedge")
+    try:
+        return launch(None)
+    except PlaywrightError as exc:
+        # Ubuntu AppArmor can deny user namespaces to the bundled browser
+        # while allowing Chrome at its standard system path.
+        if (
+            sys.platform == "linux"
+            and (
+                "Chromium sandboxing failed!" in exc.message
+                or "No usable sandbox!" in exc.message
+            )
+            and Path("/opt/google/chrome/chrome").is_file()
+        ):
+            return launch("chrome")
+        raise
 
 
 class BrowserService:
@@ -262,22 +300,15 @@ class BrowserService:
                                     encrypt_secret("browser-session-key-check")
                                     headless = self.headless or action != "login"
                                     if headless not in browsers:
-                                        browsers[headless] = driver.chromium.launch(
-                                            headless=headless,
-                                            chromium_sandbox=True,
-                                            channel="msedge"
-                                            if os.name == "nt"
-                                            and Path(
-                                                r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-                                            ).is_file()
-                                            else None,
-                                            args=[
-                                                "--disable-background-networking",
-                                                "--disable-quic",
-                                                "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-                                                "--disable-features=Prerender2,SpeculationRulesPrefetch,PreconnectToSearch",
-                                            ],
-                                        )
+                                        try:
+                                            browsers[headless] = _launch_browser(
+                                                driver.chromium, headless
+                                            )
+                                        except PlaywrightError:
+                                            raise SourceError(
+                                                "unverified",
+                                                "Sandboxed browser launch failed",
+                                            ) from None
                                     browser = browsers[headless]
                                     context = browser.new_context(
                                         storage_state=storage,

@@ -203,6 +203,40 @@ def begin(call, request_sha256, target, authorize=lambda: None):
         return {"call": call, "row": row, "attempt": attempt}
 
 
+def release_rejected_replay(ticket, error_code):
+    """Stop replaying a sealed body that the checker still rejects."""
+    if "replay" not in ticket or not isinstance(error_code, str) or not error_code:
+        raise ResearchError("MODEL_RECOVERY_CORRUPT_ATTEMPT")
+    call = ticket["call"]
+    row = ticket["row"]
+    value = {
+        key: item
+        for key, item in ticket["attempt"].items()
+        if key not in ("response", "responseSha256")
+    }
+    value.update(
+        status="transport_failed",
+        hostRejected=True,
+        retryable=True,
+        errorCode=error_code,
+        unknownOutcomePossible=False,
+    )
+    contracts.attempt(stringify(value))
+    with transaction.atomic():
+        fence(call.run_id, call.owner_id, call.lease_token, call.revision)
+        if (
+            ResearchMemoryOperation.objects.filter(
+                pk=row.pk,
+                userId=call.owner_id,
+                scope=call.scope,
+                result=row.result,
+            ).update(result=stringify(value))
+            != 1
+        ):
+            raise ResearchError("MODEL_RECOVERY_ATTEMPT_CHANGED")
+        fence(call.run_id, call.owner_id, call.lease_token, call.revision)
+
+
 def finish(ticket, result, usage, authorize=lambda: None):
     call = ticket["call"]
     if result.get("retryNotBefore"):
@@ -238,11 +272,14 @@ def finish(ticket, result, usage, authorize=lambda: None):
             runId_id=call.run_id, revision=call.revision, **usage
         )
         response = result.get("response")
+        host_rejected = result.get("hostRejected") is True
+        if host_rejected and response is not None:
+            raise ResearchError("MODEL_RECOVERY_CORRUPT_ATTEMPT")
         value = {
             **ticket["attempt"],
             "finishedAt": iso_milliseconds(timezone.now()),
             "status": "response" if response is not None else "transport_failed",
-            "unknownOutcomePossible": response is None,
+            "unknownOutcomePossible": response is None and not host_rejected,
             "usageId": recorded.pk,
         }
         if response is not None:
@@ -255,6 +292,8 @@ def finish(ticket, result, usage, authorize=lambda: None):
                     if k in ("retryable", "retryNotBefore", "errorCode", "httpStatus")
                 }
             )
+            if host_rejected:
+                value["hostRejected"] = True
         if denied is None:
             try:
                 authorize()
@@ -263,6 +302,7 @@ def finish(ticket, result, usage, authorize=lambda: None):
         if denied:
             value.pop("response", None)
             value.pop("retryNotBefore", None)
+            value.pop("hostRejected", None)
             value.update(
                 retryable=False,
                 errorCode="MODEL_RESPONSE_AUTHORIZATION_REVOKED",

@@ -72,11 +72,12 @@ def test_personal_key_can_use_a_custom_endpoint_and_clearing_it_fails_closed(own
         model_client.configured_target(owner.pk)
 
 
-@pytest.mark.parametrize("provider", ["openai", "deepseek"])
+@pytest.mark.parametrize("provider", ["openai", "deepseek", "custom"])
 def test_server_configured_proxy_is_allowed_but_cannot_be_overridden(
     owner, monkeypatch, provider
 ):
     monkeypatch.setenv(provider.upper() + "_API_KEY", "synthetic-proxy-key")
+    monkeypatch.setenv(provider.upper() + "_MODEL", "proxy-model")
     monkeypatch.setenv(
         provider.upper() + "_BASE_URL", "https://server-proxy.invalid/model"
     )
@@ -88,6 +89,73 @@ def test_server_configured_proxy_is_allowed_but_cannot_be_overridden(
     update_settings(owner.pk, {"llm_base_url": "https://personal-proxy.invalid/model"})
     with pytest.raises(ResearchError, match="MODEL_ENDPOINT_REQUIRES_PERSONAL_KEY"):
         model_client.configured_target(owner.pk)
+
+
+def test_custom_gateway_uses_its_own_endpoint_and_model(owner, monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "custom")
+    monkeypatch.setenv("CUSTOM_API_KEY", "gateway-key")
+    monkeypatch.setenv("CUSTOM_BASE_URL", "https://api.tiantoken.com/v1")
+    monkeypatch.setenv("CUSTOM_MODEL", "vendor-model")
+    monkeypatch.setenv("CUSTOM_REASONING_MODEL", "vendor-reasoner")
+    target = model_client.configured_target(owner.pk, "research_planning")
+    assert target.endpoint == "https://api.tiantoken.com/v1"
+    assert target.key == "gateway-key"
+    assert (target.model, target.label, target.reasoning_effort) == (
+        "vendor-reasoner",
+        "custom/vendor-reasoner",
+        None,
+    )
+
+
+def test_custom_gateway_requires_its_own_url_and_model(owner, monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "custom")
+    monkeypatch.setenv("CUSTOM_API_KEY", "gateway-key")
+    with pytest.raises(ResearchError, match="MODEL_NOT_CONFIGURED"):
+        model_client.configured_target(owner.pk)
+    monkeypatch.setenv("CUSTOM_BASE_URL", "https://api.tiantoken.com/v1")
+    with pytest.raises(ResearchError, match="MODEL_NOT_CONFIGURED"):
+        model_client.configured_target(owner.pk)
+
+
+def test_auto_uses_custom_only_when_it_is_the_only_server_key(owner, monkeypatch):
+    monkeypatch.setenv("AI_PROVIDER", "auto")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setenv("CUSTOM_API_KEY", "gateway-key")
+    monkeypatch.setenv("CUSTOM_BASE_URL", "https://api.tiantoken.com/v1")
+    monkeypatch.setenv("CUSTOM_MODEL", "vendor-model")
+    assert model_client.configured_target(owner.pk).label == "custom/vendor-model"
+    monkeypatch.setenv("OPENAI_API_KEY", "official-key")
+    assert model_client.configured_target(owner.pk).label == "openai/gpt-4o-mini"
+
+
+def test_settings_accept_a_custom_provider(owner):
+    assert (
+        update_settings(owner.pk, {"llm_provider": "custom"})["llm_provider"]
+        == "custom"
+    )
+    with pytest.raises(ValueError, match="Invalid provider"):
+        update_settings(owner.pk, {"llm_provider": "other"})
+
+
+def test_judge_uses_the_custom_gateway(monkeypatch):
+    from need2code.research.benchmark_judge import judge_target
+
+    monkeypatch.setenv("AI_PROVIDER", "custom")
+    monkeypatch.setenv("CUSTOM_API_KEY", "gateway-key")
+    monkeypatch.setenv("CUSTOM_BASE_URL", "https://api.tiantoken.com/v1/")
+    monkeypatch.setenv("CUSTOM_MODEL", "vendor-model")
+    for name in (
+        "BENCHMARK_JUDGE_BASE_URL",
+        "BENCHMARK_JUDGE_API_KEY",
+        "BENCHMARK_JUDGE_MODEL",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    assert judge_target() == {
+        "endpoint": "https://api.tiantoken.com/v1",
+        "model": "vendor-model",
+        "key": "gateway-key",
+    }
 
 
 @pytest.mark.parametrize(

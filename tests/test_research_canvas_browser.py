@@ -442,7 +442,9 @@ def test_result_summary_uses_saved_score_and_clears_removed_results(canvas_brows
 
 def test_foreground_post_replaces_progress_without_remounting_canvas(canvas_browser):
     page = canvas_browser.new_page(viewport={"width": 1280, "height": 1000})
-    page.clock.install()
+    # Keep the 500 ms auto-advance from racing the zoom and snapshot setup.
+    page.clock.install(time="2026-11-06T11:59:00Z")
+    page.clock.pause_at("2026-11-06T12:00:00Z")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     initial = graph_snapshot(evidence_count=1)
@@ -455,6 +457,7 @@ def test_foreground_post_replaces_progress_without_remounting_canvas(canvas_brow
     state["snapshot"] = next_snapshot
 
     # Exercise research.js's own DOMParser/replaceWith path, not an HTMX GET.
+    assert state["requests"] == []
     page.clock.run_for(650)
     expect(page.locator(".ie-node")).to_have_count(len(next_snapshot["nodes"]))
     expect(page.locator("[data-advance-form]")).to_have_count(0)

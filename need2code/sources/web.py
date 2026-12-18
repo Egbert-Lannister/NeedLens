@@ -11,7 +11,12 @@ from .catalog import accepts_url, matches_resource, source_catalog
 from .deep import collected, evidence, rows, string
 from .services import configured_request
 from .stores import decode
-from .transport import SourceError, parse_public_url
+from .transport import (
+    SourceError,
+    parse_public_url,
+    pin_public_url,
+    restore_pinned_host,
+)
 
 
 def search_provider():
@@ -137,6 +142,7 @@ def page(client, source_id, request):
             "unsupported", "Generic HTML does not establish reply identities"
         )
     url = str(parse_public_url(request["url"]))
+    pinned_identity = None
 
     def accepts(target):
         return accepts_url(source_id, target) and matches_resource(
@@ -157,20 +163,19 @@ def page(client, source_id, request):
             )
         import json
 
-        # Validate the requested public destination before sending it to a remote
-        # crawler. The returned identity must still match the original resource.
-        public = parse_public_url(url)
-        client.http.resolve(
-            public.host, public.port or (443 if public.scheme == "https" else 80), 10
-        )
+        # Hand the crawler the address we already checked. A later lookup of the
+        # original hostname could rebind to a private target.
+        public, pinned, address = pin_public_url(url, client.http.resolve)
+        pinned_identity = (public, address)
         data = client.response(
             "https://api.firecrawl.dev/v2/scrape",
             content=json.dumps(
                 {
-                    "url": url,
+                    "url": pinned,
                     "formats": ["markdown"],
                     "onlyMainContent": True,
                     "proxy": "basic",
+                    "headers": {"Host": public.netloc.decode("ascii")},
                 }
             ).encode(),
             headers={
@@ -195,16 +200,14 @@ def page(client, source_id, request):
         base = os.environ.get("CRAWL4AI_URL")
         if not base:
             raise SourceError("needs_configuration", "CRAWL4AI_URL is not configured")
-        public = parse_public_url(url)
-        client.http.resolve(
-            public.host, public.port or (443 if public.scheme == "https" else 80), 10
-        )
+        public, pinned, address = pin_public_url(url, client.http.resolve)
+        pinned_identity = (public, address)
         data = configured_request(
             base,
             "crawl",
             method="POST",
             payload={
-                "urls": [url],
+                "urls": [pinned],
                 "crawler_config": {
                     "type": "CrawlerRunConfig",
                     "params": {"word_count_threshold": 10},
@@ -232,6 +235,8 @@ def page(client, source_id, request):
         )
     else:
         raise SourceError("needs_configuration", "Unknown WEB_SCRAPE_PROVIDER")
+    if pinned_identity is not None:
+        actual = restore_pinned_host(actual, *pinned_identity)
     if not accepts(actual):
         raise SourceError(
             "blocked", "Extracted content belongs to a different resource"

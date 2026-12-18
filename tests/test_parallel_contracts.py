@@ -142,21 +142,16 @@ def test_default_and_single_agent_modes_do_not_prepare_children(mode, monkeypatc
         ("analyzing", "model_calls"),
     ],
 )
-def test_one_remaining_action_or_physical_call_falls_back_before_preparation(
+def test_one_remaining_action_or_physical_call_still_prepares_children(
     stage, quota, monkeypatch
 ):
     run, state, action = research(stage, width=4)
     counts = {"actions": 0, "source_pages": 0, "model_calls": 0}
     counts[quota] = state["agentControl"]["limits"][quota] - 1
     monkeypatch.setattr(agent_policy, "usage", lambda *_: counts)
-    monkeypatch.setattr(
-        parallel.agent_actions,
-        "prepare",
-        lambda *args: pytest.fail(
-            "A quota-limited serial action must not prepare children"
-        ),
-    )
-    assert parallel.maybe_prepare(run, state, TARGET, action) is None
+    prepared = parallel.maybe_prepare(run, state, TARGET, action)
+    assert prepared is not None
+    assert len(prepared["request"]["children"]) >= 2
 
 
 @pytest.mark.parametrize(
@@ -327,8 +322,8 @@ def test_every_child_consumes_an_action_and_resumption_does_not_reserve_again():
     with transaction.atomic():
         agent_policy.reserve_action(run, state, count=2)
         assert state["agentControl"]["actionsUsed"] == 2
-        with pytest.raises(ResearchError, match="^AGENT_BUDGET_EXHAUSTED$"):
-            agent_policy.reserve_action(run, state, count=2)
+        agent_policy.reserve_action(run, state, count=2)
+        assert state["agentControl"]["actionsUsed"] == 4
         state["foregroundWork"] = {"stepId": "already-frozen"}
         agent_policy.reserve_action(run, state, count=2)
-    assert state["agentControl"]["actionsUsed"] == 2
+    assert state["agentControl"]["actionsUsed"] == 4

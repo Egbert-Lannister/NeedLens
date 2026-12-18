@@ -5,7 +5,7 @@
   {% if agent.strategy == 'research-investigation-v1' %}<p>{% t '按证据缺口、核验需求和来源覆盖安排后续任务。' 'Prioritize follow-up tasks by evidence gaps, verification needs and source coverage.' %}</p>{% endif %}
   {% if agent.cycle %}<p data-investigation-cycle>{% t '每次采集后，优先分析并核验已有原文，再按更新后的证据缺口继续调查。所有行动均限于已批准的计划。' 'After collection, analyze and verify available originals before continuing with the updated evidence gaps. Every action remains within the approved plan.' %}</p>{% endif %}
   <p>{% t '同时工作的研究助手上限' 'Concurrent research agent limit' %}: {{ agent.parallelism|default:1 }}</p>
-  <p>{% t '行动' 'Actions' %} {{ agent.used.actions }}/{{ agent.limits.actions }} · {% t '模型调用（含未知结果）' 'Model calls (including unknown outcomes)' %} {{ agent.used.model_calls }}/{{ agent.limits.model_calls }} · {% t '来源页数' 'Source pages' %} {{ agent.used.source_pages }}/{{ agent.limits.source_pages }}</p>
+  <p>{% t '行动' 'Actions' %} {{ agent.used.actions }} · {% t '模型调用（含未知结果）' 'Model calls (including unknown outcomes)' %} {{ agent.used.model_calls }} · {% t '来源页数' 'Source pages' %} {{ agent.used.source_pages }}</p>
   {% if agent.current_action %}
   <p><strong>{{ agent.current_action.label }}</strong></p><p>{{ agent.current_action.summary }}</p>
   {% if agent.current_action.gap_ids %}<p>{% t '关联研究缺口' 'Related research gaps' %}: {{ agent.current_action.gap_ids|join:', ' }}</p>{% endif %}
@@ -51,17 +51,5 @@
   <p role="status">{% if agent.wait.reason == 'source_delay' %}{% t '等待来源重试时间' 'Waiting for the source retry time' %}{% if agent.wait.wake_at %} · {{ agent.wait.wake_at }}{% endif %}{% elif agent.wait.reason == 'user_input' %}{% t '需要你补充原始材料' 'Your original material is needed' %}{% elif agent.wait.reason == 'plan_revision' %}{% t '需要你确认计划修订' 'Plan revision needs your confirmation' %}{% elif agent.wait.reason == 'budget_exhausted' %}{% t 'Agent 配额已用尽' 'An agent limit has been reached' %}{% else %}{% t 'Agent 已暂停，等待处理' 'The agent is paused and needs attention' %}{% endif %}</p>
   {% if agent.wait.message %}<p>{{ agent.wait.message }}</p>{% endif %}
   {% if agent.wait.gap_ids %}<p>{% t '待处理研究缺口' 'Research gaps needing attention' %}: {{ agent.wait.gap_ids|join:', ' }}</p>{% endif %}
-  {% endif %}
-  {% if run.status != 'running' and run.status != 'completed' and run.status != 'cancelled' %}
-  <details{% if agent.wait.reason == 'budget_exhausted' %} open{% endif %}>
-    <summary>{% t '提高 Agent 累计配额' 'Raise cumulative agent limits' %}</summary>
-    <form method="post">{% include 'research/envelope.html' %}<input type="hidden" name="action" value="agent-budget">
-      <label>{% t '行动次数上限' 'Action limit' %}<input name="agent_budget_actions" type="number" min="{{ agent.limits.actions }}" step="1" required value="{% if submitted.action == 'agent-budget' %}{{ submitted.agent_budget_actions }}{% else %}{{ agent.limits.actions }}{% endif %}"></label>
-      <label>{% t '模型调用上限（包括未知结果）' 'Model call limit (including unknown outcomes)' %}<input name="agent_budget_model_calls" type="number" min="{{ agent.limits.model_calls }}" step="1" required value="{% if submitted.action == 'agent-budget' %}{{ submitted.agent_budget_model_calls }}{% else %}{{ agent.limits.model_calls }}{% endif %}"></label>
-      <label>{% t '来源页数上限' 'Source page limit' %}<input name="agent_budget_source_pages" type="number" min="{{ agent.limits.source_pages }}" step="1" required value="{% if submitted.action == 'agent-budget' %}{{ submitted.agent_budget_source_pages }}{% else %}{{ agent.limits.source_pages }}{% endif %}"></label>
-      <p>{% t '提高的是包含已用数量的累计上限，不会重置调用记录，也不是金额上限。' 'These cumulative limits include usage already recorded. Raising them does not reset usage or set a spending limit.' %}</p>
-      <button>{% t '确认提高配额' 'Confirm higher limits' %}</button>
-    </form>
-  </details>
   {% endif %}
 </article>

@@ -129,6 +129,34 @@ def test_changes_after_first_window_invalidate_historical_reads(corpus, change):
         invoke(scope, "research_list_skills")
 
 
+def test_trailing_hypothesis_extension_matches_only_the_frozen_prefix():
+    item = {"id": "e", "text": "same prose", "hypothesisIds": ["H1", "H2"]}
+    frozen = bound_hash({**item, "hypothesisIds": ["H1"]})
+    assert evidence_corpus.matches_frozen_record(item, frozen)
+    assert not evidence_corpus.matches_frozen_record(
+        {**item, "hypothesisIds": ["H2"]}, frozen
+    )
+    assert not evidence_corpus.matches_frozen_record(
+        {**item, "hypothesisIds": ["H2", "H1"]}, bound_hash(item)
+    )
+    assert not evidence_corpus.matches_frozen_record(
+        {**item, "text": "changed prose"}, frozen
+    )
+
+
+def test_appended_hypothesis_keeps_a_frozen_corpus_readable(corpus):
+    run, state, first, _ = corpus
+    scope = full(corpus)
+    row = m.ResearchEvidence.objects.get(pk=first)
+    assert json.loads(row.hypothesisIds) == ["h1", "h2"]
+    row.hypothesisIds = '["h1", "h2", "h3"]'
+    row.save(update_fields=["hypothesisIds"])
+    context_tools.authorize_scope(run, state, scope)
+    read = invoke(scope, "research_read_evidence", {"evidence_id": first})
+    assert "Private source prose about lost notes." in read["text"]
+    assert read["hypothesis_ids"] == ["h1", "h2", "h3"]
+
+
 def test_later_additions_and_other_owners_do_not_expand_a_frozen_scope(corpus):
     run, _, first, _ = corpus
     scope = full(corpus)
@@ -140,8 +168,12 @@ def test_later_additions_and_other_owners_do_not_expand_a_frozen_scope(corpus):
     source.createdAt = timezone.now() + timedelta(days=1)
     source.save(force_insert=True)
     for evidence_id in (outsider, source.pk):
-        with pytest.raises(ResearchError, match="CONTEXT_REFERENCE_UNAVAILABLE"):
-            invoke(scope, "research_read_evidence", {"evidence_id": evidence_id})
+        result = invoke(scope, "research_read_evidence", {"evidence_id": evidence_id})
+        assert result == {
+            "error": "CONTEXT_REFERENCE_UNAVAILABLE",
+            "evidence_id": evidence_id,
+        }
+        assert "text" not in result
     assert invoke(scope, "research_find_evidence")["matched_count"] == 105
     assert m.ResearchEvidence.objects.filter(runId=run).count() == 106
 

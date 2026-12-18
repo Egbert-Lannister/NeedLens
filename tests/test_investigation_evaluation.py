@@ -10,7 +10,7 @@ from test_agent_actions import TARGET
 from test_agent_observation import material
 from test_investigation_progress import finish_analysis, fixture, measure, saved_for
 
-from need2code.compat import iso_milliseconds
+from need2code.compat import iso_milliseconds, utf16_length
 from need2code.core import models as m
 from need2code.research import (
     agent_policy,
@@ -302,3 +302,348 @@ def test_revision_owner_boundary_keeps_progress_and_history_unchanged():
     run.refresh_from_db()
     assert json.loads(run.researchState)["investigationProgress"] == original
     assert m.ResearchEvaluation.objects.get(pk=row.pk).data == row.data
+
+
+def _review_case(quote, citation_start, citation_end, witness):
+    gaps = [{"id": f"gap-{index}"} for index in range(7)]
+    context = {
+        "phase": "review",
+        "gaps": gaps,
+        "available": [
+            {
+                "ref": "observation-1",
+                "role": "support",
+                "citation": {
+                    "quote": quote,
+                    "start": citation_start,
+                    "end": citation_end,
+                },
+            }
+        ],
+        "draft": {
+            "judgments": [
+                {
+                    "gapId": gap["id"],
+                    "status": "open",
+                    "observationRefs": ["observation-1"] if index == 0 else [],
+                }
+                for index, gap in enumerate(gaps)
+            ]
+        },
+    }
+    raw = json.dumps(
+        {
+            "judgments": [
+                {
+                    "gapId": gap["id"],
+                    "verdict": "uncertain",
+                    "witnesses": [witness] if index == 0 else [],
+                    "reason": "Checked the registered quotation.",
+                }
+                for index, gap in enumerate(gaps)
+            ],
+            "omissionsAccepted": True,
+            "decisionAccepted": True,
+            "reason": "Checked the registered quotation.",
+        }
+    )
+    return context, raw
+
+
+def test_document_coordinates_for_a_whole_quote_become_quote_coordinates():
+    quote = "Unread Pocket articles pile up."
+    context, raw = _review_case(
+        quote,
+        2214,
+        2214 + utf16_length(quote),
+        {
+            "ref": "observation-1",
+            "start": 2214,
+            "end": 2214 + utf16_length(quote),
+            "text": quote,
+        },
+    )
+    result = evaluation.validate(raw, context)
+    assert result["judgments"][0]["witnesses"] == [
+        {
+            "ref": "observation-1",
+            "start": 0,
+            "end": utf16_length(quote),
+            "text": quote,
+        }
+    ]
+
+
+def test_quote_relative_witness_keeps_its_coordinates():
+    quote = "Unread Pocket articles pile up."
+    witness = {"ref": "observation-1", "start": 0, "end": 6, "text": "Unread"}
+    context, raw = _review_case(quote, 2214, 2214 + utf16_length(quote), witness)
+    result = evaluation.validate(raw, context)
+    assert result["judgments"][0]["witnesses"] == [witness]
+
+
+def test_witness_outside_the_quote_and_its_document_span_is_rejected():
+    quote = "Unread Pocket articles pile up."
+    span = utf16_length(quote)
+    outside = {
+        "ref": "observation-1",
+        "start": 2214,
+        "end": 2214 + span + 1,
+        "text": quote,
+    }
+    changed = {
+        "ref": "observation-1",
+        "start": 2214,
+        "end": 2214 + span,
+        "text": "A different sentence.",
+    }
+    for witness in (outside, changed):
+        context, raw = _review_case(quote, 2214, 2214 + span, witness)
+        with pytest.raises(ResearchError, match="QUOTE_LOCATOR_MISMATCH"):
+            evaluation.validate(raw, context)
+
+
+def _draft_plan():
+    return {
+        "objective": "Learn whether an unread backlog is painful",
+        "targetUsers": "Knowledge workers",
+        "markets": [
+            {"language": "en", "priority": 1},
+            {"language": "zh", "priority": 2},
+        ],
+        "hypotheses": [
+            {
+                "id": "H1",
+                "question": "Is the unread backlog recurring friction?",
+                "importance": "core",
+                "requiresDirectFeedback": False,
+            }
+        ],
+        "sourceIds": ["hackernews"],
+        "tasks": [],
+        "assumptions": [],
+    }
+
+
+def _draft_case(tasks):
+    gaps = [{"id": f"gap-{index}", "kind": "pain_intensity"} for index in range(7)]
+    context = {
+        "phase": "draft",
+        "gaps": gaps,
+        "available": [],
+        "scope": {"hypothesis": {"id": "H1"}, "market": {"language": "en"}},
+        "inputs": {"plan": _draft_plan(), "evidence": []},
+    }
+    raw = json.dumps(
+        {
+            "judgments": [
+                {
+                    "gapId": gap["id"],
+                    "status": "open",
+                    "observationRefs": [],
+                }
+                for gap in gaps
+            ],
+            "consideredRefs": [],
+            "omitted": [],
+            "opportunity": "unknown",
+            "optionId": "",
+            "needsPublicEvidence": True,
+            "needsUserEvidence": True,
+            "suggestedTasks": tasks,
+        }
+    )
+    return context, raw
+
+
+def test_discover_task_key_becomes_a_task_for_the_draft_hypothesis():
+    query = "instapaper premium subscription price"
+    context, raw = _draft_case(
+        [
+            {
+                "sourceId": "hackernews",
+                "taskKey": json.dumps(["discover", "hackernews", "en", "", query]),
+                "purpose": "Find public evidence on paid read-later alternatives.",
+            }
+        ]
+    )
+    result = evaluation.validate(raw, context)
+    task = result["suggestedTasks"][0]
+    assert task["kind"] == "discover"
+    assert task["sourceId"] == "hackernews"
+    assert task["language"] == "en"
+    assert task["query"] == query
+    assert task["hypothesisIds"] == ["H1"]
+    assert task["rationale"] == "Find public evidence on paid read-later alternatives."
+    assert "region" not in task
+    assert task["id"]
+
+
+def test_complete_suggested_task_keeps_its_fields():
+    original = {
+        "id": "followup-h1",
+        "kind": "discover",
+        "sourceId": "hackernews",
+        "query": "Find original feedback",
+        "language": "en",
+        "hypothesisIds": ["H1"],
+        "rationale": "Investigate an unresolved evidence gap",
+    }
+    context, raw = _draft_case([original])
+    result = evaluation.validate(raw, context)
+    assert result["suggestedTasks"] == [original]
+
+
+def test_task_key_outside_the_approved_source_stays_invalid():
+    context, raw = _draft_case(
+        [
+            {
+                "sourceId": "reddit",
+                "taskKey": json.dumps(
+                    ["discover", "reddit", "en", "", "paid read later"]
+                ),
+                "purpose": "Search a source this plan did not approve.",
+            }
+        ]
+    )
+    with pytest.raises(ResearchError, match="INVALID_PLAN"):
+        evaluation.validate(raw, context)
+
+
+def test_scope_coverage_ignores_completion_order():
+    from need2code.research.evaluation_audit import scope_coverage
+
+    first = {"hypothesis": {"id": "H1"}, "market": {"language": "zh", "priority": 1}}
+    second = {"hypothesis": {"id": "H1"}, "market": {"language": "en", "priority": 1}}
+    scope_coverage([second, first], [first, second])
+    with pytest.raises(ResearchError, match="EVALUATION_SCOPE_COVERAGE"):
+        scope_coverage([first], [first, second])
+
+
+def test_schema_discover_task_without_an_id_is_completed():
+    query = "稍后读 积压 付费 提醒"
+    context, raw = _draft_case(
+        [
+            {
+                "kind": "discover",
+                "sourceId": "hackernews",
+                "query": query,
+                "language": "zh",
+                "hypothesisIds": ["H9"],
+                "rationale": "Look for Chinese evidence of a paid review habit.",
+            }
+        ]
+    )
+    context["scope"]["market"] = {"language": "zh"}
+    result = evaluation.validate(raw, context)
+    task = result["suggestedTasks"][0]
+    assert task["language"] == "zh"
+    assert task["query"] == query
+    assert task["hypothesisIds"] == ["H1"]
+    assert task["id"]
+
+
+def test_draft_schema_names_the_suggested_task_fields():
+    schema = evaluation.DraftSchema.model_json_schema()
+    required = set(schema["$defs"]["SuggestedTask"]["required"])
+    assert {
+        "kind",
+        "sourceId",
+        "query",
+        "language",
+        "hypothesisIds",
+        "rationale",
+    } <= required
+
+
+def _gap_review(status, observation_refs, verdict, witnesses):
+    quote = "Unread Pocket articles pile up."
+    gaps = [{"id": f"gap-{index}"} for index in range(7)]
+    context = {
+        "phase": "review",
+        "gaps": gaps,
+        "available": [
+            {
+                "ref": "observation-1",
+                "role": "support",
+                "citation": {"quote": quote, "start": 0, "end": utf16_length(quote)},
+            }
+        ],
+        "draft": {
+            "judgments": [
+                {
+                    "gapId": gap["id"],
+                    "status": status if index == 0 else "open",
+                    "observationRefs": observation_refs if index == 0 else [],
+                }
+                for index, gap in enumerate(gaps)
+            ]
+        },
+    }
+    raw = json.dumps(
+        {
+            "judgments": [
+                {
+                    "gapId": gap["id"],
+                    "verdict": verdict if index == 0 else "uncertain",
+                    "witnesses": witnesses if index == 0 else [],
+                    "reason": "Checked the registered quotation.",
+                }
+                for index, gap in enumerate(gaps)
+            ],
+            "omissionsAccepted": True,
+            "decisionAccepted": True,
+            "reason": "Checked the registered quotation.",
+        }
+    )
+    return context, raw
+
+
+def test_passed_user_required_gap_drops_a_witness_from_another_gap():
+    context, raw = _gap_review(
+        "user_required",
+        [],
+        "passed",
+        [
+            {
+                "ref": "observation-1",
+                "start": 0,
+                "end": 6,
+                "text": "Unread",
+            }
+        ],
+    )
+    result = evaluation.validate(raw, context)
+    assert result["judgments"][0]["verdict"] == "passed"
+    assert result["judgments"][0]["witnesses"] == []
+
+
+def test_user_required_gap_with_observations_rejects_an_extra_witness():
+    quote = "Unread Pocket articles pile up."
+    context, raw = _gap_review(
+        "user_required",
+        ["observation-1"],
+        "passed",
+        [
+            {
+                "ref": "observation-1",
+                "start": 0,
+                "end": utf16_length(quote),
+                "text": quote,
+            },
+            {"ref": "other-gap", "start": 0, "end": 6, "text": "Unread"},
+        ],
+    )
+    with pytest.raises(ResearchError, match="UNREGISTERED_REVIEW_WITNESS"):
+        evaluation.validate(raw, context)
+
+
+def test_answered_gap_rejects_an_unregistered_witness():
+    context, raw = _gap_review(
+        "answered",
+        ["observation-1"],
+        "passed",
+        [{"ref": "other-gap", "start": 0, "end": 6, "text": "Unread"}],
+    )
+    with pytest.raises(ResearchError, match="UNREGISTERED_REVIEW_WITNESS"):
+        evaluation.validate(raw, context)

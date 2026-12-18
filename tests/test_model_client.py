@@ -100,22 +100,116 @@ def test_real_model_http_replays_without_call_and_keeps_unknown_usage(model_serv
     assert len(received) == 1
 
 
-def test_content_failure_is_cached_without_automatic_repair(model_server):
+def test_rejected_parsed_body_retries_until_the_physical_budget(model_server):
     endpoint, received = model_server
     call, run = make_call()
     target = ModelTarget(endpoint, "bad-json", "synthetic/model", "local-test-only")
-    for _ in range(2):
-        with pytest.raises(ResearchError, match="DUPLICATE_JSON_KEYS"):
-            execute(
-                call,
-                {"model": "bad-json", "messages": []},
-                target=target,
-                validate=strict_json,
-            )
-    assert len(received) == 1
-    assert ResearchUsage.objects.get(runId=run).status == "failed"
-    row = ResearchMemoryOperation.objects.get(scope=call.scope)
-    assert json.loads(row.result)["status"] == "response"
+    with pytest.raises(ResearchError, match="DUPLICATE_JSON_KEYS"):
+        execute(
+            call,
+            {"model": "bad-json", "messages": []},
+            target=target,
+            validate=strict_json,
+        )
+    assert len(received) == 3
+    rows = list(
+        ResearchMemoryOperation.objects.filter(scope=call.scope).order_by("key")
+    )
+    assert len(rows) == 3
+    assert ResearchUsage.objects.filter(runId=run).count() == 3
+    for row in rows:
+        record = json.loads(row.result)
+        assert record["status"] == "transport_failed"
+        assert record["hostRejected"] is True and record["retryable"] is True
+        assert "response" not in record
+    with pytest.raises(ResearchError, match="PHYSICAL_BUDGET_EXHAUSTED"):
+        execute(
+            call,
+            {"model": "bad-json", "messages": []},
+            target=target,
+            validate=strict_json,
+        )
+    assert len(received) == 3
+
+
+def test_sealed_body_that_fails_validation_is_replaced(model_server):
+    endpoint, received = model_server
+    call, _run = make_call()
+    target = ModelTarget(endpoint, "synthetic", "synthetic/model", "local-test-only")
+    request = {"model": "synthetic", "messages": []}
+    seen = {"n": 0}
+
+    def validate(raw):
+        seen["n"] += 1
+        if seen["n"] == 2:
+            raise ResearchError("INVALID_PLAN", 400)
+        return strict_json(raw)
+
+    first = execute(call, request, target=target, validate=validate)
+    second = execute(call, request, target=target, validate=validate)
+    assert first["value"] == second["value"] == {"answer": "frozen"}
+    assert first["replayed"] is False and second["replayed"] is False
+    assert len(received) == 2
+    rows = list(
+        ResearchMemoryOperation.objects.filter(scope=call.scope).order_by("key")
+    )
+    assert json.loads(rows[0].result)["status"] == "transport_failed"
+    assert json.loads(rows[0].result)["hostRejected"] is True
+    assert "response" not in json.loads(rows[0].result)
+    assert json.loads(rows[1].result)["status"] == "response"
+
+
+def test_host_rejection_is_not_replayed_and_stops_after_physical_budget(model_server):
+    endpoint, received = model_server
+    call, _run = make_call()
+    target = ModelTarget(endpoint, "synthetic", "synthetic/model", "local-test-only")
+    request = {"model": "synthetic", "messages": []}
+
+    def reject(_raw):
+        raise ResearchError("AGENT_SESSION_TOOL_LIMIT")
+
+    for _ in range(3):
+        with pytest.raises(ResearchError, match="AGENT_SESSION_TOOL_LIMIT"):
+            execute(call, request, target=target, validate=reject)
+    rows = list(
+        ResearchMemoryOperation.objects.filter(scope=call.scope).order_by("key")
+    )
+    assert len(received) == 3 and len(rows) == 3
+    for row in rows:
+        record = json.loads(row.result)
+        assert record["status"] == "transport_failed"
+        assert record["hostRejected"] is True and record["retryable"] is True
+        assert record["errorCode"] == "AGENT_SESSION_TOOL_LIMIT"
+        assert record["unknownOutcomePossible"] is False and "response" not in record
+    with pytest.raises(ResearchError, match="PHYSICAL_BUDGET_EXHAUSTED"):
+        execute(call, request, target=target, validate=reject)
+    assert len(received) == 3
+
+
+def test_retry_after_host_rejection_uses_a_new_reply(model_server):
+    endpoint, received = model_server
+    call, run = make_call()
+    target = ModelTarget(endpoint, "synthetic", "synthetic/model", "local-test-only")
+    request = {"model": "synthetic", "messages": []}
+    seen = {"n": 0}
+
+    def validate(raw):
+        seen["n"] += 1
+        if seen["n"] == 1:
+            raise ResearchError("INVALID_AGENT_TOOL_REPLY", 422)
+        return strict_json(raw)
+
+    with pytest.raises(ResearchError, match="INVALID_AGENT_TOOL_REPLY"):
+        execute(call, request, target=target, validate=validate)
+    second = execute(call, request, target=target, validate=validate)
+    assert second["value"] == {"answer": "frozen"} and not second["replayed"]
+    assert len(received) == 2
+    rows = list(
+        ResearchMemoryOperation.objects.filter(scope=call.scope).order_by("key")
+    )
+    assert json.loads(rows[0].result)["status"] == "transport_failed"
+    assert json.loads(rows[1].result)["status"] == "response"
+    assert ResearchUsage.objects.filter(runId=run).count() == 2
 
 
 def test_no_network_in_transaction_and_completed_business_fence(model_server):

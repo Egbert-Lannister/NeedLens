@@ -27,11 +27,11 @@ ORIGINAL_PROMPT_HASHES = {
     "research-analysis": "d18ced5dbf537b6381a75a90c9b14837a719394f0d223c9dd79dade9c67395ba",
     "research-artifact-review": "7cba6ccf6f96b41a753dd4c2af52066aa269b24684f4b3ed522001f17d73e250",
     "research-artifacts": "eac6b08ec8838f415ca1ed165f38eea5f3ee06a52e386ff2e79a1e4bbc0db4ec",
-    "research-evaluation": "a94a815a5a8d7c56500a7e14b607e32a7f4a0acff3400df107ba34ba514b4b81",
-    "research-evaluation-review": "3e00424c00229def24384709aa853ca00ce8403cb2e6e5f1e9505d12b6838e49",
+    "research-evaluation": "bba4fb9d8fb91880095b5adffe8787636e8367778b4208f65a0203cb64784a0f",
+    "research-evaluation-review": "e0cc168d47e468ffe64d45c7103f6a54d12023eb9fd18e7f647945844624cac6",
     "research-experiments": "ffc00fd8a1413eb91d4b52907ce8dfc404c6e7ed245fe2dd0fad5a8900ef2013",
     "research-memory": "64395047f22a1c0e0b519e3450c2a9ad9a20cde7a1113556143a568071b7f83d",
-    "research-planning": "cd570d3ecb395c7c9b6c9609c64d623bf72f79874a9752c1abcca8b7d119f975",
+    "research-planning": "ff6f4c9cf37739165e7ca85554ef4b24977712ce5886f4ba66cd6c5b69d37156",
     "research-quotation-review": "2ccb108d448fd7bbcccc85e909237fee76495e2bd990487512ad8da8ffa5c61e",
     "research-selection": "ec42e704d8ec6b2fe758434097f74de5bf87e22fec6a0607de666f72a769706c",
     "research-semantic-review": "c9881d2b66e34aa4675c06975621287a907082fb8f210976f1697fd78f10bd9e",
@@ -42,17 +42,29 @@ class Response(BaseModel):
     summary: str
 
 
-@pytest.mark.parametrize("name", ["research-path-selection", "research-mission"])
-def test_question_capability_skills_are_registered_separately_from_frozen_legacy(name):
+@pytest.mark.parametrize(
+    ("name", "version"),
+    [("research-path-selection", "2"), ("research-mission", "1")],
+)
+def test_question_capability_skills_are_registered_separately_from_frozen_legacy(
+    name, version
+):
     skill = definition.SKILLS.load(name)
-    assert skill.name == name and skill.version == "1"
+    assert skill.name == name and skill.version == version
     assert name not in ORIGINAL_PROMPT_HASHES
 
 
 @pytest.mark.parametrize("name,sha256", ORIGINAL_PROMPT_HASHES.items())
 def test_extracted_prompts_and_request_envelopes_are_unchanged(name, sha256):
     skill = definition.SKILLS.load(name)
-    assert skill.version == "1"
+    version = (
+        "3"
+        if name == "research-evaluation-review"
+        else "2"
+        if name in {"research-planning", "research-evaluation"}
+        else "1"
+    )
+    assert skill.version == version
     assert skill.manifest()["sha256"] == sha256
     schema_prefix = (
         "\nPlan schema: "
@@ -74,7 +86,7 @@ def test_extracted_prompts_and_request_envelopes_are_unchanged(name, sha256):
     assert prepared["agent"] == {
         "protocol": "research-definition-v1",
         "name": "need2code-research",
-        "skills": [{"name": name, "version": "1", "sha256": sha256}],
+        "skills": [{"name": name, "version": version, "sha256": sha256}],
     }
     assert prepared["request"] == {
         "model": "fixture",
@@ -199,7 +211,7 @@ def test_frozen_work_replays_after_installed_skills_are_removed(
                 "region"
             ]["anyOf"]
             old_installation.setattr(
-                planning.Plan,
+                planning.PlanningReply,
                 "model_json_schema",
                 classmethod(lambda cls: legacy_schema),
             )
@@ -211,12 +223,12 @@ def test_frozen_work_replays_after_installed_skills_are_removed(
     frozen_input = step.input
     frozen = json.loads(frozen_input)
     if stage == "planning":
-        assert planning.Plan.model_json_schema() != legacy_schema
+        assert planning.PlanningReply.model_json_schema() != legacy_schema
         assert stringify(legacy_schema) in frozen["request"]["messages"][0]["content"]
     assert frozen["agent"]["skills"] == [
         {
             "name": skill_name,
-            "version": "1",
+            "version": "2" if skill_name == "research-planning" else "1",
             "sha256": ORIGINAL_PROMPT_HASHES[skill_name],
         }
     ]

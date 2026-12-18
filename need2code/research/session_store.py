@@ -62,7 +62,7 @@ def session_id(work):
 
 
 def _header(run, state, work):
-    _require(
+    accepted = (
         isinstance(work, dict)
         and work.get("runId") == run.pk
         and work.get("ownerId") == run.projectId.userId_id
@@ -71,6 +71,7 @@ def _header(run, state, work):
         and ledger.contracts.sha(work.get("logicalTaskKey"))
         and not state.get("purged")
     )
+    _require(accepted)
     return {
         "protocol": PROTOCOL,
         "ownerId": work["ownerId"],
@@ -126,7 +127,8 @@ def _session_row(run, state, work, *, create=False):
             run, pk=pk, tool=SESSION_TOOL, input_value=header, output_value=_initial()
         )
     if row is not None:
-        _require(row.tool == SESSION_TOOL and row.input == stringify(header))
+        expected = stringify(header)
+        _require(row.tool == SESSION_TOOL and row.input == expected)
     return row
 
 
@@ -207,7 +209,12 @@ def _saved_state(row):
 
 def _snapshot(row):
     try:
-        return _snapshot_value(row)
+        # Session output and turn rows are written by another parallel
+        # investigation. Read them in one transaction so a search cannot observe
+        # a new turn body beside the previous session header.
+        with transaction.atomic():
+            row.refresh_from_db()
+            return _snapshot_value(row)
     except (KeyError, TypeError, ValueError, AttributeError):
         raise ResearchError("AGENT_SESSION_CHANGED") from None
 

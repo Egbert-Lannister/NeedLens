@@ -24,11 +24,63 @@ class SourceError(Exception):
         self.status = status
 
 
+# These IPv6 ranges still report is_global in Python 3.12, but they are not
+# public destinations: NAT64 and the deprecated compatible/translated forms
+# embed an IPv4 address, and fec0::/10 is deprecated site-local space.
+_NON_PUBLIC_V6 = (
+    ipaddress.IPv6Network("::/96"),
+    ipaddress.IPv6Network("::ffff:0:0:0/96"),
+    ipaddress.IPv6Network("64:ff9b::/96"),
+    ipaddress.IPv6Network("64:ff9b:1::/48"),
+    ipaddress.IPv6Network("fec0::/10"),
+)
+
+
 def public_address(address):
     ip = ipaddress.ip_address(address)
     if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
         ip = ip.ipv4_mapped
+    elif isinstance(ip, ipaddress.IPv6Address) and any(
+        ip in network for network in _NON_PUBLIC_V6
+    ):
+        return False
     return ip.is_global and not ip.is_multicast and not ip.is_unspecified
+
+
+def pin_public_url(raw, resolve, timeout=10):
+    """Resolve once and return a URL whose host is that checked address."""
+    public = parse_public_url(raw)
+    addresses = resolve(
+        public.host,
+        public.port or (443 if public.scheme == "https" else 80),
+        timeout,
+    )
+    if (
+        not isinstance(addresses, list)
+        or not addresses
+        or any(
+            not isinstance(item, str) or not public_address(item) for item in addresses
+        )
+    ):
+        raise SourceError("blocked", "Source resolved to a non-public address")
+    address = addresses[0]
+    return public, str(public.copy_with(host=address)), address
+
+
+def restore_pinned_host(actual, public, address):
+    """Map an echo of the pinned address back to the original public URL."""
+    if not isinstance(actual, str):
+        return actual
+    parsed = urlsplit(actual)
+    if (parsed.hostname or "").lower() != address.lower():
+        return actual
+    original = urlsplit(str(public))
+    if parsed.scheme != original.scheme or (parsed.path, parsed.query) != (
+        original.path,
+        original.query,
+    ):
+        return actual
+    return str(public)
 
 
 def parse_public_url(raw):

@@ -305,8 +305,9 @@ def reserve_action(run, state, *, count=1):
         raise ResearchError("INVALID_AGENT_PARALLELISM", 400)
     if current is None or state.get("foregroundWork"):
         return
-    if current["actionsUsed"] + count > current["limits"]["actions"]:
-        raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    # Action, model-call and source-page quotas no longer stop a run.
+    # if current["actionsUsed"] + count > current["limits"]["actions"]:
+    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
     current["actionsUsed"] += count
 
 
@@ -316,11 +317,12 @@ def check_call_budget(run, state, purpose):
     current = control(state)
     if current is None:
         return
-    counts = usage(run, state)
-    key = "source_pages" if purpose == "source_page" else "model_calls"
-    if counts[key] >= current["limits"][key]:
-        raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    # key = "source_pages" if purpose == "source_page" else "model_calls"
+    # counts = usage(run, state)
+    # if counts[key] >= current["limits"][key]:
+    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
     if purpose in {"embedding_document", "embedding_query"}:
+        counts = usage(run, state)
         if not state.get("inquiryProtocol"):
             raise ResearchError("EMBEDDING_NOT_APPROVED")
         from . import inquiries

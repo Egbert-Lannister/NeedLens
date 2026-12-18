@@ -196,7 +196,8 @@ print(project.pk)
                 worker_process = subprocess.Popen(
                     [
                         sys.executable,
-                        "manage.py",
+                        "-m",
+                        "django",
                         "run_agent_worker",
                         "--poll-interval",
                         "0.1",
@@ -226,6 +227,8 @@ print(project.pk)
                 page.get_by_role("button", name="登录", exact=True).click()
                 page.get_by_role("button", name="English", exact=True).click()
                 page.goto(base + f"/projects/{project_id}/research/new")
+                # The fixture models the fixed workflow in both execution modes.
+                page.locator("[name=orchestration_mode]").select_option("workflow")
                 page.locator("[name=execution_mode]").select_option(execution_mode)
                 page.locator("[name=source_ids][value=hackernews]").uncheck()
                 page.locator("[name=source_ids][value=stackoverflow]").uncheck()

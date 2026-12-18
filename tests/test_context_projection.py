@@ -4,8 +4,9 @@ from copy import deepcopy
 
 import pytest
 
-from need2code.research import agent_policy
+from need2code.research import agent_policy, context_tools
 from need2code.research import context_projection as projection
+from need2code.research.identity import stringify
 from need2code.research.persistence import ResearchError
 
 
@@ -83,6 +84,59 @@ def test_omitted_memory_has_explicit_reread_and_conflicts_remain_separate():
     assert result["working_memory"][0]["projection_omitted"]
     assert result["working_memory"][0]["reread"]["kind"] == "conflict"
     assert memory[0]["entries"]
+
+
+def test_projection_lists_retrieval_and_drops_it_before_user_text():
+    record = {
+        "searches": [
+            {
+                "ids": ("e",),
+                "query": f"q{index}",
+                "matched_ids": ["e"],
+                "hypothesis_id": None,
+                "variants": (),
+                "value": {"excerpt": "x" * 40},
+            }
+            for index in range(40)
+        ],
+        "reads": [
+            {"evidence_id": "e", "content_hash": "current", "ranges": [[0, 12]]},
+            {"evidence_id": "e", "content_hash": "stale", "ranges": [[0, 4]]},
+        ],
+    }
+    view = context_tools.projection_retrieval(record, ["e"], {"e": "current"})
+    assert view["truncated"] is True and len(view["searches"]) == 32
+    assert view["searches"][0]["query"] == "q8"
+    assert "excerpt" not in stringify(view["searches"])
+    assert view["reads"] == [
+        {"evidence_id": "e", "content_hash": "current", "ranges": [[0, 12]]}
+    ]
+    assert record["searches"][0]["query"] == "q0"
+    messages = [{"role": "user", "content": "Keep this"}]
+    shown = projection.project(
+        messages,
+        memory=[],
+        history=[],
+        unit={},
+        retrieval=view,
+        budget_bytes=100000,
+    )
+    assert shown["retrieval"]["searches"] and shown["retrieval"]["reads"]
+    assert shown["conversation"][0]["content"] == "Keep this"
+    empty = projection.project(
+        messages, memory=[], history=[], unit={}, budget_bytes=100000
+    )
+    tight = projection.project(
+        messages,
+        memory=[],
+        history=[],
+        unit={},
+        retrieval=view,
+        budget_bytes=projection.size(empty),
+    )
+    assert tight["retrieval"]["searches"] == [] and tight["retrieval"]["reads"] == []
+    assert tight["retrieval"]["truncated"] is True
+    assert tight["conversation"][0]["content"] == "Keep this"
 
 
 def test_orphaned_tool_result_is_rejected():

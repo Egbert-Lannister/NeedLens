@@ -1,7 +1,12 @@
 """Physical model calls: reserve, leave the transaction, request, fenced commit.
 
 Accepts the complete frozen request. It never regenerates an old prompt, changes
-its schema, retries content failures, or invents token usage for an unknown call.
+its schema, or invents token usage for an unknown call. A parsed body that
+validation rejects is not sealed; the same call uses the next physical attempt,
+up to the existing budget of three. The legacy executor's structured-failure
+code stays sealed, because that sequence already turns the error into its next
+ordinal. A sealed body that the checker still rejects is released the same way.
+Transport failures keep their backoff.
 """
 
 import asyncio
@@ -160,41 +165,64 @@ def _endpoint_identity(endpoint):
     )
 
 
+# prefix, default endpoint, default model. A custom gateway has no defaults:
+# the server must name its own OpenAI-compatible root and model id.
+_PROVIDERS = {
+    "openai": ("OPENAI", "https://api.openai.com/v1", "gpt-4o-mini"),
+    "deepseek": ("DEEPSEEK", "https://api.deepseek.com", "deepseek-chat"),
+    "custom": ("CUSTOM", None, None),
+}
+
+
+def _provider_choice(saved, personal):
+    choice = (saved or os.environ.get("AI_PROVIDER") or "auto").strip() or "auto"
+    if choice == "auto":
+        if personal or os.environ.get("DEEPSEEK_API_KEY"):
+            choice = "deepseek"
+        elif os.environ.get("OPENAI_API_KEY"):
+            choice = "openai"
+        elif os.environ.get("CUSTOM_API_KEY"):
+            choice = "custom"
+        else:
+            choice = "openai"
+    if choice not in _PROVIDERS:
+        raise ResearchError("MODEL_NOT_CONFIGURED", 503)
+    return choice
+
+
 def configured_target(owner_id, purpose=None):
     user = User.objects.get(pk=owner_id)
     try:
         personal = decrypt_secret(user.llmApiKey)
     except (ValueError, InvalidTag):
         raise ResearchError("CREDENTIAL_DECRYPTION_FAILED", 503) from None
-    choice = user.llmProvider or os.environ.get("AI_PROVIDER", "auto")
-    if choice == "auto":
-        choice = (
-            "deepseek" if personal or os.environ.get("DEEPSEEK_API_KEY") else "openai"
-        )
-    prefix = "DEEPSEEK" if choice == "deepseek" else "OPENAI"
+    choice = _provider_choice(user.llmProvider, personal)
+    prefix, default_endpoint, default_model = _PROVIDERS[choice]
     key = personal or os.environ.get(prefix + "_API_KEY")
     if not key:
         raise ResearchError("MODEL_NOT_CONFIGURED", 503)
-    server_endpoint = os.environ.get(prefix + "_BASE_URL") or (
-        "https://api.deepseek.com"
-        if choice == "deepseek"
-        else "https://api.openai.com/v1"
-    )
+    server_endpoint = (
+        os.environ.get(prefix + "_BASE_URL") or ""
+    ).strip() or default_endpoint
     endpoint = user.llmBaseUrl or server_endpoint
+    if not endpoint:
+        raise ResearchError("MODEL_NOT_CONFIGURED", 503)
     identity = _endpoint_identity(endpoint)
     # An account can choose its own endpoint, but cannot redirect credentials
     # inherited from the server to that endpoint (including a different path).
     if (
         not personal
         and user.llmBaseUrl
-        and identity != _endpoint_identity(server_endpoint)
+        and (not server_endpoint or identity != _endpoint_identity(server_endpoint))
     ):
         raise ResearchError("MODEL_ENDPOINT_REQUIRES_PERSONAL_KEY", 503)
     model = (
         user.llmModel
-        or os.environ.get(prefix + "_MODEL")
-        or ("deepseek-chat" if choice == "deepseek" else "gpt-4o-mini")
+        or (os.environ.get(prefix + "_MODEL") or "").strip()
+        or default_model
     )
+    if not model:
+        raise ResearchError("MODEL_NOT_CONFIGURED", 503)
     label = choice + "/" + model
     target = ModelTarget(
         endpoint, model, label, key, routes=_routes(owner_id, prefix, model, label)
@@ -311,6 +339,24 @@ def estimate_cost(model, input_tokens, output_tokens):
         return None
 
 
+# A parsed provider body that this host refuses is not a reusable response.
+# Resume may send a new physical attempt; it must not replay the same bytes.
+HOST_REJECTION_CODES = frozenset(
+    {
+        "AGENT_COLLECTION_NOT_EXECUTED",
+        "AGENT_SESSION_TOOL_LIMIT",
+        "AGENT_TOOL_BATCH_NOT_READ_ONLY",
+        "INVALID_AGENT_FINAL_REPLY",
+        "INVALID_AGENT_TOOL_REPLY",
+        "INVALID_TOOL_ARGUMENTS",
+        "INVALID_TOOL_CALL",
+        "TOOL_NOT_ALLOWED",
+        "TOOL_PERMISSION_DENIED",
+        "UNKNOWN_TOOL",
+    }
+)
+
+
 def execute(
     call,
     request,
@@ -335,131 +381,155 @@ def execute(
     if cancelled():
         raise ResearchError("MODEL_REQUEST_CANCELLED")
     body = stringify(request)
-    ticket = ledger.begin(
-        call,
-        text_hash(body),
-        {"endpoint": target.endpoint, "model": target.model},
-        authorize,
-    )
-    started = time.monotonic()
-    persisted = ticket.get("replay")
-    failure = None
-    result = {}
-    headers = {}
-    code = None
-    values = None
-    try:
-        if persisted is None:
-            # Preserve ASGI's thread-sensitive executor. asyncio.run here would
-            # nest a new loop inside Django's synchronous view thread and make
-            # the cancellation ORM callback deadlock against that same thread.
-            code, headers, raw = async_to_sync(_request)(
-                target, body.encode("utf-8"), timeout_ms / 1000, cancelled
-            )
-            if not 200 <= code < 300:
-                raise ResearchError("MODEL_HTTP_" + str(code), 502)
-            envelope = strict_json(raw)
-            if not isinstance(envelope, dict):
-                raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
-            choices = envelope.get("choices")
-            if (
-                not isinstance(choices, list)
-                or not choices
-                or not isinstance(choices[0], dict)
-            ):
-                raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
-            message = choices[0].get("message")
-            if not isinstance(message, dict) or not isinstance(
-                message.get("content"), str
-            ):
-                raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
-            observed = envelope.get("usage")
-            token_usage = (
-                {
-                    k: v
-                    for k, v in observed.items()
-                    if k in ("prompt_tokens", "completion_tokens", "total_tokens")
-                    and type(v) is int
-                    and 0 <= v <= 2**53 - 1
+    request_hash = text_hash(body)
+    target_identity = {"endpoint": target.endpoint, "model": target.model}
+    while True:
+        if cancelled():
+            raise ResearchError("MODEL_REQUEST_CANCELLED")
+        ticket = ledger.begin(call, request_hash, target_identity, authorize)
+        started = time.monotonic()
+        persisted = ticket.get("replay")
+        failure = None
+        result: dict[str, object] = {}
+        headers = {}
+        code = None
+        values = None
+        try:
+            if persisted is None:
+                # Preserve ASGI's thread-sensitive executor. asyncio.run here would
+                # nest a new loop inside Django's synchronous view thread and make
+                # the cancellation ORM callback deadlock against that same thread.
+                code, headers, raw = async_to_sync(_request)(
+                    target, body.encode("utf-8"), timeout_ms / 1000, cancelled
+                )
+                if not 200 <= code < 300:
+                    raise ResearchError("MODEL_HTTP_" + str(code), 502)
+                envelope = strict_json(raw)
+                if not isinstance(envelope, dict):
+                    raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
+                choices = envelope.get("choices")
+                if (
+                    not isinstance(choices, list)
+                    or not choices
+                    or not isinstance(choices[0], dict)
+                ):
+                    raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
+                message = choices[0].get("message")
+                if not isinstance(message, dict) or not isinstance(
+                    message.get("content"), str
+                ):
+                    raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
+                observed = envelope.get("usage")
+                token_usage = (
+                    {
+                        k: v
+                        for k, v in observed.items()
+                        if k in ("prompt_tokens", "completion_tokens", "total_tokens")
+                        and type(v) is int
+                        and 0 <= v <= 2**53 - 1
+                    }
+                    if isinstance(observed, dict)
+                    else None
+                )
+                persisted = {
+                    "content": message["content"],
+                    "finishReason": choices[0].get("finish_reason") or None,
+                    "usage": token_usage,
                 }
-                if isinstance(observed, dict)
+            if response_validate is not None:
+                values = response_validate(persisted)
+            elif not persisted["content"].strip():
+                raise ResearchError("MODEL_EMPTY_RESPONSE", 422)
+            elif persisted["finishReason"] not in (None, "stop"):
+                raise ResearchError(
+                    "MODEL_OUTPUT_TRUNCATED"
+                    if persisted["finishReason"] == "length"
+                    else "MODEL_INVALID_FINISH",
+                    422,
+                )
+            elif response_validate is None:
+                values = (
+                    validate(persisted["content"]) if validate else persisted["content"]
+                )
+        except (httpx.HTTPError, TimeoutError) as exc:
+            failure = ResearchError(
+                "MODEL_TIMEOUT"
+                if isinstance(exc, (TimeoutError, httpx.TimeoutException))
+                else "MODEL_CONNECTION_FAILED",
+                502,
+            )
+        except ResearchError as exc:
+            failure = exc
+        except (ValueError, TypeError):
+            failure = ResearchError("MODEL_INVALID_OUTPUT", 422)
+        observed = persisted.get("usage") or {} if persisted else {}
+        usage = {
+            "purpose": call.purpose,
+            "model": target.label,
+            "inputTokens": observed.get("prompt_tokens"),
+            "outputTokens": observed.get("completion_tokens"),
+            "totalTokens": observed.get("total_tokens"),
+            "durationMs": round((time.monotonic() - started) * 1000),
+            "estimatedCostUsd": estimate_cost(
+                target.label,
+                observed.get("prompt_tokens"),
+                observed.get("completion_tokens"),
+            ),
+            "status": "failed" if failure else "success",
+        }
+        if (
+            failure is not None
+            and persisted is not None
+            and failure.code not in HOST_REJECTION_CODES
+            and failure.code != "LEGACY_MODEL_STRUCTURED_FAILURE"
+            and failure.code not in ("MODEL_TIMEOUT", "MODEL_CONNECTION_FAILED")
+            and not str(failure.code).startswith("MODEL_HTTP_")
+        ):
+            if "replay" in ticket:
+                # Release the sealed body without charging for its replay.
+                ledger.release_rejected_replay(ticket, failure.code)
+            else:
+                result.update(retryable=True, errorCode=failure.code, hostRejected=True)
+                ledger.finish(ticket, result, usage, authorize)
+            if ticket["attempt"]["physicalAttempt"] >= 3:
+                raise failure
+            continue
+        if (
+            failure is not None
+            and persisted is not None
+            and failure.code in HOST_REJECTION_CODES
+        ):
+            # Keep the billed attempt, but do not seal the rejected body.
+            result.update(retryable=True, errorCode=failure.code, hostRejected=True)
+        elif persisted is not None:
+            result["response"] = persisted
+        else:
+            retryable = (
+                code in (408, 409, 429, 500, 502, 503, 504)
+                or failure
+                and failure.code in ("MODEL_TIMEOUT", "MODEL_CONNECTION_FAILED")
+            )
+            deadline = (
+                retry_deadline(
+                    headers, ticket["attempt"]["physicalAttempt"], timeout_ms / 1000
+                )
+                if retryable
                 else None
             )
-            persisted = {
-                "content": message["content"],
-                "finishReason": choices[0].get("finish_reason") or None,
-                "usage": token_usage,
-            }
-        if response_validate is not None:
-            values = response_validate(persisted)
-        elif not persisted["content"].strip():
-            raise ResearchError("MODEL_EMPTY_RESPONSE", 422)
-        elif persisted["finishReason"] not in (None, "stop"):
-            raise ResearchError(
-                "MODEL_OUTPUT_TRUNCATED"
-                if persisted["finishReason"] == "length"
-                else "MODEL_INVALID_FINISH",
-                422,
+            result.update(
+                retryable=deadline is not None,
+                errorCode=failure.code if failure else "MODEL_UNKNOWN_FAILURE",
             )
-        elif response_validate is None:
-            values = (
-                validate(persisted["content"]) if validate else persisted["content"]
-            )
-    except (httpx.HTTPError, TimeoutError) as exc:
-        failure = ResearchError(
-            "MODEL_TIMEOUT"
-            if isinstance(exc, (TimeoutError, httpx.TimeoutException))
-            else "MODEL_CONNECTION_FAILED",
-            502,
-        )
-    except ResearchError as exc:
-        failure = exc
-    except (ValueError, TypeError):
-        failure = ResearchError("MODEL_INVALID_OUTPUT", 422)
-    observed = persisted.get("usage") or {} if persisted else {}
-    usage = {
-        "purpose": call.purpose,
-        "model": target.label,
-        "inputTokens": observed.get("prompt_tokens"),
-        "outputTokens": observed.get("completion_tokens"),
-        "totalTokens": observed.get("total_tokens"),
-        "durationMs": round((time.monotonic() - started) * 1000),
-        "estimatedCostUsd": estimate_cost(
-            target.label,
-            observed.get("prompt_tokens"),
-            observed.get("completion_tokens"),
-        ),
-        "status": "failed" if failure else "success",
-    }
-    if persisted is not None:
-        result["response"] = persisted
-    else:
-        retryable = (
-            code in (408, 409, 429, 500, 502, 503, 504)
-            or failure
-            and failure.code in ("MODEL_TIMEOUT", "MODEL_CONNECTION_FAILED")
-        )
-        deadline = (
-            retry_deadline(
-                headers, ticket["attempt"]["physicalAttempt"], timeout_ms / 1000
-            )
-            if retryable
-            else None
-        )
-        result.update(
-            retryable=deadline is not None,
-            errorCode=failure.code if failure else "MODEL_UNKNOWN_FAILURE",
-        )
-        if code is not None:
-            result["httpStatus"] = code
-        if deadline:
-            result["retryNotBefore"] = deadline
-    ledger.finish(ticket, result, usage, authorize)
-    if failure:
-        raise failure
-    return {
-        "value": values,
-        "response": persisted,
-        "replayed": "replay" in ticket,
-        "attemptId": ticket["row"].pk,
-    }
+            if code is not None:
+                result["httpStatus"] = code
+            if deadline:
+                result["retryNotBefore"] = deadline
+        ledger.finish(ticket, result, usage, authorize)
+        if failure:
+            raise failure
+        return {
+            "value": values,
+            "response": persisted,
+            "replayed": "replay" in ticket,
+            "attemptId": ticket["row"].pk,
+        }

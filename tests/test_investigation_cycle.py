@@ -381,9 +381,18 @@ def test_early_semantic_failure_is_isolated_and_never_counts_as_a_finding(monkey
     claim = json.loads(row.data)
     assert claim["semanticReview"]["status"] == "technical_failed"
     assert claim["quoteFidelity"]["status"] == "blocked_by_semantic_failure"
-    assert claim["semanticReview"]["attemptIds"]
-    assert len(calls) == 1
-    assert m.ResearchUsage.objects.get(runId=run).status == "failed"
+    # The three rejected replies must be attributed to one isolated review.
+    assert len(calls) == 3 and calls[0] == calls[1] == calls[2]
+    review = claim["semanticReview"]
+    assert review["errorCode"] == "INVALID_ANALYSIS_OUTPUT"
+    attempts = m.ResearchMemoryOperation.objects.filter(
+        scope=f"research-model:v1:{run.pk}:{state['revision']}:{review['logicalTaskKey']}:0"
+    )
+    assert len(review["attemptIds"]) == 3
+    assert set(review["attemptIds"]) == set(attempts.values_list("pk", flat=True))
+    usage = m.ResearchUsage.objects.filter(runId=run)
+    assert list(usage.values_list("status", "totalTokens")) == [("failed", 15)] * 3
+    assert agent_policy.usage(run, state)["model_calls"] == 3
     choices = controller.candidates(run, state)
     assert all(item["ref"] != row.pk for item in choices)
     assert {"collect_page", "analyze", "semantic"} <= {item["kind"] for item in choices}

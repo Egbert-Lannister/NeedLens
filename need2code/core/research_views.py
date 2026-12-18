@@ -96,10 +96,6 @@ def new_page(request, project_id):
         "orchestration_mode": request.POST.get(
             "orchestration_mode", "workflow" if request.method == "POST" else "agent"
         ),
-        **{
-            key: request.POST.get("agent_budget_" + key, "100")
-            for key in ("actions", "model_calls", "source_pages")
-        },
     }
     parallelism_value = request.POST.get("agent_parallelism", "1")
     parallelism_options = ("1", "2", "3", "4")
@@ -121,7 +117,6 @@ def new_page(request, project_id):
             if "orchestration_mode" in request.POST:
                 strategy["orchestration_mode"] = strategy_values["orchestration_mode"]
             if strategy_values["orchestration_mode"] == "agent":
-                strategy["agent_budgets"] = agent_budgets(request.POST, default="100")
                 if parallelism_value not in parallelism_options:
                     raise ResearchError("INVALID_AGENT_PARALLELISM", 400)
                 # Preserve the hash of older forms replayed without this field.

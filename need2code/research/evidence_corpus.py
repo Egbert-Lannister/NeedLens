@@ -165,11 +165,49 @@ def scan(run, state, *, evidence_ids=None, visit=None):
     }
 
 
+def matches_frozen_record(item, digest):
+    """A hypothesis id appended after the frozen list still identifies that original."""
+    if bound_hash(item) == digest:
+        return True
+    identifiers = item.get("hypothesisIds")
+    if not isinstance(identifiers, list):
+        return False
+    for length in range(len(identifiers) - 1, -1, -1):
+        if bound_hash({**item, "hypothesisIds": identifiers[:length]}) == digest:
+            return True
+    return False
+
+
+def frozen_evidence_matches(frozen, current, items):
+    """Same ids, in order. Only trailing hypothesis ids may change a frozen hash."""
+    if len(frozen) != len(current):
+        return False
+    for previous, entry in zip(frozen, current):
+        if previous.get("id") != entry.get("id"):
+            return False
+        if previous.get("sha256") == entry.get("sha256"):
+            continue
+        item = items.get(previous["id"])
+        if item is None or not matches_frozen_record(item, previous.get("sha256")):
+            return False
+    return True
+
+
 def verify(run, state, evidence, expected_dependencies):
     """Reauthorize even unused/historically read originals before any replay."""
-    current = scan(run, state, evidence_ids=[entry["id"] for entry in evidence])
+    items = {}
+
+    def remember(item):
+        items[item["id"]] = item
+
+    current = scan(
+        run,
+        state,
+        evidence_ids=[entry["id"] for entry in evidence],
+        visit=remember,
+    )
     if (
-        current["evidence"] != evidence
+        not frozen_evidence_matches(evidence, current["evidence"], items)
         or current["dependencies"] != expected_dependencies
         or current["truncationReasons"]
     ):

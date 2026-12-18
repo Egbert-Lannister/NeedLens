@@ -22,7 +22,7 @@ from need2code.research import (
     parallel,
     path_planning,
 )
-from need2code.research.identity import stringify
+from need2code.research.identity import bound_hash, stringify
 from need2code.research.persistence import ResearchError
 from need2code.research.plans import ResearchAutonomy, parse_plan
 
@@ -129,6 +129,8 @@ def test_new_scope_requires_explicit_approval_and_old_run_is_not_upgraded():
     with pytest.raises(ResearchError, match="INQUIRY_APPROVAL_REQUIRED"):
         inquiries.approved_scope(run, state)
     run, state, _ = question_run()
+    assert inquiries.approved_scope(run, state)["limits"]["maxDerivedQueries"] == 24
+    run, state, _ = question_run(maxDerivedQueries=12)
     assert inquiries.approved_scope(run, state)["limits"]["maxDerivedQueries"] == 12
     assert len(inquiries.questions(run, state)) == 2
 
@@ -241,8 +243,82 @@ def test_invalid_path_content_falls_back_without_new_authority_or_model_retry():
     assert value["mission_updates"] == [] and value["derived_queries"] == []
     unsafe = path_choice(prepared)
     unsafe["paths"][0]["evidence_refs"] = ["outside-approved-corpus"]
-    with pytest.raises(ResearchError, match="INVESTIGATION_PATH_OUTSIDE_APPROVAL"):
-        controller.validate(stringify(unsafe), prepared["context"])
+    recovered = controller.validate(stringify(unsafe), prepared["context"])
+    scope = prepared["context"]["pathPlanning"]
+    approved = set(scope["evidence_refs"])
+    assert recovered["candidate_id"] in scope["eligible_ids"]
+    assert "fallback" in recovered["summary"].lower()
+    assert recovered["mission_updates"] == [] and recovered["derived_queries"] == []
+    assert all(set(path["evidence_refs"]) <= approved for path in recovered["paths"])
+    assert "outside-approved-corpus" not in {
+        ref for path in recovered["paths"] for ref in path["evidence_refs"]
+    }
+
+
+def test_registered_searches_are_shown_without_changing_the_authorized_scope():
+    run, state, _ = question_run()
+    prepared = controller.prepare(run, state, TARGET)
+    scope = prepared["context"]["pathPlanning"]
+    observation = prepared["context"]["observation"]
+    digest = bound_hash(scope)
+    shown = observation["path_planning"]["registered_searches"]
+    assert "registered_searches" not in scope
+    assert {item["query"] for item in shown["queries"]} == {
+        "first query",
+        "second query",
+    }
+    assert {item["status"] for item in shown["queries"]} == {"pending"}
+    assert shown["unfetched_pages"] == []
+    assert (
+        bound_hash(
+            path_planning.freeze(
+                run, state, observation["candidates"], observation["investigation"]
+            )
+        )
+        == digest
+    )
+    proposal = query_for(run, state)
+    parent = ResearchTask.objects.filter(runId=run).first()
+    spec = json.loads(parent.spec)
+    url = "https://news.ycombinator.com/item?id=11149329"
+    followup = {**spec, "id": "followup-original", "kind": "extract", "url": url}
+    result = {
+        "status": "available",
+        "candidates": [{"url": url, "sourceId": spec["sourceId"]}],
+    }
+    with transaction.atomic():
+        inquiries.derive_queries(run, state, [proposal], decision_ref="shown-query")
+        inquiries.enqueue_followups(run, state, parent, [followup], result)
+    shown = path_planning.prompt_projection(scope)["registered_searches"]
+    assert bound_hash(scope) == digest
+    assert proposal["query"] in {item["query"] for item in shown["queries"]}
+    assert {"url": url, "source_id": "hackernews"} in shown["unfetched_pages"]
+    current = path_planning.freeze(
+        run, state, observation["candidates"], observation["investigation"]
+    )
+    assert "registered_searches" not in current
+
+
+def test_over_budget_choice_keeps_the_selected_page_and_drops_extra_queries():
+    run, state, _ = question_run(maxDerivedQueries=1)
+    prepared = controller.prepare(run, state, TARGET)
+    value = path_choice(prepared)
+    first = query_for(run, state, text="a distinct unpaid review question")
+    second = query_for(run, state, text="a different source query")
+    value["derived_queries"] = [first, second]
+    with pytest.raises(ResearchError, match="DERIVED_QUERY_BUDGET_EXHAUSTED"):
+        path_planning.validate(value, prepared["context"])
+    recovered = controller.validate(stringify(value), prepared["context"])
+    assert recovered["candidate_id"] == value["candidate_id"]
+    assert recovered["derived_queries"] == [first]
+    assert "fallback" not in recovered["summary"].lower()
+    with transaction.atomic():
+        inquiries.derive_queries(run, state, [first], decision_ref="kept-query")
+    with (
+        transaction.atomic(),
+        pytest.raises(ResearchError, match="DERIVED_QUERY_BUDGET_EXHAUSTED"),
+    ):
+        inquiries.derive_queries(run, state, [second], decision_ref="over-quota")
 
 
 def test_derived_query_schema_advertises_the_enforced_intents():
@@ -411,6 +487,32 @@ def test_mission_followup_preserves_evidence_and_global_segments():
         missions.apply_updates(run, state, [update])
 
 
+def test_mission_accepts_more_than_three_followup_questions():
+    questions = [f"Unresolved question {index}" for index in range(4)]
+    schema = missions.MissionResult.model_json_schema()["properties"]["next_questions"]
+    assert "maxItems" not in schema
+    accepted = missions.MissionResult.model_validate(
+        {
+            "status": "needs_followup",
+            "summary": "The segment left several distinctions open",
+            "findings": [],
+            "next_questions": questions,
+            "stop_reason": "The assigned unit is waiting on a parent decision",
+        }
+    )
+    assert accepted.next_questions == questions
+    run, state, _ = question_run()
+    row = ResearchMission.objects.filter(inquiry__runId=run).first()
+    prepared = missions.prepare(
+        run, state, TARGET, selection={"kind": "investigate", "ref": row.pk}
+    )
+    with pytest.raises(ResearchError, match="MISSION_EVIDENCE_NOT_BOUND"):
+        missions.validate(
+            stringify({**accepted.model_dump(), "next_questions": [" "]}),
+            prepared["context"],
+        )
+
+
 def test_mission_rejects_unbound_evidence_and_changed_original():
     run, state, _ = question_run()
     original = add_material(run)
@@ -450,7 +552,7 @@ def test_profiles_disable_only_the_selected_capability():
     assert not any(
         item["kind"] == "investigate" for item in agent_actions.candidates(run, state)
     )
-    assert inquiries.approved_scope(run, state)["limits"]["maxDerivedQueries"] == 12
+    assert inquiries.approved_scope(run, state)["limits"]["maxDerivedQueries"] == 24
 
 
 def test_parallel_missions_obey_remaining_run_segment_quota():

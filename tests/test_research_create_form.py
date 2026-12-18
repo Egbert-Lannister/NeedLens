@@ -19,10 +19,6 @@ from need2code.core.models import Project, User, ValidationRun
 
 pytestmark = pytest.mark.django_db
 FIELDS = ("actions", "model_calls", "source_pages")
-MESSAGES = {
-    "en": "Each must be a whole number from 1 to 10000.",
-    "zh": "每项必须是 1–10000 的整数。",
-}
 
 
 @pytest.fixture
@@ -53,44 +49,13 @@ def body(**changes):
     }
 
 
-def set_language(client, language):
-    session = client.session
-    session["language"] = language
-    session.save()
-
-
-@pytest.mark.parametrize("language", ["en", "zh"])
-@pytest.mark.parametrize("field", FIELDS)
 @pytest.mark.parametrize("bad", ["", "0", "-1", "10001", "1.5", "1e2", "text"])
-def test_server_rejects_invalid_limits_and_preserves_form(
-    client, project, language, field, bad
-):
-    set_language(client, language)
-    submitted = body(**{f"agent_budget_{field}": bad})
-    response = client.post(url(project), submitted)
-    assert response.status_code == 400
-    assert response.context["error"] == "INVALID_AGENT_BUDGET"
-    assert MESSAGES[language] in response.content.decode()
-    assert "INVALID_AGENT_BUDGET" not in response.content.decode()
-    assert response.context["form_values"] == {
-        key: submitted[key]
-        for key in ("objective", "input_kind", "source_ids", "execution_mode")
-    }
-    assert response.context["strategy_values"] == {
-        "orchestration_mode": "agent",
-        **{key: submitted[f"agent_budget_{key}"] for key in FIELDS},
-    }
-    assert response.context["operation_key"] == submitted["operation_key"]
-    assert not ValidationRun.objects.filter(projectId=project).exists()
-
-
-@pytest.mark.parametrize("limit", ["1", "10000"])
-def test_server_accepts_exact_boundary_limits(client, project, limit):
-    submitted = body(**{f"agent_budget_{key}": limit for key in FIELDS})
+def test_server_ignores_posted_limits(client, project, bad):
+    submitted = body(**{f"agent_budget_{field}": bad for field in FIELDS})
     assert client.post(url(project), submitted).status_code == 302
     run = ValidationRun.objects.get(projectId=project)
     assert json.loads(run.researchState)["agentControl"]["limits"] == {
-        key: int(limit) for key in FIELDS
+        key: 100 for key in FIELDS
     }
 
 
@@ -105,10 +70,7 @@ def test_workflow_ignores_invalid_drafts_but_retains_them_on_error(client, proje
     response = client.post(url(project), submitted)
     assert response.status_code == 400
     assert response.context["error"] == "SOURCE_SELECTION_REQUIRED"
-    assert response.context["strategy_values"] == {
-        "orchestration_mode": "workflow",
-        **{key: submitted[f"agent_budget_{key}"] for key in FIELDS},
-    }
+    assert response.context["strategy_values"] == {"orchestration_mode": "workflow"}
     submitted["source_ids"] = ["github"]
     assert client.post(url(project), submitted).status_code == 302
     run = ValidationRun.objects.get(projectId=project)
@@ -199,11 +161,7 @@ def submit(page, posts):
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize("language", ["en", "zh"])
-def test_browser_validates_all_limits_and_preserves_switches(
-    client, project, browser, language
-):
-    set_language(client, language)
+def test_browser_submits_agent_settings_without_budget_fields(client, project, browser):
     html = client.get(url(project)).content.decode()
     with browser() as instance:
         page = instance.new_page()
@@ -211,39 +169,15 @@ def test_browser_validates_all_limits_and_preserves_switches(
         form = page.locator("[data-research-create]")
         limits = page.locator("[data-agent-limits]")
         strategy = form.locator('[name="orchestration_mode"]')
+        expect(strategy).to_have_value("agent")
+        expect(limits).to_be_visible()
+        expect(limits.locator('input[name^="agent_budget_"]')).to_have_count(0)
+        strategy.select_option("workflow")
         expect(limits).to_be_hidden()
         strategy.select_option("agent")
         expect(limits).to_be_visible()
-        for key in FIELDS:
-            field = limits.locator(f'[name="agent_budget_{key}"]')
-            expect(field).to_have_attribute("min", "1")
-            expect(field).to_have_attribute("max", "10000")
-            expect(field).to_have_attribute("step", "1")
-            expect(field).to_have_attribute("required", "")
-            for invalid in ("", "0", "-1", "10001", "1.5", "1.0", "1e2"):
-                field.fill(invalid)
-                assert not form.evaluate("form => form.checkValidity()")
-                assert field.evaluate("input => input.validationMessage") == (
-                    "Enter a whole number from 1 to 10000."
-                    if language == "en"
-                    else "请填写 1–10000 的整数。"
-                )
-                form.locator("button").click()
-                assert posts == []
-            for valid in ("1", "10000"):
-                field.fill(valid)
-                assert form.evaluate("form => form.checkValidity()")
-            field.fill("23")
-        strategy.select_option("workflow")
-        expect(limits).to_be_hidden()
-        for key in FIELDS:
-            expect(limits.locator(f'[name="agent_budget_{key}"]')).to_be_disabled()
-        strategy.select_option("agent")
-        for key in FIELDS:
-            expect(limits.locator(f'[name="agent_budget_{key}"]')).to_have_value("23")
         submitted = submit(page, posts)
-        for key in FIELDS:
-            assert submitted[f"agent_budget_{key}"] == ["23"]
+        assert not any(key.startswith("agent_budget_") for key in submitted)
     assert client.post(url(project), submitted).status_code == 302
 
 
@@ -287,10 +221,6 @@ def test_browser_failed_post_restores_complete_draft(
         form.locator('[name="objective"]').fill("Draft objective <retained>")
         form.locator('[name="input_kind"]').select_option("question")
         form.locator('[name="execution_mode"]').select_option("worker")
-        form.locator('[name="orchestration_mode"]').select_option("agent")
-        values = ("", "1.5", "10001") if strategy == "workflow" else ("11", "22", "33")
-        for key, value in zip(FIELDS, values, strict=True):
-            form.locator(f'[data-agent-limits] [name="agent_budget_{key}"]').fill(value)
         form.locator('[name="orchestration_mode"]').select_option(strategy)
         for checkbox in form.locator('[name="source_ids"]').all():
             checkbox.uncheck()
@@ -311,29 +241,15 @@ def test_browser_failed_post_restores_complete_draft(
         expect(form.locator('[name="operation_key"]')).to_have_value(
             submitted["operation_key"][0]
         )
-        form.locator('[name="orchestration_mode"]').select_option("agent")
-        for key, value in zip(FIELDS, values, strict=True):
-            expect(
-                form.locator(f'[data-agent-limits] [name="agent_budget_{key}"]')
-            ).to_have_value(value)
+        expect(
+            form.locator('[data-agent-limits] input[name^="agent_budget_"]')
+        ).to_have_count(0)
     assert not ValidationRun.objects.filter(projectId=project).exists()
 
 
 @pytest.mark.browser
-@pytest.mark.parametrize(
-    "strategy,limit,status",
-    [
-        ("workflow", "", 302),
-        ("workflow", "10001", 302),
-        ("agent", "", 400),
-        ("agent", "1.5", 400),
-        ("agent", "10001", 400),
-        ("agent", "10000", 302),
-    ],
-)
-def test_no_script_uses_server_validation(
-    client, project, browser, strategy, limit, status
-):
+@pytest.mark.parametrize("strategy", ["workflow", "agent"])
+def test_no_script_submits_without_budget_fields(client, project, browser, strategy):
     html = client.get(url(project)).content.decode()
     with browser() as instance:
         page = instance.new_page(java_script_enabled=False)
@@ -341,22 +257,10 @@ def test_no_script_uses_server_validation(
         form = page.locator("[data-research-create]")
         expect(page.locator("noscript")).to_be_visible()
         form.locator('[name="orchestration_mode"]').select_option(strategy)
-        for key in FIELDS:
-            form.locator(f'[name="agent_budget_{key}"]').fill(limit)
         submitted = submit(page, posts)
     response = client.post(url(project), submitted)
-    assert response.status_code == status
-    assert ValidationRun.objects.filter(projectId=project).count() == (status == 302)
-    if status == 400:
-        with browser() as instance:
-            page = instance.new_page(java_script_enabled=False)
-            mount(page, response.content.decode(), url(project))
-            form = page.locator("[data-research-create]")
-            expect(page.locator('[role="alert"]')).to_contain_text(MESSAGES["zh"])
-            for key in FIELDS:
-                expect(form.locator(f'[name="agent_budget_{key}"]')).to_have_value(
-                    limit
-                )
+    assert response.status_code == 302
+    assert ValidationRun.objects.filter(projectId=project).count() == 1
 
 
 @pytest.mark.browser
@@ -372,14 +276,12 @@ def test_htmx_reinitialization_and_restored_strategy(client, project, browser):
             original.replaceWith(replacement);
             document.dispatchEvent(new Event('htmx:load'));
             document.dispatchEvent(new Event('htmx:load'));
-            replacement.elements.orchestration_mode.value = 'agent';
+            replacement.elements.orchestration_mode.value = 'workflow';
             window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}));
         }""")
-        expect(form.locator("[data-agent-limits]")).to_be_visible()
-        expect(
-            form.locator('input[type="hidden"][name^="agent_budget_"]')
-        ).to_have_count(3)
+        expect(form.locator("[data-agent-limits]")).to_be_hidden()
+        expect(form.locator('input[name^="agent_budget_"]')).to_have_count(0)
         assert page.evaluate("htmx.config.allowEval") is False
         assert page.evaluate("htmx.config.allowScriptTags") is False
         form.evaluate("form => form.reset()")
-        expect(form.locator("[data-agent-limits]")).to_be_hidden()
+        expect(form.locator("[data-agent-limits]")).to_be_visible()

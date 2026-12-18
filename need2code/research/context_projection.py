@@ -6,6 +6,7 @@ scope, tool receipts or budget. Only newly created requests use projections.
 
 import json
 from copy import deepcopy
+from typing import TypedDict
 
 from django.db import transaction
 from django.db.models.expressions import RawSQL
@@ -22,6 +23,12 @@ PROTOCOL = "research-context-projection-v1"
 TOOL = "research_context_projection"
 DEFAULT_BYTES = 196608
 RECENT_EXCHANGES = 4
+
+
+class _Retrieval(TypedDict):
+    searches: list[dict]
+    reads: list[dict]
+    truncated: bool
 
 
 class HistoryRead(context_tools.Empty):
@@ -61,7 +68,9 @@ def _groups(messages):
     return groups
 
 
-def project(messages, *, memory, history, unit, budget_bytes=DEFAULT_BYTES):
+def project(
+    messages, *, memory, history, unit, budget_bytes=DEFAULT_BYTES, retrieval=None
+):
     """Deterministic, byte-bounded view with explicit omission receipts."""
     groups = _groups(messages)
     # User clarifications and system constraints are never silently forgotten.
@@ -72,12 +81,18 @@ def project(messages, *, memory, history, unit, budget_bytes=DEFAULT_BYTES):
     }
     chosen = pinned | set(range(max(0, len(groups) - RECENT_EXCHANGES), len(groups)))
     pages = deepcopy(memory)
+    record: _Retrieval = (
+        deepcopy(retrieval)
+        if retrieval is not None
+        else {"searches": [], "reads": [], "truncated": False}
+    )
 
     def value():
         return {
             "protocol": PROTOCOL,
             "unit": unit,
             "working_memory": pages,
+            "retrieval": record,
             "conversation": [
                 item for i, group in enumerate(groups) if i in chosen for item in group
             ],
@@ -87,6 +102,14 @@ def project(messages, *, memory, history, unit, budget_bytes=DEFAULT_BYTES):
         }
 
     current = value()
+    while size(current) > budget_bytes and record["searches"]:
+        record["searches"].pop(0)
+        record["truncated"] = True
+        current = value()
+    while size(current) > budget_bytes and record["reads"]:
+        record["reads"].pop(0)
+        record["truncated"] = True
+        current = value()
     for i in sorted(chosen - pinned):
         if size(current) <= budget_bytes:
             break
@@ -193,6 +216,7 @@ def freeze(call, work, snapshot, messages, *, mandatory_bytes, authorize):
         memory=_memory(run, state, scope),
         history=history,
         unit=unit,
+        retrieval=context_tools.projection_record(run, scope),
         budget_bytes=budget,
     )
     payload_hash = bound_hash(payload)

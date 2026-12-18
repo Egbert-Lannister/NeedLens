@@ -9,7 +9,12 @@ from django.db.models.functions import Length
 from pydantic import BaseModel, ConfigDict, Field
 
 from need2code.compat import utf16_length, utf16_slice
-from need2code.core.models import ResearchEvidence, ResearchEvidenceLink, ResearchGapV3
+from need2code.core.models import (
+    AgentStep,
+    ResearchEvidence,
+    ResearchEvidenceLink,
+    ResearchGapV3,
+)
 from need2code.harness.contracts import HarnessError
 from need2code.harness.skills import Skill
 from need2code.harness.tools import Tool, ToolRegistry
@@ -27,6 +32,7 @@ MAX_EVIDENCE = 64
 MAX_RECORD_CHARS = 256 * 1024
 MAX_RESULT_BYTES = 32 * 1024
 MAX_SKILLS = 32
+MAX_PROJECTION_SEARCHES = 32
 _FIELDS = {
     "protocol",
     "ownerId",
@@ -82,7 +88,13 @@ class ReadSkill(Empty):
 
 
 def _bounded(value):
-    if len(stringify(value).encode("utf-8")) > MAX_RESULT_BYTES:
+    size = len(stringify(value).encode("utf-8"))
+    # The sealed page already fit; the repeated flag is only a few bytes.
+    if size > MAX_RESULT_BYTES and not (
+        isinstance(value, dict)
+        and value.get("repeated") is True
+        and size <= MAX_RESULT_BYTES + 32
+    ):
         raise ResearchError("CONTEXT_RESULT_LIMIT", 413)
     return value
 
@@ -371,6 +383,8 @@ def freeze_scope(run, state, *, skill_names=None):
 
 
 def _authorized_items(run, state, scope):
+    from . import evidence_corpus
+
     _validate(scope)
     owned_run(scope["ownerId"], scope["projectId"], scope["runId"])
     assert_foreground(state)
@@ -400,7 +414,9 @@ def _authorized_items(run, state, scope):
     items = []
     for row in rows:
         item = _active(row)
-        if item is None or bound_hash(item) != expected[row.pk]:
+        if item is None or not evidence_corpus.matches_frozen_record(
+            item, expected[row.pk]
+        ):
             raise ResearchError("CONTEXT_EVIDENCE_CHANGED", 409)
         items.append(item)
     if len(items) != len(expected):
@@ -587,6 +603,37 @@ def _next_cursor(scope, search, offset):
     return base64.urlsafe_b64encode(stringify(value).encode("utf-8")).decode("ascii")
 
 
+def _unknown_reference(key, value):
+    return {"error": "CONTEXT_REFERENCE_UNAVAILABLE", key: value}
+
+
+def _read_authorized(run, state, scope, arguments):
+    from . import evidence_corpus
+
+    batches = evidence_corpus.iter_authorized_batches(
+        run, state, evidence_ids=[arguments.evidence_id]
+    )
+    item = next((item for batch in batches for item in batch), None)
+    if item is None:
+        raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
+    value = {
+        **_metadata(item),
+        **_chunk(item["text"], arguments.start, arguments.length),
+    }
+    while (
+        len(stringify(value).encode("utf-8")) > MAX_RESULT_BYTES
+        and value["end"] - value["start"] > 1
+    ):
+        value.update(
+            _chunk(
+                item["text"],
+                arguments.start,
+                max(1, (value["end"] - value["start"]) // 2),
+            )
+        )
+    return value
+
+
 def _full_find(run, state, scope, arguments):
     from . import evidence_corpus
 
@@ -655,8 +702,257 @@ def _full_find(run, state, scope, arguments):
     return _bounded(value)
 
 
+def _merge_ranges(ranges):
+    merged: list[list[int]] = []
+    for start, end in sorted(ranges):
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged
+
+
+def _range_covered(ranges, start, length):
+    end = start + length
+    return any(left <= start and end <= right for left, right in ranges)
+
+
+def _choice_tools(value):
+    if not isinstance(value, dict):
+        return []
+    if isinstance(value.get("tool"), dict):
+        return [value["tool"]]
+    if isinstance(value.get("tools"), list):
+        return [item for item in value["tools"] if isinstance(item, dict)]
+    return []
+
+
+def _evidence_ids(evidence):
+    if not isinstance(evidence, list):
+        return None
+    return tuple(
+        sorted(
+            item["id"]
+            for item in evidence
+            if isinstance(item, dict) and isinstance(item.get("id"), str)
+        )
+    )
+
+
+def _remember_search(searches, entry):
+    key = (entry["ids"], entry["query"], entry["hypothesis_id"], entry["variants"])
+    searches[:] = [
+        item
+        for item in searches
+        if (item["ids"], item["query"], item["hypothesis_id"], item["variants"]) != key
+    ]
+    searches.append(entry)
+
+
+def _collect_search(ids, arguments, value, searches):
+    if (
+        arguments.get("cursor")
+        or not isinstance(value, dict)
+        or value.get("next_cursor")
+    ):
+        return
+    evidence = value.get("evidence")
+    if not isinstance(evidence, list):
+        return
+    matched = [
+        item["evidence_id"]
+        for item in evidence
+        if isinstance(item, dict) and isinstance(item.get("evidence_id"), str)
+    ]
+    variants = arguments.get("query_variants") or []
+    hypothesis = arguments.get("hypothesis_id")
+    query = arguments.get("query") or ""
+    if (
+        not isinstance(query, str)
+        or (hypothesis is not None and not isinstance(hypothesis, str))
+        or not isinstance(variants, list)
+        or any(not isinstance(item, str) for item in variants)
+    ):
+        return
+    _remember_search(
+        searches,
+        {
+            "ids": ids,
+            "query": query,
+            "hypothesis_id": hypothesis,
+            "variants": tuple(variants),
+            "matched_ids": matched,
+            "value": value,
+        },
+    )
+
+
+def _collect_read(value, reads):
+    if not isinstance(value, dict):
+        return
+    evidence_id = value.get("evidence_id")
+    content_hash = value.get("content_hash")
+    start, end = value.get("start"), value.get("end")
+    if (
+        not isinstance(evidence_id, str)
+        or not isinstance(content_hash, str)
+        or type(start) is not int
+        or type(end) is not int
+        or not 0 <= start <= end
+    ):
+        return
+    key = (evidence_id, content_hash)
+    current = reads.get(key, [])
+    reads[key] = _merge_ranges([*current, [start, end]])
+
+
+def _collect_turn(turn, ids, searches, reads):
+    tools = _choice_tools((turn.get("result") or {}).get("value"))
+    for tool, receipt in zip(tools, turn.get("tool_receipts") or []):
+        if not isinstance(receipt, dict) or receipt.get("name") != tool.get("name"):
+            continue
+        arguments = tool.get("arguments")
+        if not isinstance(arguments, dict):
+            arguments = {}
+        value = receipt.get("value")
+        if tool.get("name") == "research_find_evidence" and ids is not None:
+            _collect_search(ids, arguments, value, searches)
+        elif tool.get("name") == "research_read_evidence":
+            _collect_read(value, reads)
+
+
+def sealed_retrieval(run, revision):
+    """Searches and read ranges taken only from sealed session receipts."""
+    from . import session_store
+
+    searches: list[dict] = []
+    reads: dict[tuple[str, str], list[list[int]]] = {}
+    rows = AgentStep.objects.filter(
+        runId=run, tool=session_store.SESSION_TOOL
+    ).order_by("sequence", "id")
+    for row in rows:
+        header = json.loads(row.input)
+        if header.get("revision") != revision:
+            continue
+        snapshot = session_store._snapshot(row)
+        evidence = (
+            (header.get("work") or {})
+            .get("agentRuntime", {})
+            .get("scope", {})
+            .get("evidence")
+        )
+        ids = _evidence_ids(evidence)
+        for turn in snapshot["turns"]:
+            if turn.get("result") is None:
+                continue
+            _collect_turn(turn, ids, searches, reads)
+    return {
+        "searches": searches,
+        "reads": [
+            {
+                "evidence_id": evidence_id,
+                "content_hash": content_hash,
+                "ranges": ranges,
+            }
+            for (evidence_id, content_hash), ranges in reads.items()
+        ],
+    }
+
+
+def projection_retrieval(record, evidence_ids, content_hashes):
+    """Prompt view: queries, matched ids and covered ranges, never excerpts."""
+    ids = tuple(sorted(evidence_ids))
+    allowed = set(ids)
+    searches = [
+        {"query": item["query"], "matched_ids": list(item["matched_ids"])}
+        for item in record["searches"]
+        if item["ids"] == ids
+    ]
+    truncated = len(searches) > MAX_PROJECTION_SEARCHES
+    if truncated:
+        searches = searches[-MAX_PROJECTION_SEARCHES:]
+    reads = [
+        {
+            "evidence_id": item["evidence_id"],
+            "content_hash": item["content_hash"],
+            "ranges": [list(pair) for pair in item["ranges"]],
+        }
+        for item in record["reads"]
+        if item["evidence_id"] in allowed
+        and content_hashes.get(item["evidence_id"]) == item["content_hash"]
+    ]
+    return {"searches": searches, "reads": reads, "truncated": truncated}
+
+
+def projection_record(run, scope):
+    record = sealed_retrieval(run, scope["revision"])
+    ids = [
+        item["id"]
+        for item in scope.get("evidence", [])
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    ]
+    hashes = {
+        row.pk: row.contentHash
+        for row in ResearchEvidence.objects.filter(
+            runId=run, revision=scope["revision"], pk__in=ids
+        )
+    }
+    return projection_retrieval(record, ids, hashes)
+
+
+def _hypothesis_known(run, state, scope, arguments):
+    if arguments.hypothesis_id is None:
+        return True
+    if scope["protocol"] in (FULL_PROTOCOL, HYBRID_PROTOCOL):
+        _, approved = _plan(run, state)
+        hypotheses = {item["id"] for item in (approved or {}).get("hypotheses", [])}
+    else:
+        hypotheses = {
+            item["id"]
+            for item in (scope.get("state", {}).get("plan") or {}).get("hypotheses", [])
+        }
+    return arguments.hypothesis_id in hypotheses
+
+
+def _repeated_search(run, state, scope, arguments):
+    if getattr(arguments, "cursor", None) or not _hypothesis_known(
+        run, state, scope, arguments
+    ):
+        return None
+    ids = _evidence_ids(scope.get("evidence"))
+    if ids is None:
+        return None
+    variants = tuple(getattr(arguments, "query_variants", ()) or ())
+    record = sealed_retrieval(run, scope["revision"])
+    for item in reversed(record["searches"]):
+        if (
+            item["ids"] == ids
+            and item["query"] == arguments.query
+            and item["hypothesis_id"] == arguments.hypothesis_id
+            and item["variants"] == variants
+        ):
+            value = deepcopy(item["value"])
+            value["repeated"] = True
+            return value
+    return None
+
+
+def _mark_repeated_read(run, scope, arguments, value):
+    if not isinstance(value, dict) or "content_hash" not in value:
+        return value
+    record = sealed_retrieval(run, scope["revision"])
+    for item in record["reads"]:
+        if (
+            item["evidence_id"] == arguments.evidence_id
+            and item["content_hash"] == value["content_hash"]
+            and _range_covered(item["ranges"], arguments.start, arguments.length)
+        ):
+            return {**value, "repeated": True}
+    return value
+
+
 def _full_registry(scope, *, authorize, hybrid_search=None):
-    from . import evidence_corpus, working_memory
+    from . import working_memory
 
     frozen = deepcopy(scope)
 
@@ -679,29 +975,58 @@ def _full_registry(scope, *, authorize, hybrid_search=None):
                 "working_memory": {"available": True, "derived": True},
             }
         elif name == "research_find_evidence":
-            if frozen["protocol"] == HYBRID_PROTOCOL and hybrid_search is not None:
-                value = hybrid_search(arguments, context)
-            else:
-                if getattr(arguments, "query_variants", []):
-                    raise ResearchError("EMBEDDING_EXECUTION_UNAVAILABLE", 409)
-                value = _full_find(run, state, frozen, arguments)
-                if frozen["protocol"] == HYBRID_PROTOCOL:
-                    value.update(
-                        retrieval_mode="lexical_only",
-                        retrieval_reason="embedding_execution_unavailable",
-                        index_complete=False,
-                    )
+            try:
+                repeated = _repeated_search(run, state, frozen, arguments)
+                if repeated is not None:
+                    value = repeated
+                elif (
+                    frozen["protocol"] == HYBRID_PROTOCOL and hybrid_search is not None
+                ):
+                    value = hybrid_search(arguments, context)
+                else:
+                    if getattr(arguments, "query_variants", []):
+                        raise ResearchError("EMBEDDING_EXECUTION_UNAVAILABLE", 409)
+                    value = _full_find(run, state, frozen, arguments)
+                    if frozen["protocol"] == HYBRID_PROTOCOL:
+                        value.update(
+                            retrieval_mode="lexical_only",
+                            retrieval_reason="embedding_execution_unavailable",
+                            index_complete=False,
+                        )
+            except ResearchError as error:
+                if error.code != "CONTEXT_REFERENCE_UNAVAILABLE":
+                    raise
+                value = _unknown_reference("hypothesis_id", arguments.hypothesis_id)
         elif name == "research_read_working_memory":
-            value = working_memory.read_page(
-                run,
-                state,
-                frozen["workingMemory"],
-                kind=arguments.kind,
-                query=arguments.query,
-                hypothesis_id=arguments.hypothesis_id,
-                cursor=arguments.cursor,
-                limit=arguments.limit,
-            )
+            try:
+                value = working_memory.read_page(
+                    run,
+                    state,
+                    frozen["workingMemory"],
+                    kind=arguments.kind,
+                    query=arguments.query,
+                    hypothesis_id=arguments.hypothesis_id,
+                    cursor=arguments.cursor,
+                    limit=arguments.limit,
+                )
+            except ResearchError as error:
+                if error.code != "WORKING_MEMORY_INVALID_CURSOR":
+                    raise
+                # The cursor is a position on one filter set. Keep the mismatch
+                # in tool history so the model can repeat those filters or omit
+                # the cursor. Authority and unknown-reference failures stay fatal.
+                value = {
+                    "status": "request_rejected",
+                    "read_executed": False,
+                    "error_code": error.code,
+                    "guidance": (
+                        "No memory page was read. This cursor is bound to the "
+                        "kind, query, and hypothesis_id that issued it. Repeat "
+                        "those filters exactly, or omit the cursor to read the "
+                        "first page of a different filter. This rejection is not "
+                        "an empty memory page."
+                    ),
+                }
         elif name == "research_list_skills":
             value = {
                 "skills": [
@@ -723,27 +1048,13 @@ def _full_registry(scope, *, authorize, hybrid_search=None):
             value = selected_skill
         else:
             if arguments.evidence_id not in {item["id"] for item in frozen["evidence"]}:
-                raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
-            batches = evidence_corpus.iter_authorized_batches(
-                run, state, evidence_ids=[arguments.evidence_id]
-            )
-            item = next((item for batch in batches for item in batch), None)
-            if item is None:
-                raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
-            value = {
-                **_metadata(item),
-                **_chunk(item["text"], arguments.start, arguments.length),
-            }
-            while (
-                len(stringify(value).encode("utf-8")) > MAX_RESULT_BYTES
-                and value["end"] - value["start"] > 1
-            ):
-                value.update(
-                    _chunk(
-                        item["text"],
-                        arguments.start,
-                        max(1, (value["end"] - value["start"]) // 2),
-                    )
+                value = _unknown_reference("evidence_id", arguments.evidence_id)
+            else:
+                value = _mark_repeated_read(
+                    run,
+                    frozen,
+                    arguments,
+                    _read_authorized(run, state, frozen, arguments),
                 )
         value = _bounded(value)
         authorize()
@@ -850,55 +1161,64 @@ def registry(scope, *, authorize, hybrid_search=None):
                 raise ResearchError("CONTEXT_SKILL_NOT_ALLOWED", 403)
             value = selected_skill
         elif name == "research_find_evidence":
+            repeated = _repeated_search(run, state, frozen, arguments)
             hypotheses = {
                 h["id"]
                 for h in (frozen["state"].get("plan") or {}).get("hypotheses", [])
             }
-            if (
+            if repeated is not None:
+                value = repeated
+            elif (
                 arguments.hypothesis_id is not None
                 and arguments.hypothesis_id not in hypotheses
             ):
-                raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
-            matches = [
-                item
-                for item in items
-                if (
-                    arguments.hypothesis_id is None
-                    or arguments.hypothesis_id in item["hypothesisIds"]
-                )
-                and arguments.query.casefold()
-                in (str(item.get("title", "")) + "\n" + item["text"]).casefold()
-            ]
-            value = {
-                "evidence": [
-                    {**_metadata(item), "excerpt": _chunk(item["text"], 0, 320)}
-                    for item in matches[: arguments.limit]
-                ],
-                "truncated": frozen["truncated"] or len(matches) > arguments.limit,
-                "coverage": "frozen_authorized_window",
-            }
-        else:
-            item = next(
-                (item for item in items if item["id"] == arguments.evidence_id), None
-            )
-            if item is None:
-                raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
-            value = {
-                **_metadata(item),
-                **_chunk(item["text"], arguments.start, arguments.length),
-            }
-            # Escaped control characters can exceed the byte cap before 8000 units.
-            while (
-                len(stringify(value).encode("utf-8")) > MAX_RESULT_BYTES
-                and value["end"] - value["start"] > 1
-            ):
-                value.update(
-                    _chunk(
-                        item["text"],
-                        arguments.start,
-                        max(1, (value["end"] - value["start"]) // 2),
+                value = _unknown_reference("hypothesis_id", arguments.hypothesis_id)
+            else:
+                matches = [
+                    item
+                    for item in items
+                    if (
+                        arguments.hypothesis_id is None
+                        or arguments.hypothesis_id in item["hypothesisIds"]
                     )
+                    and arguments.query.casefold()
+                    in (str(item.get("title", "")) + "\n" + item["text"]).casefold()
+                ]
+                value = {
+                    "evidence": [
+                        {**_metadata(item), "excerpt": _chunk(item["text"], 0, 320)}
+                        for item in matches[: arguments.limit]
+                    ],
+                    "truncated": frozen["truncated"] or len(matches) > arguments.limit,
+                    "coverage": "frozen_authorized_window",
+                }
+        else:
+            if arguments.evidence_id not in {item["id"] for item in frozen["evidence"]}:
+                value = _unknown_reference("evidence_id", arguments.evidence_id)
+            else:
+                item = next(
+                    (item for item in items if item["id"] == arguments.evidence_id),
+                    None,
                 )
+                if item is None:
+                    raise ResearchError("CONTEXT_REFERENCE_UNAVAILABLE", 404)
+                value = {
+                    **_metadata(item),
+                    **_chunk(item["text"], arguments.start, arguments.length),
+                }
+                # Escaped control characters can exceed the byte cap before 8000 units.
+                while (
+                    len(stringify(value).encode("utf-8")) > MAX_RESULT_BYTES
+                    and value["end"] - value["start"] > 1
+                ):
+                    value.update(
+                        _chunk(
+                            item["text"],
+                            arguments.start,
+                            max(1, (value["end"] - value["start"]) // 2),
+                        )
+                    )
+                value = _mark_repeated_read(run, frozen, arguments, value)
         value = _bounded(value)
         authorize()
         current = owned_run(frozen["ownerId"], frozen["projectId"], frozen["runId"])

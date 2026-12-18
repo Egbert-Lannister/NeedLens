@@ -745,8 +745,10 @@ def resume(owner, project_id, run_id, body):
             wait = state.get("agentControl", {}).get("wait") or {}
             if wait.get("reason") == "user_input":
                 raise ResearchError("AGENT_SUPPLEMENT_REQUIRED", 400)
-            if wait.get("reason") in {
-                "budget_exhausted",
+            if wait.get("reason") == "budget_exhausted":
+                state["agentControl"]["wait"] = None
+            elif wait.get("reason") in {
+                # "budget_exhausted",
                 "user_input",
                 "plan_revision",
             }:

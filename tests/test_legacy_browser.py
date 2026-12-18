@@ -192,9 +192,9 @@ print('/projects/'+project.pk+'/research/'+run.pk)
                 page.get_by_role(
                     "button", name="Confirm and save historical report"
                 ).click()
-                expect(
-                    page.get_by_text("completed · complete · v3", exact=True)
-                ).to_be_visible(timeout=30000)
+                expect(page.locator("[data-run-status-title]")).to_have_text(
+                    "Research complete", timeout=30000
+                )
                 exports = page.get_by_role("link", name="Export full snapshot")
                 assert exports.count() == 2
                 for href in exports.evaluate_all(

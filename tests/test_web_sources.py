@@ -1,8 +1,13 @@
+import json
+from urllib.parse import urlsplit
+
 import pytest
 from test_store_github_sources import site as shared_site
 
+from need2code.sources.deep import NativeCollector
 from need2code.sources.services import configured_request
-from need2code.sources.transport import SourceError
+from need2code.sources.transport import PublicHttp, SourceError
+from need2code.sources.web import page
 
 site = shared_site
 
@@ -69,6 +74,78 @@ def test_search_scope_and_private_targets_are_not_accepted(site, monkeypatch):
         "web", {"kind": "extract", "url": "http://localhost/private", "language": "en"}
     )
     assert denied["status"] == "blocked" and len(calls) == 1
+
+
+def test_remote_scrapers_fetch_the_checked_address(monkeypatch):
+    def resolve(host, port, timeout):
+        assert host == "example.com"
+        return ["8.8.8.8"]
+
+    client = NativeCollector(
+        http=PublicHttp(resolver=resolve), firecrawl_key="test-key"
+    )
+    body = {}
+
+    def response(url, headers=None, *, accepts=None, content=None):
+        body.update(json.loads(content))
+
+        class Reply:
+            def json(self):
+                return {
+                    "success": True,
+                    "data": {
+                        "markdown": "Researchers keep the original notes in the workflow.",
+                        "metadata": {
+                            "title": "Notes",
+                            "sourceURL": "https://8.8.8.8/original",
+                            "statusCode": 200,
+                        },
+                    },
+                }
+
+        return Reply()
+
+    client.response = response
+    monkeypatch.setenv("WEB_SCRAPE_PROVIDER", "firecrawl")
+    request = {
+        "kind": "extract",
+        "url": "https://example.com/original",
+        "language": "en",
+    }
+    result = page(client, "web", request)
+    assert urlsplit(body["url"]).hostname == "8.8.8.8"
+    assert body["headers"]["Host"] == "example.com"
+    assert result["evidence"][0]["url"] == "https://example.com/original"
+
+    seen = {}
+
+    def crawl(base, path, **kwargs):
+        seen["payload"] = kwargs["payload"]
+
+        class Reply:
+            def json(self):
+                return {
+                    "results": [
+                        {
+                            "success": True,
+                            "markdown": "Researchers keep the original notes in the workflow.",
+                            "url": "https://8.8.8.8/original",
+                            "metadata": {"title": "Notes"},
+                        }
+                    ]
+                }
+
+        return Reply()
+
+    monkeypatch.setattr("need2code.sources.web.configured_request", crawl)
+    monkeypatch.setenv("WEB_SCRAPE_PROVIDER", "crawl4ai")
+    monkeypatch.setenv("CRAWL4AI_URL", "http://127.0.0.1:11235")
+    result = page(client, "web", request)
+    assert urlsplit(seen["payload"]["urls"][0]).hostname == "8.8.8.8"
+    assert result["evidence"][0]["url"] == "https://example.com/original"
+    client.http.resolve = lambda host, port, timeout: ["10.0.0.1"]
+    with pytest.raises(SourceError, match="non-public"):
+        page(client, "web", request)
 
 
 def test_configured_endpoint_rejects_userinfo_and_cancellation():

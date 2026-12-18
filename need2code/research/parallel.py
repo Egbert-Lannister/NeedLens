@@ -75,13 +75,13 @@ def maybe_prepare(run, state, target, action):
     choices = controller.candidates(run, state)
     if seed not in choices:
         raise ResearchError("AGENT_ACTION_STALE")
-    used = agent_policy.usage(run, state)
-    quota = "source_pages" if seed["budget"] == "source" else "model_calls"
-    width = min(
-        width,
-        control["limits"]["actions"] - used["actions"],
-        control["limits"][quota] - used[quota],
-    )
+    # used = agent_policy.usage(run, state)
+    # quota = "source_pages" if seed["budget"] == "source" else "model_calls"
+    # width = min(
+    #     width,
+    #     control["limits"]["actions"] - used["actions"],
+    #     control["limits"][quota] - used[quota],
+    # )
     if question_batch:
         width = min(
             width,

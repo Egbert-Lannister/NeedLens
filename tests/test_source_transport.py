@@ -11,7 +11,9 @@ from need2code.sources.transport import (
     PublicHttp,
     SourceError,
     parse_public_url,
+    pin_public_url,
     public_address,
+    restore_pinned_host,
 )
 from need2code.upload_gate import LIMIT, UploadGate
 
@@ -81,8 +83,30 @@ def test_private_and_resource_identity_guards():
         "::ffff:127.0.0.1",
         "224.0.0.1",
         "100.64.0.1",
+        "64:ff9b::7f00:1",
+        "64:ff9b::a00:1",
+        "64:ff9b::a9fe:a9fe",
+        "64:ff9b:1::7f00:1",
+        "::127.0.0.1",
+        "::ffff:0:127.0.0.1",
+        "::ffff:0:8.8.8.8",
+        "fec0::1",
     ):
         assert not public_address(address)
+    assert public_address("8.8.8.8")
+    assert public_address("::ffff:8.8.8.8")
+    assert public_address("2001:4860:4860::8888")
+    public, pinned, address = pin_public_url(
+        "https://example.com/original", lambda host, port, timeout: ["8.8.8.8"]
+    )
+    assert address == "8.8.8.8" and pinned == "https://8.8.8.8/original"
+    assert (
+        restore_pinned_host(pinned, public, address) == "https://example.com/original"
+    )
+    with pytest.raises(SourceError, match="non-public"):
+        pin_public_url(
+            "https://example.com/original", lambda host, port, timeout: ["10.0.0.1"]
+        )
     for url in (
         "file:///tmp/file",
         "http://user:pass@example.com",

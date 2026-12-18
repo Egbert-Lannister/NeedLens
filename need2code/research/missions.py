@@ -42,7 +42,7 @@ class MissionResult(Contract):
     status: Literal["completed", "needs_followup", "blocked"]
     summary: str = Field(min_length=1, max_length=2000)
     findings: list[MissionFinding] = Field(max_length=8)
-    next_questions: list[str] = Field(max_length=3)
+    next_questions: list[str]
     stop_reason: str = Field(min_length=1, max_length=1000)
 
 

@@ -70,7 +70,10 @@ class Signal(Contract):
 
 
 _GAINS = {
-    "investigate": ("investigate_approved_question", "after_one_mission_segment_then_reassess"),
+    "investigate": (
+        "investigate_approved_question",
+        "after_one_mission_segment_then_reassess",
+    ),
     "collect_page": (
         "inspect_approved_source",
         "after_one_authorized_page_then_reassess",

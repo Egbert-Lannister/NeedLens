@@ -197,6 +197,9 @@ DiscoveredSource.objects.create(projectId=project,queryId=query,title='Saved sou
                     creationflags=flags,
                 )
                 page.goto(project_url + "/research/browser-plan")
+                page.get_by_text(
+                    "Advanced: edit the complete plan JSON", exact=True
+                ).click()
                 editor = page.get_by_label("Edit plan JSON", exact=True)
                 editor.fill(
                     editor.input_value().replace(
@@ -216,9 +219,9 @@ DiscoveredSource.objects.create(projectId=project,queryId=query,title='Saved sou
                 page.get_by_role(
                     "button", name="Save clarification answers", exact=True
                 ).click()
-                expect(
-                    page.get_by_text("running · planning · v3", exact=True)
-                ).to_be_visible()
+                expect(page.locator("[data-run-status-title]")).to_have_text(
+                    "Advancing in this page"
+                )
                 page.screenshot(
                     path=str(tmp_path / "research-controls.png"), full_page=True
                 )

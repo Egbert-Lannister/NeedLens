@@ -35,7 +35,7 @@ from need2code.research import (
 )
 from need2code.research.identity import bound_hash, stringify
 from need2code.research.persistence import ResearchError
-from need2code.research.plans import parse_plan
+from need2code.research.plans import parse_plan, task_key
 
 pytestmark = pytest.mark.django_db
 TARGET = SimpleNamespace(model="synthetic-model")
@@ -95,7 +95,14 @@ def create_run(stage="executing", *, tasks=True):
         approvedAt=timezone.now(),
         data=stringify(plan),
     )
+    # Several scenarios select the first or second query by position. On a
+    # coarse clock, equal timestamps would let random task IDs decide the order.
+    first_created = timezone.now() - timedelta(microseconds=1)
     approval.enqueue(run, state, plan["tasks"])
+    if plan["tasks"]:
+        ResearchTask.objects.filter(
+            runId=run, taskKey=task_key(plan["tasks"][0])
+        ).update(createdAt=first_created)
     for gap in approval.gaps(plan):
         ResearchGapV3.objects.create(
             runId=run.pk,
@@ -521,12 +528,28 @@ job.refresh_from_db()
 assert job.steps == 1 and job.status == 'queued' and job.available_at == due
 assert store.claim_next() is None
 
-# Frozen/selected work must stay on the existing recovery path; legacy workflow
-# scheduling is deliberately unaffected by the new agent-only optimization.
+# Frozen or already selected work stays claimable so recovery is unchanged.
 for change in ({'foregroundWork': {'stepId': 'frozen'}},
-               {'agentControl': {'pendingAction': {'id': 'selected'}}},
-               {'orchestrationProtocol': None}):
+               {'agentControl': {'pendingAction': {'id': 'selected'}}}):
     assert store.source_due(run, {**state, **change}) is None
+# Workflow has no coordinator. Future pages wait; a due page is still claimed.
+workflow_state = {**state, 'orchestrationProtocol': None}
+assert store.source_due(run, workflow_state) == due
+ready = ResearchTask.objects.filter(runId=run).order_by('createdAt', 'id').first()
+ready.nextAttemptAt = None
+ready.save(update_fields=['nextAttemptAt'])
+assert store.source_due(run, workflow_state) is None
+ready.nextAttemptAt = due
+ready.save(update_fields=['nextAttemptAt'])
+legacy_state = {key: value for key, value in workflow_state.items() if key != 'foregroundProtocol'}
+assert store.source_due(run, legacy_state) == due
+workflow, wf_state, _ = create_run()
+wf_job = AgentRunJob.objects.create(run=workflow, revision=wf_state['revision'])
+ResearchTask.objects.filter(runId=workflow).update(nextAttemptAt=due)
+assert store.claim_next() is None
+wf_job.refresh_from_db()
+assert wf_job.status == 'queued' and wf_job.error is None and wf_job.steps == 0
+assert wf_job.available_at == due
 print('agent-source-delay-ok')
 """
     result = subprocess.run(

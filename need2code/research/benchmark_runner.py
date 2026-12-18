@@ -11,11 +11,8 @@ import time
 import uuid
 
 from need2code.compat import iso_milliseconds
-from need2code.core.model_routing import ModelRoutingSettings
-from need2code.core.models import Project, User, ValidationRun
 
 from . import benchmark as b
-from .persistence import ResearchError
 
 DONE = {"awaiting_approval", "completed", "cancelled", "failed", "paused"}
 CREATE_KEYS = {
@@ -70,6 +67,11 @@ def _body(run, **extra):
 
 def run_case(case, config, *, deep_module, services, read_run):
     """Execute one case end to end. Returns a JSON-safe run record."""
+    from need2code.core.model_routing import ModelRoutingSettings
+    from need2code.core.models import Project, User, ValidationRun
+
+    from .persistence import ResearchError
+
     owner = User.objects.create(email=f"benchmark-{uuid.uuid4().hex}@example.invalid")
     routing = config.get("routing") or {}
     if routing:

@@ -3,6 +3,8 @@
 import copy
 import json
 import uuid
+from dataclasses import replace
+from datetime import timedelta
 
 import pytest
 from django.db import connection
@@ -13,7 +15,13 @@ from test_agent_actions import add_material, create_run
 from need2code.core import models as m
 from need2code.harness.contracts import HarnessError, RunContext, ToolCall
 from need2code.harness.skills import SkillRegistry
-from need2code.research import context_tools, definition, memory_deletion
+from need2code.research import (
+    context_tools,
+    definition,
+    ledger,
+    memory_deletion,
+    session_store,
+)
 from need2code.research.identity import bound_hash, stringify
 from need2code.research.persistence import ResearchError
 
@@ -150,8 +158,12 @@ def test_evidence_ids_cannot_widen_the_frozen_scope(research, reference):
         evidence_id = clone_evidence(research).pk
     else:
         evidence_id = "does-not-exist"
-    with pytest.raises(ResearchError, match="CONTEXT_REFERENCE_UNAVAILABLE"):
-        invoke(scope, "research_read_evidence", {"evidence_id": evidence_id})
+    result = invoke(scope, "research_read_evidence", {"evidence_id": evidence_id})
+    assert result == {
+        "error": "CONTEXT_REFERENCE_UNAVAILABLE",
+        "evidence_id": evidence_id,
+    }
+    assert "text" not in result
 
 
 @pytest.mark.parametrize("change", ["owner", "run"])
@@ -206,6 +218,18 @@ def test_all_historical_original_and_version_dependencies_are_revalidated(
         link.delete()
     with pytest.raises(ResearchError, match="CONTEXT_EVIDENCE_CHANGED"):
         context_tools.authorize_scope(run, state, scope)
+
+
+def test_appended_hypothesis_keeps_a_legacy_scope_readable(research):
+    run, state, evidence_id = research
+    scope = freeze(research)
+    m.ResearchEvidence.objects.filter(pk=evidence_id).update(
+        hypothesisIds='["h1", "h2", "h3"]'
+    )
+    context_tools.authorize_scope(run, state, scope)
+    read = invoke(scope, "research_read_evidence", {"evidence_id": evidence_id})
+    assert "Private source prose about lost notes." in read["text"]
+    assert read["hypothesis_ids"] == ["h1", "h2", "h3"]
 
 
 @pytest.mark.parametrize("revoke", ["grant", "membership", "document"])
@@ -390,8 +414,10 @@ def test_find_limit_does_not_claim_exhaustive_coverage(research):
     assert len(result["evidence"]) == 8 and result["truncated"]
     with pytest.raises(HarnessError, match="INVALID_TOOL_ARGUMENTS"):
         invoke(scope, "research_find_evidence", {"limit": 9})
-    with pytest.raises(ResearchError, match="CONTEXT_REFERENCE_UNAVAILABLE"):
-        invoke(scope, "research_find_evidence", {"hypothesis_id": "unapproved"})
+    assert invoke(scope, "research_find_evidence", {"hypothesis_id": "unapproved"}) == {
+        "error": "CONTEXT_REFERENCE_UNAVAILABLE",
+        "hypothesis_id": "unapproved",
+    }
 
 
 def test_after_read_revocation_prevents_returning_the_payload(research):
@@ -431,3 +457,171 @@ def test_frozen_dependencies_are_discoverable_by_memory_purge(research):
     assert run.pk in memory_deletion.dependent_run_ids(
         run.projectId.userId_id, [document_id], []
     )
+
+
+def seal_turn(run, scope, choice, receipts):
+    run.status = "running"
+    run.leaseToken = uuid.uuid4().hex
+    run.leaseUntil = timezone.now() + timedelta(minutes=5)
+    run.save(update_fields=["status", "leaseToken", "leaseUntil"])
+    work = {
+        "protocol": "python-foreground-v1",
+        "ownerId": scope["ownerId"],
+        "runId": run.pk,
+        "revision": scope["revision"],
+        "stage": run.currentStage,
+        "logicalTaskKey": bound_hash([run.pk, uuid.uuid4().hex]),
+        "agentRuntime": {
+            "scope": {
+                "evidence": scope["evidence"],
+                "dependencies": scope["dependencies"],
+            }
+        },
+    }
+    call = ledger.Call(
+        scope["ownerId"],
+        run.pk,
+        scope["revision"],
+        run.leaseToken,
+        work["logicalTaskKey"],
+        0,
+        "analysis",
+    )
+    store = session_store.SessionStore(call, work, lambda: None)
+    target = {"endpoint": "https://fixture.invalid/v1", "model": "fixture"}
+    turn = store.freeze_turn(
+        {"model": "fixture", "messages": [{"role": "user", "content": "read"}]},
+        target,
+    )
+    child = replace(
+        call,
+        logical_task_key=turn["logicalTaskKey"],
+        purpose=turn["purpose"],
+        ordinal=turn["ordinal"],
+    )
+    ticket = ledger.begin(child, turn["requestSha256"], turn["target"])
+    ledger.finish(
+        ticket,
+        {
+            "response": {
+                "content": stringify(choice),
+                "finishReason": "stop",
+                "usage": None,
+            }
+        },
+        {
+            "purpose": turn["purpose"],
+            "model": "fixture",
+            "inputTokens": 3,
+            "outputTokens": 2,
+            "totalTokens": 5,
+            "durationMs": 1,
+            "estimatedCostUsd": None,
+            "status": "completed",
+        },
+    )
+    store.save_turn(
+        turn,
+        {
+            "value": choice,
+            "attemptId": ticket["row"].pk,
+            "replayed": "replay" in ticket,
+        },
+        checkpoint={},
+        tool_receipts=receipts,
+    )
+
+
+def hybrid_scope(research):
+    run, state, _ = research
+    state.setdefault("agentControl", {})["retrievalProfile"] = "hybrid-v1"
+    run.researchState = stringify(state)
+    run.save(update_fields=["researchState"])
+    return context_tools.freeze_full_scope(run, state)
+
+
+def invoke_hybrid(scope, arguments, hybrid):
+    return (
+        context_tools.registry(scope, authorize=lambda: None, hybrid_search=hybrid)
+        .execute(
+            ToolCall(
+                "research_find_evidence",
+                arguments,
+                "context-read-" + uuid.uuid4().hex,
+            ),
+            RunContext(scope["runId"], scope["ownerId"]),
+        )
+        .value
+    )
+
+
+def test_exhausted_search_is_reused_without_embedding(research):
+    run, _, _ = research
+    scope = hybrid_scope(research)
+    arguments = {"query": "lost notes", "hypothesis_id": "h1"}
+    page = invoke(scope, "research_find_evidence", arguments)
+    seal_turn(
+        run,
+        scope,
+        {"tool": {"name": "research_find_evidence", "arguments": arguments}},
+        [{"call_id": "find", "name": "research_find_evidence", "value": page}],
+    )
+    called = []
+
+    def hybrid(tool_arguments, context):
+        called.append(tool_arguments.cursor)
+        return {"via": "hybrid", "cursor": tool_arguments.cursor}
+
+    reused = invoke_hybrid(scope, arguments, hybrid)
+    assert called == []
+    assert reused["repeated"] is True
+    assert [item["evidence_id"] for item in reused["evidence"]] == [
+        item["evidence_id"] for item in page["evidence"]
+    ]
+    paged = invoke_hybrid(scope, {**arguments, "cursor": "page-2"}, hybrid)
+    assert called == ["page-2"] and paged["via"] == "hybrid"
+
+
+def test_search_runs_again_when_the_evidence_ids_change(research):
+    run, state, _ = research
+    scope = hybrid_scope(research)
+    arguments = {"query": "lost notes", "hypothesis_id": "h1"}
+    page = invoke(scope, "research_find_evidence", arguments)
+    seal_turn(
+        run,
+        scope,
+        {"tool": {"name": "research_find_evidence", "arguments": arguments}},
+        [{"call_id": "find", "name": "research_find_evidence", "value": page}],
+    )
+    clone_evidence(research)
+    widened = context_tools.freeze_full_scope(run, state)
+    called = []
+
+    def hybrid(tool_arguments, context):
+        called.append(True)
+        return {"via": "hybrid"}
+
+    result = invoke_hybrid(widened, arguments, hybrid)
+    assert called == [True] and result["via"] == "hybrid"
+    assert result.get("repeated") is not True
+
+
+def test_contained_read_is_repeated_and_a_longer_window_is_not(research):
+    run, _, evidence_id = research
+    scope = freeze(research)
+    arguments = {"evidence_id": evidence_id, "start": 0, "length": 8}
+    read = invoke(scope, "research_read_evidence", arguments)
+    seal_turn(
+        run,
+        scope,
+        {"tool": {"name": "research_read_evidence", "arguments": arguments}},
+        [{"call_id": "read", "name": "research_read_evidence", "value": read}],
+    )
+    again = invoke(scope, "research_read_evidence", arguments)
+    assert again["repeated"] is True and again["text"] == read["text"]
+    longer = invoke(
+        scope,
+        "research_read_evidence",
+        {"evidence_id": evidence_id, "start": 0, "length": 40},
+    )
+    assert longer.get("repeated") is not True and longer["end"] > read["end"]

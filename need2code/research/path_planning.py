@@ -10,8 +10,11 @@ from . import evidence_corpus, inquiries, missions
 from .agent_contracts import ActionChoice, Contract
 from .identity import bound_hash
 from .persistence import ResearchError
+from .plans import normalized, task_key
 
 PROTOCOL = "research-path-planning-v1"
+MAX_REGISTERED_QUERIES = 32
+MAX_UNFETCHED_PAGES = 16
 
 
 def enabled(state):
@@ -101,12 +104,123 @@ def freeze(run, state, choices, investigation):
     }
 
 
+def _visible_status(status):
+    if status == "completed":
+        return "completed"
+    if status in {"pending", "running"}:
+        return "pending"
+    return None
+
+
+def registered_searches(scope):
+    """Queries and unfetched pages for the model. Not part of the authorized scope."""
+    plan = scope.get("plan") if isinstance(scope.get("plan"), dict) else {}
+    authority = (
+        scope.get("authority") if isinstance(scope.get("authority"), dict) else {}
+    )
+    run_id = authority.get("runId")
+    revision = authority.get("revision")
+    tasks = []
+    proofs = []
+    if isinstance(run_id, str) and type(revision) is int:
+        from need2code.core.inquiry_models import ResearchDerivedTask
+        from need2code.core.models import ResearchTask
+
+        tasks = list(
+            ResearchTask.objects.filter(runId_id=run_id, revision=revision).order_by(
+                "createdAt", "id"
+            )
+        )
+        proofs = list(
+            ResearchDerivedTask.objects.filter(
+                inquiry__runId_id=run_id,
+                inquiry__revision=revision,
+                kind__in=("query", "source_followup"),
+            )
+            .select_related("task")
+            .order_by("createdAt", "id")
+        )
+    by_key = {row.taskKey: row for row in tasks}
+    queries: list[dict[str, str]] = []
+    seen = set()
+
+    def add_query(query, source_id, status):
+        visible = _visible_status(status)
+        if (
+            not isinstance(query, str)
+            or not query.strip()
+            or not isinstance(source_id, str)
+            or visible is None
+        ):
+            return
+        marker = (source_id, normalized(query))
+        if marker in seen or len(queries) >= MAX_REGISTERED_QUERIES:
+            return
+        seen.add(marker)
+        queries.append({"query": query, "status": visible, "source_id": source_id})
+
+    for task in plan.get("tasks") or []:
+        if not isinstance(task, dict) or task.get("kind") != "discover":
+            continue
+        row = by_key.get(task_key(task))
+        add_query(
+            task.get("query"),
+            task.get("sourceId"),
+            row.status if row else "pending",
+        )
+    for proof in proofs:
+        if proof.kind != "query":
+            continue
+        spec = json.loads(proof.task.spec)
+        add_query(spec.get("query"), spec.get("sourceId"), proof.task.status)
+    pages: list[dict[str, str]] = []
+    seen_urls = set()
+    for proof in proofs:
+        if proof.kind != "source_followup" or proof.task.status != "pending":
+            continue
+        spec = json.loads(proof.task.spec)
+        url = spec.get("url")
+        source_id = spec.get("sourceId")
+        if (
+            not isinstance(url, str)
+            or not url
+            or url in seen_urls
+            or not isinstance(source_id, str)
+        ):
+            continue
+        if len(pages) >= MAX_UNFETCHED_PAGES:
+            break
+        seen_urls.add(url)
+        pages.append({"url": url, "source_id": source_id})
+    return {"queries": queries, "unfetched_pages": pages}
+
+
 def prompt_projection(scope):
-    return {
+    view = {
         key: value
         for key, value in scope.items()
         if key not in {"plan", "corpus", "evidence_refs"}
     }
+    # Informational only. freeze() and its authorization hash stay unchanged.
+    view["registered_searches"] = registered_searches(scope)
+    return view
+
+
+def within_query_budget(value, context):
+    """Keep the selected page and only as many new queries as the quota allows."""
+    if not isinstance(value, dict):
+        return value
+    scope = context["pathPlanning"]
+    remaining = (
+        scope["authority"]["limits"]["maxDerivedQueries"]
+        - scope["usage"]["derived_queries"]
+    )
+    if type(remaining) is not int or remaining < 0:
+        remaining = 0
+    queries = value.get("derived_queries")
+    if not isinstance(queries, list):
+        return value
+    return {**value, "derived_queries": queries[:remaining]}
 
 
 def fallback(context, reason):

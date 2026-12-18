@@ -18,6 +18,25 @@ def assert_equal(left, right, reason):
         raise ResearchError(reason)
 
 
+def _scope_rank(scope):
+    hypothesis = scope.get("hypothesis") or {}
+    market = scope.get("market") or {}
+    return (
+        hypothesis.get("id") or "",
+        market.get("language") or "",
+        market.get("region") or "",
+    )
+
+
+def scope_coverage(saved_scopes, expected):
+    """The same hypothesis and market pairs cover the plan in any finish order."""
+    assert_equal(
+        sorted(saved_scopes, key=_scope_rank),
+        sorted(expected, key=_scope_rank),
+        "EVALUATION_SCOPE_COVERAGE",
+    )
+
+
 def verify_claims(source):
     from .evaluation import observations
 
@@ -154,11 +173,7 @@ def derive(source, saved):
         for h in plan["hypotheses"]
         for market in plan["markets"]
     ]
-    assert_equal(
-        [scope["scope"] for scope in saved["scopes"]],
-        expected,
-        "EVALUATION_SCOPE_COVERAGE",
-    )
+    scope_coverage([scope["scope"] for scope in saved["scopes"]], expected)
     all_gaps = list(gaps(plan))
     results, required, suggested = [], [], []
     for entry in saved["scopes"]:

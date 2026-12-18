@@ -174,7 +174,7 @@ class Task(Contract):
 
 class ResearchAutonomy(Contract):
     protocol: Literal["research-autonomy-v1"] = "research-autonomy-v1"
-    maxDerivedQueries: int = Field(default=12, ge=0, le=48)
+    maxDerivedQueries: int = Field(default=24, ge=0, le=48)
     # Per run, not per mission or revision: identities cannot replenish quota.
     maxMissionSegments: int = Field(default=8, ge=0, le=100)
     maxEmbeddingCalls: int = Field(default=100, ge=0, le=10000)

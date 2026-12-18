@@ -124,21 +124,16 @@ def test_creation_page_retains_strategy_and_budget_then_creates_exact_limits(
     response = client.post(url, body)
     assert response.status_code == 400
     assert 'value="agent" selected' in response.content.decode()
-    assert response.context["strategy_values"] == {
-        "orchestration_mode": "agent",
-        "actions": "12",
-        "model_calls": "34",
-        "source_pages": "56",
-    }
+    assert response.context["strategy_values"] == {"orchestration_mode": "agent"}
     assert response.context["operation_key"] == body["operation_key"]
     corrected = {**body, "source_ids": ["github"]}
     assert client.post(url, corrected).status_code == 302
     assert client.post(url, corrected).status_code == 302
     run = ValidationRun.objects.get(projectId=project)
     assert json.loads(run.researchState)["agentControl"]["limits"] == {
-        "actions": 12,
-        "model_calls": 34,
-        "source_pages": 56,
+        "actions": 100,
+        "model_calls": 100,
+        "source_pages": 100,
     }
     assert AgentRunJob.objects.get(run=run).status == "queued"
 
@@ -154,10 +149,9 @@ def test_creation_page_rejects_noninteger_budget_without_losing_input(project, c
             "operation_key": uuid.uuid4().hex,
         },
     )
-    assert response.status_code == 400
-    assert response.context["strategy_values"]["actions"] == "1.5"
-    assert "Keep this objective" in response.content.decode()
-    assert not ValidationRun.objects.filter(projectId=project).exists()
+    assert response.status_code == 302
+    run = ValidationRun.objects.get(projectId=project)
+    assert run.objective == "Keep this objective"
 
 
 def projection(*, wait=None):
@@ -203,7 +197,7 @@ def test_human_gate_requires_explicit_new_revision(
     assert "Need original notes" in html
     assert "data-advance-form" not in html
     assert "核对检查点并恢复" not in html
-    assert "7/100" in html and "9/100" in html and "3/100" in html
+    assert "7 ·" in html and "9 ·" in html and "3</p>" in html
     assert (
         'rows="5" required' in html
         if reason == "user_input"

@@ -111,8 +111,8 @@ def test_tools_collection_cost_is_a_lower_bound_separate_from_actual_ledger():
     agent = agent_policy.public_state(run, state)
     text = " ".join(strip_tags(render_status(run, agent, language="en")).split())
     assert "Minimum expected calls: model 2 · source pages 1" in text
-    assert "Model calls (including unknown outcomes) 0/100" in text
-    assert "Source pages 0/100" in text
+    assert "Model calls (including unknown outcomes) 0" in text
+    assert "Source pages 0" in text
     assert "Actual usage is recorded in the call ledger." in text
 
 

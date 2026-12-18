@@ -183,8 +183,6 @@ def recovery_candidates(run, state):
 
 def next_unit(run, state):
     """Choose a handler and action metadata without performing I/O."""
-    from . import agent_policy, investigation_cycle
-
     control = state["agentControl"]
     pending = control.get("pendingAction")
     if pending:
@@ -193,29 +191,28 @@ def next_unit(run, state):
     choices = candidates(run, state)
     if not choices:
         raise ResearchError("SOURCE_RETRY_NOT_BEFORE", 503)
-    public = agent_policy.public_state(run, state)
-    if (
-        investigation_cycle.active(run, state)
-        and any(item["kind"] in {"analyze", "semantic", "fidelity"} for item in choices)
-        and public["used"]["model_calls"] >= public["limits"]["model_calls"]
-    ):
-        # Collecting more pages cannot resolve a blocked local processing tier.
-        # Keep the original quota wait/explicit increase flow instead of spending
-        # the remaining source budget on material this cycle cannot analyze.
-        raise ResearchError("AGENT_BUDGET_EXHAUSTED")
-    affordable = [
-        item
-        for item in choices
-        if item["budget"] == "local"
-        or public["used"][
-            "source_pages" if item["budget"] == "source" else "model_calls"
-        ]
-        < public["limits"][
-            "source_pages" if item["budget"] == "source" else "model_calls"
-        ]
-    ]
-    if not affordable or public["used"]["actions"] >= public["limits"]["actions"]:
-        raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    # Action, model-call and source-page quotas no longer stop a run.
+    # public = agent_policy.public_state(run, state)
+    # if (
+    #     investigation_cycle.active(run, state)
+    #     and any(item["kind"] in {"analyze", "semantic", "fidelity"} for item in choices)
+    #     and public["used"]["model_calls"] >= public["limits"]["model_calls"]
+    # ):
+    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    # affordable = [
+    #     item
+    #     for item in choices
+    #     if item["budget"] == "local"
+    #     or public["used"][
+    #         "source_pages" if item["budget"] == "source" else "model_calls"
+    #     ]
+    #     < public["limits"][
+    #         "source_pages" if item["budget"] == "source" else "model_calls"
+    #     ]
+    # ]
+    # if not affordable or public["used"]["actions"] >= public["limits"]["actions"]:
+    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    affordable = choices
     from . import path_planning
 
     if len(affordable) == 1 and not (
@@ -284,17 +281,17 @@ def prepare(run, state, target):
 
     choices = candidates(run, state)
     public = agent_policy.public_state(run, state)
-    choices = [
-        item
-        for item in choices
-        if item["budget"] == "local"
-        or public["used"][
-            "source_pages" if item["budget"] == "source" else "model_calls"
-        ]
-        < public["limits"][
-            "source_pages" if item["budget"] == "source" else "model_calls"
-        ]
-    ]
+    # choices = [
+    #     item
+    #     for item in choices
+    #     if item["budget"] == "local"
+    #     or public["used"][
+    #         "source_pages" if item["budget"] == "source" else "model_calls"
+    #     ]
+    #     < public["limits"][
+    #         "source_pages" if item["budget"] == "source" else "model_calls"
+    #     ]
+    # ]
     feedback = agent_observation.build(run, state, full_corpus=True)
     readiness = planning.readiness(state["sourceIds"], run.projectId.userId_id)
     investigation = investigation_for(run, state, choices, feedback)
@@ -458,15 +455,30 @@ def validate(raw, context):
     if path_version:
         from . import path_planning
 
+        recoverable = {
+            "MODEL_INVALID_JSON",
+            "INVALID_INVESTIGATION_PATH",
+            "INVESTIGATION_PATH_COMPARISON_REQUIRED",
+            "INVESTIGATION_PATH_OUTSIDE_APPROVAL",
+            "INVALID_AGENT_CHOICE",
+        }
         try:
-            return path_planning.validate(strict_json(raw), context)
+            parsed = strict_json(raw)
         except ResearchError as error:
-            if error.code not in {
-                "MODEL_INVALID_JSON",
-                "INVALID_INVESTIGATION_PATH",
-                "INVESTIGATION_PATH_COMPARISON_REQUIRED",
-                "INVALID_AGENT_CHOICE",
-            }:
+            if error.code not in recoverable:
+                raise
+            return path_planning.fallback(context, error.code)
+        try:
+            return path_planning.validate(parsed, context)
+        except ResearchError as error:
+            if error.code == "DERIVED_QUERY_BUDGET_EXHAUSTED":
+                try:
+                    return path_planning.validate(
+                        path_planning.within_query_budget(parsed, context), context
+                    )
+                except ResearchError as again:
+                    error = again
+            if error.code not in recoverable:
                 raise
             return path_planning.fallback(context, error.code)
     try:

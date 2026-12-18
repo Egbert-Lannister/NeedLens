@@ -193,13 +193,15 @@ except ResearchError as exc: assert exc.code=='INVALID_STATE'
 else: raise AssertionError('cancelled action ran')
 assert len(requests)==before
 
-# Quota stops require an explicit extension, not ordinary resume.
-quota=setup();state=json.loads(quota.researchState);state['agentControl']['limits']['actions']=1
-quota.researchState=stringify(state);quota.save();advance(quota);advance(quota);advance(quota)
-assert quota.status=='paused' and json.loads(quota.researchState)['agentControl']['wait']['reason']=='budget_exhausted'
-try: resume(quota)
-except ResearchError as exc: assert exc.code=='AGENT_WAIT_REQUIRES_INPUT'
-else: raise AssertionError('quota bypass')
+# A run already paused for the retired action quota can resume without raising it.
+quota=setup();state=json.loads(quota.researchState)
+state['agentControl']['limits']['actions']=1
+state['agentControl']['actionsUsed']=1
+state['agentControl']['wait']={'reason':'budget_exhausted','message':'Extend the integer action or call quota to continue.','gap_ids':[]}
+quota.status='paused';quota.error='AGENT_BUDGET_EXHAUSTED'
+quota.researchState=stringify(state);quota.save()
+resume(quota);quota.refresh_from_db()
+assert quota.status=='running' and json.loads(quota.researchState)['agentControl']['wait'] is None
 
 # No sources is an explicit choice to stop for materials. It cannot silently
 # reopen collection or bypass human plan approval.

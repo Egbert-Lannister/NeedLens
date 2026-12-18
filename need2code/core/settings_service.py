@@ -58,7 +58,7 @@ def public_settings(user):
     }
     effective: dict[str, Any] = {}
     envs = {
-        "llm_api_key": ("OPENAI_API_KEY", "DEEPSEEK_API_KEY"),
+        "llm_api_key": ("OPENAI_API_KEY", "DEEPSEEK_API_KEY", "CUSTOM_API_KEY"),
         "tavily_api_key": ("TAVILY_API_KEY",),
         "firecrawl_api_key": ("FIRECRAWL_API_KEY",),
         "github_token": ("GITHUB_TOKEN",),
@@ -156,7 +156,7 @@ def update_settings(owner_id, data):
                 continue
             values[field] = encrypt_secret(text)
         elif snake == "llm_provider":
-            if text not in (None, "auto", "deepseek", "openai"):
+            if text not in (None, "auto", "deepseek", "openai", "custom"):
                 raise ValueError("Invalid provider")
             values[field] = text
         elif snake == "llm_base_url" and text:

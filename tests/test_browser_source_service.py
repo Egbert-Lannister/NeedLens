@@ -1,8 +1,42 @@
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
+
+
+@pytest.mark.parametrize(
+    ("error", "installed", "retry"),
+    [
+        ("Chromium sandboxing failed!", True, True),
+        ("No usable sandbox!", True, True),
+        ("No usable sandbox!", False, False),
+        ("Browser closed", True, False),
+    ],
+)
+def test_linux_browser_sandbox_fallback(monkeypatch, error, installed, retry):
+    from need2code.sources import browser
+
+    monkeypatch.setattr(browser, "sys", SimpleNamespace(platform="linux"))
+    path = Mock()
+    path.return_value.is_file.return_value = installed
+    monkeypatch.setattr(browser, "Path", path)
+    chromium = Mock()
+    launched = object()
+    chromium.launch.side_effect = [browser.PlaywrightError(error), launched]
+    if retry:
+        assert browser._launch_browser(chromium, True) is launched
+        path.assert_called_once_with("/opt/google/chrome/chrome")
+    else:
+        with pytest.raises(browser.PlaywrightError, match=error):
+            browser._launch_browser(chromium, True)
+    calls = [call.kwargs for call in chromium.launch.call_args_list]
+    assert [c["channel"] for c in calls] == ([None, "chrome"] if retry else [None])
+    for options in calls:
+        assert options["chromium_sandbox"] is True
+        assert "--no-sandbox" not in options["args"]
 
 
 @pytest.mark.browser

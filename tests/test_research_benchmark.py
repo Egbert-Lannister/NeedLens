@@ -597,6 +597,37 @@ print('OK', len(obs), record['steps'])
     assert result.stdout.startswith("OK")
 
 
+def test_benchmark_run_loads_without_a_preconfigured_django(tmp_path):
+    config = tmp_path / "config.json"
+    config.write_text("{}", encoding="utf-8")
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if key != "DJANGO_SETTINGS_MODULE"
+    }
+    env["NEED2CODE_SECRET_KEY"] = "synthetic-benchmark-cli"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "need2code.cli",
+            "benchmark-run",
+            "--config",
+            str(config),
+            "--output-dir",
+            str(tmp_path / "out"),
+            "--live-model",
+        ],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
+    assert result.returncode == 2, result.stderr
+    assert "Run config needs a string id" in result.stderr
+    assert "ImproperlyConfigured" not in result.stderr
+
+
 def test_cli_rejects_existing_output_and_requires_live_flag(tmp_path):
     out = tmp_path / "exists"
     out.mkdir()

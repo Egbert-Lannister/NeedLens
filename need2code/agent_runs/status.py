@@ -55,8 +55,8 @@ def runtime_error_message(code, language="zh"):
         ),
         (
             {"AGENT_SESSION_TOOL_LIMIT"},
-            "这位助手已达到工具调用上限。会话已保存，请检查任务后再决定下一步。",
-            "This agent reached its tool-call limit. The session is saved; review the task before choosing the next step.",
+            "这次工具回复超出了本会话的轮次或调用上限，没有被保留。恢复后会重新请求模型。",
+            "This tool reply exceeded the session turn or call limit and was not kept. Resuming asks the model again.",
         ),
         (
             {"AGENT_TOOL_CONTRACT_CHANGED", "AGENT_RUNTIME_CHANGED"},

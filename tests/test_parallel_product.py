@@ -63,11 +63,7 @@ def test_form_sends_parallelism_without_changing_strategy_or_execution(
     assert submitted[0]["agent_parallelism"] == int(parallelism)
     assert submitted[0]["orchestration_mode"] == "agent"
     assert submitted[0]["execution_mode"] == mode
-    assert submitted[0]["agent_budgets"] == {
-        "actions": 100,
-        "model_calls": 100,
-        "source_pages": 100,
-    }
+    assert "agent_budgets" not in submitted[0]
 
 
 @pytest.mark.parametrize("invalid", ["", "0", "5", "-1", "1.0", "1e0", "garbage"])
@@ -156,6 +152,7 @@ def test_browser_parallelism_is_active_only_for_agent_and_survives_strategy_swit
             form = page.locator("[data-research-create]")
             strategy = form.locator('[name="orchestration_mode"]')
             parallelism = form.locator('select[name="agent_parallelism"]')
+            strategy.select_option("workflow")
             expect(parallelism).to_be_disabled()
             assert form.evaluate(
                 "form => new FormData(form).getAll('agent_parallelism')"

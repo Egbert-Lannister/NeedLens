@@ -12,7 +12,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from need2code.compat import iso_milliseconds
-from need2code.core.models import AgentStep, ValidationRun
+from need2code.core.models import AgentStep, ResearchTask, ValidationRun
 from need2code.research.persistence import ResearchError
 
 from .models import AgentRunJob
@@ -136,20 +136,50 @@ def safe_error(error):
 
 
 def source_due(run, run_state=None):
-    """Delay an undecided agent until source work is ready, without a claim."""
+    """Delay a claim until a source page is ready, without taking the claim."""
     if run.status != "running" or run.currentStage != "executing":
         return None
     run_state = state(run) if run_state is None else run_state
-    if run_state.get("orchestrationProtocol") != "research-agent-v1":
+    if run_state.get("foregroundWork"):
         return None
-    control = run_state.get("agentControl")
-    if not isinstance(control, dict):
-        raise ResearchError("INVALID_CHECKPOINT")
-    if run_state.get("foregroundWork") or control.get("pendingAction"):
-        return None
-    from need2code.research.agent_actions import wait_until
+    if run_state.get("orchestrationProtocol") == "research-agent-v1":
+        control = run_state.get("agentControl")
+        if not isinstance(control, dict):
+            raise ResearchError("INVALID_CHECKPOINT")
+        if control.get("pendingAction"):
+            return None
+        from need2code.research.agent_actions import wait_until
 
-    return wait_until(run, run_state)
+        return wait_until(run, run_state)
+    if run_state.get("orchestrationProtocol") not in (None,):
+        raise ResearchError("INVALID_CHECKPOINT")
+    return _workflow_source_due(run, run_state)
+
+
+def _workflow_source_due(run, run_state):
+    """Match the collection executor: future pages wait; due pages are claimed."""
+    revision = run_state.get("revision")
+    if type(revision) is not int:
+        raise ResearchError("INVALID_CHECKPOINT")
+    tasks = ResearchTask.objects.filter(runId=run, revision=revision)
+    if tasks.filter(status="running").exists():
+        return None
+    now = timezone.now()
+    if run_state.get("foregroundProtocol"):
+        earliest = None
+        for due in tasks.filter(status="pending").values_list(
+            "nextAttemptAt", flat=True
+        ):
+            if due is None or due <= now:
+                return None
+            if earliest is None or due < earliest:
+                earliest = due
+        return earliest
+    # Legacy collection refuses the whole step when its first pending page is early.
+    task = tasks.filter(status="pending").order_by("round", "createdAt", "id").first()
+    if task is not None and task.nextAttemptAt and task.nextAttemptAt > now:
+        return task.nextAttemptAt
+    return None
 
 
 def sync_job(run, *, limit=None):

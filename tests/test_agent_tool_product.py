@@ -752,6 +752,7 @@ def test_runtime_select_draft_survives_workflow_submission_error(project, client
             form = page.locator("[data-research-create]")
             strategy = form.locator('[name="orchestration_mode"]')
             runtime = form.locator('select[name="agent_runtime"]')
+            strategy.select_option("workflow")
             expect(runtime).to_be_disabled()
             strategy.select_option("agent")
             expect(runtime).to_have_value("tools")

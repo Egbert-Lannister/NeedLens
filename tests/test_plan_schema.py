@@ -11,6 +11,7 @@ from pydantic import BaseModel, ValidationError
 
 from need2code.research import definition
 from need2code.research.plans import Contract, Market, Plan, Task, parse_plan
+from need2code.research.policies import PLANNING_PROTOCOL
 
 
 @pytest.mark.parametrize(
@@ -41,6 +42,99 @@ def test_missing_region_is_valid_but_model_schema_and_validator_reject_null(
     assert schema["properties"][field] == {"title": "Region", "type": "string"}
     with pytest.raises(ValidationError, match="must be omitted, not null"):
         model.model_validate({**value, field: None})
+
+
+def test_planning_request_schema_is_the_accepted_reply():
+    from test_plan_commands import plan_fixture
+
+    from need2code.research import planning
+    from need2code.research.identity import stringify
+    from need2code.research.persistence import ResearchError
+
+    schema = planning.PlanningReply.model_json_schema()
+    assert schema["required"] == ["questions", "plan"]
+    assert schema["properties"]["questions"]["maxItems"] == 3
+    assert {"$ref": "#/$defs/Plan"} in schema["properties"]["plan"]["anyOf"]
+    assert {"type": "null"} in schema["properties"]["plan"]["anyOf"]
+    assert schema["$defs"]["Clarification"]["required"] == ["id", "question"]
+    assert schema["$defs"]["Clarification"]["properties"]["reason"] == {
+        "title": "Reason",
+        "type": "string",
+    }
+    assert schema["$defs"]["Task"]["properties"]["region"]["type"] == "string"
+    plan = plan_fixture()
+    plan["decisionFrame"] = {
+        "protocol": "decision-frame-v1",
+        "question": "What should we validate next?",
+        "stage": "explore",
+        "scope": "Public GitHub discussion only",
+        "investmentLimit": "No spend until a separate decision",
+        "options": [
+            {
+                "id": "search",
+                "label": "Search public discussions",
+                "action": "public_research",
+            },
+            {"id": "hold", "label": "Hold", "action": "hold"},
+        ],
+    }
+    context = {
+        "objective": plan["objective"],
+        "answers": {},
+        "sourceIds": plan["sourceIds"],
+        "markets": plan["markets"],
+        "sourceStatuses": [
+            {"sourceId": "github", "discovery": "unverified", "detail": "unverified"}
+        ],
+        "project": {},
+        "history": [],
+    }
+    with pytest.raises(ResearchError, match="INVALID_PLANNING_OUTPUT"):
+        planning.validate(stringify(plan), context)
+    accepted = planning.validate(stringify({"questions": [], "plan": plan}), context)
+    assert (
+        accepted["questions"] == []
+        and accepted["plan"]["objective"] == plan["objective"]
+    )
+    clarifying = planning.validate(
+        stringify(
+            {
+                "questions": [{"id": "audience", "question": "Who is it for?"}],
+                "plan": None,
+            }
+        ),
+        context,
+    )
+    assert clarifying["plan"] is None and clarifying["questions"][0]["id"] == "audience"
+
+
+@pytest.mark.django_db
+def test_planning_prepare_sends_the_reply_schema():
+    from types import SimpleNamespace
+
+    from need2code.core.models import Project, User, ValidationRun
+    from need2code.research import planning
+
+    user = User.objects.create(email=f"reply-schema-{uuid.uuid4().hex}@example.invalid")
+    project = Project.objects.create(userId=user, title="Reply schema")
+    run = ValidationRun.objects.create(
+        projectId=project, objective="Research a question", researchState="{}"
+    )
+    prepared = planning.prepare(
+        run,
+        {
+            "planningProtocol": PLANNING_PROTOCOL,
+            "answers": {},
+            "messages": [],
+            "markets": [{"language": "en", "priority": 1}],
+            "sourceIds": ["github"],
+        },
+        SimpleNamespace(model="fixture"),
+    )
+    emitted = json.loads(
+        prepared["request"]["messages"][0]["content"].split("\nPlan schema: ", 1)[1]
+    )
+    assert emitted == planning.PlanningReply.model_json_schema()
 
 
 def test_nested_plan_schema_and_actual_prepared_model_request_exclude_null_defaults():
@@ -110,7 +204,7 @@ def test_contract_schema_only_constrains_direct_properties_not_nullable_list_ite
 
 
 @pytest.mark.django_db(transaction=True)
-def test_saved_invalid_plan_stays_failed_after_schema_fix_without_rebilling(
+def test_invalid_plan_exhausts_attempts_and_schema_fix_does_not_rebill(
     monkeypatch,
 ):
     from test_plan_commands import plan_fixture
@@ -124,7 +218,7 @@ def test_saved_invalid_plan_stays_failed_after_schema_fix_without_rebilling(
         User,
         ValidationRun,
     )
-    from need2code.research import foreground, intake, model_client
+    from need2code.research import foreground, intake, model_client, planning
     from need2code.research.identity import stringify
     from need2code.research.persistence import ResearchError
 
@@ -186,27 +280,41 @@ def test_saved_invalid_plan_stays_failed_after_schema_fix_without_rebilling(
     with monkeypatch.context() as old_installation:
         legacy_schema = Plan.model_json_schema(mode="serialization")
         old_installation.setattr(
-            Plan, "model_json_schema", classmethod(lambda cls: legacy_schema)
+            planning.PlanningReply,
+            "model_json_schema",
+            classmethod(lambda cls: legacy_schema),
         )
         with pytest.raises(ResearchError, match="INVALID_PLAN"):
             foreground.advance(user.pk, project.pk, run.pk, command())
     step = AgentStep.objects.get(runId=run)
     frozen = step.input
-    attempt = ResearchMemoryOperation.objects.get(
+    attempts = ResearchMemoryOperation.objects.filter(
         scope__startswith=f"research-model:v1:{run.pk}:"
+    ).order_by("key")
+    receipts = list(attempts.values_list("result", flat=True))
+    assert len(physical_requests) == len(receipts) == 3
+    assert len(set(physical_requests)) == 1
+    usage = ResearchUsage.objects.filter(runId=run)
+    assert list(usage.values_list("status", "totalTokens")) == [("failed", 30)] * 3
+    records = [json.loads(receipt) for receipt in receipts]
+    assert [record["physicalAttempt"] for record in records] == [1, 2, 3]
+    assert {record["usageId"] for record in records} == set(
+        usage.values_list("pk", flat=True)
     )
-    original_receipt = attempt.result
-    assert json.loads(original_receipt)["status"] == "response"
-    assert json.loads(original_receipt)["unknownOutcomePossible"] is False
-    assert ResearchUsage.objects.get(runId=run).status == "failed"
+    for record in records:
+        assert record["status"] == "transport_failed"
+        assert record["errorCode"] == "INVALID_PLAN"
+        assert record["hostRejected"] is True and record["retryable"] is True
+        assert record["unknownOutcomePossible"] is False and "response" not in record
 
+    # Restoring the current schema cannot reset a frozen request's attempt limit.
     foreground.resume(user.pk, project.pk, run.pk, command())
-    with pytest.raises(ResearchError, match="INVALID_PLAN"):
+    exhausted = "MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED"
+    with pytest.raises(ResearchError, match=exhausted):
         foreground.advance(user.pk, project.pk, run.pk, command())
     step.refresh_from_db()
     run.refresh_from_db()
-    attempt.refresh_from_db()
-    assert run.status == "failed" and run.error == "INVALID_PLAN"
-    assert step.input == frozen and attempt.result == original_receipt
-    assert ResearchUsage.objects.filter(runId=run).count() == 1
-    assert len(physical_requests) == 1
+    assert run.status == "failed" and run.error == exhausted
+    assert step.input == frozen
+    assert list(attempts.values_list("result", flat=True)) == receipts
+    assert usage.count() == len(physical_requests) == 3

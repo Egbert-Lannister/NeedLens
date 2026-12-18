@@ -160,6 +160,17 @@ def attempt(stored):
             and value.get("usageId"),
             "MODEL_RECOVERY_CORRUPT_RESPONSE",
         )
+    if "hostRejected" in value:
+        ensure(
+            value["hostRejected"] is True
+            and status == "transport_failed"
+            and value.get("retryable") is True
+            and "response" not in value
+            and value.get("unknownOutcomePossible") is False
+            and isinstance(value.get("errorCode"), str)
+            and bool(value["errorCode"]),
+            "MODEL_RECOVERY_CORRUPT_ATTEMPT",
+        )
     if status == "response_discarded":
         ensure(
             not value.get("response")
