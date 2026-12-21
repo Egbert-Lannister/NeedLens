@@ -10,15 +10,102 @@ from types import SimpleNamespace
 
 from django.db import connection
 
+from . import session_store
+from .canvas import TOOL_LABELS
 from .persistence import ResearchError
 from .session_store import MESSAGE_TOOL, SESSION_TOOL, TURN_TOOL
 
 PROTOCOL = "research-workspace-v1"
 GRAPH_STEPS = 120
+GRAPH_TURNS = 32
 PAGE_SIZE = 30
 
 
-def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE):
+def _attach_sessions(run_id, revision, parents):
+    """One bounded projection, keyed by frozen work and persisted turn references.
+
+    Counters survive folding. The SQL never returns prompts, checkpoints, tool
+    arguments, arbitrary tool names, or the internal session and turn records.
+    """
+    if not parents:
+        return
+    sql = """
+        WITH sessions AS (
+          SELECT s.id, json_extract(output, '$.modelTurns') turns,
+                 json_extract(output, '$.toolCalls') calls,
+                 json_extract(output, '$.turns') refs
+          FROM json_each(%s) wanted CROSS JOIN AgentStep s ON s.id = wanted.value
+          WHERE runId = %s AND tool = %s
+            AND json_valid(input) AND json_valid(output)
+            AND json_extract(input, '$.protocol') = %s
+            AND json_extract(input, '$.runId') = runId
+            AND json_type(input, '$.revision') = 'integer'
+            AND json_extract(input, '$.revision') = %s
+            AND json_type(output, '$.turns') = 'array'
+            AND json_array_length(output, '$.turns') = json_extract(output, '$.modelTurns')
+        ), recent AS (
+          SELECT s.id, ref.key + 1 number, t.sequence, t.status,
+                 json_array_length(t.output, '$.tool_receipts') tool_count,
+                 (SELECT json_group_array(name) FROM (
+                    SELECT json_extract(value, '$.name') name
+                    FROM json_each(t.output, '$.tool_receipts') WHERE type = 'object'
+                      AND json_extract(value, '$.name') IN (SELECT value FROM json_each(%s))
+                    LIMIT 4
+                 )) tools
+          FROM sessions s, json_each(s.refs) ref
+          CROSS JOIN AgentStep t ON t.id = CASE WHEN ref.type = 'object'
+                                               THEN json_extract(ref.value, '$.stepId') END
+          WHERE t.runId = %s AND t.sequence > %s AND t.tool = %s AND json_valid(t.input)
+            AND json_extract(t.input, '$.protocol') = %s
+            AND json_extract(t.input, '$.sessionId') = s.id
+            AND json_extract(t.input, '$.runId') = t.runId
+            AND json_type(t.input, '$.revision') = 'integer'
+            AND json_extract(t.input, '$.revision') = %s
+            AND json_extract(t.input, '$.index') = ref.key
+            AND ((t.status = 'pending' AND t.output IS NULL) OR
+                 (t.status = 'completed' AND json_valid(t.output)
+                  AND json_type(t.output, '$.tool_receipts') = 'array'))
+          ORDER BY t.sequence DESC LIMIT %s
+        )
+        SELECT s.id, s.turns, s.calls, r.number, r.status, r.tool_count, r.tools
+        FROM sessions s LEFT JOIN recent r ON r.id = s.id ORDER BY r.sequence
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(
+            sql,
+            [
+                json.dumps(list(parents)),
+                run_id,
+                SESSION_TOOL,
+                session_store.PROTOCOL,
+                revision,
+                json.dumps(list(TOOL_LABELS)),
+                run_id,
+                min(row.sequence for row in parents.values()),
+                TURN_TOOL,
+                session_store.TURN_PROTOCOL,
+                revision,
+                GRAPH_TURNS,
+            ],
+        )
+        for key, turns, calls, number, status, count, tools in cursor.fetchall():
+            if not all(type(n) is int and n >= 0 for n in (turns, calls)):
+                continue
+            session = parents[key].__dict__.setdefault(
+                "session", {"turn_count": turns, "tool_count": calls, "turns": []}
+            )
+            if number is not None:
+                session["turns"].append(
+                    {
+                        "number": number,
+                        "status": status,
+                        "tool_count": count,
+                        "tools": json.loads(tools),
+                    }
+                )
+
+
+def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE, sessions=True):
     if type(revision) is not int or type(limit) is not int or not 1 <= limit <= 200:
         raise ResearchError("INVALID_INPUT", 400)
     if before is not None and (type(before) is not int or before < 0):
@@ -42,6 +129,7 @@ def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE):
             'revision', json_extract(work, '$.revision'),
             'runId', json_extract(work, '$.runId'),
             'kind', json_extract(work, '$.kind'),
+            'hasAction', json_type(work, '$.agentAction') = 'object',
             'taskId', json_extract(work, '$.taskId'),
             'delegation', json_object(
               'protocol', json_extract(work, '$.delegation.protocol'),
@@ -68,7 +156,13 @@ def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE):
                 ) WHERE typeof(ref)='text' LIMIT 512)
               ))
             )
-          ) AS metadata
+          ) AS metadata,
+          CASE WHEN json_type(work, '$.agentRuntime') = 'object'
+                 AND json_extract(work, '$.runId') = runId
+                 AND json_type(work, '$.logicalTaskKey') = 'text'
+                 AND length(json_extract(work, '$.logicalTaskKey')) = 64
+                 AND json_extract(work, '$.logicalTaskKey') NOT GLOB '*[^0-9a-f]*'
+               THEN json_extract(work, '$.logicalTaskKey') END
         FROM selected ORDER BY sequence DESC
     """
     with connection.cursor() as cursor:
@@ -103,6 +197,16 @@ def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE):
         )
         for r in records
     ]
+    if sessions:
+        parents = {}
+        for row, record in zip(rows, records):
+            if record[10]:
+                key = session_store.session_id(
+                    {"runId": run_id, "logicalTaskKey": record[10]}
+                )
+                # Retries may reuse the same frozen work. Show each session once.
+                parents.setdefault(key, row)
+        _attach_sessions(run_id, revision, parents)
     return rows, rows[-1].sequence if more and rows else None
 
 
@@ -110,7 +214,9 @@ def timeline(detail, *, before=None):
     research = detail.get("research", {})
     if research.get("purged") or research.get("contentBlock"):
         return {"events": [], "next": None, "blocked": True}
-    rows, cursor = step_page(detail["id"], research.get("revision", 1), before=before)
+    rows, cursor = step_page(
+        detail["id"], research.get("revision", 1), before=before, sessions=False
+    )
     return {
         "events": [
             {

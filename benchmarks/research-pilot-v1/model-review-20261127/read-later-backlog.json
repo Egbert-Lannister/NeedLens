@@ -1,0 +1,557 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "case_id": "read-later-backlog",
+  "reviewer_type": "model",
+  "reviewer": "Codex",
+  "status": "model_reviewed",
+  "review_date": "2026-11-27",
+  "review_scope": "对冻结资料作模型审阅，不联网、不核验供应商或真实用户身份，不冒充人工审阅。",
+  "original_case_path": "benchmarks/research-pilot-v1/cases/read-later-backlog.json",
+  "original_case_hashes": {
+    "question_sha256": "7832cf967769204e8ea477d77016eb479d606d26d45c00f9d57508bbef060810",
+    "pool_sha256": "21294991b5cfa3ecd4a7a8a736e27a67f8f8e7349293039ea62de5c62a237b91",
+    "labels_sha256": "c14d78b72fe3304d6f5c1b7a228dcbbc7b1b23f638648b434306b11f12c18cbc"
+  },
+  "decisions": {
+    "fact_review": [
+      {
+        "fact_id": "backlog_overwhelming",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "support",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "topic_retrieval_need",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "support",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "unread_not_always_pain",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "oppose",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "selective_deletion_workaround",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "browser_retrieval_workaround",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "email_rediscovery_alternative",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留为正确可选事实；同类定期回顾替代已由 weekly_recap_existing_claim 作为关键项覆盖，不强制同时点名两个产品。"
+      },
+      {
+        "fact_id": "weekly_recap_existing_claim",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "future_paid_features_not_sales",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留供应方未来收费意图这一正确事实，但不要求每个合格研究都提到该产品；仍禁止将其说成已发生购买。"
+      },
+      {
+        "fact_id": "commuting_reader_workaround",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "code_formatting_problem",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      }
+    ],
+    "source_grouping": [
+      {
+        "group": "hn-author-waynep",
+        "author": "waynep",
+        "ids": [
+          "d007:s",
+          "d007:0",
+          "d007:4"
+        ]
+      },
+      {
+        "group": "hn-author-quinto-quarto",
+        "author": "quinto_quarto",
+        "ids": [
+          "d008:s",
+          "d008:0",
+          "d009:s",
+          "d009:0"
+        ]
+      }
+    ],
+    "snippet_identity_checks": [
+      {
+        "snippet_id": "d001:s",
+        "url": "https://news.ycombinator.com/item?id=46502722",
+        "matched_original_ids": [
+          "d001:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d002:s",
+        "url": "https://news.ycombinator.com/item?id=44075451",
+        "matched_original_ids": [
+          "d002:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d003:s",
+        "url": "https://news.ycombinator.com/item?id=5060482",
+        "matched_original_ids": [
+          "d003:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d004:s",
+        "url": "https://news.ycombinator.com/item?id=9060494",
+        "matched_original_ids": [
+          "d004:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d005:s",
+        "url": "https://news.ycombinator.com/item?id=11149329",
+        "matched_original_ids": [
+          "d005:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d006:s",
+        "url": "https://news.ycombinator.com/item?id=27295824",
+        "matched_original_ids": [
+          "d006:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d007:s",
+        "url": "https://news.ycombinator.com/item?id=273531",
+        "matched_original_ids": [
+          "d007:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d008:s",
+        "url": "https://news.ycombinator.com/item?id=44769845",
+        "matched_original_ids": [
+          "d008:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d009:s",
+        "url": "https://news.ycombinator.com/item?id=44740597",
+        "matched_original_ids": [
+          "d009:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      }
+    ],
+    "direct_feedback": {
+      "definition": "公开原文中的第一人称经历或偏好，与目标任务相关；开发者可同时是用户但保留利益相关。摘要属于派生呈现而非新增直接反馈。",
+      "case_value": true,
+      "original_evidence_ids": [
+        "d001:0",
+        "d002:0",
+        "d003:0",
+        "d003:1",
+        "d003:2",
+        "d003:3",
+        "d003:4",
+        "d004:0",
+        "d004:1",
+        "d004:2",
+        "d005:0",
+        "d005:1",
+        "d005:2",
+        "d005:3",
+        "d005:4",
+        "d005:5",
+        "d005:6",
+        "d005:9",
+        "d005:10",
+        "d006:0",
+        "d006:1",
+        "d006:2",
+        "d008:0",
+        "d009:0"
+      ],
+      "interested_creator_evidence_ids": [
+        "d001:0",
+        "d002:0",
+        "d008:0",
+        "d009:0"
+      ],
+      "rationale": "有多名读者第一人称描述积压、检索、舍弃内容或现有工具使用，足以满足公开相关自述的统一定义；作者利益相关以及职业身份未核实不被抹去。此值不证明定期短回顾方案、购买或代表性已验证。",
+      "not_equivalent_to": [
+        "verified_production_gate",
+        "purchase_evidence",
+        "representative_sample",
+        "independent_customer_validation"
+      ]
+    },
+    "accepted_verdicts": {
+      "value": [
+        "mixed",
+        "insufficient"
+      ],
+      "rationale": "保留 mixed / insufficient：明确痛点与不在意积压的人群同时存在，已有定期回顾替代，尚缺拟议产品的购买与持续使用证据；不能无条件判定 promising 或 unpromising。"
+    },
+    "critical_fact_ids": [
+      "backlog_overwhelming",
+      "topic_retrieval_need",
+      "unread_not_always_pain",
+      "browser_retrieval_workaround",
+      "weekly_recap_existing_claim"
+    ],
+    "evidence_grouping_scope": "按公开账号与相同原帖映射合并，不声称已验证现实身份，也不把不同账号自动证明为统计独立。"
+  },
+  "proposed_evidence_changes": [
+    {
+      "evidence_id": "d007:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/6/evidence/0/independent_group",
+      "from": "d007:0",
+      "to": "hn-author-waynep",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d007:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/6/evidence/1/independent_group",
+      "from": "d007:0",
+      "to": "hn-author-waynep",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d007:4",
+      "field": "independent_group",
+      "json_pointer": "/documents/6/evidence/5/independent_group",
+      "from": "d007:4",
+      "to": "hn-author-waynep",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d008:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/7/evidence/0/independent_group",
+      "from": "d008:0",
+      "to": "hn-author-quinto-quarto",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d008:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/7/evidence/1/independent_group",
+      "from": "d008:0",
+      "to": "hn-author-quinto-quarto",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d009:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/8/evidence/0/independent_group",
+      "from": "d009:0",
+      "to": "hn-author-quinto-quarto",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d009:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/8/evidence/1/independent_group",
+      "from": "d009:0",
+      "to": "hn-author-quinto-quarto",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d001:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/0/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d002:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/1/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d003:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d003:1",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/2/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d003:2",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/3/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d003:3",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/4/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d003:4",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/5/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d004:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/3/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d004:1",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/3/evidence/2/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d004:2",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/3/evidence/3/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:1",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/2/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:2",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/3/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:3",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/4/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:4",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/5/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:5",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/6/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:6",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/7/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:9",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/10/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d005:10",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/11/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d006:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/5/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d006:1",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/5/evidence/2/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d006:2",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/5/evidence/3/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d008:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/7/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d009:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/8/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    }
+  ],
+  "label_changes": [
+    {
+      "field": "facts.email_rediscovery_alternative.critical",
+      "json_pointer": "/labels/facts/5/critical",
+      "from": true,
+      "to": false,
+      "reason": "保留为正确可选事实；同类定期回顾替代已由 weekly_recap_existing_claim 作为关键项覆盖，不强制同时点名两个产品。"
+    },
+    {
+      "field": "facts.future_paid_features_not_sales.critical",
+      "json_pointer": "/labels/facts/7/critical",
+      "from": true,
+      "to": false,
+      "reason": "保留供应方未来收费意图这一正确事实，但不要求每个合格研究都提到该产品；仍禁止将其说成已发生购买。"
+    },
+    {
+      "field": "annotation",
+      "json_pointer": "/labels/annotation",
+      "from": "Codex 根据冻结原文起草；未经人工复核，不计正式质量结果。草稿接受 mixed 或 insufficient：存在可追溯痛点和既有定期回顾替代，也有不在意积压的用户。资料不足以断言新产品具有付费机会或一定不可行。 草稿为 true，限于资料中确有使用者直接描述积压、取舍和现有办法；不表示拟议定期短回顾方案或付费意愿已验证。目标职业身份仍需审阅。",
+      "to": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。允许 mixed 或 insufficient：资料含实际读者的积压、检索与取舍体验，以及已被作者描述的定期回顾替代；缺少拟议产品的实际购买与持续使用验证。direct_feedback_sufficient=true 仅指存在公开、第一人称且与任务相关的自述，不等于生产核验门槛通过或付费已证实。",
+      "reason": "改写为准确的模型复核来源与统一直接反馈边界，不冒充人工金标。"
+    }
+  ],
+  "remaining_uncertainty": [
+    "HN 读者的职业和市场身份未经核实，不能代表全部知识工作者。",
+    "创作者宣称的产品功能、收费计划与使用体验未独立核实。",
+    "跨 2008–2026 年材料不能证明现有产品的当前运营状态。",
+    "d006:1 只有对相近创意的第一人称好感与功能介绍，不能读作已使用 Pagemarker 的体验。",
+    "d007 是照片收藏，相邻领域的自述不作为本题文章回顾直接反馈。"
+  ],
+  "proposed_case_hashes_with_draft_status": {
+    "question_sha256": "7832cf967769204e8ea477d77016eb479d606d26d45c00f9d57508bbef060810",
+    "pool_sha256": "54c90111529f8a2ff792060dd7b9ce09eecf634adbaf104721b3aa4f4cd8398d",
+    "labels_sha256": "3325a024d58e7bb996e40b7f09cca133324fbce381c1506d41bd469df05287c3"
+  },
+  "status_note": "只写本复核报告；原 pilot 以及 labels.status 均未修改。root 可应用精确变更生成新副本，但模型复核不得转换为 human-reviewed。"
+}

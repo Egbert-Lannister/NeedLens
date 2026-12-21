@@ -168,6 +168,9 @@ def _validate_turn(row, value, session, header, index, previous_hash):
         and value.get("logicalTaskKey") == bound_hash(identity)
         and row.pk == bound_hash([TURN_PROTOCOL, session.pk, index])
     )
+    from . import native_reply
+
+    native_reply.authorize_request(header["work"], request)
 
 
 def _saved_state(row):
@@ -257,7 +260,8 @@ def _snapshot_value(row):
                 revision=header["revision"],
             )
             _require(
-                _result_receipt(call, value, receipt["result"]) == receipt["result"],
+                _result_receipt(call, value, receipt["result"], header["work"])
+                == receipt["result"],
                 "AGENT_TURN_RECEIPT_CHANGED",
             )
             tool_count += len(receipt["tool_receipts"])
@@ -426,7 +430,7 @@ def _consume(row, saved, message_ids):
             ] = bound_hash(_parse(message.output))
 
 
-def _result_receipt(call, turn, result):
+def _result_receipt(call, turn, result, parent_work):
     _require(
         isinstance(result, dict) and {"value", "attemptId", "replayed"} <= set(result),
         "AGENT_TURN_RECEIPT_CHANGED",
@@ -435,8 +439,17 @@ def _result_receipt(call, turn, result):
         type(result["replayed"]) is bool and isinstance(result["attemptId"], str),
         "AGENT_TURN_RECEIPT_CHANGED",
     )
+    binding = {**turn, "ordinal": 0}
+    if "toolTurnRepairAudit" in result:
+        from . import tool_turn_repair
+
+        # A caller cannot turn an arbitrary later attempt into this turn's
+        # receipt. The immutable repair sidecar binds the original rejected reply,
+        # parent work, frozen request, and the single allowed correction call.
+        binding = tool_turn_repair.receipt_binding(parent_work, turn, result)
     scope = (
-        f"research-model:v1:{call.run_id}:{call.revision}:{turn['logicalTaskKey']}:0"
+        f"research-model:v1:{call.run_id}:{call.revision}:"
+        f"{binding['logicalTaskKey']}:{binding['ordinal']}"
     )
     row = ResearchMemoryOperation.objects.filter(
         pk=result["attemptId"], userId=call.owner_id, scope=scope
@@ -447,11 +460,11 @@ def _result_receipt(call, turn, result):
     expected = {
         "runId": call.run_id,
         "revision": call.revision,
-        "logicalTaskKey": turn["logicalTaskKey"],
-        "ordinal": 0,
-        "purpose": turn["purpose"],
-        "requestSha256": turn["requestSha256"],
-        "targetSha256": bound_hash(turn["target"]),
+        "logicalTaskKey": binding["logicalTaskKey"],
+        "ordinal": binding["ordinal"],
+        "purpose": binding["purpose"],
+        "requestSha256": binding["requestSha256"],
+        "targetSha256": bound_hash(binding["target"]),
     }
     _require(
         all(attempt.get(key) == value for key, value in expected.items())
@@ -605,7 +618,7 @@ class SessionStore:
                 "AGENT_TURN_CHANGED",
             )
             assert saved_turn is not None
-            receipt = _result_receipt(self.call, saved_turn, result)
+            receipt = _result_receipt(self.call, saved_turn, result, self.work)
             turn_row = AgentStep.objects.get(
                 pk=saved_turn["stepId"], runId_id=row.runId_id
             )

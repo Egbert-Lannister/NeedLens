@@ -33,7 +33,8 @@ def browser_channel():
     )
 
 
-def test_agent_choice_receipt_and_hidden_foreground_dispatch(tmp_path):
+@pytest.mark.parametrize("runtime", ["bounded", "tools"])
+def test_agent_choice_receipt_and_hidden_foreground_dispatch(tmp_path, runtime):
     class AgentModel(ModelHandler):
         calls: ClassVar[list] = []
 
@@ -140,7 +141,7 @@ print(project.pk)
                     page.get_by_role("button", name="English", exact=True).click()
                     page.goto(base + f"/projects/{project_id}/research/new")
                     page.locator("[name=orchestration_mode]").select_option("agent")
-                    page.locator("select[name=agent_runtime]").select_option("bounded")
+                    page.locator("select[name=agent_runtime]").select_option(runtime)
                     page.locator("[name=execution_mode]").select_option("foreground")
                     page.locator("[name=source_ids][value=hackernews]").uncheck()
                     page.locator("[name=source_ids][value=stackoverflow]").uncheck()
@@ -202,6 +203,29 @@ print(project.pk)
                     assert agent["cycle"] == "research-investigation-cycle-v1"
                     assert agent["wait"]["reason"] == "user_input"
                     assert detail["run"]["status"] == "paused"
+                    expect(page.locator("[data-run-label]")).to_have_text(
+                        "Waiting for original material"
+                    )
+                    expect(page.locator("[data-active-count]")).to_have_text("0")
+                    expect(page.locator('[data-id="agent:wait"]')).to_be_visible()
+                    if runtime == "tools":
+                        saved = detail["run"]["research"]["canvasSteps"]
+                        turns = [
+                            (step["id"], turn)
+                            for step in saved
+                            for turn in step.get("session", {}).get("turns", [])
+                        ]
+                        assert turns
+                        expect(
+                            page.locator('.ie-node[data-id^="turn:"]')
+                        ).to_have_count(len(turns))
+                        for step_id, turn in turns:
+                            key = f"turn:{step_id}:{turn['number']}"
+                            card = page.locator(f'[data-id="{key}"]')
+                            expect(card).to_contain_text(f"Model turn {turn['number']}")
+                            expect(card).to_contain_text(
+                                f"Tool calls {turn['tool_count']}"
+                            )
                     assert agent["used"]["model_calls"] == len(AgentModel.calls)
                     assert agent["used"]["actions"] > 0
                     assert agent["last_receipt"]["status"] == "completed"

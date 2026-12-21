@@ -47,6 +47,8 @@ def plan_row(run, state):
 
 
 def prepare(run, state, target, *, selection=None):
+    from . import delivery_policy
+
     if selection is not None and (
         not isinstance(selection, dict) or set(selection) != {"kind", "ref"}
     ):
@@ -72,11 +74,17 @@ def prepare(run, state, target, *, selection=None):
             task = pending.filter(pk=selection["ref"]).first()
             if not task or task.nextAttemptAt and task.nextAttemptAt > timezone.now():
                 raise ResearchError("AGENT_ACTION_UNAVAILABLE")
-        elif selection == {"kind": "transition", "ref": None} and not pending.exists():
+        elif selection == {"kind": "transition", "ref": None} and (
+            not pending.exists() or delivery_policy.closure_requested(state)
+        ):
             task = None
         else:
             raise ResearchError("AGENT_ACTION_UNAVAILABLE")
-    if task is None and pending.exists():
+    if (
+        task is None
+        and pending.exists()
+        and not delivery_policy.closure_requested(state)
+    ):
         raise ResearchError("SOURCE_RETRY_NOT_BEFORE", 503)
     context = {
         "protocol": PROTOCOL,
@@ -115,11 +123,37 @@ def prepare(run, state, target, *, selection=None):
             or cp.status != "available"
         ):
             raise ResearchError("COLLECTION_CHECKPOINT_CHANGED")
+        if delivery_policy.enabled(state):
+            context.update(
+                directSource=delivery_policy.DIRECT_SOURCE,
+                schedulingProtocol=delivery_policy.SCHEDULING_PROTOCOL,
+                deliveryPolicyHash=bound_hash(delivery_policy.authority(state)),
+            )
+    elif delivery_policy.closure_requested(state):
+        context["deliveryClosureHash"] = bound_hash(state["deliveryPolicy"]["closure"])
     return {"purpose": "source_page", "context": context, "request": request}
 
 
 def authorize(run, state, work):
+    from . import delivery_policy
+
     context = work["context"]
+    if "directSource" in context and (
+        not delivery_policy.enabled(state)
+        or context["directSource"] != delivery_policy.DIRECT_SOURCE
+        or context.get("schedulingProtocol") != delivery_policy.SCHEDULING_PROTOCOL
+        or context.get("deliveryPolicyHash")
+        != bound_hash(delivery_policy.authority(state))
+        or work["purpose"] != "source_page"
+        or not work["request"].get("task")
+    ):
+        raise ResearchError("DELIVERY_POLICY_CHANGED", 409)
+    if "deliveryClosureHash" in context and (
+        not delivery_policy.closure_requested(state)
+        or context["deliveryClosureHash"]
+        != bound_hash(state["deliveryPolicy"]["closure"])
+    ):
+        raise ResearchError("DELIVERY_POLICY_CHANGED", 409)
     row = plan_row(run, state)
     if (
         context["protocol"] != PROTOCOL

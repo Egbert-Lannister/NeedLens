@@ -1,0 +1,1326 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "self-hosted-analytics",
+  "question": {
+    "id": "self-hosted-analytics",
+    "split": "development",
+    "objective": "Is a simple self-hosted, cookie-free web analytics product still a viable indie business? Assess demand, saturation by existing tools and pricing expectations.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "privacy friendly analytics",
+        "plausible analytics",
+        "google analytics alternative self hosted"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:58:05+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "privacy friendly analytics",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "plausible analytics",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "google analytics alternative self hosted",
+      "status": "available",
+      "error": null,
+      "candidates": 22
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=27604673",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=31658627",
+      "status": "partial",
+      "error": null,
+      "items": 6
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=26386644",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=30047905",
+      "status": "available",
+      "error": null,
+      "items": 5
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=35121435",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 11
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=40909006",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=24868012",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 7
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=38023828",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=24696145",
+      "status": "failed",
+      "error": "Source request timed out",
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=41391174",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=30994931",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=50152625",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=27604673",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=27604673",
+        "title": "A list of privacy-friendly Google Analytics alternatives",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "privacy friendly analytics"
+      ],
+      "evidence": [],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=31658627",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=31658627",
+        "title": "Show HN: An open-source, privacy-friendly Google Analytics and GTM alternative",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "privacy friendly analytics"
+      ],
+      "evidence": [
+        {
+          "id": "d002:0",
+          "role": "original",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31666555",
+            "text": "Cool, hoping to get scale8’s feedback:\nAre you optimizing write & read processing from BigQuery? Is there middleware (eg materialized views, pubsub, cloud funcs?) Don’t need these?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:07.857Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31666555",
+            "parentId": "31658627",
+            "title": "",
+            "author": "ramoz",
+            "publishedAt": "2022-06-08T12:55:35.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:1",
+          "role": "original",
+          "independent_group": "d002:1",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31664312",
+            "text": "What is the requirements for selfhosting it? Matomo is pretty lightweight on my system.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:10.551Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31664312",
+            "parentId": "31658627",
+            "title": "",
+            "author": "drudoo",
+            "publishedAt": "2022-06-08T07:19:00.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:2",
+          "role": "original",
+          "independent_group": "d002:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31662346",
+            "text": "How does this compare to Matomo ?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:12.685Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31662346",
+            "parentId": "31658627",
+            "title": "",
+            "author": "Belphemur",
+            "publishedAt": "2022-06-08T01:55:06.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:3",
+          "role": "original",
+          "independent_group": "d002:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31667458",
+            "text": "Hey @ramoz, great question. Materialized views have quite a few limitations. We have explored a few solutions using them.\n[https://cloud.google.com/bigquery/docs/materialized-views-in...](https://cloud.google.com/bigquery/docs/materialized-views-intro#limitations)\nWe might still introduce them in a future release to optimise a few queries.\nTwo years ago we started with Clickhouse - we also built the aggregation pipelines around this. For data ingest we have a variety of different solutions, but at present stream to BigQuery for simplicity rather than anything else.\nWe will be bringing Clickhouse back soon (we are speaking to them at the moment!) as we try and find a way that would enable those wishing to self-host to have a simple and scalable setup.\nOur goal is to support the self-hosed version as we believe that will help the community thrive.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:19.507Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31667458",
+            "parentId": "31666555",
+            "title": "",
+            "author": "scale8",
+            "publishedAt": "2022-06-08T14:00:03.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:4",
+          "role": "original",
+          "independent_group": "d002:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31664385",
+            "text": "Thanks for your comment @drudoo.\nWe have it all available to run via docker-compose. There is a nice one liner to spin it up and have a look. There is also commercial version should you not want to manage the infrastructure yourself.\nThat being said... we will be releasing multiple cloud setups via Terraform for the self hosted version. We had a call with Clickhouse Cloud yesterday and that is set for a release in September - we'll aim to align with that and shortly after provide a full IAC setup.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:26.123Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31664385",
+            "parentId": "31664312",
+            "title": "",
+            "author": "scale8",
+            "publishedAt": "2022-06-08T07:31:13.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:5",
+          "role": "original",
+          "independent_group": "d002:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=31662552",
+            "text": "They have a write-up that compares their project to Matomo. [0]\nYou can find comparisons with SimpleAnalytics, Fathom, and Plausible on their website as well.\n[0] [https://scale8.com/vs-matomo/](https://scale8.com/vs-matomo/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:28.435Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "31662552",
+            "parentId": "31662346",
+            "title": "",
+            "author": "boberoni",
+            "publishedAt": "2022-06-08T02:33:29.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=31658627",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=26386644",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=26386644",
+        "title": "Privacy friendly Simple Analytics hit $100k ARR milestone",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "privacy friendly analytics"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=30047905",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=30047905",
+        "title": "Show HN: Fugu, open-source and privacy-friendly product analytics",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "privacy friendly analytics"
+      ],
+      "evidence": [
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30048252",
+            "text": "This looks super neat. I'm building something very similar called graphjson. It's a super competitive space, but I think your OS + privacy friendly angle is a good one.\nBest of luck on your journey!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:40.626Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30048252",
+            "parentId": "30047905",
+            "title": "",
+            "author": "flurly",
+            "publishedAt": "2022-01-23T17:38:56.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30047905",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:1",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30048056",
+            "text": "I think it's good that unique user tracking is not possible with Fugu. In my opinion, a lot of developers and companies start tracking all kind of detailed user data only because it's possible and they feel like they might need it later. Data collection and analysation can become an obsession, that doesn't even really serve a real purpose anymore :D and is just invading peoples privacy for nothing",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:45.730Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30048056",
+            "parentId": "30047905",
+            "title": "",
+            "author": "dorena",
+            "publishedAt": "2022-01-23T17:23:55.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30047905",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:2",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30047907",
+            "text": "Hello HN!\nFugu is a product analytics software that focuses on privacy and simplicity. Oh, and it’s open source[0], too!\nAt its core, Fugu allows you to track events along with properties by calling the Fugu API. You can then analyze your events by looking at different time ranges, time aggregations, property breakdowns and creating conversion funnels.\nHere’s an example request body that you might use:\n{\n\"api_key\": \"very_secret\",\n\"name\": \"Fun event\",\n\"properties\": {\n\"color\": \"Blue\",\n\"type\": \"Oak\"\n}\n}\nFugu doesn’t track unique users, not even anonymously. I believe that you can get enough insights without doing that, and that the incremental insights you get by tracking unique users is not worth the privacy trade-off. You can read more about my thinking in this post linked in the footnotes [1]:\nI’ve used Mixpanel, Amplitude and PostHog before, and while they are good tools, they lacked the privacy and simplicity I was looking for. I didn’t need (nor wanted) integrations with other tools, screen recordings, feature flags, retention analyses and so forth.\nThat’s why I started to work on Fugu sometime last year and went in October. I’ve got a day job, and I only get to work on Fugu for a couple of hours each week.\nYou can host the open-source version yourself for free, forever, without any feature restrictions. Additionally, I offer a managed cloud version and charge $9/month for it. You can try the cloud version for free - you don’t need to pay as long as you only track events in test mode (it’s meant for testing, and those events are deleted after 14 days).\nFugu is a Ruby on Rails monolith. I use Postgres for the database and Stimulus for the little JavaScript I need. For the charts, I use the awesome Chart.js library. It's hosted with DigitalOcean in their Frankfurt, Germany data center.\nI'm looking forward to any questions or feedback you might have.\n0: [https://github.com/shafy/fugu](https://github.com/shafy/fugu)\n1: [https://fugu.lol/why-fugu-doesnt-track-unique-users/](https://fugu.lol/why-fugu-doesnt-track-unique-users/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:50.753Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30047907",
+            "parentId": "30047905",
+            "title": "",
+            "author": "shafyy",
+            "publishedAt": "2022-01-23T17:12:03.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30047905",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:3",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30048657",
+            "text": "Thank you very much! GraphJSON also looks great, I like the video on your page, explains quickly and well.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:52.509Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30048657",
+            "parentId": "30048252",
+            "title": "",
+            "author": "shafyy",
+            "publishedAt": "2022-01-23T18:14:39.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30047905",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:4",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30048129",
+            "text": "Thanks for your nice comment, and thanks for being a contributor :-)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:54.405Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30048129",
+            "parentId": "30048056",
+            "title": "",
+            "author": "shafyy",
+            "publishedAt": "2022-01-23T17:29:41.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30047905",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=35121435",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=35121435",
+        "title": "Lessons from building Plausible Analytics to $1.2M ARR in public",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "plausible analytics"
+      ],
+      "evidence": [
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35123650",
+            "text": "If you aspire to run an indie software business like this, you might want to take note of how absolutely boring most of the success in this space is.\nWeb analytics is boring. Cron job monitoring is boring. Running a backup service is boring. These businesses (the cron one is mine) are all doing great, making millions. But in this space the vast majority of devs are chasing fun and cool projects in web3 and AI that are more tied to cool ideas than actual business problems.\nBusinesses are, mostly, boring things. They have boring problems. If you’re doing something too interesting there’s a good chance you’re just playing around",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:57.714Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35123650",
+            "parentId": "35121435",
+            "title": "",
+            "author": "encoderer",
+            "publishedAt": "2023-03-12T17:58:33.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:1",
+          "role": "original",
+          "independent_group": "d005:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35123414",
+            "text": "Not sure if it’s touched on but one cofounder focuses on product while the other focuses on marketing. Cannot stress enough how much of a winning formula this is",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:53:59.480Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35123414",
+            "parentId": "35121435",
+            "title": "",
+            "author": "granshaw",
+            "publishedAt": "2023-03-12T17:44:51.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:2",
+          "role": "original",
+          "independent_group": "d005:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35122921",
+            "text": "I used plausible and it was great. Then I found Beam analytics, which is a copycat with a better free plan.\nI switched in no time to Beam Analytics now.\nI would be more worried about copycats. When you share your success, other developers want to have it too.\nEven if you believe you are for the long run you lose money in the short term because of your ego.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:04.624Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35122921",
+            "parentId": "35121435",
+            "title": "",
+            "author": "marcopicentini",
+            "publishedAt": "2023-03-12T17:16:26.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:3",
+          "role": "original",
+          "independent_group": "d005:3",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35125285",
+            "text": "I like what Plausible is doing, and they definitely know how to make content marketing work, but I'm going to be honest - the pricing model they're using is a bit out of this world. On top of everything else you have to pay (subscribe for) on the web these days, paying $500 a year for 500k monthly pageviews is insane!\nNow, obviously, my opinion doesn't hold a lot of weight by itself because it seems that they're quite profitable, but I will never understand that kind of pricing for something so basic.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:10.070Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35125285",
+            "parentId": "35121435",
+            "title": "",
+            "author": "skilled",
+            "publishedAt": "2023-03-12T19:49:23.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:4",
+          "role": "original",
+          "independent_group": "d005:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35121436",
+            "text": "Here's an interview with Plausible (an alternative to Google Analytics) co-founder Marko on the journey of going from 0 to $1.2m in ARR and building as much as possible in public",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:15.854Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35121436",
+            "parentId": "35121435",
+            "title": "",
+            "author": "trulykp",
+            "publishedAt": "2023-03-12T15:43:58.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:5",
+          "role": "original",
+          "independent_group": "d005:5",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35124662",
+            "text": "Recently switched to Plausible from GA for my blog. Analytics are way easier to use compared with GA4. Probably would not have even considered switching if they would have left universal analytics. Privacy stuff and performance we're secondary bonuses. Worth every penny.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:17.784Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35124662",
+            "parentId": "35121435",
+            "title": "",
+            "author": "tiberriver256",
+            "publishedAt": "2023-03-12T19:04:23.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:6",
+          "role": "original",
+          "independent_group": "d005:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35129275",
+            "text": "I always feel a bit depressed that so many of these microbusinesses seem focused on sales pipeline stuff. I get it, but at one point it feels like money just kind of sloshing around between various salestech companies.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:19.715Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35129275",
+            "parentId": "35121435",
+            "title": "",
+            "author": "rtpg",
+            "publishedAt": "2023-03-13T01:13:05.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:7",
+          "role": "original",
+          "independent_group": "d005:7",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35132149",
+            "text": "I am a paying PA customer and I love the service but I am kinda surprised they only just reached those figures. They have great market awareness in my circles but it just goes to show that developers are stingy and conservative and it's a hard market to do well in. If feel they should b making 10x this number by now given they are internationally known and the biggest alt to a gigantic usecase",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:22.455Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35132149",
+            "parentId": "35121435",
+            "title": "",
+            "author": "tlarkworthy",
+            "publishedAt": "2023-03-13T07:06:10.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:8",
+          "role": "original",
+          "independent_group": "d005:8",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35126176",
+            "text": "Inspiring read! I used Plausible back in the early days and it was a great product, I'm not surprised they made it big!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:26.592Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35126176",
+            "parentId": "35121435",
+            "title": "",
+            "author": "adxmcollins",
+            "publishedAt": "2023-03-12T20:57:46.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:9",
+          "role": "original",
+          "independent_group": "d005:9",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35127861",
+            "text": "Oh, plausible has goals now ? Time to revisit it to push it again in my org :).",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:28.509Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35127861",
+            "parentId": "35121435",
+            "title": "",
+            "author": "johnchristopher",
+            "publishedAt": "2023-03-12T23:12:36.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:10",
+          "role": "original",
+          "independent_group": "d005:10",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=35128510",
+            "text": "The founders refuse to adopt tracking of user flows through a web site, allegedly for privacy reasons.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:54:30.458Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "35128510",
+            "parentId": "35121435",
+            "title": "",
+            "author": "Dowwie",
+            "publishedAt": "2023-03-13T00:01:01.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=35121435",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=40909006",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=40909006",
+        "title": "Plausible Analytics: GDPR Compliance w/o Cookie Consent Banner",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "plausible analytics"
+      ],
+      "evidence": [],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=24868012",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=24868012",
+        "title": "Plausible Analytics Isn't GDPR Compliant",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "plausible analytics"
+      ],
+      "evidence": [
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868504",
+            "text": "I think the article might be reading too much into it\nIs Plausible actually tracking users? I mean actually allowing you to get a user's history (or IPaddr history) on your website across multiple days? (or a subset of this?)\nIf it does, then yes, it is not compliant without the user agreeing. If it doesn't, then no.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:55:57.039Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868504",
+            "parentId": "24868012",
+            "title": "",
+            "author": "raverbashing",
+            "publishedAt": "2020-10-23T11:59:43.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:1",
+          "role": "original",
+          "independent_group": "d007:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868426",
+            "text": "Plausible Analytics is GDPR compliant - with one possible exception - the IP address which if they dropped the last 3 digits would probably be enough.\nThe blog post conflates general data points with PII. The IP address is considered PII.\nWhile other info can be used for fingerprinting, it’s ok to use in some capacity as long as you don’t.\nFor background, I’ve done GDPR implantation a in the past, an a privacy advocate in that sense, and spent more time with lawyers in this subject then I’d care to admit.\n(Pardon brevity/typos, on phone with unreliable connection)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:02.237Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868426",
+            "parentId": "24868012",
+            "title": "",
+            "author": "donohoe",
+            "publishedAt": "2020-10-23T11:45:10.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:2",
+          "role": "original",
+          "independent_group": "d007:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868031",
+            "text": "I've been looking into GDPR and when a cookie consent is needed. In fact, there's no thing called \"cookie consent\". If you track a user, you have to get his consent before doing it, whether you use cookie consent or now. Ever since I joined HN, there's a lot of marketing going on here from privacy-first Google analytics alternative guys. I found this review showing Plausible and similar products using browser fingerprints and CName cloacking for user tracking, and they still promote those features.\nI'd like to know your opinion on this. Do I still need to use a consent banner if I use these services?\nThanks.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:07.922Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868031",
+            "parentId": "24868012",
+            "title": "",
+            "author": "ramboram",
+            "publishedAt": "2020-10-23T10:42:50.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:3",
+          "role": "original",
+          "independent_group": "d007:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868398",
+            "text": "doesn't the GDPR protect against storing \"Personally identifiable information\"? Plausible does use the IP address for the visitor to create a unique visitor ID, but it does not store it, so I am not sure how can you use that information to link it to an individual.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:09.710Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868398",
+            "parentId": "24868012",
+            "title": "",
+            "author": "_the_special_",
+            "publishedAt": "2020-10-23T11:40:49.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:4",
+          "role": "original",
+          "independent_group": "d007:4",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868668",
+            "text": "I have the feeling that GDPR and Cookie consent laws themselves, ironically, make harder for the services to provide privacy.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:15.115Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868668",
+            "parentId": "24868012",
+            "title": "",
+            "author": "lez",
+            "publishedAt": "2020-10-23T12:19:10.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:5",
+          "role": "original",
+          "independent_group": "d007:5",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24868329",
+            "text": "Most websites are not GDPR compliant, if you don't like it then lodge a complaint with the relevant regulator.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:16.971Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24868329",
+            "parentId": "24868012",
+            "title": "",
+            "author": "nodex-alex",
+            "publishedAt": "2020-10-23T11:28:26.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:6",
+          "role": "original",
+          "independent_group": "d007:6",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24869045",
+            "text": "a.) The term \"GDPR Compliant\" does not exist. All software can be \"GDPR Compliant\" and still do fingerprinting it there is consent or necessities (hard to do). What they mean is that you do not need to get consent from your users to use Plausible.\nb.) They don't store IP addresses. Information they gather are not stored in a way to build user profiles or do fingerprinting.\nIt doesn't look like the articles author took a look a the Plausible documentation or source code.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:56:22.423Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24869045",
+            "parentId": "24868012",
+            "title": "",
+            "author": "KingOfCoders",
+            "publishedAt": "2020-10-23T13:05:40.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24868012",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38023828",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=38023828",
+        "title": "How Plausible Analytics Keeps a Tiny (< 1KB) Tracking Script",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "plausible analytics"
+      ],
+      "evidence": [
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=38044163",
+            "text": "Is 1KB vs 2kB that much of a difference? Because with this system, you have to constantly update the included script tag, which for some organizations is not as easy as toggling a button in your tracking dashboard.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:57:06.948Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "38044163",
+            "parentId": "38023828",
+            "title": "",
+            "author": "XCSme",
+            "publishedAt": "2023-10-27T21:23:55.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=38023828",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=24696145",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=24696145",
+        "title": "Show HN: Plausible – Self-Hosted Google Analytics alternative",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "google analytics alternative self hosted"
+      ],
+      "evidence": [],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d010",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=41391174",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=41391174",
+        "title": "Show HN: Self Hosted Google Analytics Alternative – Litlyx",
+        "snippet": "If you're a developer, you've probably spent some time searching for the right analytics tool. We did it too. Most people default to Google Analytics, but it’s not always the perfect fit, especially if you're concerned about setup complexity, privacy, having a constant support (as a small team) or customization.\nToday we are presenting you Litlyx, an open-source alternative to Google Analytics designed to simplify your life as a developer.\nIs completely self hostable.\nWe think Litlyx is the freshest analytics solution as 2024/2025 and beyond.\nEverybody can use it from marketers, product people & developers. Give it a try!"
+      },
+      "discovered_by": [
+        "google analytics alternative self hosted"
+      ],
+      "evidence": [
+        {
+          "id": "d010:s",
+          "role": "snippet",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=41391174",
+            "title": "Show HN: Self Hosted Google Analytics Alternative – Litlyx",
+            "text": "If you're a developer, you've probably spent some time searching for the right analytics tool. We did it too. Most people default to Google Analytics, but it’s not always the perfect fit, especially if you're concerned about setup complexity, privacy, having a constant support (as a small team) or customization.\nToday we are presenting you Litlyx, an open-source alternative to Google Analytics designed to simplify your life as a developer.\nIs completely self hostable.\nWe think Litlyx is the freshest analytics solution as 2024/2025 and beyond.\nEverybody can use it from marketers, product people & developers. Give it a try!"
+          }
+        },
+        {
+          "id": "d010:0",
+          "role": "original",
+          "independent_group": "d010:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=41391174",
+            "text": "If you're a developer, you've probably spent some time searching for the right analytics tool. We did it too. Most people default to Google Analytics, but it’s not always the perfect fit, especially if you're concerned about setup complexity, privacy, having a constant support (as a small team) or customization.\nToday we are presenting you Litlyx, an open-source alternative to Google Analytics designed to simplify your life as a developer.\nIs completely self hostable.\nWe think Litlyx is the freshest analytics solution as 2024/2025 and beyond.\nEverybody can use it from marketers, product people & developers. Give it a try!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:57:54.041Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "41391174",
+            "title": "Show HN: Self Hosted Google Analytics Alternative – Litlyx",
+            "author": "litlyx",
+            "publishedAt": "2024-08-29T14:28:19.000Z",
+            "votes": 8,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=41391174",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d011",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=30994931",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=30994931",
+        "title": "Plausible: Self-Hosted Google Analytics Alternative",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "google analytics alternative self hosted"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d012",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=50152625",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=50152625",
+        "title": "Show HN: Footloom – Self-Hosted Google Analytics Alternative for WordPress",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "google analytics alternative self hosted"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    }
+  ],
+  "labels": {
+    "status": "draft_model",
+    "reviewer": "codex-model-review",
+    "annotation": "2026-11-27 模型复核完成，尚非人工审阅标签。direct_feedback_sufficient=true 仅表示资料中存在目标或邻近分析工具用户的公开第一人称使用、需求、价格或付费自述；自托管买方范围、支付真实性和市场充分性仍未验证。scale8 多条发言合组，Fugu 作者与被其明确识别的贡献者归入同一项目来源组。付费正向证据多数涉及已有托管产品，不能推出新自托管产品存在盈利空白；历史收入转述和报价均不作为当前事实。",
+    "facts": [
+      {
+        "id": "free_self_hosted_alternative",
+        "statement": "The Fugu creator offers a free self-hosted open-source version without feature restrictions.",
+        "evidence_ids": [
+          "d004:2"
+        ],
+        "support_quotes": {
+          "d004:2": "You can host the open-source version yourself for free, forever, without any feature restrictions."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "fugu_hosted_list_price",
+        "statement": "The Fugu launch post lists its managed cloud version at $9 per month.",
+        "evidence_ids": [
+          "d004:2"
+        ],
+        "support_quotes": {
+          "d004:2": "Additionally, I offer a managed cloud version and charge $9/month for it."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "paying_existing_customer",
+        "statement": "One commenter identifies themselves as a paying Plausible Analytics customer who likes the service.",
+        "evidence_ids": [
+          "d005:7"
+        ],
+        "support_quotes": {
+          "d005:7": "I am a paying PA customer and I love the service"
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "usability_switch_reason",
+        "statement": "A blogger who switched from Google Analytics to Plausible describes the analytics as much easier to use than GA4.",
+        "evidence_ids": [
+          "d005:5"
+        ],
+        "support_quotes": {
+          "d005:5": "Analytics are way easier to use compared with GA4."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "privacy_secondary_for_one_user",
+        "statement": "The same Plausible user describes privacy and performance as secondary benefits.",
+        "evidence_ids": [
+          "d005:5"
+        ],
+        "support_quotes": {
+          "d005:5": "Privacy stuff and performance we're secondary bonuses."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "switch_to_free_competitor",
+        "statement": "A former Plausible user says they found Beam Analytics with a better free plan and switched quickly.",
+        "evidence_ids": [
+          "d005:2"
+        ],
+        "support_quotes": {
+          "d005:2": "Then I found Beam analytics, which is a copycat with a better free plan.\nI switched in no time to Beam Analytics now."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "price_objection",
+        "statement": "A commenter objects to the stated Plausible price of $500 per year for 500,000 monthly pageviews.",
+        "evidence_ids": [
+          "d005:3"
+        ],
+        "support_quotes": {
+          "d005:3": "paying $500 a year for 500k monthly pageviews is insane!"
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "privacy_preference",
+        "statement": "One commenter approves of Fugu not supporting unique-user tracking.",
+        "evidence_ids": [
+          "d004:1"
+        ],
+        "support_quotes": {
+          "d004:1": "I think it's good that unique user tracking is not possible with Fugu."
+        },
+        "role": "support",
+        "critical": false
+      },
+      {
+        "id": "self_hosting_requirements",
+        "statement": "A commenter asks about self-hosting requirements and says Matomo is lightweight on their system.",
+        "evidence_ids": [
+          "d002:1"
+        ],
+        "support_quotes": {
+          "d002:1": "What is the requirements for selfhosting it? Matomo is pretty lightweight on my system."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "reported_existing_business_revenue",
+        "statement": "A commenter introduces an interview about Plausible growing to $1.2 million in annual recurring revenue.",
+        "evidence_ids": [
+          "d005:4"
+        ],
+        "support_quotes": {
+          "d005:4": "the journey of going from 0 to $1.2m in ARR"
+        },
+        "role": "context",
+        "critical": false
+      }
+    ],
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "direct_feedback_sufficient": true
+  }
+}

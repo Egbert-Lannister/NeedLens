@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import Field, ValidationError
 
-from . import evidence_corpus, inquiries, missions
+from . import evidence_corpus, inquiries, missions, path_response_v2
 from .agent_contracts import ActionChoice, Contract
 from .identity import bound_hash
 from .persistence import ResearchError
@@ -81,9 +81,12 @@ def relax_soft_ranking(investigation, candidates):
 def freeze(run, state, choices, investigation):
     from .collection import plan_row
 
+    response_protocol = state.get(path_response_v2.STATE_KEY)
+    if response_protocol not in (None, path_response_v2.PROTOCOL):
+        raise ResearchError("INQUIRY_PROTOCOL_CHANGED", 409)
     projection = inquiries.public_projection(run, state)
     corpus = evidence_corpus.scan(run, state)
-    return {
+    scope = {
         "protocol": PROTOCOL,
         "authority": inquiries.approved_scope(run, state),
         "plan": json.loads(plan_row(run, state).data),
@@ -102,6 +105,15 @@ def freeze(run, state, choices, investigation):
         ),
         "corpus": corpus,
     }
+    from . import delivery_policy, path_mission_bindings
+
+    if delivery_policy.v2(state):
+        scope = path_mission_bindings.extend_scope(scope)
+    return (
+        path_response_v2.extend_scope(scope, choices)
+        if response_protocol == path_response_v2.PROTOCOL
+        else scope
+    )
 
 
 def _visible_status(status):
@@ -195,15 +207,42 @@ def registered_searches(scope):
     return {"queries": queries, "unfetched_pages": pages}
 
 
-def prompt_projection(scope):
-    view = {
+def _approved_projection(scope):
+    return {
         key: value
         for key, value in scope.items()
-        if key not in {"plan", "corpus", "evidence_refs"}
+        if key
+        not in (
+            {"plan", "corpus"}
+            if scope.get("responseProtocol") == path_response_v2.PROTOCOL
+            else {"plan", "corpus", "evidence_refs"}
+        )
     }
-    # Informational only. freeze() and its authorization hash stay unchanged.
-    view["registered_searches"] = registered_searches(scope)
-    return view
+
+
+def prompt_projection(scope):
+    # Read the live search inventory only when preparing a new request.
+    return {
+        **_approved_projection(scope),
+        "registered_searches": registered_searches(scope),
+    }
+
+
+def matches_projection(context):
+    """Compare authorization fields without rereading mutable search history.
+
+    Older frozen prompts have no search inventory. Newer ones capture the
+    inventory at dispatch time, and later source work can change it.
+    """
+    observed = context["observation"].get("path_planning")
+    if not isinstance(observed, dict):
+        return False
+    saved = {
+        key: value for key, value in observed.items() if key != "registered_searches"
+    }
+    return bound_hash(saved) == bound_hash(
+        _approved_projection(context["pathPlanning"])
+    )
 
 
 def within_query_budget(value, context):
@@ -278,7 +317,12 @@ def fallback(context, reason):
 
 
 def authorize(run, state, scope, choices, investigation):
-    if scope.get("protocol") != PROTOCOL or not enabled(state):
+    if (
+        scope.get("protocol") != PROTOCOL
+        or not enabled(state)
+        or state.get(path_response_v2.STATE_KEY) != scope.get("responseProtocol")
+        or scope.get("responseProtocol") not in (None, path_response_v2.PROTOCOL)
+    ):
         raise ResearchError("INQUIRY_PROTOCOL_CHANGED", 409)
     current = freeze(run, state, choices, investigation)
     if bound_hash(current) != bound_hash(scope):
@@ -286,11 +330,22 @@ def authorize(run, state, scope, choices, investigation):
 
 
 def validate(value, context):
+    scope = context["pathPlanning"]
+    if "missionResponseProtocol" in scope:
+        from . import path_mission_bindings
+
+        path_mission_bindings.verify_scope(context)
+    response_protocol = scope.get("responseProtocol")
+    if response_protocol not in (None, path_response_v2.PROTOCOL):
+        raise ResearchError("INQUIRY_PROTOCOL_CHANGED", 409)
+    if response_protocol == path_response_v2.PROTOCOL and not matches_projection(
+        context
+    ):
+        raise ResearchError("INQUIRY_DECISION_CHANGED", 409)
     try:
         value = PathChoice.model_validate(value).model_dump()
     except ValidationError:
         raise ResearchError("INVALID_INVESTIGATION_PATH", 422) from None
-    scope = context["pathPlanning"]
     candidates = {item["id"]: item for item in context["observation"]["candidates"]}
     questions = {item["id"]: item for item in scope["questions"]}
     eligible = set(scope["eligible_ids"])
@@ -391,6 +446,12 @@ def validate(value, context):
         else:
             mission = registered.get(update["mission_id"])
             if (
+                scope.get("missionResponseProtocol")
+                and mission is not None
+                and mission["role"] != update["role"]
+            ):
+                raise ResearchError("MISSION_ROLE_MISMATCH", 422)
+            if (
                 mission is None
                 or mission["role"] != update["role"]
                 or (
@@ -401,6 +462,110 @@ def validate(value, context):
             ):
                 raise ResearchError("MISSION_FOLLOWUP_NOT_READY", 422)
     return value
+
+
+def response_issues(value, context):
+    """Diagnose rejected frozen output; never authorize, rewrite or execute it.
+
+    Only the new tool-response protocol consumes these diagnostics. Existing
+    validators and their fallback/error classifications remain unchanged.
+    """
+    if "missionResponseProtocol" in context["pathPlanning"]:
+        from . import path_mission_bindings
+
+        return path_mission_bindings.response_issues(value, context)
+    try:
+        validate(value, context)
+    except ResearchError as error:
+        if error.code not in {
+            "INVESTIGATION_PATH_COMPARISON_REQUIRED",
+            "INVESTIGATION_PATH_OUTSIDE_APPROVAL",
+            "INVALID_AGENT_CHOICE",
+        }:
+            return []
+    else:
+        return []
+    value = PathChoice.model_validate(value).model_dump()
+    scope = context["pathPlanning"]
+    candidates = {item["id"]: item for item in context["observation"]["candidates"]}
+    questions = {item["id"]: item for item in scope["questions"]}
+    eligible = set(scope["eligible_ids"])
+    issues = []
+
+    def issue(path, reason, **details):
+        issues.append({"path": path, "reason": reason, **details})
+
+    if value["candidate_id"] not in eligible:
+        issue(
+            "$.candidate_id",
+            "candidate_not_eligible",
+            allowed_in="path_planning.eligible_ids",
+        )
+    ids = [item["candidate_id"] for item in value["paths"]]
+    if len(set(ids)) != len(ids):
+        issue("$.paths", "candidate_ids_must_be_distinct")
+    if value["candidate_id"] not in ids:
+        issue("$.paths", "selected_candidate_must_be_compared")
+    if len(ids) < min(2, len(eligible)):
+        issue("$.paths", "too_few_comparisons", minimum=min(2, len(eligible)))
+    for index, path in enumerate(value["paths"]):
+        at = f"$.paths[{index}]"
+        candidate = candidates.get(path["candidate_id"])
+        question = questions.get(path["question_id"])
+        if candidate is None or path["candidate_id"] not in eligible:
+            issue(
+                at + ".candidate_id",
+                "candidate_not_eligible",
+                allowed_in="path_planning.eligible_ids",
+            )
+        for ref_index, ref in enumerate(path["evidence_refs"]):
+            if ref not in scope["evidence_refs"]:
+                issue(
+                    at + f".evidence_refs[{ref_index}]",
+                    "evidence_not_in_frozen_whitelist",
+                    allowed_in="path_planning.evidence_refs",
+                    empty_list_allowed=True,
+                )
+        if candidate is not None and (
+            (
+                candidate["gap_ids"]
+                and (
+                    question is None
+                    or not set(candidate["gap_ids"]) & set(question["gap_ids"])
+                )
+            )
+            or (path["question_id"] is not None and question is None)
+        ):
+            issue(
+                at + ".question_id",
+                "question_not_bound_to_candidate",
+                allowed_question_ids=[
+                    q["id"]
+                    for q in questions.values()
+                    if not candidate["gap_ids"]
+                    or set(q["gap_ids"]) & set(candidate["gap_ids"])
+                ],
+                null_allowed=not bool(candidate["gap_ids"]),
+            )
+        for key in ("why", "expected_information", "stop_condition"):
+            if not path[key].strip():
+                issue(at + "." + key, "nonblank_text_required")
+        for step_index, step in enumerate(path["steps"]):
+            if not step.strip() or len(step) > 1000:
+                issue(
+                    at + f".steps[{step_index}]",
+                    "nonblank_step_at_most_1000_characters",
+                )
+    selected = candidates.get(value["candidate_id"])
+    if selected is not None and not set(value["gap_ids"]) <= set(selected["gap_ids"]):
+        issue(
+            "$.gap_ids",
+            "gaps_not_bound_to_selected_candidate",
+            allowed_gap_ids=selected["gap_ids"],
+        )
+    if not value["summary"].strip():
+        issue("$.summary", "nonblank_text_required")
+    return issues[:16]
 
 
 def commit(run, state, choice, context, *, decision_ref):
@@ -422,6 +587,11 @@ def commit(run, state, choice, context, *, decision_ref):
     )
     state["inquiryLastPath"] = {
         "protocol": PROTOCOL,
+        **(
+            {"responseProtocol": context["pathPlanning"]["responseProtocol"]}
+            if "responseProtocol" in context["pathPlanning"]
+            else {}
+        ),
         "selected_candidate_id": choice["candidate_id"],
         "why": selected["why"],
         "expected_information": selected["expected_information"],

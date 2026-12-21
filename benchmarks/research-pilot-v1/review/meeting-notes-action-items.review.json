@@ -1,0 +1,71 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "meeting-notes-action-items",
+  "case_hashes": {
+    "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+    "pool_sha256": "36317df7f13413be5509489d7e21844d0cb98444efa6c4085db06cf77d0b90cc",
+    "labels_sha256": "a8b359dd8fcad3c1da1d89d5fe4b14321fd52150cc7f31efc79b38fa75e42071"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "creator_cleanup_pain",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "existing_action_extraction",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "company_recording_policy",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "free_local_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "threadfork_listed_price",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "hoeren_one_time_price",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "integrated_management_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "local_markdown_notes",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "sensitive_data_targeting",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

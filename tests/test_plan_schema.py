@@ -235,6 +235,11 @@ def test_invalid_plan_exhausts_attempts_and_schema_fix_does_not_rebill(
         },
     )
     run = ValidationRun.objects.get(pk=run_id)
+    # This regression represents a request frozen before the v2 contract.
+    old_state = json.loads(run.researchState)
+    old_state.pop("planningResponseProtocol", None)
+    run.researchState = stringify(old_state)
+    run.save(update_fields=["researchState"])
     target = model_client.ModelTarget(
         "https://fixture.invalid/v1", "fixture", "fixture", "synthetic-secret"
     )

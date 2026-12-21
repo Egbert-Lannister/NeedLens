@@ -1,0 +1,121 @@
+{
+  "protocol": "research-benchmark-questions-v1",
+  "version": "pilot-2026-11-26",
+  "provenance": "Six development cases selected from existing frozen real-source material. Codex-drafted labels await human review. No holdout claim.",
+  "questions": [
+    {
+      "id": "habit-tracker-retention",
+      "split": "development",
+      "objective": "Would a new habit tracker app succeed, given existing apps? Look for evidence about why people abandon habit trackers and whether any differentiated approach is wanted.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "habit tracker app",
+          "why I stopped using habit tracker",
+          "streaks habit app"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "invoice-freelancers",
+      "split": "development",
+      "objective": "Should we build an invoicing and payment-chasing tool for solo freelancers? Find evidence on late-payment pain, current tools, and willingness to pay a subscription.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "freelancer late payments",
+          "invoicing software freelancers",
+          "chasing unpaid invoices"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "meeting-notes-action-items",
+      "split": "development",
+      "objective": "Should we build an AI meeting-notes tool focused only on extracting and tracking action items for small teams? Assess pain, existing alternatives, trust concerns and willingness to pay.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "AI meeting notes",
+          "meeting action items tracking",
+          "otter fireflies meeting transcription"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "personal-finance-csv",
+      "split": "development",
+      "objective": "Is there demand for a privacy-first personal finance app that works from bank CSV exports instead of bank account linking? Evaluate the pain with linking, current workarounds and paying intent.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "budgeting app without bank linking",
+          "plaid privacy personal finance",
+          "YNAB alternative"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "read-later-backlog",
+      "split": "development",
+      "objective": "Is a tool that turns a never-read read-later backlog into short scheduled reviews worth building for knowledge workers? Focus on whether the backlog is a real pain, what people already do, and whether anyone would pay.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "read later never read",
+          "pocket instapaper backlog",
+          "bookmarks I never revisit"
+        ]
+      },
+      "notes": ""
+    },
+    {
+      "id": "self-hosted-analytics",
+      "split": "development",
+      "objective": "Is a simple self-hosted, cookie-free web analytics product still a viable indie business? Assess demand, saturation by existing tools and pricing expectations.",
+      "input_kind": "idea",
+      "language": "en",
+      "markets": null,
+      "source_ids": [
+        "hackernews"
+      ],
+      "queries": {
+        "hackernews": [
+          "privacy friendly analytics",
+          "plausible analytics",
+          "google analytics alternative self hosted"
+        ]
+      },
+      "notes": ""
+    }
+  ]
+}

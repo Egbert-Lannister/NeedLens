@@ -248,6 +248,18 @@ print(project.pk)
                 assert len(SlowModel.calls) == 1
                 page.get_by_role("button", name="Approve plan and continue").click()
                 assert reached.wait(15), "The first analysis call was not issued"
+                if execution_mode == "foreground":
+                    # Status reads continue while the model holds the advance POST.
+                    with page.expect_response(
+                        lambda response: (
+                            response.url.endswith("/status")
+                            and response.request.method == "GET"
+                        ),
+                        timeout=10000,
+                    ):
+                        page.wait_for_timeout(250)
+                    expect(page.locator('[data-kind="evidence"]')).to_have_count(1)
+                    assert not release.is_set()
                 page.close()
                 release.set()
                 # Only explicitly queued jobs continue after closing the page.
@@ -369,6 +381,13 @@ print(project.pk)
                 ).json()
                 assert detail["run"]["status"] == "completed"
                 assert detail["run"]["research"]["revision"] == 3
+                coverage = detail["run"]["research"]["evidenceCoverage"]
+                expect(page.locator("[data-score]")).to_have_text(
+                    f"{coverage['score']:g}%"
+                )
+                expect(page.locator("[data-score-label]")).to_contain_text(
+                    str(coverage["answered"])
+                )
                 assert (
                     page.get_by_role("link", name="Export full snapshot").count() == 3
                 )

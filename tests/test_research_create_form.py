@@ -59,6 +59,37 @@ def test_server_ignores_posted_limits(client, project, bad):
     }
 
 
+@pytest.mark.parametrize(
+    "protocol",
+    [
+        "research-delivery-v1",
+        "research-delivery-v3",
+        "research-delivery-v4",
+        "research-delivery-v5",
+    ],
+)
+def test_bounded_delivery_is_explicit_in_new_research_form(client, project, protocol):
+    response = client.get(url(project))
+    assert response.context["delivery_enabled"] is True
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy=protocol,
+    )
+    assert client.post(url(project), submitted).status_code == 302
+    run = ValidationRun.objects.get(projectId=project)
+    assert json.loads(run.researchState)["deliveryPolicy"]["protocol"] == protocol
+
+
+def test_deepseek_new_agent_form_defaults_to_guided_evidence_review(
+    monkeypatch, client, project
+):
+    monkeypatch.setenv("AI_PROVIDER", "deepseek")
+    page = client.get(url(project))
+    assert 'value="research-delivery-v6" selected' in page.content.decode()
+    assert 'value="research-delivery-v1" selected' not in page.content.decode()
+
+
 def test_workflow_ignores_invalid_drafts_but_retains_them_on_error(client, project):
     submitted = body(
         orchestration_mode="workflow",

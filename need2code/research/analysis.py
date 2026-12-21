@@ -24,6 +24,7 @@ from . import model_client
 from .access import authorize_evidence
 from .collection import plan_row
 from .definition import prepare_model_work
+from .delivery_policy import supports
 from .identity import bound_hash, stringify
 from .persistence import ResearchError
 from .reads import evidence_data
@@ -61,18 +62,35 @@ class Extraction(Strict):
     reviewedPassageRefs: list[str]
 
 
-class SemanticCitation(Strict):
+class BoundedExtraction(Extraction):
+    claims: list[Candidate] = Field(max_length=1)
+
+
+class SemanticFinding(Strict):
     citationIndex: int = Field(ge=0)
     audienceFit: Literal["match", "mismatch", "uncertain", "not_required"]
     grounding: Literal["explicit", "qualified", "unsupported"]
     role: Role
     groundedStatement: Text
     reason: Text
+
+
+class SemanticCitation(SemanticFinding):
     limitations: list[Text] = Field(max_length=6)
 
 
 class Semantic(Strict):
     citations: list[SemanticCitation] = Field(min_length=1, max_length=8)
+
+
+class SemanticNote(SemanticFinding):
+    limitationNote: Text | None = Field(
+        description="State all material qualifications in one concise paragraph, or null if none."
+    )
+
+
+class SemanticNotes(Strict):
+    citations: list[SemanticNote] = Field(min_length=1, max_length=8)
 
 
 class Span(Strict):
@@ -93,6 +111,40 @@ class FidelityCitation(Strict):
 
 class Fidelity(Strict):
     citations: list[FidelityCitation] = Field(min_length=1, max_length=8)
+
+
+class QuoteRelativeFidelity(Fidelity):
+    citations: list[FidelityCitation] = Field(
+        min_length=1,
+        max_length=8,
+        description=(
+            "Each quoteSpans entry uses offsets within that citationIndex's quote. "
+            "Count UTF-16 code units from zero. The range [start, end) includes "
+            "start and excludes end. For the whole quote use quoteStartUtf16 and "
+            "quoteEndUtf16 from the same citation. For an excerpt use its exact "
+            "substring and offsets within that quote. Verify each assertion and "
+            "retain the required verdict, role and audience checks."
+        ),
+    )
+
+
+def fidelity_input(state, claim):
+    from .delivery_policy import V3_PROTOCOL
+
+    if (state.get("deliveryPolicy") or {}).get("protocol") != V3_PROTOCOL:
+        return claim, Fidelity
+    # Keep document offsets in the frozen claim and review hash. The reviewer
+    # needs quote-local coordinates matching the validator's UTF-16 slices.
+    citations = [
+        {
+            "evidenceId": citation["evidenceId"],
+            "quote": citation["quote"],
+            "quoteStartUtf16": 0,
+            "quoteEndUtf16": utf16_length(citation["quote"]),
+        }
+        for citation in claim["citations"]
+    ]
+    return {**claim, "citations": citations}, QuoteRelativeFidelity
 
 
 def originals(run, state):
@@ -154,6 +206,15 @@ def eligible(item, plan, hypothesis, market):
 
 
 def works(run, state, plan, materials):
+    from . import analysis_budget
+
+    if analysis_budget.enabled(state):
+        yield from analysis_budget.admitted(state, plan, materials)
+    else:
+        yield from all_works(plan, materials)
+
+
+def all_works(plan, materials):
     # These are in-memory inputs to this enumeration, not cached authorization.
     # All generated passages share the same plan and each original's body.
     plan_hash = None
@@ -221,7 +282,7 @@ def claim_rows(run, state):
 
 
 def prepare(run, state, target, *, selection=None):
-    from . import investigation_cycle
+    from . import analysis_budget, investigation_cycle
 
     cycle = investigation_cycle.active(run, state)
     if selection is not None and (
@@ -244,6 +305,11 @@ def prepare(run, state, target, *, selection=None):
         "corrections": state.get("corrections", []),
         "phase": "transition",
     }
+    if analysis_budget.enabled(state):
+        context["analysisAdmission"] = analysis_budget.binding(
+            state.get("analysisAdmission")
+        )
+        context["domainResponseRepair"] = "research-domain-response-repair-v1"
     pending_works = (
         work
         for work in works(run, state, plan, materials)
@@ -290,7 +356,21 @@ def prepare(run, state, target, *, selection=None):
             "opening": utf16_slice(original["text"], 0, 1200),
             "corrections": context["corrections"],
         }
-        contract = Extraction
+        if "analysisAdmission" in context:
+            contract = BoundedExtraction
+            payload["boundedSampling"] = {
+                "maxClaims": 1,
+                "instruction": "Return at most one most decision-relevant claim, or no claims. Preserve opposing evidence and qualifications in that claim and its limitations; never clip or silently drop a conflicting conclusion to fit this limit. Read every registered passage. Other windows remain unassessed.",
+            }
+            if _selection_review(context):
+                payload["responseRequirements"] = {
+                    "instruction": "Return one JSON object containing both claims and reviewedPassageRefs. Select only those exact passages needed for the chosen atomic claim, including any necessary qualifications.",
+                    "requiredReviewedPassageRefs": [
+                        p["ref"] for p in pending["passages"]
+                    ],
+                }
+        else:
+            contract = Extraction
     else:
         for row in claim_rows(run, state):
             claim = json.loads(row.data)
@@ -326,6 +406,11 @@ def prepare(run, state, target, *, selection=None):
                 if {item["id"] for item in used} != set(claim["evidenceIds"]):
                     raise ResearchError("CLAIM_ORIGINAL_UNAVAILABLE")
                 context.update(phase=phase, claimId=row.pk, claim=claim, materials=used)
+                if (
+                    "analysisAdmission" in context
+                    and claim.get("analysisAdmission") != context["analysisAdmission"]
+                ):
+                    raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
                 payload = {
                     "objective": plan["objective"],
                     "targetUsers": plan["targetUsers"],
@@ -351,7 +436,15 @@ def prepare(run, state, target, *, selection=None):
                     ],
                     "corrections": context["corrections"],
                 }
-                contract = Semantic if phase == "semantic" else Fidelity
+                if phase == "fidelity" and _selection_review(context):
+                    from . import fidelity_choices
+
+                    payload["claim"] = fidelity_choices.project(claim)
+                    contract = fidelity_choices.FidelityChoices
+                elif phase == "fidelity":
+                    payload["claim"], contract = fidelity_input(state, claim)
+                else:
+                    contract = SemanticNotes if _semantic_notes(context) else Semantic
                 break
         else:
             if selection is not None and selection != {
@@ -372,7 +465,9 @@ def prepare(run, state, target, *, selection=None):
         skill_name={
             "analysis": "research-analysis",
             "semantic": "research-semantic-review",
-            "fidelity": "research-quotation-review",
+            "fidelity": "research-quotation-selection"
+            if _selection_review(context)
+            else "research-quotation-review",
         }[phase],
         payload=payload,
         contract=contract,
@@ -383,12 +478,21 @@ def prepare(run, state, target, *, selection=None):
 
 
 def authorize(run, state, work):
-    from . import investigation_cycle
+    from . import analysis_budget, investigation_cycle
 
     investigation_cycle.authorize(run, state, work)
     if run.currentStage == "executing" and not investigation_cycle.marker(work):
         raise ResearchError("AGENT_CYCLE_CHANGED")
     context = work["context"]
+    if analysis_budget.enabled(state) != ("analysisAdmission" in context):
+        raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+    if "analysisAdmission" in context:
+        if not analysis_budget.enabled(state) or context[
+            "analysisAdmission"
+        ] != analysis_budget.binding(state.get("analysisAdmission")):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+        plan = json.loads(plan_row(run, state).data)
+        analysis_budget.verify(state["analysisAdmission"], plan, originals(run, state))
     if run.currentStage == "executing" and context.get("phase") == "transition":
         raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     if (
@@ -412,6 +516,17 @@ def authorize(run, state, work):
         ).first()
         if not row or bound_hash(json.loads(row.data)) != bound_hash(context["claim"]):
             raise ResearchError("ANALYSIS_CLAIM_CHANGED")
+        if "analysisAdmission" in context and (
+            context["claim"].get("analysisAdmission") != context["analysisAdmission"]
+            or context["claim"]["analysisWorkKey"]
+            not in state["analysisAdmission"]["admittedKeys"]
+            or not ResearchProcessedEvidenceV3.objects.filter(
+                runId=run.pk,
+                revision=state["revision"],
+                evidenceId=context["claim"]["analysisWorkKey"],
+            ).exists()
+        ):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
         if investigation_cycle.marker(work):
             completed = set(
                 ResearchProcessedEvidenceV3.objects.filter(
@@ -430,7 +545,9 @@ def execute(call, request, **kwargs):
     if request.get("internal"):
         kwargs["authorize"]()
         return {"value": None, "attemptId": None, "replayed": False}
-    return model_client.execute(call, request, **kwargs)
+    from . import domain_response_repair
+
+    return domain_response_repair.execute(call, request, **kwargs)
 
 
 def isolate_failure(run, state, work, error):
@@ -490,13 +607,63 @@ def isolate_failure(run, state, work, error):
     return True
 
 
+def _selection_review(context):
+    return supports(
+        context.get("analysisAdmission", {}).get("deliveryContract"), "evidenceReview"
+    )
+
+
+def _semantic_notes(context):
+    return supports(
+        context.get("analysisAdmission", {}).get("deliveryContract"),
+        "semanticReviewFormat",
+    )
+
+
 def validate(raw, context):
+    if context["phase"] == "semantic" and _semantic_notes(context):
+        try:
+            notes = SemanticNotes.model_validate(model_client.strict_json(raw))
+        except (ValueError, ValidationError):
+            raise ResearchError("INVALID_ANALYSIS_OUTPUT", 422) from None
+        raw = stringify(
+            {
+                "citations": [
+                    {
+                        **note.model_dump(exclude={"limitationNote"}),
+                        "limitations": [note.limitationNote]
+                        if note.limitationNote
+                        else [],
+                    }
+                    for note in notes.citations
+                ]
+            }
+        )
+    if context["phase"] == "fidelity" and _selection_review(context):
+        from . import fidelity_choices
+
+        try:
+            choice = fidelity_choices.FidelityChoices.model_validate(
+                model_client.strict_json(raw)
+            ).model_dump()
+        except (ValueError, ValidationError):
+            raise ResearchError("INVALID_ANALYSIS_OUTPUT", 422) from None
+        result = fidelity_choices.resolve(choice, context["claim"])
+        raw = stringify(result)
+    return validate_canonical(raw, context)
+
+
+def validate_canonical(raw, context):
     contracts: dict[str, type[Strict]] = {
         "analysis": Extraction,
         "semantic": Semantic,
         "fidelity": Fidelity,
     }
-    contract = contracts[context["phase"]]
+    contract = (
+        BoundedExtraction
+        if context["phase"] == "analysis" and "analysisAdmission" in context
+        else contracts[context["phase"]]
+    )
     try:
         value = contract.model_validate(model_client.strict_json(raw)).model_dump()
     except (ValueError, ValidationError):
@@ -593,6 +760,8 @@ def commit(run, state, value, *, work=None):
                 independentKeys=[original["independentKey"]],
                 analysisWorkKey=unit["key"],
             )
+            if "analysisAdmission" in context:
+                claim["analysisAdmission"] = context["analysisAdmission"]
             storage = "python-claim:" + bound_hash(claim)
             claim["storageKey"] = storage
             ResearchClaimV3.objects.get_or_create(

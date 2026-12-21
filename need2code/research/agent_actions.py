@@ -126,6 +126,10 @@ def _ready_tasks(run, tasks):
 
 
 def _analysis_candidates(run, state, registered_gaps):
+    from . import analysis_budget, delivery_policy
+
+    if analysis_budget.enabled(state) and not delivery_policy.closure_requested(state):
+        return []
     plan = json.loads(collection.plan_row(run, state).data)
     materials = analysis.originals(run, state)
     completed = set(
@@ -223,10 +227,13 @@ def candidates(run, state):
         ResearchGapV3.objects.filter(runId=run.pk, revision=state["revision"])
     )
     if run.currentStage == "executing":
+        from . import delivery_policy
+
+        exploring = delivery_policy.can_explore(state)
         pending = _collection_tasks(run, state)
         now = timezone.now()
         choices = []
-        for task in _ready_tasks(run, pending):
+        for task in _ready_tasks(run, pending) if exploring else []:
             if task.nextAttemptAt and task.nextAttemptAt > now:
                 continue
             prepared = collection.prepare(
@@ -256,8 +263,9 @@ def candidates(run, state):
             choices.extend(_analysis_candidates(run, state, registered_gaps))
         from . import missions
 
-        choices.extend(missions.candidates(run, state))
-        if pending or choices:
+        if exploring:
+            choices.extend(missions.candidates(run, state))
+        if (pending and exploring) or choices:
             return choices
         prepared = collection.prepare(
             run, state, target, selection={"kind": "transition", "ref": None}

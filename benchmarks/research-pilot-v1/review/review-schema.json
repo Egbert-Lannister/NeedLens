@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "FactReview": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "decision": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "approved",
+            "revise"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_id"
+      ],
+      "title": "FactReview",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {
+      "const": "research-benchmark-label-review-v1",
+      "default": "research-benchmark-label-review-v1",
+      "title": "Protocol",
+      "type": "string"
+    },
+    "case_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Case Id",
+      "type": "string"
+    },
+    "case_hashes": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Case Hashes",
+      "type": "object"
+    },
+    "reviewer": {
+      "default": "",
+      "title": "Reviewer",
+      "type": "string"
+    },
+    "reviewed_at": {
+      "default": "",
+      "title": "Reviewed At",
+      "type": "string"
+    },
+    "decision": {
+      "default": "pending",
+      "enum": [
+        "pending",
+        "approved",
+        "revise"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "checks": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "title": "Checks",
+      "type": "object"
+    },
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/FactReview"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Facts",
+      "type": "array"
+    },
+    "unresolved_issues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Issues",
+      "type": "array"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "case_id",
+    "case_hashes",
+    "checks",
+    "facts"
+  ],
+  "title": "LabelReview",
+  "type": "object"
+}

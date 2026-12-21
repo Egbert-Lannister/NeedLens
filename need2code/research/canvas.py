@@ -13,6 +13,21 @@ from uuid import UUID
 
 from need2code.sources.catalog import source_catalog
 
+from .evidence_coverage import evidence_coverage
+
+TOOL_LABELS = {
+    "research_state": ("查看状态", "Read state"),
+    "research_find_evidence": ("查找证据", "Find evidence"),
+    "research_read_evidence": ("读取证据", "Read evidence"),
+    "research_list_skills": ("列出技能", "List skills"),
+    "research_read_skill": ("读取技能", "Read skill"),
+    "research_read_working_memory": ("读取工作记忆", "Read working memory"),
+    "research_read_history": ("查阅历史", "Read history"),
+    "research_list_subagents": ("查看研究助手", "List assistants"),
+    "research_message_subagent": ("联系研究助手", "Message assistant"),
+    "research_collect_page": ("采集页面", "Collect page"),
+}
+
 
 def _object(value):
     return value if isinstance(value, dict) else {}
@@ -89,13 +104,21 @@ def saved_step_metadata(rows, revision, evidence_ids, task_ids):
             {ref for ref in refs if isinstance(ref, str) and ref in evidence_ids}
         )
         task_id = context.get("taskId") or work.get("taskId")
+        session = row.__dict__.get("session")
+        action = {
+            "research_agent_decision": "agent_decision",
+            "research_request_input": "request_input",
+            "research_propose_revision": "propose_revision",
+        }.get(row.__dict__.get("tool"))
         result.append(
             {
                 "id": row.pk,
                 "sequence": row.sequence,
                 "stage": row.stage,
                 "status": row.status,
-                "phase": _text(context.get("phase") or work.get("kind"), 100),
+                "phase": action or _text(context.get("phase") or work.get("kind"), 100),
+                **({"session": session} if session else {}),
+                **({"hasAction": True} if work.get("hasAction") else {}),
                 "attempt": max(1, row.retryCount + 1),
                 "taskId": task_id
                 if isinstance(task_id, str) and task_id in task_ids
@@ -186,6 +209,9 @@ def build_canvas_snapshot(run, language="zh"):
         "handoff": tr("生成交付材料", "Generate documents"),
     }
     phases = {
+        "agent_decision": tr("选择下一步行动", "Choose next action"),
+        "request_input": tr("请求补充原始材料", "Request original material"),
+        "propose_revision": tr("提出计划修订", "Propose a revised plan"),
         "parallel": tr("并行研究任务", "Parallel research tasks"),
         "analysis": tr("提取证据信号", "Extract evidence signals"),
         "semantic": tr("检查语义依据", "Review semantic grounding"),
@@ -256,22 +282,20 @@ def build_canvas_snapshot(run, language="zh"):
         ],
     }
     nodes, edges = snapshot["nodes"], snapshot["edges"]
-    known, edge_ids = set(), set()
+    known, edge_ids = {}, set()
 
     def add(node_id, kind, label, status="succeeded", **extra):
         if node_id in known:
             return
-        known.add(node_id)
-        nodes.append(
-            {
-                "id": node_id,
-                "kind": kind,
-                "label": label,
-                "status": status,
-                "detail": status_labels.get(status, status),
-                **extra,
-            }
-        )
+        known[node_id] = {
+            "id": node_id,
+            "kind": kind,
+            "label": label,
+            "status": status,
+            "detail": status_labels.get(status, status),
+            **extra,
+        }
+        nodes.append(known[node_id])
 
     def connect(source, target, relation="data"):
         edge_id = f"{source}>{target}:{relation}"
@@ -445,8 +469,95 @@ def build_canvas_snapshot(run, language="zh"):
         ):
             children_by_parent.setdefault(parent_id, []).append(step)
             child_ids.add(step.get("id"))
+    agent = _object(research.get("agent"))
+
+    def assistants(key):
+        return {
+            item["id"]: item
+            for item in map(_object, _items(agent.get(key))[:4])
+            if isinstance(item.get("id"), str) and 1 <= len(item["id"]) <= 200
+        }
+
+    sessions, subagents = assistants("sessions"), assistants("subagents")
+    action = _object(agent.get("current_action"))
+    wait = _object(agent.get("wait"))
+    # Before dispatch the decision is queued. Once a real action is executing
+    # attach its public summary to that step instead of showing a second task.
+    executing_action = next(
+        (
+            step["id"]
+            for step in reversed(steps)
+            if step.get("hasAction")
+            and not step.get("parentStepId")
+            and step.get("status") in ("pending", "running")
+        ),
+        None,
+    )
     previous = ["idea"]
     positions = {step.get("id"): index for index, step in enumerate(steps)}
+
+    def session_fields(step):
+        # Public sessions are keyed by the owning domain step, including each
+        # parallel child. Older steps retain only their saved, scoped counters.
+        session = sessions.get(step["id"]) or _object(step.get("session"))
+        turns, calls = session.get("turn_count"), session.get("tool_count")
+        if not all(type(n) is int and n >= 0 for n in (turns, calls)):
+            return {}
+        pending = session.get("pending_messages")
+        pending = pending if type(pending) is int and pending >= 0 else 0
+        summary = tr(
+            f"模型 {turns} 轮 · 工具 {calls} 次", f"Turns {turns} · Tools {calls}"
+        )
+        if pending:
+            summary += tr(f" · 待处理 {pending}", f" · Pending {pending}")
+        return {
+            "turnCount": turns,
+            "toolCount": calls,
+            "pendingMessages": pending,
+            "snippet": summary,
+        }
+
+    def append_turns(step, node_id):
+        # A count alone says nothing about the tools used on each turn.
+        # Expand only saved turn records and keep parallel branches separate.
+        session = _object(step.get("session")) if research else {}
+        turns = _items(session.get("turns"))
+        if session.get("turn_count", 0) > len(turns):
+            snapshot["window"]["earlier_steps"] = True
+        parent = known[node_id]
+        for turn in turns:
+            number, count = turn["number"], turn["tool_count"]
+            names = [
+                tr(*TOOL_LABELS[name]) for name in turn["tools"] if name in TOOL_LABELS
+            ]
+            summary = (
+                tr(f"工具调用 {count} 次", f"Tool calls {count}")
+                if count is not None
+                else ""
+            )
+            if names:
+                summary += " · " + " / ".join(names)
+            turn_id = f"turn:{step['id']}:{number}"
+            status = "succeeded" if turn["status"] == "completed" else parent["status"]
+            if turn["status"] == "pending" and status == "succeeded":
+                status = "waiting"
+            add(
+                turn_id,
+                "agent",
+                tr(f"模型第 {number} 轮", f"Model turn {number}"),
+                status,
+                ref="LLM",
+                turnNumber=number,
+                toolCount=count,
+                round=step.get("round"),
+                hypothesisIds=parent["hypothesisIds"],
+                input=parent["label"],
+                snippet=summary,
+                output=summary,
+            )
+            connect(node_id, turn_id, "sequence")
+            node_id = turn_id
+        return node_id
 
     def add_step(step):
         raw_id = _text(step.get("id"), 200)
@@ -454,8 +565,22 @@ def build_canvas_snapshot(run, language="zh"):
             return None
         node_id = "step:" + raw_id
         stage, phase = _text(step.get("stage"), 100), _text(step.get("phase"), 100)
+        child = subagents.get(raw_id, {})
+        status = step.get("status")
+        if status == "running" and child.get("status") == "response_saved":
+            status = "response_saved"
+        session = session_fields(step)
+        active = action if raw_id == executing_action else {}
+        assistant = _text(
+            child.get("label") or sessions.get(raw_id, {}).get("label"), 160
+        )
+        if assistant == "Research coordinator":
+            assistant = tr("研究协调助手", "Research coordinator")
         label = (
-            phases.get(phase)
+            _text(child.get("label"), 160)
+            or phases.get(phase)
+            or _text(active.get("label"), 160)
+            or assistant
             or stages.get(stage)
             or stage
             or tr("Agent 任务", "Agent task")
@@ -464,7 +589,8 @@ def build_canvas_snapshot(run, language="zh"):
             node_id,
             "agent",
             label,
-            execution_state(step.get("status")),
+            execution_state(status),
+            **session,
             ref=f"A{positions[step.get('id')] + 1:02}",
             attempt=step.get("attempt", 1),
             round=step.get("round"),
@@ -480,15 +606,18 @@ def build_canvas_snapshot(run, language="zh"):
             + ": "
             + ", ".join(step.get("evidenceIds", []))
             if step.get("evidenceIds")
-            else tr(
+            else _text(active.get("summary"), 240)
+            or tr(
                 "执行元数据；未保存可展示的输入摘要",
                 "Execution metadata; no displayable input summary recorded",
             ),
-            output=tr(
+            output=session["snippet"]
+            if session
+            else tr(
                 "执行状态已保存；结论与引用请查看研究问题和证据面板",
                 "Execution status recorded; see research questions and evidence for findings and citations",
             )
-            if step.get("status") in ("completed", "succeeded", "response_saved")
+            if status in ("completed", "succeeded", "response_saved")
             else tr("尚未提交研究产出", "Research output has not been committed"),
             **(
                 {
@@ -496,7 +625,7 @@ def build_canvas_snapshot(run, language="zh"):
                         "结果已保存，等待汇总", "Response saved, awaiting consolidation"
                     )
                 }
-                if step.get("status") == "response_saved"
+                if status == "response_saved"
                 and run.get("status") not in ("paused", "cancelled")
                 else {}
             ),
@@ -516,18 +645,38 @@ def build_canvas_snapshot(run, language="zh"):
             continue
         for predecessor in previous:
             connect(predecessor, node_id, "sequence")
+        tail = append_turns(step, node_id)
         next_nodes = []
         for child in children_by_parent.get(step.get("id"), []):
             child_node = add_step(child)
             if child_node:
                 connect(node_id, child_node, "delegation")
-                next_nodes.append(child_node)
-        previous = next_nodes or [node_id]
+                next_nodes.append(append_turns(child, child_node))
+        previous = next_nodes or [tail]
+
+    # Public sessions can outlive the visible step window. Do not guess a
+    # parent or a chronological position when its step is not available.
+    for raw_id, session in sessions.items():
+        if raw_id not in by_id:
+            add(
+                "session:" + raw_id,
+                "agent",
+                _text(session.get("label"), 160)
+                or tr("研究助手", "Research assistant"),
+                execution_state(session.get("status")),
+                ref="LLM",
+                **session_fields(session),
+            )
 
     # Current stage is a server-reported state, not a forecast of future steps.
     stage = _text(run.get("current_stage"), 100)
     if (
         stage
+        and not (
+            action
+            or wait
+            or any(item.get("status") == "running" for item in sessions.values())
+        )
         and run.get("status")
         in ("running", "clarifying", "awaiting_plan", "paused", "failed")
         and not any(step.get("stage") == stage for step in steps)
@@ -544,6 +693,41 @@ def build_canvas_snapshot(run, language="zh"):
             connect(predecessor, node_id, "sequence")
         previous = [node_id]
 
+    if (wait or (action and not executing_action)) and run.get("status") in (
+        "running",
+        "paused",
+        "failed",
+    ):
+        if wait:
+            label = {
+                "user_input": tr("等待补充原始材料", "Waiting for original material"),
+                "plan_revision": tr("等待确认计划修订", "Review the revised plan"),
+                "budget_exhausted": tr("研究配额已用尽", "Research limit reached"),
+                "source_delay": tr("等待来源重试", "Waiting to retry source"),
+            }.get(_text(wait.get("reason")), tr("等待处理", "Waiting for input"))
+            add(
+                "agent:wait",
+                "agent",
+                label,
+                "waiting",
+                ref="WAIT",
+                snippet=_text(wait.get("wake_at"), 40),
+                input=_text(wait.get("message"), 240),
+            )
+            current = "agent:wait"
+        else:
+            current = "agent:action"
+            add(
+                current,
+                "agent",
+                _text(action.get("label"), 160) or tr("当前行动", "Current action"),
+                execution_state("pending"),
+                ref="NEXT",
+                input=_text(action.get("summary"), 240),
+            )
+        for predecessor in previous:
+            connect(predecessor, current, "sequence")
+
     evaluation = _object(research.get("evaluation"))
     artifacts = _object(research.get("artifacts"))
     legacy_result = _object(run.get("result"))
@@ -555,6 +739,20 @@ def build_canvas_snapshot(run, language="zh"):
             "已保存研究结论", "Saved research findings"
         )
         score = _number(result.get("score"))
+        score_unit = ""
+        if score is not None:
+            score_label = _text(result.get("scoreLabel"), 100) or tr(
+                "已保存评分", "Saved score"
+            )
+        elif coverage := evidence_coverage(evaluation):
+            answered, total = coverage["answered"], coverage["total"]
+            score, score_unit = coverage["score"], "%"
+            score_label = tr(
+                f"证据覆盖率 · 已核验并回答 {answered}/{total} 项",
+                f"Evidence coverage · {answered}/{total} requirements verified and answered",
+            )
+        else:
+            score_label = tr("未提供数值评分", "No numeric score supplied")
         rows = []
         values = {
             "sufficient": tr("充分", "Sufficient"),
@@ -592,10 +790,8 @@ def build_canvas_snapshot(run, language="zh"):
         snapshot["result"] = {
             "title": title,
             "score": score,
-            "scoreLabel": _text(result.get("scoreLabel"), 100)
-            or tr("已保存评分", "Saved score")
-            if score is not None
-            else tr("未提供数值评分", "No numeric score supplied"),
+            "scoreUnit": score_unit,
+            "scoreLabel": score_label,
             "rows": rows,
         }
         add("result", "result", title, output=_text(recommendation.get("rationale")))

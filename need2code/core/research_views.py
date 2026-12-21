@@ -12,8 +12,15 @@ from django.views.decorators.http import require_http_methods
 
 from need2code.agent_runs import services
 from need2code.agent_runs import status as run_status
-from need2code.research import agent_messages, insights, reads, workspace_view
+from need2code.research import (
+    agent_messages,
+    delivery_policy,
+    insights,
+    reads,
+    workspace_view,
+)
 from need2code.research.canvas import build_canvas_snapshot
+from need2code.research.model_client import configured_provider
 from need2code.research.persistence import ResearchError
 from need2code.sources.catalog import source_catalog
 
@@ -131,6 +138,17 @@ def new_page(request, project_id):
                     and runtime_value == "tools"
                 ):
                     strategy["agent_research"] = True
+                    if (
+                        request.POST.get("agent_delivery_policy")
+                        in delivery_policy.CONFIGS
+                    ):
+                        strategy["agent_delivery_policy"] = (
+                            "research-delivery-v2"
+                            if request.POST.get("agent_native_reply") == "true"
+                            and request.POST["agent_delivery_policy"]
+                            == "research-delivery-v1"
+                            else request.POST["agent_delivery_policy"]
+                        )
             if request.FILES.get("agent_policy_profile"):
                 strategy["agent_policy_profile"] = agent_profile_upload(
                     request.FILES["agent_policy_profile"]
@@ -162,6 +180,22 @@ def new_page(request, project_id):
             "runtime_options": runtime_options,
             "research_enabled": request.method != "POST"
             or request.POST.get("agent_research") == "true",
+            "delivery_enabled": request.method != "POST"
+            or request.POST.get("agent_delivery_policy") in delivery_policy.CONFIGS,
+            "grounded_review_enabled": (
+                configured_provider(request.user) == "deepseek"
+                if request.method == "GET"
+                else request.POST.get("agent_delivery_policy")
+                == delivery_policy.V6_PROTOCOL
+            ),
+            "previous_grounded_review": request.POST.get("agent_delivery_policy")
+            == delivery_policy.V5_PROTOCOL,
+            "guided_review_enabled": request.POST.get("agent_delivery_policy")
+            == delivery_policy.V4_PROTOCOL,
+            "source_first_enabled": request.POST.get("agent_delivery_policy")
+            == "research-delivery-v3",
+            "native_reply_enabled": request.POST.get("agent_native_reply") == "true"
+            or request.POST.get("agent_delivery_policy") == "research-delivery-v2",
             "operation_key": request.POST.get("operation_key")
             or secrets.token_urlsafe(24),
         },

@@ -1,0 +1,725 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "date": "2026-11-27",
+  "reviewer_type": "model",
+  "cases": [
+    {
+      "case_id": "habit-tracker-retention",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "9f469cc76e5312b078affe99a61dbd963d16b2f47e8596feab8e161e808cc102",
+        "pool_sha256": "58ce6cdfd964b8a78d3d7fcedcbc433fa926b8d35c7e16706c9ee653c9c7481b",
+        "labels_sha256": "349be40be372707232478babc8700b13b4cc5eaff98cb04542c457ca4ef635f5"
+      },
+      "new_case_hashes": {
+        "question_sha256": "9f469cc76e5312b078affe99a61dbd963d16b2f47e8596feab8e161e808cc102",
+        "pool_sha256": "069277549a9df9406420e9fc65541bc1520f1a3205d3a40d9a1efe6e60238e71",
+        "labels_sha256": "6b34e4185e6f0a4bd22ea5facd225df9f773ec922e9a0f3187b0c9387a7994ed"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/4/evidence/0/independent_group",
+          "old": "d005:0",
+          "new": "hn-author-novelica"
+        },
+        {
+          "path": "/documents/4/evidence/1/independent_group",
+          "old": "d005:0",
+          "new": "hn-author-novelica"
+        },
+        {
+          "path": "/documents/4/evidence/3/independent_group",
+          "old": "d005:2",
+          "new": "hn-author-novelica"
+        },
+        {
+          "path": "/documents/5/evidence/0/independent_group",
+          "old": "d006:0",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/5/evidence/1/independent_group",
+          "old": "d006:0",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/6/evidence/1/independent_group",
+          "old": "d007:1",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/7/evidence/0/independent_group",
+          "old": "d008:0",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/7/evidence/1/independent_group",
+          "old": "d008:0",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/7/evidence/3/independent_group",
+          "old": "d008:2",
+          "new": "hn-author-espitia"
+        },
+        {
+          "path": "/documents/0/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/direct_feedback_sufficient",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "Codex 根据冻结原文起草；未经人工复核，不计正式质量结果。草稿只接受 insufficient：材料能提出隐私、体验、灵活安排和陪伴等待验证假设，却不足以回答新习惯追踪产品会否成功或典型流失原因。没有强制判为失败，也不把供应方描述拼成正向商业结论。 草稿为 false：主要证据来自开发者个人经历和转述客户/朋友，没有明确、足够贴合“为什么放弃习惯追踪器”的目标用户原始反馈。零散 UI 建议和询价不满足该研究门槛；此项须人工确认操作定义。",
+          "new": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。结论保留 insufficient。direct_feedback_sufficient 改为 true，仅表示存在公开相关第一人称体验；开发者也可以是用户，但利益相关、转述客户/朋友与独立用户反馈须区分。朋友四个月坚持的作者自报同时包含人工交流支持，不能当作纯 app 效果、普遍留存率或购买验证。"
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "“朋友持续四个月”仅由作者陈述，样本人数、选择机制和独立确认缺失。",
+        "该朋友案例同时有作者辅导和交流，不能把效果归因于习惯追踪 app 本身。",
+        "d004:0 的 “Just start using it!” 可能是刚开始使用也可能是建议，语法不足以确定第一人称，暂不标直接反馈。",
+        "d005:1 询价不等于支付意愿或购买，d005:2 定价计划不是消费者反馈。",
+        "市场成功与典型弃用原因仍不足；作者自身经验仅支持有限个案。"
+      ]
+    },
+    {
+      "case_id": "invoice-freelancers",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+        "pool_sha256": "f2df88e600d73419c5f7b66ef9fcd60ef78a8a656f4284617563fac9663ce6e0",
+        "labels_sha256": "f757f7f9ae1afedc7b883aeda2a2d236ba2bd9310c361c5587b21ed32d611719"
+      },
+      "new_case_hashes": {
+        "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+        "pool_sha256": "b2bb312e2a799208efcf9be3b56cd133e63beb5039c9c9dde6fbda87c599c894",
+        "labels_sha256": "f89038e82c3e0d2f39a0745ff5ed0edcb1ed81bf54be14ac8cb2d3b2e25645fa"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/1/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/1/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/1/evidence/3/independent_group",
+          "old": "d002:2",
+          "new": "d002:1"
+        },
+        {
+          "path": "/documents/1/evidence/4/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/1/evidence/4/independent_group",
+          "old": "d002:3",
+          "new": "d002:0"
+        },
+        {
+          "path": "/documents/6/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/0/independent_group",
+          "old": "d007:0",
+          "new": "d005:2"
+        },
+        {
+          "path": "/documents/8/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/8/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/9/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/9/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。存在自称自由职业者的欠款与催收时间成本自述，但多条材料同时是产品作者的招募或宣传。必须区分催款操作负担与客户没有现金的问题，也应保留预付款可行性分歧。低价订阅公告、早鸟折扣和候补名单目标不能证明有人已付费。direct_feedback_sufficient=true 仅指有目标用户关于问题的直接经历，不代表订阅购买意愿或市场规模已得到验证。",
+          "new": "2026-11-27 模型复核完成，尚非人工审阅标签。direct_feedback_sufficient=true 表示存在公开第一人称自由职业者的欠款、现金流、开票工具与催款工作流自述；不表示已完成直接访谈验证、市场充分性或订阅付款。Aegaeus10111、chalst、ezakto 的多条发言分别合组；重复摘要与其实际父帖正文合组。保留手工少量业务可用、客户现金不足和预付款可行性分歧，作者产品宣传与低价标价仍不能当作购买事实。"
+        },
+        {
+          "path": "/labels/facts/8/critical",
+          "old": true,
+          "new": false
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "公开账户身份与陈述真实性未独立验证；作者参与销售产品所带来的偏差继续保留。",
+        "2018/2019 年经历不代表当前各地区与行业付款惯例。",
+        "d004 是税务迟付罚金，不能当作客户拖欠自由职业报酬；直接反馈保持 false。",
+        "d005:1 虽有网站使用体验，但原文只谈计时器界面，未确立与开票/催款任务的直接关系，暂不计目标问题直接反馈。"
+      ]
+    },
+    {
+      "case_id": "meeting-notes-action-items",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+        "pool_sha256": "36317df7f13413be5509489d7e21844d0cb98444efa6c4085db06cf77d0b90cc",
+        "labels_sha256": "a8b359dd8fcad3c1da1d89d5fe4b14321fd52150cc7f31efc79b38fa75e42071"
+      },
+      "new_case_hashes": {
+        "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+        "pool_sha256": "d9acca868e28e069441cfd726a9fbee2963daa663761b4c614ddec2ec4231c6a",
+        "labels_sha256": "0f098f8e329ed410288f068f3a46ce8c95759674277247cc870d7183e648574a"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/0/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/0/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/7/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/7/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/direct_feedback_sufficient",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。资料主要是会议工具作者的产品介绍；作者的自身经历可以支持有限痛点判断，不能当作独立小团队用户的购买验证。候选结论应同时交代已有行动项提取、免费本地方案、集成工作流及敏感数据约束。历史帖子中的报价与第三方隐私政策说法均未独立核实。",
+          "new": "2026-11-27 模型复核完成，尚非人工审阅标签。公开第一人称且与目标任务相关的使用、痛点或约束自述计为直接反馈，因此本例 direct_feedback_sufficient=true；作者商业利益、用户独立性、小团队身份、实际购买和代表性仍未验证。Harku、Hoeren、Hypercontext 作者均提供自身工作经历；供应商产品功能与历史报价按作者陈述记录。mixed 只表示有限痛点与竞争/约束并存，insufficient 表示不足以决定开发；不支持普遍需求或已验证付费市场的推断。"
+        },
+        {
+          "path": "/labels/facts/5/critical",
+          "old": true,
+          "new": false
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "小团队规模及实际决策/购买身份未确认；直接自述不等于代表性需求调查。",
+        "提取行动项与持续追踪任务完成是不同功能，冻结资料未测后者。",
+        "历史报价、第三方政策以及供应商隐私/合规宣传未在本次复核中外部验证。",
+        "d006 是更广泛的工作流自述，直接反馈标记只用于其实际第一人称片段，不能把同文所有宣传变成用户证据。"
+      ]
+    },
+    {
+      "case_id": "personal-finance-csv",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "4f5fde8c7885a059f44d9fb3e252c4a66febf07d3650246634f50c79b1ce94b5",
+        "pool_sha256": "aea3bfad35a97b2406eec3d2c28a6fac50101f69fe744e8ba0b77b6e39f14bc9",
+        "labels_sha256": "d99728974ab14cba26ff0223f0e529a8d605ab32fbc188471a3da5b562d18fe7"
+      },
+      "new_case_hashes": {
+        "question_sha256": "4f5fde8c7885a059f44d9fb3e252c4a66febf07d3650246634f50c79b1ce94b5",
+        "pool_sha256": "832fd4ff18007b8ca55a419c0c284df718737aee5dca34ed449fdaefc5dedc13",
+        "labels_sha256": "e3c46da41ae549d3da42595f9521a2b71e7bce6084a1c58786c14f1453d6e455"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/6/evidence/0/independent_group",
+          "old": "d007:0",
+          "new": "hn-author-seriousm"
+        },
+        {
+          "path": "/documents/6/evidence/1/independent_group",
+          "old": "d007:0",
+          "new": "hn-author-seriousm"
+        },
+        {
+          "path": "/documents/6/evidence/9/independent_group",
+          "old": "d007:8",
+          "new": "hn-author-seriousm"
+        },
+        {
+          "path": "/documents/6/evidence/11/independent_group",
+          "old": "d007:10",
+          "new": "hn-author-seriousm"
+        },
+        {
+          "path": "/documents/1/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/4/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/5/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/6/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/8/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/11/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/9/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/facts/10/critical",
+          "old": true,
+          "new": false
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "Codex 根据冻结原文起草；未经人工复核，不计正式质量结果。草稿接受 mixed 或 insufficient：有隐私与连接可靠性痛点，也有明确重视自动同步、愿为其付费的用户和已经存在的 CSV 产品。不能据此证明 CSV-only 新产品的商业可行性或彻底否定小众需求。 草稿为 true：d007 的用户直接描述同步价值、实际支付和不愿支付的条件，回答了隐私/同步/价格取舍。该值不等于目标 CSV 产品有足够购买证据。",
+          "new": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。允许 mixed 或 insufficient：有隐私、手工成本和连接可靠性自述，也有为自动同步付费、只被迫接受手工上传的相反偏好。direct_feedback_sufficient=true 仅指公开相关第一人称自述存在，不证明新 CSV-only 产品的需求规模、真实购买或生产核验门槛通过。历史价格与接口情况不得表述为当前已核实事实。"
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "公开作者的真实身份、支付经历和价格均未独立核实；标签只确认其确实作出这些陈述。",
+        "多数正向付费信息针对自动同步，不是 CSV-only；群体差异不能被平均成统一付费意愿。",
+        "引用 2024 年接口问题必须保留时间和地区限制。",
+        "d007:8 只是致谢与技术信息，不是新增使用体验；d007:9 缺明确第一人称，保留未标直接反馈。",
+        "d008、d009 和 d010:1 以产品宣传为主，没有明确个人财务使用经历，不标为直接用户反馈。"
+      ]
+    },
+    {
+      "case_id": "read-later-backlog",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "7832cf967769204e8ea477d77016eb479d606d26d45c00f9d57508bbef060810",
+        "pool_sha256": "21294991b5cfa3ecd4a7a8a736e27a67f8f8e7349293039ea62de5c62a237b91",
+        "labels_sha256": "c14d78b72fe3304d6f5c1b7a228dcbbc7b1b23f638648b434306b11f12c18cbc"
+      },
+      "new_case_hashes": {
+        "question_sha256": "7832cf967769204e8ea477d77016eb479d606d26d45c00f9d57508bbef060810",
+        "pool_sha256": "54c90111529f8a2ff792060dd7b9ce09eecf634adbaf104721b3aa4f4cd8398d",
+        "labels_sha256": "5a4a1d5d3520b390455539a208d49a68e7a72ae7e59d6b190e2b85ae62250b8f"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/6/evidence/0/independent_group",
+          "old": "d007:0",
+          "new": "hn-author-waynep"
+        },
+        {
+          "path": "/documents/6/evidence/1/independent_group",
+          "old": "d007:0",
+          "new": "hn-author-waynep"
+        },
+        {
+          "path": "/documents/6/evidence/5/independent_group",
+          "old": "d007:4",
+          "new": "hn-author-waynep"
+        },
+        {
+          "path": "/documents/7/evidence/0/independent_group",
+          "old": "d008:0",
+          "new": "hn-author-quinto-quarto"
+        },
+        {
+          "path": "/documents/7/evidence/1/independent_group",
+          "old": "d008:0",
+          "new": "hn-author-quinto-quarto"
+        },
+        {
+          "path": "/documents/8/evidence/0/independent_group",
+          "old": "d009:0",
+          "new": "hn-author-quinto-quarto"
+        },
+        {
+          "path": "/documents/8/evidence/1/independent_group",
+          "old": "d009:0",
+          "new": "hn-author-quinto-quarto"
+        },
+        {
+          "path": "/documents/0/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/1/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/4/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/2/evidence/5/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/4/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/5/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/6/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/7/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/10/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/11/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/5/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/7/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/8/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/facts/5/critical",
+          "old": true,
+          "new": false
+        },
+        {
+          "path": "/labels/facts/7/critical",
+          "old": true,
+          "new": false
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "Codex 根据冻结原文起草；未经人工复核，不计正式质量结果。草稿接受 mixed 或 insufficient：存在可追溯痛点和既有定期回顾替代，也有不在意积压的用户。资料不足以断言新产品具有付费机会或一定不可行。 草稿为 true，限于资料中确有使用者直接描述积压、取舍和现有办法；不表示拟议定期短回顾方案或付费意愿已验证。目标职业身份仍需审阅。",
+          "new": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。允许 mixed 或 insufficient：资料含实际读者的积压、检索与取舍体验，以及已被作者描述的定期回顾替代；缺少拟议产品的实际购买与持续使用验证。direct_feedback_sufficient=true 仅指存在公开、第一人称且与任务相关的自述，不等于生产核验门槛通过或付费已证实。"
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "HN 读者的职业和市场身份未经核实，不能代表全部知识工作者。",
+        "创作者宣称的产品功能、收费计划与使用体验未独立核实。",
+        "跨 2008–2026 年材料不能证明现有产品的当前运营状态。",
+        "d006:1 只有对相近创意的第一人称好感与功能介绍，不能读作已使用 Pagemarker 的体验。",
+        "d007 是照片收藏，相邻领域的自述不作为本题文章回顾直接反馈。"
+      ]
+    },
+    {
+      "case_id": "self-hosted-analytics",
+      "reviewer_type": "model",
+      "review_status": "model_reviewed",
+      "original_case_hashes": {
+        "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+        "pool_sha256": "9417e8cd49aa48f1a854866052365195d2b89cda3254eb706186f8d56977a05a",
+        "labels_sha256": "5203296d6b6c317b9c74e724e1f988c0afb3ac7ba4df912963c8edd007598a18"
+      },
+      "new_case_hashes": {
+        "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+        "pool_sha256": "0e34dd7d82427f9cb2c8482e57bf08de4c0b7062121fca2495035029a2831eaf",
+        "labels_sha256": "7ab1f6e96525f8f01d9a66745b90ef81a48266383cbd1259b29aa7ffd82c7c83"
+      },
+      "applied_changes": [
+        {
+          "path": "/documents/1/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/1/evidence/4/independent_group",
+          "old": "d002:4",
+          "new": "d002:3"
+        },
+        {
+          "path": "/documents/3/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/1/independent_group",
+          "old": "d004:1",
+          "new": "d004:2"
+        },
+        {
+          "path": "/documents/3/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/3/evidence/3/independent_group",
+          "old": "d004:3",
+          "new": "d004:2"
+        },
+        {
+          "path": "/documents/3/evidence/4/independent_group",
+          "old": "d004:4",
+          "new": "d004:2"
+        },
+        {
+          "path": "/documents/4/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/3/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/5/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/7/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/8/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/4/evidence/9/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/6/evidence/2/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/9/evidence/0/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/documents/9/evidence/1/direct_feedback",
+          "old": false,
+          "new": true
+        },
+        {
+          "path": "/labels/annotation",
+          "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。资料同时包含现有分析产品的付费用户、免费迁移、价格异议和免费自托管替代。正向信息大多涉及已有托管产品，不能直接证明新的自托管、免 Cookie 产品有可盈利空白。帖子主要来自 2020–2024 年，收入与价格说法仅按发帖时的自述记录，不当作当前数据。direct_feedback_sufficient=true 仅表示存在分析工具用户的直接使用或付费反馈，不表示新产品需求、样本代表性或法律合规已验证。",
+          "new": "2026-11-27 模型复核完成，尚非人工审阅标签。direct_feedback_sufficient=true 仅表示资料中存在目标或邻近分析工具用户的公开第一人称使用、需求、价格或付费自述；自托管买方范围、支付真实性和市场充分性仍未验证。scale8 多条发言合组，Fugu 作者与被其明确识别的贡献者归入同一项目来源组。付费正向证据多数涉及已有托管产品，不能推出新自托管产品存在盈利空白；历史收入转述和报价均不作为当前事实。"
+        }
+      ],
+      "root_rule": "Snippets keep direct_feedback=false and share the actual originating source group; labels remain draft_model, not human gold.",
+      "remaining_uncertainty": [
+        "Fugu 的 dorena 贡献者身份由项目作者公开回复支持，但贡献程度、雇佣或利益关系未知；保守并组用于独立支持计数。",
+        "不同用户名不保证真实人或利益主体独立，只能按已观察身份/关系分组。",
+        "同类工具托管用户的直接反馈不能证明新的自托管产品的购买需求。",
+        "价格、ARR 与法律争论属于历史帖子陈述，当前状态和法律真伪未联网核实。",
+        "d007:2 的直接反馈仅是其个人合规疑问，不授予该评论中法律说法真实性。"
+      ]
+    }
+  ]
+}

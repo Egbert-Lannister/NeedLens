@@ -15,6 +15,23 @@ from .persistence import ResearchError
 from .tools import commit_tools
 
 
+def _executor(handler, work):
+    """Keep the retry policy attached to the frozen contract on resume."""
+    from . import analysis, domain_response_repair, planning, planning_repair
+
+    execute = getattr(handler, "execute", model_client.execute)
+    if execute is planning.execute and not planning_repair.enabled(work):
+        return model_client.execute
+    # Evaluation shares analysis.execute, including its local-only transitions.
+    if (
+        execute is analysis.execute
+        and not work["request"].get("internal")
+        and not domain_response_repair.enabled(work)
+    ):
+        return model_client.execute
+    return execute
+
+
 class SelectedActionAdapter:
     """The server's saved choice invokes exactly one registered domain tool."""
 
@@ -72,7 +89,7 @@ class ResearchModelAdapter:
             return ModelReply(value=context.tool_results[0].value)
         self.executed = True
         result = acceptance.execution_result(
-            getattr(self.handler, "execute", model_client.execute)(
+            _executor(self.handler, self.work)(
                 self.call,
                 self.work["request"],
                 target=self.target,
@@ -151,7 +168,7 @@ def execute_work(
             nonlocal action_committed
             authorize()
             result = acceptance.execution_result(
-                getattr(handler, "execute", model_client.execute)(
+                _executor(handler, work)(
                     call,
                     work["request"],
                     target=target,
@@ -209,4 +226,9 @@ def advance(owner, project_id, run_id, body, *, job_token=None):
         claim = store.execution_claim.get()
         if not claim or claim[1] != job_token:
             raise ResearchError("STALE_AGENT_CLAIM")
-    return foreground.advance(owner, project_id, run_id, body)
+    try:
+        return foreground.advance(owner, project_id, run_id, body)
+    finally:
+        from .delivery import finalize_if_stopped
+
+        finalize_if_stopped(owner, project_id, run_id)

@@ -59,6 +59,13 @@ def initial_state(body):
         and (mode != "agent" or runtime != "tools")
     ):
         raise ResearchError("INVALID_AGENT_RESEARCH", 400)
+    from . import delivery_policy
+
+    delivery = body.get("agent_delivery_policy")
+    if delivery is not None and (
+        delivery not in delivery_policy.CONFIGS or not research
+    ):
+        raise ResearchError("INVALID_DELIVERY_POLICY", 400)
     context_bytes = body.get("agent_context_bytes", 196608)
     if type(context_bytes) is not int or not 65536 <= context_bytes <= 1048576:
         raise ResearchError("INVALID_AGENT_CONTEXT_BUDGET", 400)
@@ -91,6 +98,7 @@ def initial_state(body):
             raise ResearchError("INVALID_AGENT_POLICY_PROFILE", 400) from None
     return {
         "orchestrationProtocol": PROTOCOL,
+        **({"deliveryPolicy": delivery_policy.initial(delivery)} if delivery else {}),
         **({"inquiryProtocol": "research-inquiries-v1"} if research else {}),
         "agentControl": {
             "strategy": INVESTIGATION_PROTOCOL,
@@ -138,6 +146,9 @@ def control(state):
     ):
         raise ResearchError("AGENT_CYCLE_CHANGED")
     investigation_calibration.selected_profile(state)
+    from . import delivery_policy
+
+    delivery_policy.enabled(state)
     if state.get("inquiryProtocol") is not None and (
         state["inquiryProtocol"] != "research-inquiries-v1"
         or any(
@@ -223,6 +234,8 @@ def public_state(run, state):
     from .tool_loop import public_sessions
 
     profile = investigation_calibration.selected_profile(state)
+    from . import delivery_policy
+
     return {
         "protocol": PROTOCOL,
         "mode": "agent",
@@ -239,6 +252,11 @@ def public_state(run, state):
         "runtime": current.get("runtime", "bounded"),
         "strategy": current.get("strategy"),
         "cycle": current.get("cycle"),
+        **(
+            {"delivery_policy": delivery_policy.public(state)}
+            if delivery_policy.enabled(state)
+            else {}
+        ),
         **(
             {
                 "policy_profile": {

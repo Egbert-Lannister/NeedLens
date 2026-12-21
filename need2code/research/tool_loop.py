@@ -5,9 +5,11 @@ page. It cannot invent domain actions, change approvals, or commit research.
 """
 
 import json
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict, replace
 from datetime import timedelta
+from typing import Any
 
 from django.db import transaction
 from django.utils import timezone
@@ -34,6 +36,10 @@ PROTOCOL_V1 = "research-tool-loop-v1"
 # sessions keep their one-call wire format, instructions and receipts.
 PROTOCOL = "research-tool-loop-v2"
 PROTOCOLS = frozenset({PROTOCOL_V1, PROTOCOL})
+EMPTY_RESPONSE_REPAIR_PROTOCOL = "tool-empty-response-repair-v1"
+STRUCTURED_RESPONSE_REPAIR_PROTOCOL = "tool-structured-response-repair-v2"
+CONTRACT_RESPONSE_REPAIR_PROTOCOL = "tool-contract-response-repair-v3"
+MISSION_RESPONSE_REPAIR_PROTOCOL = "tool-contract-response-repair-v4"
 MAX_TOOL_CALLS_PER_TURN = 4
 READ_PERMISSION = "research.read"
 INSTRUCTIONS = """You are executing one frozen, approved research unit. You may use
@@ -80,6 +86,55 @@ research_collect_page must be the only call in their turn. Every call in a batch
 counts toward the tool-call limit."""
 assert _V1_SINGLE_CALL in RETRIEVAL_INSTRUCTIONS
 BATCH_INSTRUCTIONS = RETRIEVAL_INSTRUCTIONS.replace(_V1_SINGLE_CALL, _V2_BATCH_CALLS)
+STRUCTURED_OUTPUT_CONTRACT = """
+The output protocol is JSON in assistant message CONTENT, not native function/tool
+calling. Never emit DSML/XML tags, Markdown fences, prose, a bare array, multiple
+JSON values or mixed top-level fields. Every turn returns exactly ONE JSON OBJECT:
+(1) only {"tool":{"name":"registered tool name","arguments":{}}} for one call;
+(2) only {"tools":[{"name":"registered tool name","arguments":{}}]} for one to
+four independent read-only calls; or (3) a final domain object matching the final
+schema, with no tool/tools wrapper. These displayed names are placeholders: choose
+only names from available_tools and validate the exact required argument schema.
+Source and message actions must be single calls. Arbitrary JSON objects are invalid.
+The domain skill's output schema applies ONLY to option (3), not intermediate
+registered tool calls. All domain authority and evidence rules apply to every turn.
+"""
+
+
+def _final_only_request(prepared):
+    """New sessions scope the first domain output contract to final replies."""
+    value = deepcopy(prepared)
+    for message in value.get("request", {}).get("messages", []):
+        if message.get("role") != "system":
+            continue
+        content = message["content"]
+        for old, new in (
+            (
+                "Return only the supplied schema.",
+                "For the final domain reply only, return the supplied schema.",
+            ),
+            (
+                "Return JSON matching the supplied schema.",
+                "For the final domain reply only, return JSON matching the supplied schema.",
+            ),
+            (
+                "Return only candidate_id, summary, and gap_ids, matching the supplied schema.",
+                "For the final domain reply only, return candidate_id, summary, and gap_ids, matching the supplied schema.",
+            ),
+        ):
+            content = content.replace(old, new)
+        content = content.replace(
+            "\nSchema: ", "\nFinal domain response schema (option 3 only): "
+        )
+        message["content"] = (
+            "DOMAIN GUIDANCE: all scope, evidence and permission rules below always apply. "
+            "Its output-field and output-schema requirements apply only when producing "
+            "the FINAL domain reply. Intermediate turns may use the registered tool/tool-batch "
+            "JSON content envelopes defined in the runtime contract.\n" + content
+        )
+    return value
+
+
 _RUNTIME_KEYS = frozenset(
     {
         "protocol",
@@ -196,9 +251,15 @@ def _registry(
     hybrid_search=None,
     projection=False,
     history=None,
+    cursor_feedback=False,
+    lexical_guidance=False,
 ):
     result = context_tools.registry(
-        scope, authorize=authorize, hybrid_search=hybrid_search
+        scope,
+        authorize=authorize,
+        hybrid_search=hybrid_search,
+        cursor_feedback=cursor_feedback,
+        lexical_guidance=lexical_guidance,
     )
     if projection:
         from .context_projection import HistoryRead
@@ -245,8 +306,25 @@ def _registry(
 
 def prepare(run, state, prepared, target):
     """Opt in only at coordinator, collection and original-analysis boundaries."""
-    from . import investigation_cycle
+    from . import delivery_policy, investigation_cycle
 
+    if "directSource" in prepared["context"]:
+        if (
+            prepared["context"]["directSource"] != "research-direct-source-v1"
+            or prepared["context"].get("schedulingProtocol")
+            != "research-delivery-scheduling-v1"
+            or prepared["purpose"] != "source_page"
+            or not prepared["request"].get("task")
+        ):
+            raise ResearchError("AGENT_RUNTIME_CHANGED")
+        return prepared
+    if (
+        prepared["purpose"] == "research_analysis"
+        and prepared["context"].get("analysisAdmission", {}).get("protocol")
+        == "research-analysis-admission-v1"
+        and delivery_policy.enabled(state)
+    ):
+        return prepared
     if state.get("agentControl", {}).get("runtime", "bounded") != "tools":
         return prepared
     source = prepared["purpose"] == "source_page" and bool(
@@ -277,12 +355,24 @@ def prepare(run, state, prepared, target):
             "model": selected.model,
             "label": selected.label,
         },
-        "instructions": BATCH_INSTRUCTIONS,
-        "tools": _registry(scope, lambda: None, source=source).definitions(),
+        "instructions": BATCH_INSTRUCTIONS
+        + STRUCTURED_OUTPUT_CONTRACT
+        + context_tools.CURSOR_FEEDBACK_INSTRUCTIONS,
+        "tools": _registry(
+            scope,
+            lambda: None,
+            source=source,
+            cursor_feedback=True,
+            lexical_guidance=True,
+        ).definitions(),
         "maxModelTurns": 16,
         "maxToolCalls": 16,
         "turnsPerAdvance": 3,
         "maxToolCallsPerTurn": MAX_TOOL_CALLS_PER_TURN,
+        "responseRepair": MISSION_RESPONSE_REPAIR_PROTOCOL
+        if delivery_policy.v2(state)
+        else CONTRACT_RESPONSE_REPAIR_PROTOCOL,
+        "readToolErrors": context_tools.CURSOR_FEEDBACK_PROTOCOL,
     }
     if state.get("agentControl", {}).get("contextProfile") == "projection-v1":
         from . import context_projection
@@ -300,14 +390,21 @@ def prepare(run, state, prepared, target):
             "turn limit; only the coordinator may authorize a further segment.\n"
         )
         runtime["tools"] = _registry(
-            scope, lambda: None, source=source, projection=True
+            scope,
+            lambda: None,
+            source=source,
+            projection=True,
+            cursor_feedback=True,
+            lexical_guidance=True,
         ).definitions()
-    return {**prepared, "agentRuntime": runtime}
+    return {**_final_only_request(prepared), "agentRuntime": runtime}
 
 
 def authorize_work(run, state, work):
     if not is_work(work):
         return
+    from . import delivery_policy
+
     runtime = work["agentRuntime"]
     projection = runtime.get("contextProjection") if isinstance(runtime, dict) else None
     if projection is not None:
@@ -324,6 +421,10 @@ def authorize_work(run, state, work):
         ):
             raise ResearchError("CONTEXT_PROJECTION_CHANGED")
     batched = isinstance(runtime, dict) and runtime.get("protocol") == PROTOCOL
+    has_repair = isinstance(runtime, dict) and "emptyResponseRepair" in runtime
+    has_structured_repair = isinstance(runtime, dict) and "responseRepair" in runtime
+    has_cursor_feedback = isinstance(runtime, dict) and "readToolErrors" in runtime
+    has_native_reply = isinstance(runtime, dict) and "replyTransport" in runtime
     if (
         state.get("agentControl", {}).get("runtime") != "tools"
         or not isinstance(runtime, dict)
@@ -331,6 +432,32 @@ def authorize_work(run, state, work):
         != _RUNTIME_KEYS
         | ({"contextProjection"} if projection is not None else set())
         | ({"maxToolCallsPerTurn"} if batched else set())
+        | ({"emptyResponseRepair"} if has_repair else set())
+        | ({"responseRepair"} if has_structured_repair else set())
+        | ({"readToolErrors"} if has_cursor_feedback else set())
+        | ({"replyTransport"} if has_native_reply else set())
+        or (
+            has_cursor_feedback
+            and runtime["readToolErrors"] != context_tools.CURSOR_FEEDBACK_PROTOCOL
+        )
+        or (has_repair and has_structured_repair)
+        or (
+            (runtime.get("responseRepair") == MISSION_RESPONSE_REPAIR_PROTOCOL)
+            != delivery_policy.v2(state)
+        )
+        or (
+            has_structured_repair
+            and runtime["responseRepair"]
+            not in {
+                STRUCTURED_RESPONSE_REPAIR_PROTOCOL,
+                CONTRACT_RESPONSE_REPAIR_PROTOCOL,
+                MISSION_RESPONSE_REPAIR_PROTOCOL,
+            }
+        )
+        or (
+            has_repair
+            and runtime["emptyResponseRepair"] != EMPTY_RESPONSE_REPAIR_PROTOCOL
+        )
         or runtime.get("protocol") not in PROTOCOLS
         or (
             batched
@@ -355,6 +482,9 @@ def authorize_work(run, state, work):
     ):
         raise ResearchError("AGENT_RUNTIME_CHANGED")
     context_tools.authorize_scope(run, state, runtime["scope"])
+    from . import native_reply
+
+    native_reply.authorize_work(run, state, work)
 
 
 def frozen_calls(run, state, work):
@@ -362,6 +492,18 @@ def frozen_calls(run, state, work):
         return [{**work, "ordinal": 0}]
     authorize_work(run, state, work)
     calls = session_store.frozen_calls(run, state, work)
+    if work["agentRuntime"].get(
+        "emptyResponseRepair"
+    ) == EMPTY_RESPONSE_REPAIR_PROTOCOL or work["agentRuntime"].get(
+        "responseRepair"
+    ) in {
+        STRUCTURED_RESPONSE_REPAIR_PROTOCOL,
+        CONTRACT_RESPONSE_REPAIR_PROTOCOL,
+        MISSION_RESPONSE_REPAIR_PROTOCOL,
+    }:
+        from . import tool_turn_repair
+
+        calls += tool_turn_repair.frozen_calls(run, state, work)
     if work["agentRuntime"]["scope"].get("retrieval") is not None:
         from . import embedding_index
 
@@ -522,6 +664,10 @@ class PersistentAdapter:
             hybrid_search=self.hybrid_search,
             projection="contextProjection" in self.runtime,
             history=self.read_history,
+            cursor_feedback=self.runtime.get("readToolErrors")
+            == context_tools.CURSOR_FEEDBACK_PROTOCOL,
+            lexical_guidance=self.runtime.get("responseRepair")
+            in {CONTRACT_RESPONSE_REPAIR_PROTOCOL, MISSION_RESPONSE_REPAIR_PROTOCOL},
         )
         if self.registry.definitions() != self.runtime["tools"]:
             raise ResearchError("AGENT_TOOL_CONTRACT_CHANGED")
@@ -686,6 +832,13 @@ class PersistentAdapter:
                 raise ResearchError(error.code, 422) from None
 
     def validate(self, raw):
+        if self.runtime.get("responseRepair") in {
+            CONTRACT_RESPONSE_REPAIR_PROTOCOL,
+            MISSION_RESPONSE_REPAIR_PROTOCOL,
+        }:
+            from . import tool_turn_repair
+
+            tool_turn_repair.validate_contract(self.work, raw)
         try:
             value = model_client.strict_json(raw)
         except ResearchError as error:
@@ -788,6 +941,9 @@ class PersistentAdapter:
                     ],
                 }
             )
+            from . import native_reply
+
+            request = native_reply.request_for_turn(self.work, request)
             conversation = {"conversation": context.messages}
             if "contextProjection" in self.runtime:
                 from . import context_projection
@@ -844,7 +1000,20 @@ class PersistentAdapter:
         self.turn = pending
         self._saved_tool_calls = snapshot["toolCalls"]
         self.renew_lease()
-        self.result = model_client.execute(
+        execute: Callable[..., Any] = model_client.execute
+        repair_arguments = {}
+        if self.runtime.get(
+            "emptyResponseRepair"
+        ) == EMPTY_RESPONSE_REPAIR_PROTOCOL or self.runtime.get("responseRepair") in {
+            STRUCTURED_RESPONSE_REPAIR_PROTOCOL,
+            CONTRACT_RESPONSE_REPAIR_PROTOCOL,
+            MISSION_RESPONSE_REPAIR_PROTOCOL,
+        }:
+            from . import tool_turn_repair
+
+            execute = tool_turn_repair.execute
+            repair_arguments = {"parent_work": self.work, "turn": pending}
+        self.result = execute(
             replace(
                 self.call,
                 logical_task_key=pending["logicalTaskKey"],
@@ -856,6 +1025,7 @@ class PersistentAdapter:
             authorize=self.authorize,
             validate=self.validate,
             cancelled=self.cancelled,
+            **repair_arguments,
         )
         self.new_turns += 1
         value = self.result["value"]

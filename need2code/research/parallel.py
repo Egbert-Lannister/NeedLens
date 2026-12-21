@@ -63,6 +63,12 @@ def maybe_prepare(run, state, target, action):
         and action["candidate"]["kind"] == "investigate"
         and missions.enabled(state)
     )
+    from . import delivery_policy
+
+    if question_batch and delivery_policy.enabled(state):
+        # A mission can consume a full tool session. Only one exploratory
+        # session may spend the reserved allowance before the next boundary.
+        return None
     protocol = MISSION_PROTOCOL if question_batch else PROTOCOL
     if (
         not action
@@ -75,13 +81,22 @@ def maybe_prepare(run, state, target, action):
     choices = controller.candidates(run, state)
     if seed not in choices:
         raise ResearchError("AGENT_ACTION_STALE")
-    # used = agent_policy.usage(run, state)
-    # quota = "source_pages" if seed["budget"] == "source" else "model_calls"
-    # width = min(
-    #     width,
-    #     control["limits"]["actions"] - used["actions"],
-    #     control["limits"][quota] - used[quota],
-    # )
+    if delivery_policy.enabled(state) and delivery_policy.can_explore(state):
+        used = delivery_policy.exploration_usage(run, state)
+        width = min(
+            width,
+            max(
+                0,
+                control["limits"]["actions"]
+                - used["actions"]
+                - delivery_policy.reserve(state),
+            ),
+        )
+        if seed["budget"] == "source":
+            width = min(
+                width,
+                max(0, delivery_policy.CONFIG["maxSourceCalls"] - used["source_pages"]),
+            )
     if question_batch:
         width = min(
             width,
@@ -124,6 +139,9 @@ def maybe_prepare(run, state, target, action):
     for index, candidate in enumerate(selected):
         prepared = agent_actions.prepare(run, state, target, candidate)
         prepared = tool_loop.prepare(run, state, prepared, target)
+        from . import native_reply
+
+        prepared = native_reply.prepare(run, state, prepared, target)
         if investigation_cycle.marker(prepared) != cycle:
             raise ResearchError("AGENT_CYCLE_CHANGED")
         routed = model_client.for_purpose(target, prepared["purpose"])
@@ -332,6 +350,9 @@ def authorize(run, state, work):
             raise ResearchError("AGENT_ACTION_STALE")
         controller.handler_for_work(child).authorize(run, state, child)
         tool_loop.authorize_work(run, state, child)
+        from . import native_reply
+
+        native_reply.authorize_work(run, state, child)
 
 
 def _parent_work(call):

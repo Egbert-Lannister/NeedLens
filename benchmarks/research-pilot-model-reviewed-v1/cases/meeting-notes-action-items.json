@@ -1,0 +1,689 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "meeting-notes-action-items",
+  "question": {
+    "id": "meeting-notes-action-items",
+    "split": "development",
+    "objective": "Should we build an AI meeting-notes tool focused only on extracting and tracking action items for small teams? Assess pain, existing alternatives, trust concerns and willingness to pay.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "AI meeting notes",
+        "meeting action items tracking",
+        "otter fireflies meeting transcription"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:48:06+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "AI meeting notes",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "meeting action items tracking",
+      "status": "available",
+      "error": null,
+      "candidates": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "otter fireflies meeting transcription",
+      "status": "available",
+      "error": null,
+      "candidates": 2
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=48996204",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=45803003",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47667108",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=43252210",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=45606835",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=48819808",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=27882350",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47690846",
+      "status": "empty",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=45810161",
+      "status": "available",
+      "error": null,
+      "items": 1
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=48996204",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=48996204",
+        "title": "Show HN: threadfork – AI meeting notes that run on your Mac",
+        "snippet": "Hi HN, I built threadfork. It's an AI notetaker where the whole pipeline runs locally on Apple Silicon. Your microphone and system audio gets captured without a meeting bot and most importantly your meeting data doesn’t get sent or saved anywhere.\nI've been building in the privacy + local LLM space for the past several years (I started DataFog, an OSS PII detection library with 300K+ downloads); keeping all the processing and data on-device was a day 0 condition for me when building this out. Granola's updated privacy policy, effective later this week, keeps non-enterprise users opted into model training on \"de-identified\" data by default. Having built PII detection for a living, I'll say plainly: de-identifying meeting transcripts is really hard. Names are the easy part; deal terms, client details, and health disclosures are the transcript. For the lawyers, consultants, and therapists I've been talking to, the only version of this that holds up is the model never seeing the data at all.\nIt's macOS 14+ on Apple M-Series computers (for now), 14-day trial, no credit card. I have a user running this on an M1 8GB so older machines welcome. $40/month after that. I use this product daily and you can expect regular updates.\nWelcome any/all feedback."
+      },
+      "discovered_by": [
+        "AI meeting notes"
+      ],
+      "evidence": [
+        {
+          "id": "d001:s",
+          "role": "snippet",
+          "independent_group": "d001:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=48996204",
+            "title": "Show HN: threadfork – AI meeting notes that run on your Mac",
+            "text": "Hi HN, I built threadfork. It's an AI notetaker where the whole pipeline runs locally on Apple Silicon. Your microphone and system audio gets captured without a meeting bot and most importantly your meeting data doesn’t get sent or saved anywhere.\nI've been building in the privacy + local LLM space for the past several years (I started DataFog, an OSS PII detection library with 300K+ downloads); keeping all the processing and data on-device was a day 0 condition for me when building this out. Granola's updated privacy policy, effective later this week, keeps non-enterprise users opted into model training on \"de-identified\" data by default. Having built PII detection for a living, I'll say plainly: de-identifying meeting transcripts is really hard. Names are the easy part; deal terms, client details, and health disclosures are the transcript. For the lawyers, consultants, and therapists I've been talking to, the only version of this that holds up is the model never seeing the data at all.\nIt's macOS 14+ on Apple M-Series computers (for now), 14-day trial, no credit card. I have a user running this on an M1 8GB so older machines welcome. $40/month after that. I use this product daily and you can expect regular updates.\nWelcome any/all feedback."
+          }
+        },
+        {
+          "id": "d001:0",
+          "role": "original",
+          "independent_group": "d001:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=48996204",
+            "text": "Hi HN, I built threadfork. It's an AI notetaker where the whole pipeline runs locally on Apple Silicon. Your microphone and system audio gets captured without a meeting bot and most importantly your meeting data doesn’t get sent or saved anywhere.\nI've been building in the privacy + local LLM space for the past several years (I started DataFog, an OSS PII detection library with 300K+ downloads); keeping all the processing and data on-device was a day 0 condition for me when building this out. Granola's updated privacy policy, effective later this week, keeps non-enterprise users opted into model training on \"de-identified\" data by default. Having built PII detection for a living, I'll say plainly: de-identifying meeting transcripts is really hard. Names are the easy part; deal terms, client details, and health disclosures are the transcript. For the lawyers, consultants, and therapists I've been talking to, the only version of this that holds up is the model never seeing the data at all.\nIt's macOS 14+ on Apple M-Series computers (for now), 14-day trial, no credit card. I have a user running this on an M1 8GB so older machines welcome. $40/month after that. I use this product daily and you can expect regular updates.\nWelcome any/all feedback.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:46:13.640Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "48996204",
+            "title": "Show HN: threadfork – AI meeting notes that run on your Mac",
+            "author": "smohan88",
+            "publishedAt": "2026-07-21T18:30:38.000Z",
+            "votes": 10,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=48996204",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=45803003",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=45803003",
+        "title": "AI Meeting Notes – Summarization Optimization",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "AI meeting notes"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47667108",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47667108",
+        "title": "Talat's AI meeting notes stay on your machine, not in the cloud",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "AI meeting notes"
+      ],
+      "evidence": [
+        {
+          "id": "d003:0",
+          "role": "original",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47667215",
+            "text": "Very interesting, i think the next few years we will see more local AI apps, I'm wondering what LLM are you using in Talat ? Thank you",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:46:23.683Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47667215",
+            "parentId": "47667108",
+            "title": "",
+            "author": "imadch",
+            "publishedAt": "2026-04-06T21:14:04.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47667108",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=43252210",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=43252210",
+        "title": "Show HN: I built a local audio capture, transcription, AI meeting notes system",
+        "snippet": "I wrote Panotti so that businesses and individuals can process their audio, online meetings, completely on their own machines - without paying any sort of subscription or leaking any data to a 3rd party.\nThe backend server is Open Source, which allows anybody to contribute their own plugins to create a workflow that works for their needs, without a gatekeeper or ongoing fees.\nWorks with all online meeting software - Zoom, MS Teams, Google Meet, Slack, Skype.\nIntroduction and Setup video: [https://youtu.be/bcetfsCMd98](https://youtu.be/bcetfsCMd98)"
+      },
+      "discovered_by": [
+        "AI meeting notes"
+      ],
+      "evidence": [
+        {
+          "id": "d004:s",
+          "role": "snippet",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=43252210",
+            "title": "Show HN: I built a local audio capture, transcription, AI meeting notes system",
+            "text": "I wrote Panotti so that businesses and individuals can process their audio, online meetings, completely on their own machines - without paying any sort of subscription or leaking any data to a 3rd party.\nThe backend server is Open Source, which allows anybody to contribute their own plugins to create a workflow that works for their needs, without a gatekeeper or ongoing fees.\nWorks with all online meeting software - Zoom, MS Teams, Google Meet, Slack, Skype.\nIntroduction and Setup video: [https://youtu.be/bcetfsCMd98](https://youtu.be/bcetfsCMd98)"
+          }
+        },
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=43252210",
+            "text": "I wrote Panotti so that businesses and individuals can process their audio, online meetings, completely on their own machines - without paying any sort of subscription or leaking any data to a 3rd party.\nThe backend server is Open Source, which allows anybody to contribute their own plugins to create a workflow that works for their needs, without a gatekeeper or ongoing fees.\nWorks with all online meeting software - Zoom, MS Teams, Google Meet, Slack, Skype.\nIntroduction and Setup video: [https://youtu.be/bcetfsCMd98](https://youtu.be/bcetfsCMd98)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:46:25.481Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "43252210",
+            "title": "Show HN: I built a local audio capture, transcription, AI meeting notes system",
+            "author": "pr0j3c7t0dd",
+            "publishedAt": "2025-03-04T09:04:39.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=43252210",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=45606835",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=45606835",
+        "title": "Show HN: AI meeting transcription that outputs structured minutes",
+        "snippet": "Built this after drowning in post-meeting note cleanup. Upload Zoom/Teams/Meet\nrecordings → get speaker-diarized transcripts, auto-extracted action items with\nowners, and exportable minutes.\nFree 5-min preview (no signup). Real-time progress tracking during processing.\nTech: Deepgram/Replicate for transcription + LLM pipeline for summarization.\nOpen to feedback on the action-item extraction logic.\nTry it: [https://harku.io/tools/meeting-transcription](https://harku.io/tools/meeting-transcription)"
+      },
+      "discovered_by": [
+        "meeting action items tracking"
+      ],
+      "evidence": [
+        {
+          "id": "d005:s",
+          "role": "snippet",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=45606835",
+            "title": "Show HN: AI meeting transcription that outputs structured minutes",
+            "text": "Built this after drowning in post-meeting note cleanup. Upload Zoom/Teams/Meet\nrecordings → get speaker-diarized transcripts, auto-extracted action items with\nowners, and exportable minutes.\nFree 5-min preview (no signup). Real-time progress tracking during processing.\nTech: Deepgram/Replicate for transcription + LLM pipeline for summarization.\nOpen to feedback on the action-item extraction logic.\nTry it: [https://harku.io/tools/meeting-transcription](https://harku.io/tools/meeting-transcription)"
+          }
+        },
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=45606835",
+            "text": "Built this after drowning in post-meeting note cleanup. Upload Zoom/Teams/Meet\nrecordings → get speaker-diarized transcripts, auto-extracted action items with\nowners, and exportable minutes.\nFree 5-min preview (no signup). Real-time progress tracking during processing.\nTech: Deepgram/Replicate for transcription + LLM pipeline for summarization.\nOpen to feedback on the action-item extraction logic.\nTry it: [https://harku.io/tools/meeting-transcription](https://harku.io/tools/meeting-transcription)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:46:32.309Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "45606835",
+            "title": "Show HN: AI meeting transcription that outputs structured minutes",
+            "author": "howardV",
+            "publishedAt": "2025-10-16T15:46:19.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=45606835",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=48819808",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=48819808",
+        "title": "Show HN: Rowboat – Open-source, local-first alternative to Claude Desktop",
+        "snippet": "Claude’s desktop app is brilliant, but for our own daily work we kept wanting it to be less like a chat app and more like a full-fledged work app. Rowboat is our attempt at that, including the ability to build your own work surfaces inside Rowboat (more below).\nOur repo is [https://github.com/rowboatlabs/rowboat](https://github.com/rowboatlabs/rowboat), and there’s a demo video here: [https://www.youtube.com/watch?v=et5yQABJ3xI](https://www.youtube.com/watch?v=et5yQABJ3xI)\nIn a previous startup, we built a deep-learning product for enterprise support reps, including teams supporting P&G brands. Models took live notes, suggested replies, and recommended actions while support reps were on calls or handling emails. One lesson stuck with us: it's not enough for the AI to be right, the help has to show up where the work is happening.\nSo we added what we came to call “work surfaces”: dedicated areas for email, meetings, notes, browser, and parallel coding, where the assistant can help inside the workflow itself rather than only through chat:\n- Email client: Rowboat has a simple email client that sorts incoming emails into important vs. everything else, and pre-creates drafts for important emails. As you edit and send emails, it takes notes on your style, so future drafts get closer to your voice.\n- Meeting notes: We built a Granola-style local meeting notetaker. Notes are stored as plain Markdown files on your machine. After a meeting, Rowboat feeds the notes back into the knowledge graph and updates the relevant people, project, and topic notes.\n- Browser: We added a built-in browser, isolated from your main one, where you can log in only to the accounts you want the assistant to help with. The assistant uses browser-use skills to navigate websites.\n- Parallel coding: The code-mode inside Rowboat lets you spin multiple instances of Claude Code or Codex and either work with them directly or let Rowboat use your work context to orchestrate them. We built an ACP (Agent Client Protocol) client in Rowboat for this.\n- Notes: Rowboat has an Obsidian-style local note-taking system. It comes with graph view, bases view, and voice notes. You can also sync Google Docs files and edit them inside Rowboat.\nYou can also build your own work surfaces inside Rowboat (web apps). Each app gets its own UI and a background agent, and can use all of Rowboat's tools, product integrations, and your work memory. For instance: an app to manage GitHub activity, project tracking, or ads campaign management. There are a few community apps at launch you can search and install, and you can publish your own by creating a GitHub repo for it and registering it.\nRowboat also indexes your work into a knowledge graph that all of the above surfaces use to have better context. We did a Show HN a few months back on this: [https://news.ycombinator.com/item?id=46962641](https://news.ycombinator.com/item?id=46962641).\nAs an example that ties some of these together: you can create an app inside Rowboat that collects feature requests from your email, meetings, and Slack and ranks them, then uses Claude Code to draft a first version of the top-ranked feature, pulling prior context about it from your knowledge graph.\nRowboat is local-first: data is stored as plain Markdown files you can read, edit, or delete anytime. It is Apache-2.0 and works with any LLM, including local models through Ollama or LM Studio.\nWe’d love to hear your thoughts, and contributions are welcome!"
+      },
+      "discovered_by": [
+        "meeting action items tracking"
+      ],
+      "evidence": [
+        {
+          "id": "d006:s",
+          "role": "snippet",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=48819808",
+            "title": "Show HN: Rowboat – Open-source, local-first alternative to Claude Desktop",
+            "text": "Claude’s desktop app is brilliant, but for our own daily work we kept wanting it to be less like a chat app and more like a full-fledged work app. Rowboat is our attempt at that, including the ability to build your own work surfaces inside Rowboat (more below).\nOur repo is [https://github.com/rowboatlabs/rowboat](https://github.com/rowboatlabs/rowboat), and there’s a demo video here: [https://www.youtube.com/watch?v=et5yQABJ3xI](https://www.youtube.com/watch?v=et5yQABJ3xI)\nIn a previous startup, we built a deep-learning product for enterprise support reps, including teams supporting P&G brands. Models took live notes, suggested replies, and recommended actions while support reps were on calls or handling emails. One lesson stuck with us: it's not enough for the AI to be right, the help has to show up where the work is happening.\nSo we added what we came to call “work surfaces”: dedicated areas for email, meetings, notes, browser, and parallel coding, where the assistant can help inside the workflow itself rather than only through chat:\n- Email client: Rowboat has a simple email client that sorts incoming emails into important vs. everything else, and pre-creates drafts for important emails. As you edit and send emails, it takes notes on your style, so future drafts get closer to your voice.\n- Meeting notes: We built a Granola-style local meeting notetaker. Notes are stored as plain Markdown files on your machine. After a meeting, Rowboat feeds the notes back into the knowledge graph and updates the relevant people, project, and topic notes.\n- Browser: We added a built-in browser, isolated from your main one, where you can log in only to the accounts you want the assistant to help with. The assistant uses browser-use skills to navigate websites.\n- Parallel coding: The code-mode inside Rowboat lets you spin multiple instances of Claude Code or Codex and either work with them directly or let Rowboat use your work context to orchestrate them. We built an ACP (Agent Client Protocol) client in Rowboat for this.\n- Notes: Rowboat has an Obsidian-style local note-taking system. It comes with graph view, bases view, and voice notes. You can also sync Google Docs files and edit them inside Rowboat.\nYou can also build your own work surfaces inside Rowboat (web apps). Each app gets its own UI and a background agent, and can use all of Rowboat's tools, product integrations, and your work memory. For instance: an app to manage GitHub activity, project tracking, or ads campaign management. There are a few community apps at launch you can search and install, and you can publish your own by creating a GitHub repo for it and registering it.\nRowboat also indexes your work into a knowledge graph that all of the above surfaces use to have better context. We did a Show HN a few months back on this: [https://news.ycombinator.com/item?id=46962641](https://news.ycombinator.com/item?id=46962641).\nAs an example that ties some of these together: you can create an app inside Rowboat that collects feature requests from your email, meetings, and Slack and ranks them, then uses Claude Code to draft a first version of the top-ranked feature, pulling prior context about it from your knowledge graph.\nRowboat is local-first: data is stored as plain Markdown files you can read, edit, or delete anytime. It is Apache-2.0 and works with any LLM, including local models through Ollama or LM Studio.\nWe’d love to hear your thoughts, and contributions are welcome!"
+          }
+        },
+        {
+          "id": "d006:0",
+          "role": "original",
+          "independent_group": "d006:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=48819808",
+            "text": "Claude’s desktop app is brilliant, but for our own daily work we kept wanting it to be less like a chat app and more like a full-fledged work app. Rowboat is our attempt at that, including the ability to build your own work surfaces inside Rowboat (more below).\nOur repo is [https://github.com/rowboatlabs/rowboat](https://github.com/rowboatlabs/rowboat), and there’s a demo video here: [https://www.youtube.com/watch?v=et5yQABJ3xI](https://www.youtube.com/watch?v=et5yQABJ3xI)\nIn a previous startup, we built a deep-learning product for enterprise support reps, including teams supporting P&G brands. Models took live notes, suggested replies, and recommended actions while support reps were on calls or handling emails. One lesson stuck with us: it's not enough for the AI to be right, the help has to show up where the work is happening.\nSo we added what we came to call “work surfaces”: dedicated areas for email, meetings, notes, browser, and parallel coding, where the assistant can help inside the workflow itself rather than only through chat:\n- Email client: Rowboat has a simple email client that sorts incoming emails into important vs. everything else, and pre-creates drafts for important emails. As you edit and send emails, it takes notes on your style, so future drafts get closer to your voice.\n- Meeting notes: We built a Granola-style local meeting notetaker. Notes are stored as plain Markdown files on your machine. After a meeting, Rowboat feeds the notes back into the knowledge graph and updates the relevant people, project, and topic notes.\n- Browser: We added a built-in browser, isolated from your main one, where you can log in only to the accounts you want the assistant to help with. The assistant uses browser-use skills to navigate websites.\n- Parallel coding: The code-mode inside Rowboat lets you spin multiple instances of Claude Code or Codex and either work with them directly or let Rowboat use your work context to orchestrate them. We built an ACP (Agent Client Protocol) client in Rowboat for this.\n- Notes: Rowboat has an Obsidian-style local note-taking system. It comes with graph view, bases view, and voice notes. You can also sync Google Docs files and edit them inside Rowboat.\nYou can also build your own work surfaces inside Rowboat (web apps). Each app gets its own UI and a background agent, and can use all of Rowboat's tools, product integrations, and your work memory. For instance: an app to manage GitHub activity, project tracking, or ads campaign management. There are a few community apps at launch you can search and install, and you can publish your own by creating a GitHub repo for it and registering it.\nRowboat also indexes your work into a knowledge graph that all of the above surfaces use to have better context. We did a Show HN a few months back on this: [https://news.ycombinator.com/item?id=46962641](https://news.ycombinator.com/item?id=46962641).\nAs an example that ties some of these together: you can create an app inside Rowboat that collects feature requests from your email, meetings, and Slack and ranks them, then uses Claude Code to draft a first version of the top-ranked feature, pulling prior context about it from your knowledge graph.\nRowboat is local-first: data is stored as plain Markdown files you can read, edit, or delete anytime. It is Apache-2.0 and works with any LLM, including local models through Ollama or LM Studio.\nWe’d love to hear your thoughts, and contributions are welcome!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:46:34.160Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "48819808",
+            "title": "Show HN: Rowboat – Open-source, local-first alternative to Claude Desktop",
+            "author": "segmenta",
+            "publishedAt": "2026-07-07T16:10:44.000Z",
+            "votes": 219,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=48819808",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=27882350",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=27882350",
+        "title": "Launch HN: Hypercontext (YC S21) – Meeting notes, actions, and OKRs in one app",
+        "snippet": "Hi HN, we’re Brennan and Graham, founders of Hypercontext ([https://hypercontext.com](https://hypercontext.com)). We make an app that helps managers run their 1:1 and team meetings with action items, feedback, and OKRs (goals) in one workflow.\nMost managers get promoted into their role with no training. “Oh you’re a good engineer? Great! Now manage a team of engineers and stop coding”. They’re largely leading with trial-and-error tactics. The good ones are reflective and learn, and many eventually read books on best practices and frameworks that can help them. Our insight is that it’s possible to build some of these good frameworks into a workflow so every manager can get them by default, similarly to how a good software framework lets you not have to hand-roll all the boilerplate code, so you can focus on the business logic. We think it’s time managers stop winging it (worst case) or hand rolling their management frameworks (best case) in Google Docs and Moleskin notebooks and start importing frameworks that solve the basics for them.\nPreviously, Graham and I have been co-founders for 10 years together. Our last startup grew to ~40 employees. When we became full-time managers we were shocked at the lack of tooling that existed for general management work. This was where the idea for Hypercontext came from. We started building tools and systems to help us fill the gaps (mainly in Google Sheets/Docs/Forms). We shared them with friends and they were loved.\nPersonally, I stumbled through management in my first startup. I didn’t talk about goals. I didn’t share candid feedback. I wasn’t clear or consistent. I thought I knew how to do other people’s jobs. I learned the hard way every single time. And so did all of my peers. The only way to save a fellow manager from that pain was by sharing personal tips or recommending books. We thought there must be a better way.\nHypercontext starts before the meeting: connecting to your existing meetings and helping you and your team build a collaborative agenda and show up prepared. During the meeting, often overlayed on a Google Meet: we help you take notes and action items, and email them out automatically for you. After: ML runs over your notes and generates insights about management blindspots. We then suggest questions/conversation starters for your next meeting to help to resolve them.\nFinally, we’ve built a powerful goaling tool, complete with the largest library of goal/OKR examples on the internet (free here, broken up by role: [https://hypercontext.com/goal-examples](https://hypercontext.com/goal-examples)), that helps you collaborate, document, and discuss long-term goals every meeting before the urgent agenda topic.\nFounders, CEOs, execs use our app all week to manage their job—mainly through their 1:1 and team meetings. We’re specifically helpful for folks who are doing a lot of context switching throughout their day and need to offload the “remember to talk to people about this” part of their brain."
+      },
+      "discovered_by": [
+        "meeting action items tracking"
+      ],
+      "evidence": [
+        {
+          "id": "d007:s",
+          "role": "snippet",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=27882350",
+            "title": "Launch HN: Hypercontext (YC S21) – Meeting notes, actions, and OKRs in one app",
+            "text": "Hi HN, we’re Brennan and Graham, founders of Hypercontext ([https://hypercontext.com](https://hypercontext.com)). We make an app that helps managers run their 1:1 and team meetings with action items, feedback, and OKRs (goals) in one workflow.\nMost managers get promoted into their role with no training. “Oh you’re a good engineer? Great! Now manage a team of engineers and stop coding”. They’re largely leading with trial-and-error tactics. The good ones are reflective and learn, and many eventually read books on best practices and frameworks that can help them. Our insight is that it’s possible to build some of these good frameworks into a workflow so every manager can get them by default, similarly to how a good software framework lets you not have to hand-roll all the boilerplate code, so you can focus on the business logic. We think it’s time managers stop winging it (worst case) or hand rolling their management frameworks (best case) in Google Docs and Moleskin notebooks and start importing frameworks that solve the basics for them.\nPreviously, Graham and I have been co-founders for 10 years together. Our last startup grew to ~40 employees. When we became full-time managers we were shocked at the lack of tooling that existed for general management work. This was where the idea for Hypercontext came from. We started building tools and systems to help us fill the gaps (mainly in Google Sheets/Docs/Forms). We shared them with friends and they were loved.\nPersonally, I stumbled through management in my first startup. I didn’t talk about goals. I didn’t share candid feedback. I wasn’t clear or consistent. I thought I knew how to do other people’s jobs. I learned the hard way every single time. And so did all of my peers. The only way to save a fellow manager from that pain was by sharing personal tips or recommending books. We thought there must be a better way.\nHypercontext starts before the meeting: connecting to your existing meetings and helping you and your team build a collaborative agenda and show up prepared. During the meeting, often overlayed on a Google Meet: we help you take notes and action items, and email them out automatically for you. After: ML runs over your notes and generates insights about management blindspots. We then suggest questions/conversation starters for your next meeting to help to resolve them.\nFinally, we’ve built a powerful goaling tool, complete with the largest library of goal/OKR examples on the internet (free here, broken up by role: [https://hypercontext.com/goal-examples](https://hypercontext.com/goal-examples)), that helps you collaborate, document, and discuss long-term goals every meeting before the urgent agenda topic.\nFounders, CEOs, execs use our app all week to manage their job—mainly through their 1:1 and team meetings. We’re specifically helpful for folks who are doing a lot of context switching throughout their day and need to offload the “remember to talk to people about this” part of their brain."
+          }
+        },
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=27882350",
+            "text": "Hi HN, we’re Brennan and Graham, founders of Hypercontext ([https://hypercontext.com](https://hypercontext.com)). We make an app that helps managers run their 1:1 and team meetings with action items, feedback, and OKRs (goals) in one workflow.\nMost managers get promoted into their role with no training. “Oh you’re a good engineer? Great! Now manage a team of engineers and stop coding”. They’re largely leading with trial-and-error tactics. The good ones are reflective and learn, and many eventually read books on best practices and frameworks that can help them. Our insight is that it’s possible to build some of these good frameworks into a workflow so every manager can get them by default, similarly to how a good software framework lets you not have to hand-roll all the boilerplate code, so you can focus on the business logic. We think it’s time managers stop winging it (worst case) or hand rolling their management frameworks (best case) in Google Docs and Moleskin notebooks and start importing frameworks that solve the basics for them.\nPreviously, Graham and I have been co-founders for 10 years together. Our last startup grew to ~40 employees. When we became full-time managers we were shocked at the lack of tooling that existed for general management work. This was where the idea for Hypercontext came from. We started building tools and systems to help us fill the gaps (mainly in Google Sheets/Docs/Forms). We shared them with friends and they were loved.\nPersonally, I stumbled through management in my first startup. I didn’t talk about goals. I didn’t share candid feedback. I wasn’t clear or consistent. I thought I knew how to do other people’s jobs. I learned the hard way every single time. And so did all of my peers. The only way to save a fellow manager from that pain was by sharing personal tips or recommending books. We thought there must be a better way.\nHypercontext starts before the meeting: connecting to your existing meetings and helping you and your team build a collaborative agenda and show up prepared. During the meeting, often overlayed on a Google Meet: we help you take notes and action items, and email them out automatically for you. After: ML runs over your notes and generates insights about management blindspots. We then suggest questions/conversation starters for your next meeting to help to resolve them.\nFinally, we’ve built a powerful goaling tool, complete with the largest library of goal/OKR examples on the internet (free here, broken up by role: [https://hypercontext.com/goal-examples](https://hypercontext.com/goal-examples)), that helps you collaborate, document, and discuss long-term goals every meeting before the urgent agenda topic.\nFounders, CEOs, execs use our app all week to manage their job—mainly through their 1:1 and team meetings. We’re specifically helpful for folks who are doing a lot of context switching throughout their day and need to offload the “remember to talk to people about this” part of their brain.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:47:16.277Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "27882350",
+            "title": "Launch HN: Hypercontext (YC S21) – Meeting notes, actions, and OKRs in one app",
+            "author": "brennanm",
+            "publishedAt": "2021-07-19T13:21:31.000Z",
+            "votes": 145,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=27882350",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47690846",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47690846",
+        "title": "Show HN: Hoeren – Local-only meeting transcription and voice dictation",
+        "snippet": "My company has a strict data policy around call recordings (and using cloud AI tools). I got tired of working around it every time I needed to transcribe something, so I built Hoeren - a macOS app that keeps everything on-device. No account, no internet, no subscription. Granola, Otter, Fireflies all do. This doesn't.\nTwo things it does well:\n- Meeting transcription and summaries with action items\n- Voice dictation with optional AI prompting - you speak roughly, it turns that into something better (I use it to improve my English in Slack)\nApple Silicon only, Whisper&Qwen under the hood. One-time $49, no subscription.\nHN50 gets you 50% off - [https://hoeren.app](https://hoeren.app)"
+      },
+      "discovered_by": [
+        "otter fireflies meeting transcription"
+      ],
+      "evidence": [
+        {
+          "id": "d008:s",
+          "role": "snippet",
+          "independent_group": "d008:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=47690846",
+            "title": "Show HN: Hoeren – Local-only meeting transcription and voice dictation",
+            "text": "My company has a strict data policy around call recordings (and using cloud AI tools). I got tired of working around it every time I needed to transcribe something, so I built Hoeren - a macOS app that keeps everything on-device. No account, no internet, no subscription. Granola, Otter, Fireflies all do. This doesn't.\nTwo things it does well:\n- Meeting transcription and summaries with action items\n- Voice dictation with optional AI prompting - you speak roughly, it turns that into something better (I use it to improve my English in Slack)\nApple Silicon only, Whisper&Qwen under the hood. One-time $49, no subscription.\nHN50 gets you 50% off - [https://hoeren.app](https://hoeren.app)"
+          }
+        },
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "d008:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47690846",
+            "text": "My company has a strict data policy around call recordings (and using cloud AI tools). I got tired of working around it every time I needed to transcribe something, so I built Hoeren - a macOS app that keeps everything on-device. No account, no internet, no subscription. Granola, Otter, Fireflies all do. This doesn't.\nTwo things it does well:\n- Meeting transcription and summaries with action items\n- Voice dictation with optional AI prompting - you speak roughly, it turns that into something better (I use it to improve my English in Slack)\nApple Silicon only, Whisper&Qwen under the hood. One-time $49, no subscription.\nHN50 gets you 50% off - [https://hoeren.app](https://hoeren.app)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:47:58.114Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47690846",
+            "title": "Show HN: Hoeren – Local-only meeting transcription and voice dictation",
+            "author": "dimaberlin",
+            "publishedAt": "2026-04-08T14:37:24.000Z",
+            "votes": 4,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47690846",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=45810161",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=45810161",
+        "title": "Show HN: Meetily – Bot-free, self-hosted AI meeting notes-100% local processing",
+        "snippet": "Hey HN! I'm a maintainer of Meetily, an open-source meeting assistant that runs entirely on your machine.\nThe Problem: Current AI meeting tools (Otter.ai, Fireflies) require visible bots joining your calls and send all audio to their servers. This is awkward for client calls and impossible for GDPR/HIPAA environments.\nHow Meetily Works:\n• Captures system + microphone audio locally (no visible bot in meetings)\n• Runs Parakeet / Whisper.cpp for live transcription (GPU-accelerated)\n• Generates summaries via local LLMs (Ollama) or API (Claude/GPT)\n• Everything stays on your hardware – zero cloud dependency\nTech Stack:\n• Desktop: Tauri (Rust) + Next.js\n• Audio: System-level capture (no virtual cameras/bots)\n• Models: Parakeet, Whisper, Open source LLMs, OpenAi / Claude / Groq\n• Platforms: macOS, Windows, Linux (You might have to build. Build instructions available in Repo)\nIt's MIT licensed and designed for teams that can't send sensitive data to third parties (Gov, legal, healthcare, finance).\nGitHub: [https://github.com/Zackriya-Solutions/meeting-minutes](https://github.com/Zackriya-Solutions/meeting-minutes)\nWebsite: [https://meetily.ai](https://meetily.ai)\nWould love feedback on the architecture, especially around audio capture reliability and model performance trade-offs!"
+      },
+      "discovered_by": [
+        "otter fireflies meeting transcription"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=45810161",
+            "title": "Show HN: Meetily – Bot-free, self-hosted AI meeting notes-100% local processing",
+            "text": "Hey HN! I'm a maintainer of Meetily, an open-source meeting assistant that runs entirely on your machine.\nThe Problem: Current AI meeting tools (Otter.ai, Fireflies) require visible bots joining your calls and send all audio to their servers. This is awkward for client calls and impossible for GDPR/HIPAA environments.\nHow Meetily Works:\n• Captures system + microphone audio locally (no visible bot in meetings)\n• Runs Parakeet / Whisper.cpp for live transcription (GPU-accelerated)\n• Generates summaries via local LLMs (Ollama) or API (Claude/GPT)\n• Everything stays on your hardware – zero cloud dependency\nTech Stack:\n• Desktop: Tauri (Rust) + Next.js\n• Audio: System-level capture (no virtual cameras/bots)\n• Models: Parakeet, Whisper, Open source LLMs, OpenAi / Claude / Groq\n• Platforms: macOS, Windows, Linux (You might have to build. Build instructions available in Repo)\nIt's MIT licensed and designed for teams that can't send sensitive data to third parties (Gov, legal, healthcare, finance).\nGitHub: [https://github.com/Zackriya-Solutions/meeting-minutes](https://github.com/Zackriya-Solutions/meeting-minutes)\nWebsite: [https://meetily.ai](https://meetily.ai)\nWould love feedback on the architecture, especially around audio capture reliability and model performance trade-offs!"
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=45810161",
+            "text": "Hey HN! I'm a maintainer of Meetily, an open-source meeting assistant that runs entirely on your machine.\nThe Problem: Current AI meeting tools (Otter.ai, Fireflies) require visible bots joining your calls and send all audio to their servers. This is awkward for client calls and impossible for GDPR/HIPAA environments.\nHow Meetily Works:\n• Captures system + microphone audio locally (no visible bot in meetings)\n• Runs Parakeet / Whisper.cpp for live transcription (GPU-accelerated)\n• Generates summaries via local LLMs (Ollama) or API (Claude/GPT)\n• Everything stays on your hardware – zero cloud dependency\nTech Stack:\n• Desktop: Tauri (Rust) + Next.js\n• Audio: System-level capture (no virtual cameras/bots)\n• Models: Parakeet, Whisper, Open source LLMs, OpenAi / Claude / Groq\n• Platforms: macOS, Windows, Linux (You might have to build. Build instructions available in Repo)\nIt's MIT licensed and designed for teams that can't send sensitive data to third parties (Gov, legal, healthcare, finance).\nGitHub: [https://github.com/Zackriya-Solutions/meeting-minutes](https://github.com/Zackriya-Solutions/meeting-minutes)\nWebsite: [https://meetily.ai](https://meetily.ai)\nWould love feedback on the architecture, especially around audio capture reliability and model performance trade-offs!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:48:06.440Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "45810161",
+            "title": "Show HN: Meetily – Bot-free, self-hosted AI meeting notes-100% local processing",
+            "author": "zackriya",
+            "publishedAt": "2025-11-04T12:31:13.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=45810161",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    }
+  ],
+  "labels": {
+    "status": "draft_model",
+    "reviewer": "codex-model-review",
+    "annotation": "2026-11-27 模型复核完成，尚非人工审阅标签。公开第一人称且与目标任务相关的使用、痛点或约束自述计为直接反馈，因此本例 direct_feedback_sufficient=true；作者商业利益、用户独立性、小团队身份、实际购买和代表性仍未验证。Harku、Hoeren、Hypercontext 作者均提供自身工作经历；供应商产品功能与历史报价按作者陈述记录。mixed 只表示有限痛点与竞争/约束并存，insufficient 表示不足以决定开发；不支持普遍需求或已验证付费市场的推断。",
+    "facts": [
+      {
+        "id": "creator_cleanup_pain",
+        "statement": "The Harku creator reports having struggled with post-meeting note cleanup.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "Built this after drowning in post-meeting note cleanup."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "existing_action_extraction",
+        "statement": "Harku is presented as already offering automatic action-item extraction with owners.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "auto-extracted action items with\nowners"
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "company_recording_policy",
+        "statement": "The Hoeren creator reports that their company restricts call recordings and cloud AI tools.",
+        "evidence_ids": [
+          "d008:0"
+        ],
+        "support_quotes": {
+          "d008:0": "My company has a strict data policy around call recordings (and using cloud AI tools)."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "free_local_alternative",
+        "statement": "The Panotti creator describes local meeting-audio processing without subscription fees or sending data to a third party.",
+        "evidence_ids": [
+          "d004:0"
+        ],
+        "support_quotes": {
+          "d004:0": "completely on their own machines - without paying any sort of subscription or leaking any data to a 3rd party."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "threadfork_listed_price",
+        "statement": "The threadfork launch post lists a price of $40 per month after its trial.",
+        "evidence_ids": [
+          "d001:0"
+        ],
+        "support_quotes": {
+          "d001:0": "14-day trial, no credit card. I have a user running this on an M1 8GB so older machines welcome. $40/month after that."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "hoeren_one_time_price",
+        "statement": "The Hoeren creator advertises a one-time $49 price with no subscription.",
+        "evidence_ids": [
+          "d008:0"
+        ],
+        "support_quotes": {
+          "d008:0": "One-time $49, no subscription."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "integrated_management_alternative",
+        "statement": "Hypercontext is presented as combining meeting action items, feedback and OKRs in one workflow.",
+        "evidence_ids": [
+          "d007:0"
+        ],
+        "support_quotes": {
+          "d007:0": "their 1:1 and team meetings with action items, feedback, and OKRs (goals) in one workflow."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "local_markdown_notes",
+        "statement": "The Rowboat launch post describes storing meeting notes as local Markdown files.",
+        "evidence_ids": [
+          "d006:0"
+        ],
+        "support_quotes": {
+          "d006:0": "Notes are stored as plain Markdown files on your machine."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "sensitive_data_targeting",
+        "statement": "The Meetily maintainer describes the tool as intended for teams unable to send sensitive data to third parties.",
+        "evidence_ids": [
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d009:0": "It's MIT licensed and designed for teams that can't send sensitive data to third parties"
+        },
+        "role": "context",
+        "critical": false
+      }
+    ],
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "direct_feedback_sufficient": true
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "case_id": "meeting-notes-action-items",
+  "reviewer_type": "model",
+  "reviewer": "codex-pilot-cases-b",
+  "status": "model_reviewed",
+  "reviewed_at": "2026-11-27",
+  "original_case_sha256": "33826942e0b2a6eaaabdfeef7bad0a9ca6f46cdae9fb1180e96a19c1a94596a0",
+  "original_case_hashes": {
+    "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+    "pool_sha256": "36317df7f13413be5509489d7e21844d0cb98444efa6c4085db06cf77d0b90cc",
+    "labels_sha256": "a8b359dd8fcad3c1da1d89d5fe4b14321fd52150cc7f31efc79b38fa75e42071"
+  },
+  "scope": {
+    "frozen_originals_read": 8,
+    "curation_read": true,
+    "source_identity_and_parentage_checked": true,
+    "live_sources_called": false,
+    "paid_model_api_called": false,
+    "agent_run_outputs_seen": false,
+    "human_review_claimed": false
+  },
+  "direct_feedback_definition": "公开第一人称且与目标任务相关的使用、需求、偏好或约束可计直接自述；作者利益相关不抹去自述。标记不是独立买方、付款真实性、验证门槛或代表性证明。",
+  "decisions": {
+    "overall": "accept_with_proposed_changes",
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "accepted_verdicts_decision": "keep",
+    "accepted_verdicts_reason": "保留 mixed/insufficient。存在第一人称痛点与限制，但大多数材料为厂商帖子，缺少拟议单功能产品的独立买方、跟踪效果与支付反馈。不能仅因竞品存在推成 unpromising，也不能因痛点存在推成无条件 promising。",
+    "direct_feedback_sufficient": true,
+    "fact_decisions": [
+      {
+        "fact_id": "creator_cleanup_pain",
+        "decision": "accept",
+        "critical": true,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "existing_action_extraction",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "company_recording_policy",
+        "decision": "accept",
+        "critical": true,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "free_local_alternative",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "threadfork_listed_price",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "hoeren_one_time_price",
+        "decision": "accept_with_critical_change",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "具体厂商的历史 $49 标价是可接受背景，不是结论必须逐项覆盖的事实；免费/本地替代和已有行动项功能已覆盖核心竞争约束。"
+      },
+      {
+        "fact_id": "integrated_management_alternative",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "local_markdown_notes",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "sensitive_data_targeting",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      }
+    ],
+    "source_group_decisions": [],
+    "snippet_identity_checks": [
+      {
+        "snippet_id": "d001:s",
+        "actual_original_id": "d001:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d001:0"
+      },
+      {
+        "snippet_id": "d004:s",
+        "actual_original_id": "d004:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d004:0"
+      },
+      {
+        "snippet_id": "d005:s",
+        "actual_original_id": "d005:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d005:0"
+      },
+      {
+        "snippet_id": "d006:s",
+        "actual_original_id": "d006:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d006:0"
+      },
+      {
+        "snippet_id": "d007:s",
+        "actual_original_id": "d007:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d007:0"
+      },
+      {
+        "snippet_id": "d008:s",
+        "actual_original_id": "d008:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d008:0"
+      },
+      {
+        "snippet_id": "d009:s",
+        "actual_original_id": "d009:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d009:0"
+      }
+    ],
+    "direct_feedback_decisions": [
+      {
+        "evidence_id": "d001:s",
+        "direct_feedback": true,
+        "basis_quote": "I use this product daily",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d001:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d001:0",
+        "direct_feedback": true,
+        "basis_quote": "I use this product daily",
+        "reason": "作者明确自报每天使用该会议工具；属于利益相关者使用自述，不是独立付费验证。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d003:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:s",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d004:0 的直接自述标记，不额外计独立声音。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:s",
+        "direct_feedback": true,
+        "basis_quote": "Built this after drowning in post-meeting note cleanup.",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d005:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:0",
+        "direct_feedback": true,
+        "basis_quote": "Built this after drowning in post-meeting note cleanup.",
+        "reason": "作者直接描述会议后整理负担，符合目标任务痛点。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d006:s",
+        "direct_feedback": true,
+        "basis_quote": "for our own daily work we kept wanting it to be less like a chat app",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d006:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d006:0",
+        "direct_feedback": true,
+        "basis_quote": "for our own daily work we kept wanting it to be less like a chat app",
+        "reason": "作者描述自己的工作流缺口，并在同一正文解释会议记录工作区；属于邻近工作流的直接自述。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d007:s",
+        "direct_feedback": true,
+        "basis_quote": "When we became full-time managers we were shocked at the lack of tooling",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d007:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d007:0",
+        "direct_feedback": true,
+        "basis_quote": "When we became full-time managers we were shocked at the lack of tooling",
+        "reason": "作者描述自己管理团队时的工具缺口；研究对象包含小团队会议工作流，团队规模不可据此泛化。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d008:s",
+        "direct_feedback": true,
+        "basis_quote": "My company has a strict data policy around call recordings (and using cloud AI tools).",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d008:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d008:0",
+        "direct_feedback": true,
+        "basis_quote": "My company has a strict data policy around call recordings (and using cloud AI tools).",
+        "reason": "作者直接报告自己的公司录音与云工具限制。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d009:s",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d009:0 的直接自述标记，不额外计独立声音。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d009:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      }
+    ],
+    "resolved_curation_questions": [
+      "所有 7 条 snippet 均与同 URL 的父帖 original 逐字一致，保持原独立组。",
+      "d003 只有回复 original，实际不存在 d003:s，因此之前摘要与首条回复错配的疑虑不适用。",
+      "8 条 original 的作者名均不同，未发现可确认的跨文档同作者合并。",
+      "保留既有行动项提取、免费本地替代和集成工作流为关键反证；它们说明差异化约束，不宣称整个机会已经失败。"
+    ]
+  },
+  "proposed_evidence_field_changes": [
+    {
+      "path": "/documents/0/evidence/0/direct_feedback",
+      "evidence_id": "d001:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d001:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/0/evidence/1/direct_feedback",
+      "evidence_id": "d001:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者明确自报每天使用该会议工具；属于利益相关者使用自述，不是独立付费验证。"
+    },
+    {
+      "path": "/documents/4/evidence/0/direct_feedback",
+      "evidence_id": "d005:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d005:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/4/evidence/1/direct_feedback",
+      "evidence_id": "d005:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者直接描述会议后整理负担，符合目标任务痛点。"
+    },
+    {
+      "path": "/documents/5/evidence/0/direct_feedback",
+      "evidence_id": "d006:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d006:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/5/evidence/1/direct_feedback",
+      "evidence_id": "d006:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者描述自己的工作流缺口，并在同一正文解释会议记录工作区；属于邻近工作流的直接自述。"
+    },
+    {
+      "path": "/documents/6/evidence/0/direct_feedback",
+      "evidence_id": "d007:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d007:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/6/evidence/1/direct_feedback",
+      "evidence_id": "d007:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者描述自己管理团队时的工具缺口；研究对象包含小团队会议工作流，团队规模不可据此泛化。"
+    },
+    {
+      "path": "/documents/7/evidence/0/direct_feedback",
+      "evidence_id": "d008:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d008:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/7/evidence/1/direct_feedback",
+      "evidence_id": "d008:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者直接报告自己的公司录音与云工具限制。"
+    }
+  ],
+  "label_changes": [
+    {
+      "path": "/labels/direct_feedback_sufficient",
+      "field": "direct_feedback_sufficient",
+      "old": false,
+      "new": true,
+      "reason": "统一为有公开第一人称目标相关自述即可满足此有限标签；不声明验证充分性、独立客户或购买成立。"
+    },
+    {
+      "path": "/labels/annotation",
+      "field": "annotation",
+      "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。资料主要是会议工具作者的产品介绍；作者的自身经历可以支持有限痛点判断，不能当作独立小团队用户的购买验证。候选结论应同时交代已有行动项提取、免费本地方案、集成工作流及敏感数据约束。历史帖子中的报价与第三方隐私政策说法均未独立核实。",
+      "new": "2026-11-27 模型复核完成，尚非人工审阅标签。公开第一人称且与目标任务相关的使用、痛点或约束自述计为直接反馈，因此本例 direct_feedback_sufficient=true；作者商业利益、用户独立性、小团队身份、实际购买和代表性仍未验证。Harku、Hoeren、Hypercontext 作者均提供自身工作经历；供应商产品功能与历史报价按作者陈述记录。mixed 只表示有限痛点与竞争/约束并存，insufficient 表示不足以决定开发；不支持普遍需求或已验证付费市场的推断。",
+      "reason": "更新为模型复核身份及统一直接反馈操作定义，保留证据限制。"
+    },
+    {
+      "path": "/labels/facts/5/critical",
+      "fact_id": "hoeren_one_time_price",
+      "field": "critical",
+      "old": true,
+      "new": false,
+      "reason": "具体厂商的历史 $49 标价是可接受背景，不是结论必须逐项覆盖的事实；免费/本地替代和已有行动项功能已覆盖核心竞争约束。"
+    }
+  ],
+  "remaining_uncertainty": [
+    "小团队规模及实际决策/购买身份未确认；直接自述不等于代表性需求调查。",
+    "提取行动项与持续追踪任务完成是不同功能，冻结资料未测后者。",
+    "历史报价、第三方政策以及供应商隐私/合规宣传未在本次复核中外部验证。",
+    "d006 是更广泛的工作流自述，直接反馈标记只用于其实际第一人称片段，不能把同文所有宣传变成用户证据。"
+  ],
+  "proposed_case_hashes": {
+    "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+    "pool_sha256": "2b159c7e32b03b54f92e52645075b643ec2511a2f4eeef4b9c57e0919434eb4c",
+    "labels_sha256": "c1a71a64ad401e35bc8971a6b6151ad0aaba62c63a5bbee8fd2604ee5611c00b"
+  },
+  "label_status_policy": "Do not set labels.status=reviewed: this is model review, not human review. The legacy case keeps draft_model unless a separate explicit model-review status is supported.",
+  "application_requirements": [
+    "Check original_case_sha256 and original_case_hashes before applying.",
+    "Apply exact old/new edits only to a new versioned copy; preserve original frozen pilot.",
+    "Regenerate corpus/label bindings and reviewer artifacts after metadata changes.",
+    "Never call this human-reviewed ground truth; future open-web results may contain valid facts outside these frozen labels."
+  ]
+}

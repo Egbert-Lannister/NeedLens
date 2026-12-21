@@ -1,0 +1,562 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "case_id": "self-hosted-analytics",
+  "reviewer_type": "model",
+  "reviewer": "codex-pilot-cases-b",
+  "status": "model_reviewed",
+  "reviewed_at": "2026-11-27",
+  "original_case_sha256": "43b4faa2d8bf6260025b28162d483fcb21655c94c04a8f9b91ac4b944e14171a",
+  "original_case_hashes": {
+    "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+    "pool_sha256": "9417e8cd49aa48f1a854866052365195d2b89cda3254eb706186f8d56977a05a",
+    "labels_sha256": "5203296d6b6c317b9c74e724e1f988c0afb3ac7ba4df912963c8edd007598a18"
+  },
+  "scope": {
+    "frozen_originals_read": 31,
+    "curation_read": true,
+    "source_identity_and_parentage_checked": true,
+    "live_sources_called": false,
+    "paid_model_api_called": false,
+    "agent_run_outputs_seen": false,
+    "human_review_claimed": false
+  },
+  "direct_feedback_definition": "公开第一人称且与目标任务相关的使用、需求、偏好或约束可计直接自述；作者利益相关不抹去自述。标记不是独立买方、付款真实性、验证门槛或代表性证明。",
+  "decisions": {
+    "overall": "accept_with_proposed_changes",
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "accepted_verdicts_decision": "keep",
+    "accepted_verdicts_reason": "保留 mixed/insufficient。付费用户与使用价值是有限正向证据，免费自托管、免费替代迁移和价格反对同时存在。mixed 必须承认新进入者差异化、获客与自托管付费仍未知；insufficient 可保留当前商业决策。",
+    "direct_feedback_sufficient": true,
+    "fact_decisions": [
+      {
+        "fact_id": "free_self_hosted_alternative",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "fugu_hosted_list_price",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "paying_existing_customer",
+        "decision": "accept",
+        "critical": true,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "usability_switch_reason",
+        "decision": "accept",
+        "critical": true,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "privacy_secondary_for_one_user",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "switch_to_free_competitor",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "price_objection",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "privacy_preference",
+        "decision": "accept",
+        "critical": false,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "self_hosting_requirements",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "reported_existing_business_revenue",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      }
+    ],
+    "source_group_decisions": [
+      {
+        "evidence_id": "d002:4",
+        "join_evidence_id": "d002:3",
+        "group": "d002:3",
+        "reason": "d002:3/d002:4 的 raw.author 都是 scale8，同作者应合组。"
+      },
+      {
+        "evidence_id": "d004:1",
+        "join_evidence_id": "d004:2",
+        "group": "d004:2",
+        "reason": "d004:4 的 raw.parentId=30048056 指向 d004:1，Fugu 作者 shafyy 明确说 thanks for being a contributor；将该贡献者隐私观点保守归到 Fugu 项目组，避免计作独立商业支持。"
+      },
+      {
+        "evidence_id": "d004:3",
+        "join_evidence_id": "d004:2",
+        "group": "d004:2",
+        "reason": "d004:2/d004:3/d004:4 的 raw.author 均为 shafyy，同作者合组。"
+      },
+      {
+        "evidence_id": "d004:4",
+        "join_evidence_id": "d004:2",
+        "group": "d004:2",
+        "reason": "d004:2/d004:3/d004:4 的 raw.author 均为 shafyy，同作者合组。"
+      }
+    ],
+    "snippet_identity_checks": [
+      {
+        "snippet_id": "d010:s",
+        "actual_original_id": "d010:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d010:0"
+      }
+    ],
+    "direct_feedback_decisions": [
+      {
+        "evidence_id": "d002:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:1",
+        "direct_feedback": true,
+        "basis_quote": "Matomo is pretty lightweight on my system.",
+        "reason": "自报自托管 Matomo 使用经历。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d002:2",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:3",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:4",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:5",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:1",
+        "direct_feedback": true,
+        "basis_quote": "I think it's good that unique user tracking is not possible with Fugu.",
+        "reason": "直接表达隐私取舍偏好；作者被明确称为贡献者，仍是第一人称观点，但并非独立于 Fugu 的商业支持。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d004:2",
+        "direct_feedback": true,
+        "basis_quote": "I’ve used Mixpanel, Amplitude and PostHog before",
+        "reason": "作者直接报告使用过替代工具与未满足的隐私/简洁需求，保留产品作者身份。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d004:3",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:4",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:1",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:2",
+        "direct_feedback": true,
+        "basis_quote": "I switched in no time to Beam Analytics now.",
+        "reason": "现有用户直接描述使用 Plausible 后转向更好免费计划。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:3",
+        "direct_feedback": true,
+        "basis_quote": "I'm going to be honest - the pricing model they're using is a bit out of this world.",
+        "reason": "直接表达个人价格接受度异议，不能推出该用户已付费或报价当前有效。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:4",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:5",
+        "direct_feedback": true,
+        "basis_quote": "Recently switched to Plausible from GA for my blog.",
+        "reason": "直接报告博客分析工具迁移和取舍。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:6",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:7",
+        "direct_feedback": true,
+        "basis_quote": "I am a paying PA customer and I love the service",
+        "reason": "明确报告自己付费与使用体验；支付真实性未外部核验。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:8",
+        "direct_feedback": true,
+        "basis_quote": "I used Plausible back in the early days and it was a great product",
+        "reason": "直接报告历史使用体验。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:9",
+        "direct_feedback": true,
+        "basis_quote": "Time to revisit it to push it again in my org",
+        "reason": "直接表达自己组织的功能需求/重新考虑意向，不是购买承诺。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d005:10",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:1",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:2",
+        "direct_feedback": true,
+        "basis_quote": "Do I still need to use a consent banner if I use these services?",
+        "reason": "第一人称表达使用分析工具时的合规决策问题；其关于法律和产品的前文观点不按法律真值采信。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d007:3",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:4",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:5",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:6",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d008:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d010:s",
+        "direct_feedback": true,
+        "basis_quote": "We did it too.",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d010:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d010:0",
+        "direct_feedback": true,
+        "basis_quote": "We did it too.",
+        "reason": "作者直接说明自己也经历过选择分析工具的问题；供应商兴趣与后文宣传仍保留。",
+        "scope": "public_self_report_only"
+      }
+    ],
+    "resolved_curation_questions": [
+      "本例只有 d010:s 一条 snippet，和 d010:0 同 URL 且全文完全一致，保持合组。",
+      "d002/d004/d005/d007 的首条 original 多为回复，但其候选没有摘要，冻结资料没有 snippet，因此不存在将那些摘要错误并到首回复的问题。",
+      "scale8 两条、shafyy 三条同作者建议已核实；另确认 dorena 是 Fugu 贡献者。",
+      "关键正反事实集合保持不变，隐私偏好与收入转述不强制为 critical。"
+    ]
+  },
+  "proposed_evidence_field_changes": [
+    {
+      "path": "/documents/1/evidence/1/direct_feedback",
+      "evidence_id": "d002:1",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "自报自托管 Matomo 使用经历。"
+    },
+    {
+      "path": "/documents/1/evidence/4/independent_group",
+      "evidence_id": "d002:4",
+      "field": "independent_group",
+      "old": "d002:4",
+      "new": "d002:3",
+      "reason": "d002:3/d002:4 的 raw.author 都是 scale8，同作者应合组。"
+    },
+    {
+      "path": "/documents/3/evidence/1/direct_feedback",
+      "evidence_id": "d004:1",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "直接表达隐私取舍偏好；作者被明确称为贡献者，仍是第一人称观点，但并非独立于 Fugu 的商业支持。"
+    },
+    {
+      "path": "/documents/3/evidence/1/independent_group",
+      "evidence_id": "d004:1",
+      "field": "independent_group",
+      "old": "d004:1",
+      "new": "d004:2",
+      "reason": "d004:4 的 raw.parentId=30048056 指向 d004:1，Fugu 作者 shafyy 明确说 thanks for being a contributor；将该贡献者隐私观点保守归到 Fugu 项目组，避免计作独立商业支持。"
+    },
+    {
+      "path": "/documents/3/evidence/2/direct_feedback",
+      "evidence_id": "d004:2",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者直接报告使用过替代工具与未满足的隐私/简洁需求，保留产品作者身份。"
+    },
+    {
+      "path": "/documents/3/evidence/3/independent_group",
+      "evidence_id": "d004:3",
+      "field": "independent_group",
+      "old": "d004:3",
+      "new": "d004:2",
+      "reason": "d004:2/d004:3/d004:4 的 raw.author 均为 shafyy，同作者合组。"
+    },
+    {
+      "path": "/documents/3/evidence/4/independent_group",
+      "evidence_id": "d004:4",
+      "field": "independent_group",
+      "old": "d004:4",
+      "new": "d004:2",
+      "reason": "d004:2/d004:3/d004:4 的 raw.author 均为 shafyy，同作者合组。"
+    },
+    {
+      "path": "/documents/4/evidence/2/direct_feedback",
+      "evidence_id": "d005:2",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "现有用户直接描述使用 Plausible 后转向更好免费计划。"
+    },
+    {
+      "path": "/documents/4/evidence/3/direct_feedback",
+      "evidence_id": "d005:3",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "直接表达个人价格接受度异议，不能推出该用户已付费或报价当前有效。"
+    },
+    {
+      "path": "/documents/4/evidence/5/direct_feedback",
+      "evidence_id": "d005:5",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "直接报告博客分析工具迁移和取舍。"
+    },
+    {
+      "path": "/documents/4/evidence/7/direct_feedback",
+      "evidence_id": "d005:7",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "明确报告自己付费与使用体验；支付真实性未外部核验。"
+    },
+    {
+      "path": "/documents/4/evidence/8/direct_feedback",
+      "evidence_id": "d005:8",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "直接报告历史使用体验。"
+    },
+    {
+      "path": "/documents/4/evidence/9/direct_feedback",
+      "evidence_id": "d005:9",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "直接表达自己组织的功能需求/重新考虑意向，不是购买承诺。"
+    },
+    {
+      "path": "/documents/6/evidence/2/direct_feedback",
+      "evidence_id": "d007:2",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "第一人称表达使用分析工具时的合规决策问题；其关于法律和产品的前文观点不按法律真值采信。"
+    },
+    {
+      "path": "/documents/9/evidence/0/direct_feedback",
+      "evidence_id": "d010:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d010:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/9/evidence/1/direct_feedback",
+      "evidence_id": "d010:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者直接说明自己也经历过选择分析工具的问题；供应商兴趣与后文宣传仍保留。"
+    }
+  ],
+  "label_changes": [
+    {
+      "path": "/labels/annotation",
+      "field": "annotation",
+      "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。资料同时包含现有分析产品的付费用户、免费迁移、价格异议和免费自托管替代。正向信息大多涉及已有托管产品，不能直接证明新的自托管、免 Cookie 产品有可盈利空白。帖子主要来自 2020–2024 年，收入与价格说法仅按发帖时的自述记录，不当作当前数据。direct_feedback_sufficient=true 仅表示存在分析工具用户的直接使用或付费反馈，不表示新产品需求、样本代表性或法律合规已验证。",
+      "new": "2026-11-27 模型复核完成，尚非人工审阅标签。direct_feedback_sufficient=true 仅表示资料中存在目标或邻近分析工具用户的公开第一人称使用、需求、价格或付费自述；自托管买方范围、支付真实性和市场充分性仍未验证。scale8 多条发言合组，Fugu 作者与被其明确识别的贡献者归入同一项目来源组。付费正向证据多数涉及已有托管产品，不能推出新自托管产品存在盈利空白；历史收入转述和报价均不作为当前事实。",
+      "reason": "更新为模型复核身份及统一直接反馈操作定义，保留证据限制。"
+    }
+  ],
+  "remaining_uncertainty": [
+    "Fugu 的 dorena 贡献者身份由项目作者公开回复支持，但贡献程度、雇佣或利益关系未知；保守并组用于独立支持计数。",
+    "不同用户名不保证真实人或利益主体独立，只能按已观察身份/关系分组。",
+    "同类工具托管用户的直接反馈不能证明新的自托管产品的购买需求。",
+    "价格、ARR 与法律争论属于历史帖子陈述，当前状态和法律真伪未联网核实。",
+    "d007:2 的直接反馈仅是其个人合规疑问，不授予该评论中法律说法真实性。"
+  ],
+  "proposed_case_hashes": {
+    "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+    "pool_sha256": "f6fd99012288d78a21e7152b65bc9fe0ab814f9a798389b8119af1accbf7cc2b",
+    "labels_sha256": "9b55d5b0d64ba753c74ce8446cece49a69e3ee828e9b55a373e2d65c793cbf1f"
+  },
+  "label_status_policy": "Do not set labels.status=reviewed: this is model review, not human review. The legacy case keeps draft_model unless a separate explicit model-review status is supported.",
+  "application_requirements": [
+    "Check original_case_sha256 and original_case_hashes before applying.",
+    "Apply exact old/new edits only to a new versioned copy; preserve original frozen pilot.",
+    "Regenerate corpus/label bindings and reviewer artifacts after metadata changes.",
+    "Never call this human-reviewed ground truth; future open-web results may contain valid facts outside these frozen labels."
+  ]
+}

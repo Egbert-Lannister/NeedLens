@@ -135,6 +135,9 @@ def _work(run, state):
         controller.legal(run, state, work["agentAction"]["candidate"])
     handler.authorize(run, state, work)
     tool_loop.authorize_work(run, state, work)
+    from . import native_reply
+
+    native_reply.authorize_work(run, state, work)
     return step, work
 
 
@@ -204,6 +207,9 @@ def advance(owner, project_id, run_id, body):
                     else handler.prepare(run, state, target)
                 )
                 prepared = tool_loop.prepare(run, state, prepared, target)
+                from . import native_reply
+
+                prepared = native_reply.prepare(run, state, prepared, target)
             # Freeze the tier model this step was prepared with. A parallel batch
             # is homogeneous, so its children share the first child's target.
             target = model_client.for_purpose(
@@ -285,6 +291,9 @@ def advance(owner, project_id, run_id, body):
             state["foregroundWork"] = {"stepId": step.pk, "workHash": bound_hash(work)}
             handler.authorize(run, state, work)
             tool_loop.authorize_work(run, state, work)
+            from . import native_reply
+
+            native_reply.authorize_work(run, state, work)
         token = uuid.uuid4().hex
         now = timezone.now()
         run.leaseToken, run.leaseUntil = token, now + timedelta(seconds=660)
@@ -478,7 +487,11 @@ def advance(owner, project_id, run_id, body):
                     parallel.interrupt_steps(work, error.code)
                 _budget_stop(current, current_state, operation)
             return
-        if hasattr(handler, "isolate_failure"):
+        from . import provider_quota_recovery
+
+        if hasattr(handler, "isolate_failure") and not (
+            error.code == "MODEL_HTTP_402" and provider_quota_recovery.enabled(state)
+        ):
             with transaction.atomic():
                 current = fence(run_id, owner, token, revision)
                 current_state = json.loads(current.researchState)
@@ -594,7 +607,7 @@ def _budget_stop(run, state, operation):
 
 def _recovery_calls(work, *, run=None, state=None):
     """Enumerate only the calls sealed by this one durable parent step."""
-    from . import parallel, tool_loop
+    from . import domain_response_repair, parallel, planning_repair, tool_loop
 
     units = (work,)
     if parallel.is_work(work):
@@ -629,6 +642,9 @@ def _recovery_calls(work, *, run=None, state=None):
             calls.extend(tool_loop.frozen_calls(run, state, unit))
         else:
             calls.append(unit)
+            if run is not None:
+                calls.extend(planning_repair.frozen_calls(run, state, unit))
+                calls.extend(domain_response_repair.frozen_calls(run, state, unit))
     identities = [(call["logicalTaskKey"], call.get("ordinal", 0)) for call in calls]
     if len(set(identities)) != len(identities):
         raise ResearchError("FROZEN_WORK_CHANGED")
@@ -696,7 +712,7 @@ def _recovery_attempt_ids(owner, run_id, revision, work):
 
 
 def resume(owner, project_id, run_id, body):
-    from . import legacy_recovery, parallel
+    from . import legacy_recovery, parallel, provider_quota_recovery
 
     if legacy_recovery.applies(owner, project_id, run_id):
         return legacy_recovery.command(owner, project_id, run_id, body, "resume")
@@ -764,6 +780,7 @@ def resume(owner, project_id, run_id, body):
                     raise ResearchError("INVALID_CHECKPOINT")
                 resume_status = paused_status
             interrupted = []
+            quota_grant = None
             if state.get("foregroundWork"):
                 step, work = _work(run, state)
                 if step.status == "pending" and run.status == "running":
@@ -776,6 +793,10 @@ def resume(owner, project_id, run_id, body):
                 )
                 if any(key not in verified for key in unknown):
                     raise ResearchError("UNKNOWN_CALL_OUTSIDE_FROZEN_WORK")
+                if step.status == "failed" and step.error == "MODEL_HTTP_402":
+                    quota_grant = provider_quota_recovery.grant(
+                        run, state, work, verified, unknown
+                    )
                 state["allowedUnknownAttemptIds"] = unknown
                 interrupted.append(step.pk)
                 # The frozen input and prior error/output remain untouched.
@@ -823,6 +844,11 @@ def resume(owner, project_id, run_id, body):
                             "allowedUnknownAttemptIds", []
                         ),
                         "originalInputsPreserved": True,
+                        **(
+                            {"providerQuotaRecoveryGrantId": quota_grant}
+                            if quota_grant
+                            else {}
+                        ),
                     }
                 ),
             )

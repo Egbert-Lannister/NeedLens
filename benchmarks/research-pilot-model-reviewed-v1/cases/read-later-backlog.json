@@ -1,0 +1,1347 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "read-later-backlog",
+  "question": {
+    "id": "read-later-backlog",
+    "split": "development",
+    "objective": "Is a tool that turns a never-read read-later backlog into short scheduled reviews worth building for knowledge workers? Focus on whether the backlog is a real pain, what people already do, and whether anyone would pay.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "read later never read",
+        "pocket instapaper backlog",
+        "bookmarks I never revisit"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:36:42+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "read later never read",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "pocket instapaper backlog",
+      "status": "available",
+      "error": null,
+      "candidates": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "bookmarks I never revisit",
+      "status": "available",
+      "error": null,
+      "candidates": 16
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=46502722",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=44075451",
+      "status": "failed",
+      "error": "Collection batch deadline exceeded",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=5060482",
+      "status": "available",
+      "error": null,
+      "items": 5
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=9060494",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=11149329",
+      "status": "available",
+      "error": null,
+      "items": 11
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=27295824",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=273531",
+      "status": "available",
+      "error": null,
+      "items": 5
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=44769845",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=44740597",
+      "status": "available",
+      "error": null,
+      "items": 1
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=46502722",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=46502722",
+        "title": "Show HN: Readingnotes.ai to Read More",
+        "snippet": "Hello, today im sharing readingnotes.ai with our community to get some feedback.\nI built readingnotes.ai to solve my own problem of saving too many articles and research papers to read later but never getting back to it. So, now i have 1000s of bookmarks in X (twitter), Linkedin, Bookmarks, Whatsapp and Apple Notes.\nWhat i built -\n> dead simple way to save url, text or files via web or whatsapp or email\n> create 3 levels of depth summary\n> ai assistant to maintain memory of saved material and my questions & answers around saved content, mental models etc\n> content studio to generate social media posts and podcasts based on my content library\n> mcp connector, slack & telegram integration\n> custom email for your to let readingnotes read the newsletters you subscribe to\nWould love to onboard 10-20 folks who read a lot or struggle with going through bookmarked lnks to give it try and share their feedback.\nthank you. link to the site: readingnotes.ai"
+      },
+      "discovered_by": [
+        "read later never read"
+      ],
+      "evidence": [
+        {
+          "id": "d001:s",
+          "role": "snippet",
+          "independent_group": "d001:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=46502722",
+            "title": "Show HN: Readingnotes.ai to Read More",
+            "text": "Hello, today im sharing readingnotes.ai with our community to get some feedback.\nI built readingnotes.ai to solve my own problem of saving too many articles and research papers to read later but never getting back to it. So, now i have 1000s of bookmarks in X (twitter), Linkedin, Bookmarks, Whatsapp and Apple Notes.\nWhat i built -\n> dead simple way to save url, text or files via web or whatsapp or email\n> create 3 levels of depth summary\n> ai assistant to maintain memory of saved material and my questions & answers around saved content, mental models etc\n> content studio to generate social media posts and podcasts based on my content library\n> mcp connector, slack & telegram integration\n> custom email for your to let readingnotes read the newsletters you subscribe to\nWould love to onboard 10-20 folks who read a lot or struggle with going through bookmarked lnks to give it try and share their feedback.\nthank you. link to the site: readingnotes.ai"
+          }
+        },
+        {
+          "id": "d001:0",
+          "role": "original",
+          "independent_group": "d001:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=46502722",
+            "text": "Hello, today im sharing readingnotes.ai with our community to get some feedback.\nI built readingnotes.ai to solve my own problem of saving too many articles and research papers to read later but never getting back to it. So, now i have 1000s of bookmarks in X (twitter), Linkedin, Bookmarks, Whatsapp and Apple Notes.\nWhat i built -\n> dead simple way to save url, text or files via web or whatsapp or email\n> create 3 levels of depth summary\n> ai assistant to maintain memory of saved material and my questions & answers around saved content, mental models etc\n> content studio to generate social media posts and podcasts based on my content library\n> mcp connector, slack & telegram integration\n> custom email for your to let readingnotes read the newsletters you subscribe to\nWould love to onboard 10-20 folks who read a lot or struggle with going through bookmarked lnks to give it try and share their feedback.\nthank you. link to the site: readingnotes.ai",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:34:41.060Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "46502722",
+            "title": "Show HN: Readingnotes.ai to Read More",
+            "author": "thirdmod",
+            "publishedAt": "2026-01-05T18:34:27.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=46502722",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=44075451",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=44075451",
+        "title": "Show HN: DoubleMemory – more efficient local-first read-it-later app",
+        "snippet": "DoubleMemory started as an experiment to see if I can somehow automatically save all double cmd + c, as I often do instinctively, so I don't need extensions to save links and text into an app, and avoiding flooding the capture history as regular clipboard managers does.\nMy motivation was not to create a read-it-later app, yet it evolved into this unique yet cohesive form of a read-it-later + bookmarking organizer + clipboard manager + card based note-taking app over the last 6 months. It also launches from the menu bar with a shortcut and navigates with keyboard shortcuts. My favorite part is instead of rendering a list of article titles, everything is rendered as pretty preview cards in a translucent Pinterest-like mood board. It also has a nifty iOS app, that will allow you to swipe with your thumbs between articles just like on iOS Safari...\nNow that Pocket is closing, this is after Instapaper going back to indie and Omnivore and UpNext and numerous others closing over the years. All of these are cloud-hosted services, which got me reflecting: maybe this local-first architecture would be well positioned to build in this space.\nHere is my not-so-scientific comparison:\n## Domain\n$10 vs $1M = 100,000x difference.\n## Server running cost\nNo servers other than what's running by iCloud vs $1M per year = 1mX difference\n## Platforms\nApple only (mac + iphone + ipad) vs Multi platforms (windows, linux, android also supported) = 20X maintenance cost difference\n## Capturing\nNo browser extensions required v.s. maintain all extensions for various browsers and extension stores = 5x difference\n## Architecture\nApp receives the link, Apple generates the rich preview cards for thousands of different types of links, app caches these preview cards.\nvs.\nSomeone write some custom code for each link type or with Open Graph, one designer created one generic card that works for all links.\n=\n100x cost difference.\nI know, Apple is coming for clipboards with more restrictions, which is basically a shared global state on Mac systems, DoubleMemory does also support other ways to capture: drag-n-drop to app/menubar icon/app icon, right click->Services menu, or Share sheet. We will add more auto-importers.\nAlso vibe coded some importers for Pocket, Omnivore and ReadWise here: [https://doublememory.com/posts/tools](https://doublememory.com/posts/tools)\nEverything in the app is free with no limits. Capturing is really step 0. You giving us a chance to save your content, doesn't mean you are getting any values out of it (ain't that the typical story of read-it-later apps? save-it and never-read-it). the eventual goal is to easily retrieve these content, and eventually consuming them. I hope to eventually launch paid features that aligns with these value generating workflows.\nApp Store link: [https://apps.apple.com/us/app/doublememory/id6737529034](https://apps.apple.com/us/app/doublememory/id6737529034)\nLet me know what you think..."
+      },
+      "discovered_by": [
+        "read later never read"
+      ],
+      "evidence": [
+        {
+          "id": "d002:s",
+          "role": "snippet",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=44075451",
+            "title": "Show HN: DoubleMemory – more efficient local-first read-it-later app",
+            "text": "DoubleMemory started as an experiment to see if I can somehow automatically save all double cmd + c, as I often do instinctively, so I don't need extensions to save links and text into an app, and avoiding flooding the capture history as regular clipboard managers does.\nMy motivation was not to create a read-it-later app, yet it evolved into this unique yet cohesive form of a read-it-later + bookmarking organizer + clipboard manager + card based note-taking app over the last 6 months. It also launches from the menu bar with a shortcut and navigates with keyboard shortcuts. My favorite part is instead of rendering a list of article titles, everything is rendered as pretty preview cards in a translucent Pinterest-like mood board. It also has a nifty iOS app, that will allow you to swipe with your thumbs between articles just like on iOS Safari...\nNow that Pocket is closing, this is after Instapaper going back to indie and Omnivore and UpNext and numerous others closing over the years. All of these are cloud-hosted services, which got me reflecting: maybe this local-first architecture would be well positioned to build in this space.\nHere is my not-so-scientific comparison:\n## Domain\n$10 vs $1M = 100,000x difference.\n## Server running cost\nNo servers other than what's running by iCloud vs $1M per year = 1mX difference\n## Platforms\nApple only (mac + iphone + ipad) vs Multi platforms (windows, linux, android also supported) = 20X maintenance cost difference\n## Capturing\nNo browser extensions required v.s. maintain all extensions for various browsers and extension stores = 5x difference\n## Architecture\nApp receives the link, Apple generates the rich preview cards for thousands of different types of links, app caches these preview cards.\nvs.\nSomeone write some custom code for each link type or with Open Graph, one designer created one generic card that works for all links.\n=\n100x cost difference.\nI know, Apple is coming for clipboards with more restrictions, which is basically a shared global state on Mac systems, DoubleMemory does also support other ways to capture: drag-n-drop to app/menubar icon/app icon, right click->Services menu, or Share sheet. We will add more auto-importers.\nAlso vibe coded some importers for Pocket, Omnivore and ReadWise here: [https://doublememory.com/posts/tools](https://doublememory.com/posts/tools)\nEverything in the app is free with no limits. Capturing is really step 0. You giving us a chance to save your content, doesn't mean you are getting any values out of it (ain't that the typical story of read-it-later apps? save-it and never-read-it). the eventual goal is to easily retrieve these content, and eventually consuming them. I hope to eventually launch paid features that aligns with these value generating workflows.\nApp Store link: [https://apps.apple.com/us/app/doublememory/id6737529034](https://apps.apple.com/us/app/doublememory/id6737529034)\nLet me know what you think..."
+          }
+        },
+        {
+          "id": "d002:0",
+          "role": "original",
+          "independent_group": "d002:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44075451",
+            "text": "DoubleMemory started as an experiment to see if I can somehow automatically save all double cmd + c, as I often do instinctively, so I don't need extensions to save links and text into an app, and avoiding flooding the capture history as regular clipboard managers does.\nMy motivation was not to create a read-it-later app, yet it evolved into this unique yet cohesive form of a read-it-later + bookmarking organizer + clipboard manager + card based note-taking app over the last 6 months. It also launches from the menu bar with a shortcut and navigates with keyboard shortcuts. My favorite part is instead of rendering a list of article titles, everything is rendered as pretty preview cards in a translucent Pinterest-like mood board. It also has a nifty iOS app, that will allow you to swipe with your thumbs between articles just like on iOS Safari...\nNow that Pocket is closing, this is after Instapaper going back to indie and Omnivore and UpNext and numerous others closing over the years. All of these are cloud-hosted services, which got me reflecting: maybe this local-first architecture would be well positioned to build in this space.\nHere is my not-so-scientific comparison:\n## Domain\n$10 vs $1M = 100,000x difference.\n## Server running cost\nNo servers other than what's running by iCloud vs $1M per year = 1mX difference\n## Platforms\nApple only (mac + iphone + ipad) vs Multi platforms (windows, linux, android also supported) = 20X maintenance cost difference\n## Capturing\nNo browser extensions required v.s. maintain all extensions for various browsers and extension stores = 5x difference\n## Architecture\nApp receives the link, Apple generates the rich preview cards for thousands of different types of links, app caches these preview cards.\nvs.\nSomeone write some custom code for each link type or with Open Graph, one designer created one generic card that works for all links.\n=\n100x cost difference.\nI know, Apple is coming for clipboards with more restrictions, which is basically a shared global state on Mac systems, DoubleMemory does also support other ways to capture: drag-n-drop to app/menubar icon/app icon, right click->Services menu, or Share sheet. We will add more auto-importers.\nAlso vibe coded some importers for Pocket, Omnivore and ReadWise here: [https://doublememory.com/posts/tools](https://doublememory.com/posts/tools)\nEverything in the app is free with no limits. Capturing is really step 0. You giving us a chance to save your content, doesn't mean you are getting any values out of it (ain't that the typical story of read-it-later apps? save-it and never-read-it). the eventual goal is to easily retrieve these content, and eventually consuming them. I hope to eventually launch paid features that aligns with these value generating workflows.\nApp Store link: [https://apps.apple.com/us/app/doublememory/id6737529034](https://apps.apple.com/us/app/doublememory/id6737529034)\nLet me know what you think...",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:34:43.036Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44075451",
+            "title": "Show HN: DoubleMemory – more efficient local-first read-it-later app",
+            "author": "randomor",
+            "publishedAt": "2025-05-23T18:55:28.000Z",
+            "votes": 162,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44075451",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=5060482",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=5060482",
+        "title": "Ask HN: How do you find time to read Twitter, articles on HN, and more...",
+        "snippet": "How do you find time daily to:\n— read all the HN articles and comments that you WANT to read,\n— comment on HN and other sites,\n— read your Twitter stream,\n— use Facebook (if you do use Facebook)\n— read articles on other blogs and sites you follow daily,\n— AND still get stuff done?\nI come to HN every day to catch the latest news and tech trends, but I simply cannot read most of the articles I want to read. I save quite a few aritcles to read later, which I never get to since I am adding new ones every day."
+      },
+      "discovered_by": [
+        "read later never read"
+      ],
+      "evidence": [
+        {
+          "id": "d003:s",
+          "role": "snippet",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=5060482",
+            "title": "Ask HN: How do you find time to read Twitter, articles on HN, and more...",
+            "text": "How do you find time daily to:\n— read all the HN articles and comments that you WANT to read,\n— comment on HN and other sites,\n— read your Twitter stream,\n— use Facebook (if you do use Facebook)\n— read articles on other blogs and sites you follow daily,\n— AND still get stuff done?\nI come to HN every day to catch the latest news and tech trends, but I simply cannot read most of the articles I want to read. I save quite a few aritcles to read later, which I never get to since I am adding new ones every day."
+          }
+        },
+        {
+          "id": "d003:0",
+          "role": "original",
+          "independent_group": "d003:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5060482",
+            "text": "How do you find time daily to:\n— read all the HN articles and comments that you WANT to read,\n— comment on HN and other sites,\n— read your Twitter stream,\n— use Facebook (if you do use Facebook)\n— read articles on other blogs and sites you follow daily,\n— AND still get stuff done?\nI come to HN every day to catch the latest news and tech trends, but I simply cannot read most of the articles I want to read. I save quite a few aritcles to read later, which I never get to since I am adding new ones every day.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:25.086Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5060482",
+            "title": "Ask HN: How do you find time to read Twitter, articles on HN, and more...",
+            "author": "richardofyork",
+            "publishedAt": "2013-01-15T15:20:29.000Z",
+            "votes": 4,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5060482",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d003:1",
+          "role": "original",
+          "independent_group": "d003:1",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5060575",
+            "text": "I don't. I just have to accept the fact that I can't be up to date on everything.\nI actively cut out stuff that's essentially worthless like TV, Facebook, TechCrunch, etc. I greatly limit the number of people I follow on Twitter.\nI am well aware that there are tons of things I am 'missing out on' that I could read about on HN. But this is equally true of books I'd like to read.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:30.237Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5060575",
+            "parentId": "5060482",
+            "title": "",
+            "author": "jgrahamc",
+            "publishedAt": "2013-01-15T15:35:36.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5060482",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d003:2",
+          "role": "original",
+          "independent_group": "d003:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5060600",
+            "text": "Same here, I also save a lot articles to be read later but going to go through them and delete most of them and read the ones still seems to be interesting in this weekend. We should be more picky and dont hesitate to delelete most of them, other than that if we are still OK without reading them till now, most probably we are still going to be.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:31.998Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5060600",
+            "parentId": "5060482",
+            "title": "",
+            "author": "makyol",
+            "publishedAt": "2013-01-15T15:38:58.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5060482",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d003:3",
+          "role": "original",
+          "independent_group": "d003:3",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5060702",
+            "text": "Aggregate to an offline reader on my phone so I can read it while commuting in what would otherwise be \"downtime\".",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:33.819Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5060702",
+            "parentId": "5060482",
+            "title": "",
+            "author": "ig1",
+            "publishedAt": "2013-01-15T15:52:30.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5060482",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d003:4",
+          "role": "original",
+          "independent_group": "d003:4",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=5060590",
+            "text": "I read HN and reddit when it's all calm at work. Otherway I don't. Also, I don't watch any TV.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:35.609Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "5060590",
+            "parentId": "5060482",
+            "title": "",
+            "author": "duiker101",
+            "publishedAt": "2013-01-15T15:37:25.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=5060482",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=9060494",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=9060494",
+        "title": "Ask HN: Too much to read on HN",
+        "snippet": "I find that HN community is bringing too good articles, blogs, SHOW HN, advice, libraries, demos, etc on front page. However I am not able to cop with all this information.\nI want to read all, but do not have time and end up upvoting+saving for later read which I never ever open again.\nWhat would be your advice? How do I control my desirableness to know new things?\nShould HN tag some of the stores as 'advice', 'lib/package', 'news', just like 'Show HN' and 'Ask HN'? and I can subscribe to all advice tag."
+      },
+      "discovered_by": [
+        "read later never read"
+      ],
+      "evidence": [
+        {
+          "id": "d004:s",
+          "role": "snippet",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=9060494",
+            "title": "Ask HN: Too much to read on HN",
+            "text": "I find that HN community is bringing too good articles, blogs, SHOW HN, advice, libraries, demos, etc on front page. However I am not able to cop with all this information.\nI want to read all, but do not have time and end up upvoting+saving for later read which I never ever open again.\nWhat would be your advice? How do I control my desirableness to know new things?\nShould HN tag some of the stores as 'advice', 'lib/package', 'news', just like 'Show HN' and 'Ask HN'? and I can subscribe to all advice tag."
+          }
+        },
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=9060494",
+            "text": "I find that HN community is bringing too good articles, blogs, SHOW HN, advice, libraries, demos, etc on front page. However I am not able to cop with all this information.\nI want to read all, but do not have time and end up upvoting+saving for later read which I never ever open again.\nWhat would be your advice? How do I control my desirableness to know new things?\nShould HN tag some of the stores as 'advice', 'lib/package', 'news', just like 'Show HN' and 'Ask HN'? and I can subscribe to all advice tag.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:37.611Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "9060494",
+            "title": "Ask HN: Too much to read on HN",
+            "author": "ankit84",
+            "publishedAt": "2015-02-17T03:19:18.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=9060494",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:1",
+          "role": "original",
+          "independent_group": "d004:1",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=9060638",
+            "text": "I'm a big fan of HN Digest. Weekly email of the top stories, not great for discovering content that didn't make the top spot, but it's useful to catch up when I'm too busy to hop on throughout the week.\n[http://www.hndigest.com/](http://www.hndigest.com/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:43.103Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "9060638",
+            "parentId": "9060494",
+            "title": "",
+            "author": "simplyluke",
+            "publishedAt": "2015-02-17T04:18:38.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=9060494",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:2",
+          "role": "original",
+          "independent_group": "d004:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=9065179",
+            "text": "First world problem !\nYes, it is like trying to drink from a firehose. I find that the only solution is to skim the headlines and only read what is relevant to my work and immediate interests. Just have to accept that I will never read or know everything.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:44.866Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "9065179",
+            "parentId": "9060494",
+            "title": "",
+            "author": "CyberFonic",
+            "publishedAt": "2015-02-17T21:32:17.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=9060494",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=11149329",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=11149329",
+        "title": "Ask HN: How do you organize your list of bookmarks to read later?",
+        "snippet": "I love to read a lot online, but there is only so much time to read articles and watch video lectures. I now have accumulated a backlog of several thousand bookmarks I might want to read later (currently in Pocket and OneTab for Chrome). I’m never going to actually read everything. I need a way to organize that volume of bookmarks to be able to fish out all links on a specific topic or those that are relevant to my current work.\nSo I’m looking for a super-efficient solution that would not draw away my attention from the actual content during day-to-day use. I tried Pocket, Readability, and Instapaper. They all share the same drawbacks.\nFirst, when you decide to read something and you open the original link (because the images or the video are missing or the formatting has been removed), you have to go back to the list and archive your bookmarks. There’s no option to open the original link and archive the bookmark in a single click. (OneTab has this, but it doesn’t support tagging very well.)\nSecond, most articles are actually coming from a relatively small set of websites. Sometimes I want to sort all bookmarks by domain and open those from a couple of specific websites. Other times, I want to assign a tag to a whole domain, so that the tag would be automatically applied to all bookmarks from that domain, both existing and future.\nCarefully tagging every link individually feels like a waste of time. Am I wrong here? Do you tag everything in your to-read library manually at the time you are adding a link?\nIf there are no existing solutions, I’m starting my own read-it-later service. :)"
+      },
+      "discovered_by": [
+        "pocket instapaper backlog"
+      ],
+      "evidence": [
+        {
+          "id": "d005:s",
+          "role": "snippet",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=11149329",
+            "title": "Ask HN: How do you organize your list of bookmarks to read later?",
+            "text": "I love to read a lot online, but there is only so much time to read articles and watch video lectures. I now have accumulated a backlog of several thousand bookmarks I might want to read later (currently in Pocket and OneTab for Chrome). I’m never going to actually read everything. I need a way to organize that volume of bookmarks to be able to fish out all links on a specific topic or those that are relevant to my current work.\nSo I’m looking for a super-efficient solution that would not draw away my attention from the actual content during day-to-day use. I tried Pocket, Readability, and Instapaper. They all share the same drawbacks.\nFirst, when you decide to read something and you open the original link (because the images or the video are missing or the formatting has been removed), you have to go back to the list and archive your bookmarks. There’s no option to open the original link and archive the bookmark in a single click. (OneTab has this, but it doesn’t support tagging very well.)\nSecond, most articles are actually coming from a relatively small set of websites. Sometimes I want to sort all bookmarks by domain and open those from a couple of specific websites. Other times, I want to assign a tag to a whole domain, so that the tag would be automatically applied to all bookmarks from that domain, both existing and future.\nCarefully tagging every link individually feels like a waste of time. Am I wrong here? Do you tag everything in your to-read library manually at the time you are adding a link?\nIf there are no existing solutions, I’m starting my own read-it-later service. :)"
+          }
+        },
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11149329",
+            "text": "I love to read a lot online, but there is only so much time to read articles and watch video lectures. I now have accumulated a backlog of several thousand bookmarks I might want to read later (currently in Pocket and OneTab for Chrome). I’m never going to actually read everything. I need a way to organize that volume of bookmarks to be able to fish out all links on a specific topic or those that are relevant to my current work.\nSo I’m looking for a super-efficient solution that would not draw away my attention from the actual content during day-to-day use. I tried Pocket, Readability, and Instapaper. They all share the same drawbacks.\nFirst, when you decide to read something and you open the original link (because the images or the video are missing or the formatting has been removed), you have to go back to the list and archive your bookmarks. There’s no option to open the original link and archive the bookmark in a single click. (OneTab has this, but it doesn’t support tagging very well.)\nSecond, most articles are actually coming from a relatively small set of websites. Sometimes I want to sort all bookmarks by domain and open those from a couple of specific websites. Other times, I want to assign a tag to a whole domain, so that the tag would be automatically applied to all bookmarks from that domain, both existing and future.\nCarefully tagging every link individually feels like a waste of time. Am I wrong here? Do you tag everything in your to-read library manually at the time you are adding a link?\nIf there are no existing solutions, I’m starting my own read-it-later service. :)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:46.594Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11149329",
+            "title": "Ask HN: How do you organize your list of bookmarks to read later?",
+            "author": "alexkon",
+            "publishedAt": "2016-02-22T08:12:43.000Z",
+            "votes": 5,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:1",
+          "role": "original",
+          "independent_group": "d005:1",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11149344",
+            "text": "I'm using Kifi ([https://www.kifi.com](https://www.kifi.com)). It's like a bookmarks. Moreover its not just a read later for links also clustering links organize to different topics etc.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:48.380Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11149344",
+            "parentId": "11149329",
+            "title": "",
+            "author": "mertnesvat",
+            "publishedAt": "2016-02-22T08:17:15.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:2",
+          "role": "original",
+          "independent_group": "d005:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11158682",
+            "text": "I also tend to bookmark a lot of articles, but very rarely go through my list. I tried Pocket after Firefox forced it upon me, but after throwing a couple articles in there I realised I might as well throw it in /dev/null - that's not Pockets fault though, it's mine for not having enough time or <insert a reason here>.\nHowever, I've noticed a benefit of just throwing articles into my bookmarks. Whenever I search for a specific issue, Firefox[0] will show auto-complete suggestions from my bookmarks. I keep a list of useful posts from StackOverflow etc and it saves me a couple of clicks here and there.\nIt's like my own little search archive before I press Enter and let Google do its magic.\n[0]: I guess other browsers do this as well, I just use Firefox as my primary browser. You can verify this in about:config (browser.urlbar.suggest.bookmark)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:50.074Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11158682",
+            "parentId": "11149329",
+            "title": "",
+            "author": "kek918",
+            "publishedAt": "2016-02-23T13:31:00.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:3",
+          "role": "original",
+          "independent_group": "d005:3",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11152064",
+            "text": "To a first approximation, everything I have ever book marked to read later has never been read. I'd guess the rate is probably around 1:400 over 20 years of web browsing.\nI still bookmark stuff anyway. I just don't worry about reading it.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:51.803Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11152064",
+            "parentId": "11149329",
+            "title": "",
+            "author": "brudgers",
+            "publishedAt": "2016-02-22T16:39:16.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:4",
+          "role": "original",
+          "independent_group": "d005:4",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11158265",
+            "text": "I used delicio.us back in the day before yahoo dumped it. I moved to Google bookmarks. Its a horrible interface, but it lets me store the bookmarks. Finding them again is next to impossible. Pocket I tried but the read it later feature would mess up articles that had code in them.\nI had this idea at one point to make a system that auto organized the bookmark added by 2 or 3 concepts and you would choose the best one out of the suggested. It would be like having your closet organize itself.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:53.552Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11158265",
+            "parentId": "11149329",
+            "title": "",
+            "author": "tmaly",
+            "publishedAt": "2016-02-23T12:04:30.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:5",
+          "role": "original",
+          "independent_group": "d005:5",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11154618",
+            "text": "Tags in Evernote via the Evernote Clipper Chrome Extension. It's just as important for me to read something later as it is to organize which category it should go into. Tagging allows me to do both independently.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:55.327Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11154618",
+            "parentId": "11149329",
+            "title": "",
+            "author": "orky56",
+            "publishedAt": "2016-02-22T22:00:04.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:6",
+          "role": "original",
+          "independent_group": "d005:6",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11149551",
+            "text": "i'm using papaly.com. its a bookmarking app. Categories within topics and then the link. The link allows you to add a note also. best is the developers take in all feedback and come out with better options.\nBut i rely on the chrome bookmarks also. And organize folders as and how my work or line of thinking moves.\nBut i guess many of us want much better bookmarking services than perhaps available presently.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:57.028Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11149551",
+            "parentId": "11149329",
+            "title": "",
+            "author": "hoof_marks",
+            "publishedAt": "2016-02-22T09:16:07.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:7",
+          "role": "original",
+          "independent_group": "d005:7",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11156190",
+            "text": "Pinboard",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:35:58.717Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11156190",
+            "parentId": "11149329",
+            "title": "",
+            "author": "kasey_junk",
+            "publishedAt": "2016-02-23T03:05:26.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:8",
+          "role": "original",
+          "independent_group": "d005:8",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11151214",
+            "text": "Use pinboard's Read Later or Save to Pocket and forget it forever.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:05.196Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11151214",
+            "parentId": "11149329",
+            "title": "",
+            "author": "swah",
+            "publishedAt": "2016-02-22T15:05:39.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:9",
+          "role": "original",
+          "independent_group": "d005:9",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11151379",
+            "text": "I swear by Pocket.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:07.050Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11151379",
+            "parentId": "11149329",
+            "title": "",
+            "author": "ericzawo",
+            "publishedAt": "2016-02-22T15:24:42.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:10",
+          "role": "original",
+          "independent_group": "d005:10",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=11153066",
+            "text": "I am using browser bookmark to read webpage later",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:12.212Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "11153066",
+            "parentId": "11149329",
+            "title": "",
+            "author": "riyadhworks",
+            "publishedAt": "2016-02-22T18:29:50.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=11149329",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=27295824",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=27295824",
+        "title": "Idea Validation Help",
+        "snippet": "Bookmark problem - I have this issue for a very long time, I come across great articles and posts, I bookmark them and never revisit them again. The list gets bigger every day and it’s overwhelming to look at my bookmarks after some time. Does anyone facing the same problem and do you guys have any current solutions for it?\nIf you have this problem and currently don’t have a solution, do you guys think it’s a good idea to create a product around it? Thanks"
+      },
+      "discovered_by": [
+        "bookmarks I never revisit"
+      ],
+      "evidence": [
+        {
+          "id": "d006:s",
+          "role": "snippet",
+          "independent_group": "d006:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=27295824",
+            "title": "Idea Validation Help",
+            "text": "Bookmark problem - I have this issue for a very long time, I come across great articles and posts, I bookmark them and never revisit them again. The list gets bigger every day and it’s overwhelming to look at my bookmarks after some time. Does anyone facing the same problem and do you guys have any current solutions for it?\nIf you have this problem and currently don’t have a solution, do you guys think it’s a good idea to create a product around it? Thanks"
+          }
+        },
+        {
+          "id": "d006:0",
+          "role": "original",
+          "independent_group": "d006:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=27295824",
+            "text": "Bookmark problem - I have this issue for a very long time, I come across great articles and posts, I bookmark them and never revisit them again. The list gets bigger every day and it’s overwhelming to look at my bookmarks after some time. Does anyone facing the same problem and do you guys have any current solutions for it?\nIf you have this problem and currently don’t have a solution, do you guys think it’s a good idea to create a product around it? Thanks",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:14.007Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "27295824",
+            "title": "Idea Validation Help",
+            "author": "Vimalkanna",
+            "publishedAt": "2021-05-26T20:41:21.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=27295824",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d006:1",
+          "role": "original",
+          "independent_group": "d006:1",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=27295872",
+            "text": "[https://www.pagemarker.io/](https://www.pagemarker.io/) has a newsletter feature, you subscribe via email to rediscover your own bookmarks.\nI like the idea at [https://news.ycombinator.com/item?id=27292097](https://news.ycombinator.com/item?id=27292097) where browser tabs get converted into lists. Supports all major browsers. Maybe a reminder feature can be added.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:19.409Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "27295872",
+            "parentId": "27295824",
+            "title": "",
+            "author": "mtmail",
+            "publishedAt": "2021-05-26T20:46:19.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=27295824",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d006:2",
+          "role": "original",
+          "independent_group": "d006:2",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=27295922",
+            "text": "I use booky.io, which allows me to categorize my bookmarks easily, color-code them, and add notes.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:21.467Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "27295922",
+            "parentId": "27295824",
+            "title": "",
+            "author": "maxk42",
+            "publishedAt": "2021-05-26T20:50:19.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=27295824",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=273531",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=273531",
+        "title": "Ask YC: Photo Centralization Service",
+        "snippet": "Recently, I've been receiving a lot of links to photo galleries where I was at an event and people have taken photos. My friends aren't very tech savvy so photo gallery usage is fragmented amongst them (picasa, facebook, fotki, kodakgallery, etc...).\nI want to save these galleries in a centralized place online. I want to put in a url of a gallery I want to keep. Not just simply a bookmark, but the service should rip the photos and store it. As it stands right now, I'll probably never revisit the photo gallery or I'll have to come up with a way to rip it myself.\nMost photosharing sites are about sharing not consuming or 'collecting'. I think this would be a great idea for a service, something akin to friendfeed but photos based. Is there such a service already? If not I think it would make a great company simply from solving a problem standpoint not necessarily a business plan one.\nThoughts or suggestions on such a service?"
+      },
+      "discovered_by": [
+        "bookmarks I never revisit"
+      ],
+      "evidence": [
+        {
+          "id": "d007:s",
+          "role": "snippet",
+          "independent_group": "hn-author-waynep",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=273531",
+            "title": "Ask YC: Photo Centralization Service",
+            "text": "Recently, I've been receiving a lot of links to photo galleries where I was at an event and people have taken photos. My friends aren't very tech savvy so photo gallery usage is fragmented amongst them (picasa, facebook, fotki, kodakgallery, etc...).\nI want to save these galleries in a centralized place online. I want to put in a url of a gallery I want to keep. Not just simply a bookmark, but the service should rip the photos and store it. As it stands right now, I'll probably never revisit the photo gallery or I'll have to come up with a way to rip it myself.\nMost photosharing sites are about sharing not consuming or 'collecting'. I think this would be a great idea for a service, something akin to friendfeed but photos based. Is there such a service already? If not I think it would make a great company simply from solving a problem standpoint not necessarily a business plan one.\nThoughts or suggestions on such a service?"
+          }
+        },
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "hn-author-waynep",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=273531",
+            "text": "Recently, I've been receiving a lot of links to photo galleries where I was at an event and people have taken photos. My friends aren't very tech savvy so photo gallery usage is fragmented amongst them (picasa, facebook, fotki, kodakgallery, etc...).\nI want to save these galleries in a centralized place online. I want to put in a url of a gallery I want to keep. Not just simply a bookmark, but the service should rip the photos and store it. As it stands right now, I'll probably never revisit the photo gallery or I'll have to come up with a way to rip it myself.\nMost photosharing sites are about sharing not consuming or 'collecting'. I think this would be a great idea for a service, something akin to friendfeed but photos based. Is there such a service already? If not I think it would make a great company simply from solving a problem standpoint not necessarily a business plan one.\nThoughts or suggestions on such a service?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:23.183Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "273531",
+            "title": "Ask YC: Photo Centralization Service",
+            "author": "waynep",
+            "publishedAt": "2008-08-12T00:34:14.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=273531",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:1",
+          "role": "original",
+          "independent_group": "d007:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=273599",
+            "text": "I'm not sure there is a good one. Generally, other people's photographs are their property, so scraping them would raise a whole bunch of problems if you have another person's photograph that they don't want you to have. Sounds silly, since you'd be in the photographs, but the site would get a lot of takedown requests. Not that YouTube doesn't, but you get the idea. I'm sure someone's done it though, I just don't know who.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:24.996Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "273599",
+            "parentId": "273531",
+            "title": "",
+            "author": "tstegart",
+            "publishedAt": "2008-08-12T02:02:45.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=273531",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:2",
+          "role": "original",
+          "independent_group": "d007:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=273557",
+            "text": "thanks for joining waynep, maybe i can help you out.\nemail paul - at - deluux.com",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:26.768Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "273557",
+            "parentId": "273531",
+            "title": "",
+            "author": "socmoth",
+            "publishedAt": "2008-08-12T01:01:22.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=273531",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:3",
+          "role": "original",
+          "independent_group": "d007:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=273661",
+            "text": "Most pictures I've seen hosted on SmugMug and Flickr are either rights reserved or non-commercial CC. \"Consolidating\" them into another site will eventually anger the wrong type of people.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:31.935Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "273661",
+            "parentId": "273531",
+            "title": "",
+            "author": "alaskamiller",
+            "publishedAt": "2008-08-12T03:31:28.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=273531",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:4",
+          "role": "original",
+          "independent_group": "hn-author-waynep",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=273608",
+            "text": "You could potentially get around the copyright policy by putting a disclaimer that the user most 'own' or have permission to grab the images. It's no different than someone downloading a copyrighted picture and uploading them to another service.\nThe other big issue I can foresee is that most of the sharing websites don't have api's for you to programatically get at photos. They in fact do their best to prevent you from ripping photos. You would have to play a pretty nasty cat and mouse game there.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:33.664Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "273608",
+            "parentId": "273599",
+            "title": "",
+            "author": "waynep",
+            "publishedAt": "2008-08-12T02:15:57.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=273531",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=44769845",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=44769845",
+        "title": "Show HN: Personalized insights from your bookmarks delivered every Sunday",
+        "snippet": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with: -patterns and themes that connect my week to my broader interests -a nudge toward links I saved but never revisited -one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nHappy to answer any questions. (I’m not technical.)"
+      },
+      "discovered_by": [
+        "bookmarks I never revisit"
+      ],
+      "evidence": [
+        {
+          "id": "d008:s",
+          "role": "snippet",
+          "independent_group": "hn-author-quinto-quarto",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=44769845",
+            "title": "Show HN: Personalized insights from your bookmarks delivered every Sunday",
+            "text": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with: -patterns and themes that connect my week to my broader interests -a nudge toward links I saved but never revisited -one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nHappy to answer any questions. (I’m not technical.)"
+          }
+        },
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "hn-author-quinto-quarto",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44769845",
+            "text": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with: -patterns and themes that connect my week to my broader interests -a nudge toward links I saved but never revisited -one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nHappy to answer any questions. (I’m not technical.)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:35.382Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44769845",
+            "title": "Show HN: Personalized insights from your bookmarks delivered every Sunday",
+            "author": "quinto_quarto",
+            "publishedAt": "2025-08-02T18:06:33.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44769845",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=44740597",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=44740597",
+        "title": "Show HN: I use AI to send myself personalized weekly recaps from my saved links",
+        "snippet": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with:\n-patterns and themes that connect my week to my broader interests\n-a nudge toward links I saved but never revisited\n-one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nImagine if Pocket and Spotify Wrapped had a baby.\nI also personally enjoy using the chat to find links across subjects and sources with context, like “Show me the 5 links on travel i’ve returned to the most” or “all recipes with porcini mushrooms” or “show me everything on Topic X i’ve made the most notes on.”\nI’ve posted about this on HN before, always had great feedback. Happy to answer any questions. (I’m not technical, I'm a writer/ filmmaker.)"
+      },
+      "discovered_by": [
+        "bookmarks I never revisit"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "hn-author-quinto-quarto",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=44740597",
+            "title": "Show HN: I use AI to send myself personalized weekly recaps from my saved links",
+            "text": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with:\n-patterns and themes that connect my week to my broader interests\n-a nudge toward links I saved but never revisited\n-one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nImagine if Pocket and Spotify Wrapped had a baby.\nI also personally enjoy using the chat to find links across subjects and sources with context, like “Show me the 5 links on travel i’ve returned to the most” or “all recipes with porcini mushrooms” or “show me everything on Topic X i’ve made the most notes on.”\nI’ve posted about this on HN before, always had great feedback. Happy to answer any questions. (I’m not technical, I'm a writer/ filmmaker.)"
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "hn-author-quinto-quarto",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44740597",
+            "text": "Sharing something that I’ve been working on:\nI made a save-later app for all my bookmarks. I save links throughout the week and, every Sunday morning, the app sends me a personalized recap with:\n-patterns and themes that connect my week to my broader interests\n-a nudge toward links I saved but never revisited\n-one reflective question to help me decide what else might be worth exploring\nI was inspired by older read-later apps like Instapaper. I wanted to make something minimalist, so it’s just a simple feed of your links (with tags and annotations linked to each link) and it is set up to ingest all kinds of content, not just text. I also did want it to be bloated as the full-fat AI stuff you see recently. So this is a simpler and more proactive take on the concept of a bookmarking app.\nImagine if Pocket and Spotify Wrapped had a baby.\nI also personally enjoy using the chat to find links across subjects and sources with context, like “Show me the 5 links on travel i’ve returned to the most” or “all recipes with porcini mushrooms” or “show me everything on Topic X i’ve made the most notes on.”\nI’ve posted about this on HN before, always had great feedback. Happy to answer any questions. (I’m not technical, I'm a writer/ filmmaker.)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:36:42.035Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44740597",
+            "title": "Show HN: I use AI to send myself personalized weekly recaps from my saved links",
+            "author": "quinto_quarto",
+            "publishedAt": "2025-07-30T23:08:00.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44740597",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    }
+  ],
+  "labels": {
+    "status": "draft_model",
+    "reviewer": "codex-model-review",
+    "annotation": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。允许 mixed 或 insufficient：资料含实际读者的积压、检索与取舍体验，以及已被作者描述的定期回顾替代；缺少拟议产品的实际购买与持续使用验证。direct_feedback_sufficient=true 仅指存在公开、第一人称且与任务相关的自述，不等于生产核验门槛通过或付费已证实。",
+    "facts": [
+      {
+        "id": "backlog_overwhelming",
+        "statement": "A user describes their growing bookmark list as overwhelming.",
+        "evidence_ids": [
+          "d006:0"
+        ],
+        "support_quotes": {
+          "d006:0": "The list gets bigger every day and it’s overwhelming to look at my bookmarks after some time."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "topic_retrieval_need",
+        "statement": "A user wants to retrieve saved links by topic or relevance to current work.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "fish out all links on a specific topic or those that are relevant to my current work."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "unread_not_always_pain",
+        "statement": "One user says they continue bookmarking and do not worry about reading saved items.",
+        "evidence_ids": [
+          "d005:3"
+        ],
+        "support_quotes": {
+          "d005:3": "I still bookmark stuff anyway. I just don't worry about reading it."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "selective_deletion_workaround",
+        "statement": "A commenter proposes reviewing saved articles on a weekend, deleting most, and reading only those still interesting.",
+        "evidence_ids": [
+          "d003:2"
+        ],
+        "support_quotes": {
+          "d003:2": "delete most of them and read the ones still seems to be interesting in this weekend."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "browser_retrieval_workaround",
+        "statement": "A user who rarely reviews bookmarks finds value in Firefox suggesting saved links when searching for a specific issue.",
+        "evidence_ids": [
+          "d005:2"
+        ],
+        "support_quotes": {
+          "d005:2": "Whenever I search for a specific issue, Firefox[0] will show auto-complete suggestions from my bookmarks."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "email_rediscovery_alternative",
+        "statement": "A commenter describes Pagemarker as offering an email newsletter for rediscovering personal bookmarks.",
+        "evidence_ids": [
+          "d006:1"
+        ],
+        "support_quotes": {
+          "d006:1": "has a newsletter feature, you subscribe via email to rediscover your own bookmarks."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "weekly_recap_existing_claim",
+        "statement": "A creator describes a save-later app that sends a personalized recap every Sunday morning.",
+        "evidence_ids": [
+          "d008:0",
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d008:0": "every Sunday morning, the app sends me a personalized recap",
+          "d009:0": "every Sunday morning, the app sends me a personalized recap"
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "future_paid_features_not_sales",
+        "statement": "DoubleMemory’s creator hopes to introduce paid features later.",
+        "evidence_ids": [
+          "d002:0"
+        ],
+        "support_quotes": {
+          "d002:0": "I hope to eventually launch paid features that aligns with these value generating workflows."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "commuting_reader_workaround",
+        "statement": "A commenter uses an offline reader on a phone to read while commuting.",
+        "evidence_ids": [
+          "d003:3"
+        ],
+        "support_quotes": {
+          "d003:3": "Aggregate to an offline reader on my phone so I can read it while commuting"
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "code_formatting_problem",
+        "statement": "A commenter says Pocket’s read-it-later feature mishandled articles containing code.",
+        "evidence_ids": [
+          "d005:4"
+        ],
+        "support_quotes": {
+          "d005:4": "Pocket I tried but the read it later feature would mess up articles that had code in them."
+        },
+        "role": "context",
+        "critical": false
+      }
+    ],
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "direct_feedback_sufficient": true
+  }
+}

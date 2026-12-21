@@ -229,12 +229,14 @@ plan = {'objective':'Only English-language market research', 'targetUsers':'Deve
     'assumptions':['Audience remains provisional'],
     'decisionFrame':{'protocol':'decision-frame-v1','question':'Investigate user workflow?', 'stage':'explore','scope':'Public evidence', 'investmentLimit':'To be agreed',
         'options':[{'id':'research','label':'Research','action':'public_research'},{'id':'hold','label':'Defer','action':'hold'}]}}
+draft = {key:value for key,value in plan.items() if key not in ('objective','markets','sourceIds','autonomy')}
+draft['tasks'] = [{**{key:value for key,value in task.items() if key not in ('language','region')}, 'marketId':'market-1'} for task in plan['tasks']]
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args): pass
     def do_POST(self):
         body = self.rfile.read(int(self.headers['Content-Length']))
         requests.append(body)
-        payload = json.dumps({'choices':[{'message':{'content':json.dumps({'questions':[], 'plan':plan})},'finish_reason':'stop'}], 'usage':{'prompt_tokens':20,'completion_tokens':30,'total_tokens':50}}).encode()
+        payload = json.dumps({'choices':[{'message':{'content':json.dumps({'questions':[], 'plan':draft})},'finish_reason':'stop'}], 'usage':{'prompt_tokens':20,'completion_tokens':30,'total_tokens':50}}).encode()
         self.send_response(200); self.send_header('Content-Length', str(len(payload))); self.end_headers(); self.wfile.write(payload)
 server = ThreadingHTTPServer(('127.0.0.1',0), Handler)
 thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()

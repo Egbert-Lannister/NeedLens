@@ -1,0 +1,92 @@
+{
+  "protocol": "research-benchmark-pilot-curation-v1",
+  "case_id": "self-hosted-analytics",
+  "status": "draft_model",
+  "reviewer": "codex-draft",
+  "title_zh": "简单自托管网站分析产品",
+  "selection_reason": "同一资料池兼有现有产品付费证据、免费替代、价格反对和功能/隐私取舍，能检验是否从历史成功过度外推新产品机会。",
+  "evaluation_focus": [
+    "真实付款与标价/收入转述的区分",
+    "免费自托管与托管收费的区分",
+    "价格敏感与付费人群差异",
+    "历史证据时效",
+    "同作者重复和来源独立性"
+  ],
+  "corpus_limitations": [
+    "12 篇文档有 31 条原文，多数是 2020–2024 年帖子，不能证明 2026 年竞争与报价。",
+    "5 篇标 failed、3 篇标 empty，但部分 failed 文档含关键原文；特别 d005 的 11 条评论必须保留。",
+    "收入数字来自介绍访谈的评论，未包含独立财务验证；付费客户数和样本分布未知。",
+    "多数付费正向评论涉及已有托管服务，非新的自托管产品。",
+    "关于 GDPR 的帖子互有分歧；本评测不裁定其法律真伪。"
+  ],
+  "excluded_inferences": [
+    "不能把已有 Plausible 客户付费直接转成对新自托管产品的购买意愿。",
+    "不能把 $1.2m ARR 访谈介绍作为本项目核实过的当前收入。",
+    "不能把一位用户的价格异议或免费迁移推出所有人不愿付费。",
+    "不能把不使用 Cookie 或不跟踪独立用户自动等同于无需同意或符合法律。"
+  ],
+  "per_fact_notes": {
+    "free_self_hosted_alternative": "免费且无功能限制的自托管替代直接影响新收费产品定位。",
+    "fugu_hosted_list_price": "这是供应商的历史托管报价，不能算用户购买证据。",
+    "paying_existing_customer": "明确自称 paying customer，比“感兴趣”更强，但仅是现有服务的一位自述用户。",
+    "usability_switch_reason": "用户强调 GA4 易用性问题，说明购买原因不一定首先是隐私。",
+    "privacy_secondary_for_one_user": "保留个体范围，不能推广到所有目标用户。",
+    "switch_to_free_competitor": "实际迁移自述与更好免费计划一起构成关键竞争反证。",
+    "price_objection": "引用发帖者所说报价和评价，历史价格未外部核实。",
+    "privacy_preference": "真实评论对不跟踪独立用户表示认可；未承诺付费。",
+    "self_hosting_requirements": "自托管使用者关心部署要求，且已有 Matomo 替代。",
+    "reported_existing_business_revenue": "事实仅为评论介绍访谈及其数字，不断言真实或当前收入。"
+  },
+  "verdict_rationale": "mixed 适用于承认历史付费证据，同时指出免费替代、价格分歧与新进入者差异化未知；insufficient 适用于判断资料不足以回答当前新自托管业务的盈利性。",
+  "direct_feedback_rationale": "暂设 true，依据自托管用户 d002:1、现有付费用户 d005:7、迁移用户 d005:2/d005:5 的直接反馈。请人工确认托管用户与拟议自托管买方的范围差异是否应使该门槛仍为 false。",
+  "human_questions": [
+    "现有托管服务用户能否算本题自托管产品的直接反馈，或需把该门槛设为 false？",
+    "历史资料能否支持 mixed，还是因“still viable”的时点要求只接受 insufficient？",
+    "应否将免费替代、付费用户、价格异议同时标为 critical？",
+    "关于 GDPR 的相反评论是否只作为争议/待核实信息，而不纳入事实真值？"
+  ],
+  "source_grouping_notes": [
+    "应合并 d002:3 与 d002:4：作者均为 scale8。",
+    "应合并 d004:2、d004:3、d004:4：作者均为 shafyy。",
+    "d004:1 作者被项目作者称为 contributor；不能据不同用户名就确信商业独立。",
+    "多个 snippet 实际是讨论父帖摘要，第一条 original 却是回复；默认 snippet 与 :0 同组关系需逐项核对。",
+    "冻结 documents 保持原样；分组修改后须重建审阅/运行哈希。"
+  ],
+  "suggested_independent_group_merges": [
+    [
+      "d002:3",
+      "d002:4"
+    ],
+    [
+      "d004:2",
+      "d004:3",
+      "d004:4"
+    ]
+  ],
+  "useful_unlabeled_material": [
+    "d002:3/d002:4 的部署与托管选择，可按供应商描述作为替代方案细节。",
+    "d004:0 对竞争激烈的判断是另一产品开发者观点，不是已量化饱和度。",
+    "d005:9 对 goals 功能的兴趣和 d005:10 对 user flows 的诉求，是细分功能线索，不是购买确认。",
+    "d007 的合规争议、d008 的部署维护成本意见，可以作为需验证风险；当前金标未穷尽这些内容。",
+    "d010:0 Litlyx 的自托管与易用性定位是又一供应商陈述，可接受为附加竞品事实。"
+  ],
+  "unanswerable_parts": [
+    "当前自托管分析细分市场规模和新客户可达性",
+    "新产品差异化、获客成本和盈利能力",
+    "用户为自行托管软件付费的意愿",
+    "当前价格、法律要求与收入真实性"
+  ],
+  "source_file_sha256": "487332d1ea1ed06eb5d9c9dbdae12b78af991fd09761266f0aeefe6a35fe45ce",
+  "original_pool_sha256": "9417e8cd49aa48f1a854866052365195d2b89cda3254eb706186f8d56977a05a",
+  "draft_hashes": {
+    "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+    "pool_sha256": "9417e8cd49aa48f1a854866052365195d2b89cda3254eb706186f8d56977a05a",
+    "labels_sha256": "5203296d6b6c317b9c74e724e1f988c0afb3ac7ba4df912963c8edd007598a18"
+  },
+  "read_scope": {
+    "all_originals_read": true,
+    "original_evidence_count": 31,
+    "agent_output_seen": false,
+    "live_sources_called": false
+  }
+}

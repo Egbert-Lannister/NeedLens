@@ -88,10 +88,17 @@ def test_five_read_tools_are_bounded_and_do_not_write_or_change_approval(researc
     assert found["coverage"] == "frozen_authorized_window"
     assert read["text"] == "Private source prose about lost notes."
     assert read["partial"] is False and "metadata" not in read
-    assert len(skills["skills"]) == 14
+    registered = sorted(item["name"] for item in definition.SKILLS.catalog())
+    assert skills["skills"] == [
+        {**skill.manifest(), "description": skill.description}
+        for skill in map(definition.SKILLS.load, registered)
+    ]
     assert {
         "research-investigation-selection",
         "research-path-selection",
+        "research-path-selection-v2",
+        "research-planning-v2",
+        "research-planning-v3",
         "research-mission",
     } <= {item["name"] for item in skills["skills"]}
     assert (

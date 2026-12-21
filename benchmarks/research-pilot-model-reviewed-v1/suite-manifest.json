@@ -1,0 +1,12 @@
+{
+  "protocol": "research-benchmark-suite-manifest-v1",
+  "case_ids": [
+    "habit-tracker-retention",
+    "invoice-freelancers",
+    "meeting-notes-action-items",
+    "personal-finance-csv",
+    "read-later-backlog",
+    "self-hosted-analytics"
+  ],
+  "label_basis": "model_reviewed_not_human_gold"
+}

@@ -8,6 +8,33 @@ from typing import ClassVar
 def answer(request):
     system = request["messages"][0]["content"]
     payload = json.loads(request["messages"][1]["content"])
+    if "questions" in payload and "evidence" in payload and "coverageLimitations" in payload:
+        questions = payload["questions"]
+        if "draftDecision" in payload:
+            return {
+                "gapDecisions": {
+                    kind: {"verdict": "accept_all_listed", "reason": "The limited conclusion matches the listed original."}
+                    for kind in questions
+                },
+                "omissionsAccepted": True, "decisionAccepted": True,
+                "reason": "The source gives no evidence about actual payment.",
+            }
+        return {
+            "gapStatus": dict.fromkeys(questions, "open"),
+            "evidenceUse": {
+                key: {"gaps": ["audience"], "reason": "The source describes one researcher's workflow."}
+                for key in payload["evidence"]
+            },
+            "opportunity": "unknown", "optionId": (payload.get("decisionFrame") or {}).get("options", [{"id": ""}])[0]["id"],
+            "needsPublicEvidence": False, "needsUserEvidence": True,
+        }
+    citations = payload.get("claim", {}).get("citations", [])
+    if citations and "originalSegments" in citations[0]:
+        return {"citations": [
+            {"citationIndex": item["citationIndex"], "decision": "passed_direct_support_match",
+             "witnessIds": [next(iter(item["originalSegments"]))], "reason": "The quoted speaker describes losing notes."}
+            for item in citations
+        ]}
     if (
         "Choose exactly one of the server-authorized research candidates" in system
         or "Choose exactly one server-authorized research candidate from investigation.eligible_ids."
@@ -89,7 +116,7 @@ def answer(request):
             ]
         }
     if "You are a research planner" in system:
-        return {
+        result = {
             "questions": [],
             "plan": {
                 "objective": payload["objective"],
@@ -125,6 +152,10 @@ def answer(request):
                 },
             },
         }
+        if payload.get("responseProtocol") in {"planning-response-v2", "planning-response-v3"}:
+            for field in ("objective", "markets", "sourceIds", "autonomy"):
+                result["plan"].pop(field, None)
+        return result
     if "Extract at most 8 atomic claims" in system:
         return {
             "claims": [
@@ -142,6 +173,11 @@ def answer(request):
             "reviewedPassageRefs": [item["ref"] for item in payload["passages"]],
         }
     if "Independently review EVERY citation" in system:
+        qualifications = (
+            {"limitationNote": "One self-report"}
+            if '"limitationNote"' in system
+            else {"limitations": ["One self-report"]}
+        )
         return {
             "citations": [
                 {
@@ -151,7 +187,7 @@ def answer(request):
                     "role": "support",
                     "groundedStatement": item["quote"],
                     "reason": "The original explicitly describes the speaker's own workflow",
-                    "limitations": ["One self-report"],
+                    **qualifications,
                 }
                 for index, item in enumerate(payload["claim"]["citations"])
             ]

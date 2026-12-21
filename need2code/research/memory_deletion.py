@@ -151,13 +151,24 @@ def purge_responses(owner, run_ids):
     m.ResearchEmbeddingBatch.objects.filter(
         owner_id=owner, run_id__in=owned_ids
     ).delete()
-    for key in run_ids:
-        m.ResearchMemoryOperation.objects.filter(
-            userId=owner, scope__startswith=f"research-model:v1:{key}:"
-        ).delete()
-        m.ResearchMemoryOperation.objects.filter(
-            userId=owner, scope__startswith=f"research-retrieval:v1:{key}:"
-        ).delete()
+    for key in owned_ids:
+        for protocol in (
+            "research-model:v1",
+            "research-retrieval:v1",
+            "research-planning-repair:v1",
+            "research-tool-empty-repair:v1",
+            "research-tool-response-repair:v2",
+            "research-tool-response-repair:v3",
+            "research-tool-response-repair:v4",
+            "research-domain-repair:v1",
+            "research-delivery:v1",
+            "research-optional-failure:v1",
+        ):
+            # Corrections retain frozen request/context copies independently
+            # from the physical-call ledger. Purge both under the same owner.
+            m.ResearchMemoryOperation.objects.filter(
+                userId=owner, scope__startswith=f"{protocol}:{key}:"
+            ).delete()
 
 
 def purge_project_operations(owner, project_ids):

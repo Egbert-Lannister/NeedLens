@@ -1,0 +1,81 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "personal-finance-csv",
+  "case_hashes": {
+    "question_sha256": "4f5fde8c7885a059f44d9fb3e252c4a66febf07d3650246634f50c79b1ce94b5",
+    "pool_sha256": "aea3bfad35a97b2406eec3d2c28a6fac50101f69fe744e8ba0b77b6e39f14bc9",
+    "labels_sha256": "d99728974ab14cba26ff0223f0e529a8d605ab32fbc188471a3da5b562d18fe7"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "bank_sync_frustration",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "existing_csv_product_claim",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "manual_setup_tradeoff",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "pays_for_bank_sync",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "credential_sharing_objection",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "manual_upload_fallback",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "price_rejection_for_storage",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "spreadsheet_existing_use",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "reported_bank_support_reduction",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "regional_scope_correction",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "net_worth_only_scope",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

@@ -19,11 +19,12 @@ from need2code.core.models import (
     ResearchTask,
 )
 
-from . import analysis, investigation_calibration
+from . import analysis, analysis_budget, evaluation_choices, investigation_calibration
 from .analysis import Strict, Text
 from .approval import enqueue, gaps
 from .collection import plan_row
 from .definition import prepare_model_work
+from .delivery_policy import EVALUATION_DRAFT_KEYS, V6_PROTOCOL, supports
 from .identity import bound_hash, stringify, text_hash
 from .model_client import strict_json
 from .persistence import ResearchError
@@ -43,8 +44,8 @@ class Omission(Strict):
     reason: Text
 
 
-class _DraftFields(Strict):
-    judgments: list[Judgment] = Field(min_length=7, max_length=7)
+class DraftFields[T: Judgment](Strict):
+    judgments: list[T] = Field(min_length=7, max_length=7)
     consideredRefs: list[str]
     omitted: list[Omission]
     opportunity: Literal["promising", "mixed", "unpromising", "unknown"]
@@ -53,7 +54,7 @@ class _DraftFields(Strict):
     needsUserEvidence: bool
 
 
-class Draft(_DraftFields):
+class Draft(DraftFields[Judgment]):
     suggestedTasks: list[dict] = Field(max_length=4)
 
 
@@ -66,10 +67,38 @@ class SuggestedTask(Strict):
     rationale: str = Field(min_length=1)
 
 
-class DraftSchema(_DraftFields):
+class DraftSchema(DraftFields[Judgment]):
     """Schema shown to a newly prepared draft. Stored replies stay loose dicts."""
 
     suggestedTasks: list[SuggestedTask] = Field(max_length=4)
+
+
+class ClosedDraft(Draft):
+    suggestedTasks: list[dict] = Field(
+        max_length=0,
+        description="Exploration is closed. This must be an empty array; retain outstanding needs in the gap judgments and needsPublicEvidence/needsUserEvidence fields.",
+    )
+
+
+class AssessedJudgment(Judgment):
+    proposalStatus: Literal["open", "answered", "user_required"]
+    admissionReason: Literal[
+        "retained", "missing_directional_evidence", "missing_opposing_evidence"
+    ]
+
+
+class AssessedDraft(DraftFields[AssessedJudgment]):
+    suggestedTasks: list[dict] = Field(max_length=4)
+
+
+class ClosedAssessedDraft(AssessedDraft):
+    suggestedTasks: list[dict] = Field(max_length=0)
+
+
+def _closed_source(source):
+    # V2 freezes even an empty failure report into admission. V1 inputs and
+    # historical requests keep their original contract byte-for-byte.
+    return "optionalFailureReport" in source.get("analysisAdmission", {})
 
 
 class Witness(Strict):
@@ -153,7 +182,7 @@ def inputs(run, state):
     ):
         raise ResearchError("ANALYSIS_INCOMPLETE")
     claims = analysis.claim_rows(run, state)
-    return {
+    result = {
         "protocol": PROTOCOL,
         "runId": run.pk,
         "revision": state["revision"],
@@ -177,6 +206,33 @@ def inputs(run, state):
         "corrections": state.get("corrections", []),
         "processedKeys": sorted(processed),
     }
+    if analysis_budget.enabled(state):
+        result["analysisAdmission"] = analysis_budget.verify(
+            state.get("analysisAdmission"), plan, materials
+        )
+    from . import delivery_policy
+
+    failure_report = delivery_policy.optional_failure_report(run, state)
+    if (
+        result.get("analysisAdmission", {}).get("optionalFailureReport")
+        != failure_report
+    ):
+        raise ResearchError("EVALUATION_OPTIONAL_FAILURE_CHANGED")
+    if failure_report is not None:
+        result["optionalFailureReport"] = failure_report
+    return result
+
+
+def _draft_protocol(state, context):
+    if (
+        context.get("phase") == "draft"
+        and context.get("analysisAdmission", {}).get("deliveryContract") == V6_PROTOCOL
+    ):
+        protocol = state.get("evaluationDraftProtocol")
+        if protocol not in (None, EVALUATION_DRAFT_KEYS):
+            raise ResearchError("EVALUATION_INPUT_CHANGED")
+        return protocol
+    return None
 
 
 def prepare(run, state, target, *, selection=None):
@@ -204,6 +260,11 @@ def prepare(run, state, target, *, selection=None):
         "priorScopesHash": bound_hash(saved),
         "phase": "compile",
     }
+    if "analysisAdmission" in source:
+        context["analysisAdmission"] = analysis_budget.binding(
+            source["analysisAdmission"]
+        )
+        context["domainResponseRepair"] = "research-domain-response-repair-v1"
     from . import controller
 
     if controller.investigation_enabled(state):
@@ -252,6 +313,25 @@ def prepare(run, state, target, *, selection=None):
             gaps=requirements,
             draft=previous["draft"] if previous else None,
         )
+        if supports(
+            context.get("analysisAdmission", {}).get("deliveryContract"),
+            "evidenceReview",
+        ):
+            if protocol := _draft_protocol(state, context):
+                context["evaluationDraftProtocol"] = protocol
+            skill_name = "gap-evidence-review" if previous else "gap-evidence-draft"
+            if evaluation_choices.adjudicates(context):
+                skill_name += "-proposals"
+            return prepare_model_work(
+                purpose="research_evaluation_" + context["phase"],
+                context=context,
+                target=target,
+                skill_name=skill_name,
+                payload=evaluation_choices.payload(context),
+                contract=evaluation_choices.Review
+                if previous
+                else evaluation_choices.Draft,
+            )
         payload = {
             "objective": source["plan"]["objective"],
             "targetUsers": source["plan"]["targetUsers"],
@@ -263,6 +343,15 @@ def prepare(run, state, target, *, selection=None):
             "corrections": source["corrections"],
             "draft": context["draft"],
         }
+        if "analysisAdmission" in source:
+            payload["analysisCoverage"] = source["analysisAdmission"]
+        if "optionalFailureReport" in source:
+            payload["optionalFailureReport"] = source["optionalFailureReport"]
+        if _closed_source(source):
+            payload["explorationClosed"] = True
+            payload["collectionInstruction"] = (
+                "Do not propose additional source tasks. Keep suggestedTasks empty; report unresolved gaps and evidence needs honestly."
+            )
         return prepare_model_work(
             purpose="research_evaluation_" + context["phase"],
             context=context,
@@ -271,7 +360,11 @@ def prepare(run, state, target, *, selection=None):
             if previous
             else "research-evaluation",
             payload=payload,
-            contract=Review if previous else DraftSchema,
+            contract=Review
+            if previous
+            else ClosedDraft
+            if _closed_source(source)
+            else DraftSchema,
         )
     if selection is not None and selection != {"kind": "transition", "ref": None}:
         raise ResearchError("AGENT_ACTION_UNAVAILABLE")
@@ -286,6 +379,7 @@ def authorize(run, state, work):
     context = work["context"]
     if (
         context["protocol"] != PROTOCOL
+        or context.get("evaluationDraftProtocol") != _draft_protocol(state, context)
         or bound_hash(inputs(run, state)) != context["inputHash"]
         or bound_hash(state.get("pythonEvaluationScopes", {}))
         != context["priorScopesHash"]
@@ -412,9 +506,35 @@ def _restore_suggested_task(task, plan, hypothesis_id):
 
 
 def validate(raw, context):
-    contract = Draft if context["phase"] == "draft" else Review
+    if supports(
+        context.get("analysisAdmission", {}).get("deliveryContract"), "evidenceReview"
+    ):
+        draft = context["phase"] == "draft"
+        contract = evaluation_choices.Draft if draft else evaluation_choices.Review
+        try:
+            choice = contract.model_validate(strict_json(raw))
+        except (ValueError, ValidationError):
+            raise ResearchError("INVALID_EVALUATION_OUTPUT", 422) from None
+        canonical = (
+            evaluation_choices.canonical_draft(choice, context)
+            if draft
+            else evaluation_choices.canonical_review(choice, context)
+        )
+        return validate_canonical(canonical, context)
+    return validate_canonical(strict_json(raw), context)
+
+
+def validate_canonical(value, context):
+    contract: type[Strict] = Review
+    assessed = evaluation_choices.adjudicates(context)
+    if context["phase"] == "draft":
+        closed = _closed_source(context.get("inputs", {}))
+        if assessed:
+            contract = ClosedAssessedDraft if closed else AssessedDraft
+        else:
+            contract = ClosedDraft if closed else Draft
     try:
-        result = contract.model_validate(strict_json(raw)).model_dump()
+        result = contract.model_validate(value).model_dump()
     except (ValueError, ValidationError):
         raise ResearchError("INVALID_EVALUATION_OUTPUT", 422) from None
     expected = [gap["id"] for gap in context["gaps"]]
@@ -432,6 +552,17 @@ def validate(raw, context):
             if len(refs) != len(set(refs)) or any(ref not in available for ref in refs):
                 raise ResearchError("EVALUATION_REFERENCE_CHANGED", 422)
             used.update(refs)
+            if assessed:
+                expected_status, reason = evaluation_choices.assess_proposal(
+                    requirement["kind"],
+                    judgment["proposalStatus"],
+                    {available[ref]["role"] for ref in refs},
+                )
+                if (judgment["status"], judgment["admissionReason"]) != (
+                    expected_status,
+                    reason,
+                ):
+                    raise ResearchError("EVALUATION_ADJUDICATION_CHANGED", 422)
             relevant = [
                 available[ref]
                 for ref in refs
@@ -551,6 +682,11 @@ def compile_result(run, state, source, saved, *, investigation=None):
                 "observationRefs": item["observationRefs"],
                 "reviewVerdict": checked["verdict"],
             }
+            if "proposalStatus" in item:
+                data.update(
+                    proposalStatus=item["proposalStatus"],
+                    admissionReason=item["admissionReason"],
+                )
             row.status, row.data, row.updatedAt = (
                 status,
                 stringify(data),
@@ -567,6 +703,9 @@ def compile_result(run, state, source, saved, *, investigation=None):
         if any(item["citation"]["evidenceId"] not in material_ids for item in selected):
             raise ResearchError("EVALUATION_ORIGINAL_CHANGED")
         sufficient = valid and all(item["status"] == "answered" for item in judgments)
+        sufficient &= not analysis_budget.scope_limited(
+            source, scope["scope"]["hypothesis"], scope["scope"]["market"]
+        )
         if scope["scope"]["hypothesis"]["requiresDirectFeedback"]:
             direct = {
                 item["id"]
@@ -630,6 +769,13 @@ def compile_result(run, state, source, saved, *, investigation=None):
         "auditProtocol": "python-evaluation-audit-v1",
         "inputSnapshot": source,
     }
+    if "analysisAdmission" in source:
+        evaluation["analysisCoverage"] = source["analysisAdmission"]
+    if "optionalFailureReport" in source:
+        from . import optional_failure
+
+        optional_failure.verify_report(source["optionalFailureReport"])
+        evaluation["optionalFailureReport"] = source["optionalFailureReport"]
     progress = None
     if investigation is not None:
         from . import controller, investigation_progress
@@ -684,11 +830,12 @@ def compile_result(run, state, source, saved, *, investigation=None):
         state["noProgressRounds"] = (
             0 if new_count else state.get("noProgressRounds", 0) + 1
         )
-    from . import capability_eval, inquiries
+    from . import capability_eval, delivery_policy, inquiries
 
     fixed_corpus = capability_eval.fixed_corpus(run, state)
     if (
         evaluation["needsPublicEvidence"]
+        and delivery_policy.can_explore(state)
         and not fixed_corpus
         and suggested
         and state["round"] < stopping["max_rounds"]
@@ -714,7 +861,9 @@ def compile_result(run, state, source, saved, *, investigation=None):
             return
         state["round"] -= 1
     state["stopReason"] = (
-        "questions_answered"
+        "bounded_research_complete"
+        if delivery_policy.closure_requested(state)
+        else "questions_answered"
         if sufficient and not evaluation["needsPublicEvidence"]
         else "fixed_corpus_exhausted"
         if fixed_corpus
@@ -727,7 +876,7 @@ def compile_result(run, state, source, saved, *, investigation=None):
     run.currentStage = "reporting"
 
 
-def verify(value, plan, materials):
+def verify(value, plan, materials, *, expected_admission=None):
     from . import evaluation_audit
 
     if (
@@ -741,4 +890,10 @@ def verify(value, plan, materials):
         or value.get("evidenceHash") != bound_hash(materials)
     ):
         raise ResearchError("EVALUATION_SEAL_MISMATCH")
+    if expected_admission is not None and (
+        value.get("analysisCoverage") != expected_admission
+        or not isinstance(value.get("inputSnapshot"), dict)
+        or value["inputSnapshot"].get("analysisAdmission") != expected_admission
+    ):
+        raise ResearchError("EVALUATION_ADMISSION_CHANGED")
     return evaluation_audit.verify(value, plan, materials)

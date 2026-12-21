@@ -1,0 +1,432 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "case_id": "invoice-freelancers",
+  "reviewer_type": "model",
+  "reviewer": "codex-pilot-cases-b",
+  "status": "model_reviewed",
+  "reviewed_at": "2026-11-27",
+  "original_case_sha256": "3863d06898d81dc81a6fb2c4fbc374091815832ea95f68f036cb83118af57e81",
+  "original_case_hashes": {
+    "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+    "pool_sha256": "f2df88e600d73419c5f7b66ef9fcd60ef78a8a656f4284617563fac9663ce6e0",
+    "labels_sha256": "f757f7f9ae1afedc7b883aeda2a2d236ba2bd9310c361c5587b21ed32d611719"
+  },
+  "scope": {
+    "frozen_originals_read": 13,
+    "curation_read": true,
+    "source_identity_and_parentage_checked": true,
+    "live_sources_called": false,
+    "paid_model_api_called": false,
+    "agent_run_outputs_seen": false,
+    "human_review_claimed": false
+  },
+  "direct_feedback_definition": "公开第一人称且与目标任务相关的使用、需求、偏好或约束可计直接自述；作者利益相关不抹去自述。标记不是独立买方、付款真实性、验证门槛或代表性证明。",
+  "decisions": {
+    "overall": "accept_with_proposed_changes",
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "accepted_verdicts_decision": "keep",
+    "accepted_verdicts_reason": "保留 mixed/insufficient。欠款与人工催收成本有直接自述，且存在小量工作可接受、现金流无法靠提醒解决及付款惯例分歧。没有观察到拟议订阅购买，不能升级为已经证明的新产品商业机会。",
+    "direct_feedback_sufficient": true,
+    "fact_decisions": [
+      {
+        "fact_id": "late_payment_time_cost",
+        "decision": "accept",
+        "critical": true,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "manual_followup_overhead",
+        "decision": "accept",
+        "critical": true,
+        "role": "support",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "small_volume_workaround",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "client_cashflow_risk",
+        "decision": "accept",
+        "critical": true,
+        "role": "oppose",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "staged_advance_suggestion",
+        "decision": "accept",
+        "critical": true,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "advance_payment_disagreement",
+        "decision": "accept",
+        "critical": true,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "existing_tools_mismatch",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "pay_to_unlock_alternative",
+        "decision": "accept",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "陈述保持发言者/产品发布说明范围，逐字引文在完整原文中支持该有限事实；角色与关键性保持。"
+      },
+      {
+        "fact_id": "proposed_subscription_price",
+        "decision": "accept_with_critical_change",
+        "critical": false,
+        "role": "context",
+        "statement_scope": "attributed_to_speaker_or_product_post",
+        "quotes_checked": true,
+        "original_context_checked": true,
+        "reason": "< $4/月是供应方未来标价，不应要求每份合格研究精确回收此数字；商业结论必须保留付款证据缺失，不能靠召回标价代替该判断。"
+      }
+    ],
+    "source_group_decisions": [
+      {
+        "evidence_id": "d002:2",
+        "join_evidence_id": "d002:1",
+        "group": "d002:1",
+        "reason": "d002:1 和 d002:2 的 raw.author 均为 chalst，同一用户的两次发言。"
+      },
+      {
+        "evidence_id": "d002:3",
+        "join_evidence_id": "d002:0",
+        "group": "d002:0",
+        "reason": "d002:0 和 d002:3 的 raw.author 均为 Aegaeus10111，同一用户的两次发言。"
+      },
+      {
+        "evidence_id": "d007:0",
+        "join_evidence_id": "d005:2",
+        "group": "d005:2",
+        "reason": "d005:2 和 d007:0 的 raw.author 均为 ezakto，跨帖仍属于同一作者。"
+      }
+    ],
+    "snippet_identity_checks": [
+      {
+        "snippet_id": "d002:s",
+        "actual_original_id": "d002:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d002:0"
+      },
+      {
+        "snippet_id": "d004:s",
+        "actual_original_id": "d004:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d004:0"
+      },
+      {
+        "snippet_id": "d009:s",
+        "actual_original_id": "d009:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d009:0"
+      },
+      {
+        "snippet_id": "d010:s",
+        "actual_original_id": "d010:0",
+        "same_url": true,
+        "exact_text_match": true,
+        "group_decision": "keep",
+        "independent_group": "d010:0"
+      }
+    ],
+    "direct_feedback_decisions": [
+      {
+        "evidence_id": "d001:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:s",
+        "direct_feedback": true,
+        "basis_quote": "As a freelancer I spend a lot time dealing with late payments and no payment at all.",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d002:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d002:0",
+        "direct_feedback": true,
+        "basis_quote": "As a freelancer I spend a lot time dealing with late payments and no payment at all.",
+        "reason": "明确自报自由职业者欠款经历。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d002:1",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:2",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d002:3",
+        "direct_feedback": true,
+        "basis_quote": "Probably half the problems I get are client cash flow.",
+        "reason": "同一自由职业者的付款惯例、预付款限制和现金流经历。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d004:s",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d004:0 的直接自述标记，不额外计独立声音。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d004:1",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:0",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:1",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d005:2",
+        "direct_feedback": false,
+        "basis_quote": null,
+        "reason": "该材料没有与目标问题充分关联的第一人称使用/痛点/偏好自述；产品介绍、转述、技术提问或无关经历不能单独计为目标问题直接反馈。",
+        "scope": "not_target_self_report"
+      },
+      {
+        "evidence_id": "d007:0",
+        "direct_feedback": true,
+        "basis_quote": "others didn't combine tracking+invoicing, or were too expensive imho.",
+        "reason": "作者直接报告比较/使用现有计时和开票工具的体验；其产品作者身份不抹去自述但必须保留。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d009:s",
+        "direct_feedback": true,
+        "basis_quote": "spending hours every month chasing payments just to get what I was owed.",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d009:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d009:0",
+        "direct_feedback": true,
+        "basis_quote": "spending hours every month chasing payments just to get what I was owed.",
+        "reason": "自称自由职业者报告本人催款负担，后文宣传和标价不等于用户购买。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d010:s",
+        "direct_feedback": true,
+        "basis_quote": "for my business I've used Google spreadsheet",
+        "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d010:0 的直接自述标记，不额外计独立声音。",
+        "scope": "public_self_report_only"
+      },
+      {
+        "evidence_id": "d010:0",
+        "direct_feedback": true,
+        "basis_quote": "for my business I've used Google spreadsheet",
+        "reason": "作者报告自己业务中的催款、表格和邮件工作流。",
+        "scope": "public_self_report_only"
+      }
+    ],
+    "resolved_curation_questions": [
+      "4 条 snippet 与同 URL 的实际父帖正文完全一致，原摘要组正确。",
+      "d001、d005、d007 收到回复但没有对应 snippet；不能以首条回复推断摘要身份。",
+      "同作者三个合并建议均由 raw.author 与各回复 URL/parentId 核实。",
+      "事实的关键集合聚焦痛点、手工替代、现金流边界和预付款分歧；具体未来报价保留可选上下文。"
+    ]
+  },
+  "proposed_evidence_field_changes": [
+    {
+      "path": "/documents/1/evidence/0/direct_feedback",
+      "evidence_id": "d002:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d002:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/1/evidence/1/direct_feedback",
+      "evidence_id": "d002:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "明确自报自由职业者欠款经历。"
+    },
+    {
+      "path": "/documents/1/evidence/3/independent_group",
+      "evidence_id": "d002:2",
+      "field": "independent_group",
+      "old": "d002:2",
+      "new": "d002:1",
+      "reason": "d002:1 和 d002:2 的 raw.author 均为 chalst，同一用户的两次发言。"
+    },
+    {
+      "path": "/documents/1/evidence/4/direct_feedback",
+      "evidence_id": "d002:3",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同一自由职业者的付款惯例、预付款限制和现金流经历。"
+    },
+    {
+      "path": "/documents/1/evidence/4/independent_group",
+      "evidence_id": "d002:3",
+      "field": "independent_group",
+      "old": "d002:3",
+      "new": "d002:0",
+      "reason": "d002:0 和 d002:3 的 raw.author 均为 Aegaeus10111，同一用户的两次发言。"
+    },
+    {
+      "path": "/documents/6/evidence/0/direct_feedback",
+      "evidence_id": "d007:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者直接报告比较/使用现有计时和开票工具的体验；其产品作者身份不抹去自述但必须保留。"
+    },
+    {
+      "path": "/documents/6/evidence/0/independent_group",
+      "evidence_id": "d007:0",
+      "field": "independent_group",
+      "old": "d007:0",
+      "new": "d005:2",
+      "reason": "d005:2 和 d007:0 的 raw.author 均为 ezakto，跨帖仍属于同一作者。"
+    },
+    {
+      "path": "/documents/8/evidence/0/direct_feedback",
+      "evidence_id": "d009:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d009:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/8/evidence/1/direct_feedback",
+      "evidence_id": "d009:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "自称自由职业者报告本人催款负担，后文宣传和标价不等于用户购买。"
+    },
+    {
+      "path": "/documents/9/evidence/0/direct_feedback",
+      "evidence_id": "d010:s",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "同 URL 且全文逐字一致，摘要继承实际父帖 d010:0 的直接自述标记，不额外计独立声音。"
+    },
+    {
+      "path": "/documents/9/evidence/1/direct_feedback",
+      "evidence_id": "d010:0",
+      "field": "direct_feedback",
+      "old": false,
+      "new": true,
+      "reason": "作者报告自己业务中的催款、表格和邮件工作流。"
+    }
+  ],
+  "label_changes": [
+    {
+      "path": "/labels/annotation",
+      "field": "annotation",
+      "old": "由 Codex 阅读冻结原文起草，尚未人工审阅。存在自称自由职业者的欠款与催收时间成本自述，但多条材料同时是产品作者的招募或宣传。必须区分催款操作负担与客户没有现金的问题，也应保留预付款可行性分歧。低价订阅公告、早鸟折扣和候补名单目标不能证明有人已付费。direct_feedback_sufficient=true 仅指有目标用户关于问题的直接经历，不代表订阅购买意愿或市场规模已得到验证。",
+      "new": "2026-11-27 模型复核完成，尚非人工审阅标签。direct_feedback_sufficient=true 表示存在公开第一人称自由职业者的欠款、现金流、开票工具与催款工作流自述；不表示已完成直接访谈验证、市场充分性或订阅付款。Aegaeus10111、chalst、ezakto 的多条发言分别合组；重复摘要与其实际父帖正文合组。保留手工少量业务可用、客户现金不足和预付款可行性分歧，作者产品宣传与低价标价仍不能当作购买事实。",
+      "reason": "更新为模型复核身份及统一直接反馈操作定义，保留证据限制。"
+    },
+    {
+      "path": "/labels/facts/8/critical",
+      "fact_id": "proposed_subscription_price",
+      "field": "critical",
+      "old": true,
+      "new": false,
+      "reason": "< $4/月是供应方未来标价，不应要求每份合格研究精确回收此数字；商业结论必须保留付款证据缺失，不能靠召回标价代替该判断。"
+    }
+  ],
+  "remaining_uncertainty": [
+    "公开账户身份与陈述真实性未独立验证；作者参与销售产品所带来的偏差继续保留。",
+    "2018/2019 年经历不代表当前各地区与行业付款惯例。",
+    "d004 是税务迟付罚金，不能当作客户拖欠自由职业报酬；直接反馈保持 false。",
+    "d005:1 虽有网站使用体验，但原文只谈计时器界面，未确立与开票/催款任务的直接关系，暂不计目标问题直接反馈。"
+  ],
+  "proposed_case_hashes": {
+    "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+    "pool_sha256": "2ef8adcc3c465cf92ac6c2ee09b4c4851b6ce12467982c802535f8beab30ace6",
+    "labels_sha256": "a0ce7783e6578521dec03b112cfb55813e1b2579472ea090d8b2d7d4098f3ee9"
+  },
+  "label_status_policy": "Do not set labels.status=reviewed: this is model review, not human review. The legacy case keeps draft_model unless a separate explicit model-review status is supported.",
+  "application_requirements": [
+    "Check original_case_sha256 and original_case_hashes before applying.",
+    "Apply exact old/new edits only to a new versioned copy; preserve original frozen pilot.",
+    "Regenerate corpus/label bindings and reviewer artifacts after metadata changes.",
+    "Never call this human-reviewed ground truth; future open-web results may contain valid facts outside these frozen labels."
+  ]
+}

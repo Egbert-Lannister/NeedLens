@@ -136,6 +136,18 @@ def candidates(run, state):
     authority = inquiries.approved_scope(run, state)
     if inquiries.segment_count(run) >= authority["limits"]["maxMissionSegments"]:
         return []
+    from . import delivery_policy
+
+    if delivery_policy.closure_requested(state):
+        return []
+    materials = None
+    if delivery_policy.enabled(state):
+        materials = [
+            item
+            for batch in evidence_corpus.iter_authorized_batches(run, state)
+            for item in batch
+            if item.get("kind") != "search_snippet"
+        ]
     from .agent_actions import _candidate
 
     values = []
@@ -149,6 +161,8 @@ def candidates(run, state):
         question = json.loads(row.inquiry.data)
         if row.inquiry.authorityHash != bound_hash(authority):
             raise ResearchError("INQUIRY_SCOPE_CHANGED", 409)
+        if materials is not None and not _has_related_material(materials, question):
+            continue
         values.append(
             _candidate(
                 run,
@@ -162,6 +176,20 @@ def candidates(run, state):
             )
         )
     return values
+
+
+def _has_related_material(materials, question):
+    from .plans import normalized
+
+    return any(
+        set(item.get("hypothesisIds", [])) & set(question["hypothesis_ids"])
+        and item.get("language") == question["language"]
+        and (
+            not normalized(question.get("region", ""))
+            or normalized(item.get("market", "")) == normalized(question["region"])
+        )
+        for item in materials
+    )
 
 
 def prepare(run, state, target, *, selection):
@@ -180,6 +208,12 @@ def prepare(run, state, target, *, selection):
     )
     if row is None or selection["kind"] != "investigate":
         raise ResearchError("MISSION_CHANGED", 409)
+    from . import delivery_policy
+
+    if delivery_policy.enabled(state) and selection["ref"] not in {
+        item["ref"] for item in candidates(run, state)
+    }:
+        raise ResearchError("MISSION_RELATED_MATERIAL_REQUIRED", 409)
     data = json.loads(row.data)
     _verify_history(data, run, state)
     corpus = evidence_corpus.scan(run, state)
@@ -282,6 +316,12 @@ def execute(call, request, *, target, authorize, validate, cancelled):
         validate=validate,
         cancelled=cancelled,
     )
+
+
+def isolate_failure(run, state, work, error):
+    from . import optional_failure
+
+    return optional_failure.isolate_failure(run, state, work, error)
 
 
 def commit(run, state, value, *, work=None):

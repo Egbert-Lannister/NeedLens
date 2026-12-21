@@ -101,13 +101,14 @@ def _investigation_projection(investigation):
 
 
 def candidates(run, state):
-    from . import agent_actions, collection, planning
+    from . import agent_actions, collection, delivery_policy, planning
 
     choices = agent_actions.candidates(run, state)
     # Human handoffs are available only at evidence boundaries, not in place of
     # deterministic conversions or required review/approval steps.
     if (
         run.currentStage == "executing"
+        and not delivery_policy.closure_requested(state)
         and (not choices or all(item["kind"] == "transition" for item in choices))
         and agent_actions.wait_until(run, state) is None
     ):
@@ -183,7 +184,10 @@ def recovery_candidates(run, state):
 
 def next_unit(run, state):
     """Choose a handler and action metadata without performing I/O."""
+    from . import delivery_policy, path_planning
+
     control = state["agentControl"]
+    delivery_policy.advance(run, state)
     pending = control.get("pendingAction")
     if pending:
         legal(run, state, pending["candidate"])
@@ -213,16 +217,44 @@ def next_unit(run, state):
     # if not affordable or public["used"]["actions"] >= public["limits"]["actions"]:
     #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
     affordable = choices
-    from . import path_planning
-
-    if len(affordable) == 1 and not (
-        path_planning.enabled(state) and investigation_enabled(state, run.currentStage)
+    direct = None
+    if delivery_policy.enabled(state):
+        eligible = set(path_planning.hard_eligible(affordable))
+        required = [
+            item
+            for item in affordable
+            if item["id"] in eligible
+            and item["kind"]
+            in {"analyze", "semantic", "fidelity", "evaluate_draft", "evaluate_review"}
+        ]
+        legal_choices = [item for item in affordable if item["id"] in eligible]
+        if required:
+            direct = required[0]
+        else:
+            direct = delivery_policy.preferred_source(run, state, legal_choices)
+        if direct is None and len(legal_choices) == 1:
+            direct = legal_choices[0]
+    if (
+        direct is not None
+        or len(affordable) == 1
+        and not (
+            path_planning.enabled(state)
+            and investigation_enabled(state, run.currentStage)
+        )
     ):
-        item = affordable[0]
+        item = direct or affordable[0]
         investigation = investigation_for(run, state, affordable)
         pending = {
             "candidate": item,
-            "summary": "Only one authorized action is available.",
+            "summary": (
+                "The delivery policy dispatches this ready, approved source task."
+                if direct
+                and item["kind"] == "collect_page"
+                and delivery_policy.source_first(state)
+                else "The delivery policy deterministically dispatches this required or sole authorized action."
+                if direct
+                else "Only one authorized action is available."
+            ),
             "gap_ids": item["gap_ids"],
             "decision_sequence": control["decisionSequence"],
             **investigation_receipt(investigation, item["id"]),
@@ -277,7 +309,13 @@ def prepare_action(run, state, target, action):
 
 
 def prepare(run, state, target):
-    from . import agent_observation, agent_policy, path_planning, planning
+    from . import (
+        agent_observation,
+        agent_policy,
+        path_planning,
+        path_response_v2,
+        planning,
+    )
 
     choices = candidates(run, state)
     public = agent_policy.public_state(run, state)
@@ -356,18 +394,30 @@ def prepare(run, state, target):
         context["investigationDependencies"] = investigation_dependencies
     if paths:
         context["pathPlanning"] = paths
-    return prepare_model_work(
+    response_v2 = paths and paths.get("responseProtocol") == path_response_v2.PROTOCOL
+    work = prepare_model_work(
         purpose="agent_decision",
         context=context,
         target=target,
-        skill_name="research-path-selection"
+        skill_name=path_response_v2.SKILL
+        if response_v2
+        else "research-path-selection"
         if paths
         else "research-investigation-selection"
         if investigation
         else "research-selection",
         payload=observation,
-        contract=path_planning.PathChoice if paths else ActionChoice,
+        contract=path_response_v2.response_contract(paths)
+        if response_v2
+        else path_planning.PathChoice
+        if paths
+        else ActionChoice,
     )
+    if response_v2:
+        path_response_v2.check_request_size(
+            work, agent_observation.MAX_OBSERVATION_BYTES
+        )
+    return work
 
 
 def authorize(run, state, work):
@@ -425,7 +475,7 @@ def authorize(run, state, work):
                 ) != bound_hash(observed["investigation"]):
                     raise ResearchError("AGENT_INVESTIGATION_CHANGED")
                 if observed["observation_version"] == 4:
-                    from . import path_planning
+                    from . import path_planning, path_response_v2
 
                     path_planning.authorize(
                         run,
@@ -434,6 +484,10 @@ def authorize(run, state, work):
                         observed["candidates"],
                         current_investigation,
                     )
+                    if context["pathPlanning"].get("responseProtocol") == (
+                        path_response_v2.PROTOCOL
+                    ) and not path_planning.matches_projection(context):
+                        raise ResearchError("INQUIRY_DECISION_CHANGED", 409)
         if (
             observed["revision"] != state["revision"]
             or observed["plan_version"] != state["planVersion"]
@@ -464,21 +518,24 @@ def validate(raw, context):
         }
         try:
             parsed = strict_json(raw)
+            try:
+                return path_planning.validate(parsed, context)
+            except ResearchError as error:
+                if error.code != "DERIVED_QUERY_BUDGET_EXHAUSTED":
+                    raise
+                return path_planning.validate(
+                    path_planning.within_query_budget(parsed, context), context
+                )
         except ResearchError as error:
-            if error.code not in recoverable:
-                raise
-            return path_planning.fallback(context, error.code)
-        try:
-            return path_planning.validate(parsed, context)
-        except ResearchError as error:
-            if error.code == "DERIVED_QUERY_BUDGET_EXHAUSTED":
-                try:
-                    return path_planning.validate(
-                        path_planning.within_query_budget(parsed, context), context
-                    )
-                except ResearchError as again:
-                    error = again
-            if error.code not in recoverable:
+            # A legacy frozen observation can lack the server ranking. Never
+            # manufacture a fallback choice from the rejected model reply.
+            investigation = context["observation"].get("investigation")
+            if (
+                error.code not in recoverable
+                or not isinstance(investigation, dict)
+                or not investigation.get("ordered_ids")
+                or not investigation.get("assessments")
+            ):
                 raise
             return path_planning.fallback(context, error.code)
     try:
@@ -600,3 +657,9 @@ def completed(state, work, result, *, isolated=False):
     if action.get("investigation"):
         state["agentControl"]["lastReceipt"]["investigation"] = action["investigation"]
     state["agentControl"]["pendingAction"] = None
+
+
+def isolate_failure(run, state, work, error):
+    from . import optional_failure
+
+    return optional_failure.isolate_failure(run, state, work, error)

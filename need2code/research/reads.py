@@ -20,6 +20,7 @@ from need2code.core.models import (
 
 from . import agent_policy
 from .access import authorize_evidence
+from .evidence_coverage import evidence_coverage
 from .persistence import ResearchError
 from .session_store import MESSAGE_TOOL, SESSION_TOOL, TURN_TOOL
 
@@ -121,11 +122,12 @@ def usage_data(run, owner_id):
         "estimatedCostUsd": None if unpriced or unknown else known_cost,
         "durationMs": sum(r.durationMs for r in rows),
     }
+    model_rows = [row for row in rows if not row.model.startswith("source/")]
     for field in ("inputTokens", "outputTokens", "totalTokens"):
         result[field] = (
             None
-            if unknown or any(getattr(r, field) is None for r in rows)
-            else sum(getattr(r, field) for r in rows)
+            if unknown or any(getattr(r, field) is None for r in model_rows)
+            else sum(getattr(r, field) for r in model_rows)
         )
     return result
 
@@ -322,6 +324,13 @@ def run_detail(owner_id, project_id, run_id):
             agent=agent_policy.public_state(run, state) if not purged else None,
             purged=purged,
         )
+        if not purged and state.get("deliveryPolicy"):
+            from . import delivery
+
+            try:
+                research["delivery"] = delivery.current(owner_id, project_id, run_id)
+            except ResearchError as error:
+                presentation_warnings.append(error.code)
         if not purged and not research["executionSupported"] and run.engineVersion == 3:
             from . import legacy_recovery
 
@@ -434,6 +443,8 @@ def run_detail(owner_id, project_id, run_id):
 
         canvas_rows, canvas_cursor = ([], None)
         if not purged and not research.get("contentBlock"):
+            # Preserve the original evaluation and its compileHash verbatim.
+            research["evidenceCoverage"] = evidence_coverage(research["evaluation"])
             canvas_rows, canvas_cursor = step_page(
                 run.pk, research["revision"], limit=GRAPH_STEPS
             )

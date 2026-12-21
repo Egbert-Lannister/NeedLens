@@ -234,7 +234,60 @@ def _capability_trace(run, revision, steps, step_inputs):
 
 
 def _ledger(run, revision, works, budget):
-    from . import embedding_index
+    from . import (
+        domain_response_repair,
+        embedding_index,
+        planning_repair,
+        tool_turn_repair,
+    )
+
+    tool_parents = {}
+    for entries in works.values():
+        for _, _, domain in entries:
+            if tool_turn_repair.enabled(domain):
+                tool_parents[bound_hash(domain)] = domain
+    for domain in tool_parents.values():
+        budget.check(
+            m.ResearchMemoryOperation.objects.filter(
+                userId=run.projectId.userId_id, scope=tool_turn_repair.scope(domain)
+            )
+        )
+        for correction in tool_turn_repair.frozen_calls(run, None, domain):
+            works.setdefault(correction["logicalTaskKey"], []).append(
+                (correction["stepId"], correction, domain)
+            )
+
+    # Correction requests are sealed separately from their original paid work.
+    # Bind both physical-call streams to that same authorized domain step.
+    for entries in list(works.values()):
+        for step_id, work, domain in list(entries):
+            if not planning_repair.enabled(work):
+                continue
+            budget.check(
+                m.ResearchMemoryOperation.objects.filter(
+                    userId=run.projectId.userId_id,
+                    scope=planning_repair._scope(work),
+                )
+            )
+            for correction in planning_repair.frozen_calls(run, None, work):
+                works.setdefault(correction["logicalTaskKey"], []).append(
+                    (step_id, correction, domain)
+                )
+
+    for entries in list(works.values()):
+        for step_id, work, domain in list(entries):
+            if not domain_response_repair.enabled(work):
+                continue
+            budget.check(
+                m.ResearchMemoryOperation.objects.filter(
+                    userId=run.projectId.userId_id,
+                    scope=domain_response_repair.scope(work),
+                )
+            )
+            for correction in domain_response_repair.frozen_calls(run, None, work):
+                works.setdefault(correction["logicalTaskKey"], []).append(
+                    (step_id, correction, domain)
+                )
 
     budget.check(m.ResearchEmbeddingBatch.objects.filter(run=run, revision=revision))
     parent_hashes = {
@@ -385,6 +438,15 @@ def _ledger(run, revision, works, budget):
                 else None,
                 "raw_content_withheld": bool(
                     response and not source and (embedding or not matching)
+                ),
+                **(
+                    {"native_reply_packet": response["nativeReply"]}
+                    if response
+                    and not source
+                    and not embedding
+                    and matching
+                    and "nativeReply" in response
+                    else {}
                 ),
             }
         )
@@ -630,7 +692,14 @@ def read_run(owner_id, project_id, run_id, revision):
                 ),
                 "QUALITY_EVALUATION_BINDING_INVALID",
             )
-            evaluation.verify(value, source["plan"], source["evidence"])
+            evaluation.verify(
+                value,
+                source["plan"],
+                source["evidence"],
+                expected_admission=state.get("analysisAdmission")
+                if revision == state["revision"]
+                else None,
+            )
         calls, proofs = _ledger(run, revision, _work_bindings(step_inputs), budget)
         observed: dict[str, dict] = {}
         if value:

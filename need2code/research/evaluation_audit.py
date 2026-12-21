@@ -5,10 +5,12 @@ The audit supplement is required for approval of newly compiled evaluations.
 """
 
 import json
+from collections import Counter
 from types import SimpleNamespace
 
-from . import analysis
+from . import analysis, analysis_budget
 from .approval import gaps
+from .delivery_policy import supports
 from .identity import bound_hash, stringify
 from .persistence import ResearchError
 
@@ -37,24 +39,50 @@ def scope_coverage(saved_scopes, expected):
     )
 
 
-def verify_claims(source):
+def verify_claims(source, *, admission_materials=None):
     from .evaluation import observations
 
     materials = {item["id"]: item for item in source["evidence"]}
     if len(materials) != len(source["evidence"]):
         raise ResearchError("EVALUATION_DUPLICATE_ORIGINAL")
+    manifest = source.get("analysisAdmission")
+    if (manifest or {}).get("optionalFailureReport") != source.get(
+        "optionalFailureReport"
+    ):
+        raise ResearchError("EVALUATION_OPTIONAL_FAILURE_CHANGED")
+    if manifest is not None:
+        originals = (
+            source["evidence"] if admission_materials is None else admission_materials
+        )
+        analysis_budget.verify(manifest, source["plan"], originals)
+        # Feedback may replay one original at a time. The admission itself is
+        # still verified against the complete authorized corpus, never rebuilt
+        # from that projection or trusted solely because its hash is present.
+        by_id = {item["id"]: item for item in originals}
+        if any(by_id.get(item["id"]) != item for item in source["evidence"]):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
     work = {
         item["key"]: item
-        for item in analysis.works(None, None, source["plan"], source["evidence"])
+        for item in analysis.all_works(source["plan"], source["evidence"])
+        if manifest is None or item["key"] in manifest["admittedKeys"]
     }
     if not set(work) <= set(source["processedKeys"]):
         raise ResearchError("ANALYSIS_INCOMPLETE")
+    if manifest is not None:
+        counts = Counter(row["data"].get("analysisWorkKey") for row in source["claims"])
+        if any(count > analysis_budget.MAX_CLAIMS for count in counts.values()):
+            raise ResearchError("ANALYSIS_CLAIM_LIMIT_CHANGED")
     rows, failures, identities = [], [], set()
     for row in source["claims"]:
         if row["id"] in identities:
             raise ResearchError("EVALUATION_DUPLICATE_CLAIM")
         identities.add(row["id"])
         claim = row["data"]
+        if manifest is not None:
+            if claim.get("analysisAdmission") != analysis_budget.binding(manifest):
+                raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+        elif "analysisAdmission" in claim:
+            raise ResearchError("ANALYSIS_ADMISSION_REQUIRED")
         base = {
             key: value
             for key, value in claim.items()
@@ -121,10 +149,11 @@ def verify_claims(source):
                 "plan": source["plan"],
                 "corrections": source["corrections"],
                 "phase": phase,
-                "claimId": row["id"],
-                "claim": before,
-                "materials": [original],
             }
+            if manifest is not None:
+                context["analysisAdmission"] = analysis_budget.binding(manifest)
+                context["domainResponseRepair"] = "research-domain-response-repair-v1"
+            context.update(claimId=row["id"], claim=before, materials=[original])
             if review.get("protocol") != analysis.PROTOCOL or review.get(
                 "inputHash"
             ) != bound_hash(context):
@@ -150,7 +179,7 @@ def verify_claims(source):
                 for name, value in review.items()
                 if name not in ("protocol", "inputHash", "reviewedAt")
             }
-            analysis.validate(stringify(payload), context)
+            analysis.validate_canonical(stringify(payload), context)
         rows.append(SimpleNamespace(pk=row["id"], data=stringify(claim)))
     assert_equal(
         observations(rows), source["observations"], "EVALUATION_OBSERVATION_CHANGED"
@@ -163,7 +192,7 @@ def verify_claims(source):
 
 
 def derive(source, saved):
-    from .evaluation import validate
+    from .evaluation import validate_canonical
 
     plan = source["plan"]
     if saved["inputHash"] != bound_hash(source):
@@ -202,9 +231,16 @@ def derive(source, saved):
             "gaps": requirements,
             "inputs": source,
         }
-        draft = validate(stringify(entry["draft"]), context)
-        review = validate(
-            stringify(entry["review"]), {**context, "phase": "review", "draft": draft}
+        if supports(
+            source.get("analysisAdmission", {}).get("deliveryContract"),
+            "unsupportedDraftDecision",
+        ):
+            context["analysisAdmission"] = analysis_budget.binding(
+                source["analysisAdmission"]
+            )
+        draft = validate_canonical(entry["draft"], context)
+        review = validate_canonical(
+            entry["review"], {**context, "phase": "review", "draft": draft}
         )
         valid = (
             review["omissionsAccepted"]
@@ -225,6 +261,14 @@ def derive(source, saved):
                     "status": status,
                     "observationRefs": item["observationRefs"],
                     "reviewVerdict": checked["verdict"],
+                    **(
+                        {
+                            "proposalStatus": item["proposalStatus"],
+                            "admissionReason": item["admissionReason"],
+                        }
+                        if "proposalStatus" in item
+                        else {}
+                    ),
                 }
             )
         by_ref = {item["ref"]: item for item in available}
@@ -235,6 +279,9 @@ def derive(source, saved):
             )
         ]
         sufficient = valid and all(item["status"] == "answered" for item in judgments)
+        sufficient &= not analysis_budget.scope_limited(
+            source, scope["hypothesis"], scope["market"]
+        )
         if scope["hypothesis"]["requiresDirectFeedback"]:
             direct = {
                 item["id"]
@@ -264,7 +311,7 @@ def derive(source, saved):
     if not core:
         raise ResearchError("EVALUATION_CORE_SCOPE_MISSING")
     opportunities = {item["opportunity"] for item in core}
-    return {
+    result = {
         "scopes": results,
         "gaps": required,
         "sufficiency": "sufficient"
@@ -283,6 +330,14 @@ def derive(source, saved):
         "sourceStatuses": source["sourceStatuses"],
         "technicalReviewFailures": source["technicalReviewFailures"],
     }
+    if "analysisAdmission" in source:
+        result["analysisCoverage"] = source["analysisAdmission"]
+    if "optionalFailureReport" in source:
+        from . import optional_failure
+
+        optional_failure.verify_report(source["optionalFailureReport"])
+        result["optionalFailureReport"] = source["optionalFailureReport"]
+    return result
 
 
 def verify(value, plan, materials):

@@ -188,6 +188,18 @@ user.save()
                     assert detail["execution"]["mode"] == "worker"
                     assert detail["execution"]["status"] == "queued"
                     assert detail["run"]["research"]["usage"]["modelCalls"] == 0
+                    # No worker was launched. The run itself is "running", but
+                    # its planning step cannot be processing until a claim.
+                    expect(page.locator("[data-run-label]")).to_have_text(
+                        "已排队，等待后台服务"
+                    )
+                    expect(page.locator("[data-active-count]")).to_have_text("0")
+                    expect(
+                        page.locator('.ie-node[data-status="running"]')
+                    ).to_have_count(0)
+                    expect(page.locator("#idea-live-engine")).to_have_attribute(
+                        "data-execution", "offline"
+                    )
                     page.screenshot(
                         path=str(tmp_path / "actual-canvas.png"),
                         full_page=True,

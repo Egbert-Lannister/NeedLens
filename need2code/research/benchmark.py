@@ -200,7 +200,27 @@ def load_suite(directory=DEFAULT_SUITE):
     cases = sorted((directory / "cases").glob("*.json"))
     if not cases:
         raise BenchmarkError(f"No benchmark cases under {directory / 'cases'}")
-    return [load_case(path) for path in cases]
+    loaded = [load_case(path) for path in cases]
+    ids = [case.id for case in loaded]
+    if len(ids) != len(set(ids)):
+        raise BenchmarkError("Duplicate case ids in suite")
+    manifest_path = directory / "suite-manifest.json"
+    if manifest_path.exists():
+        manifest = read_json(manifest_path)
+        expected = manifest.get("case_ids")
+        if (
+            manifest.get("protocol") != "research-benchmark-suite-manifest-v1"
+            or not isinstance(expected, list)
+            or not expected
+            or any(not isinstance(key, str) for key in expected)
+            or len(expected) != len(set(expected))
+        ):
+            raise BenchmarkError("Invalid benchmark suite manifest")
+        if set(ids) != set(expected):
+            raise BenchmarkError(
+                f"Suite cases differ from manifest: missing={sorted(set(expected) - set(ids))}, extra={sorted(set(ids) - set(expected))}"
+            )
+    return loaded
 
 
 def case_hashes(case):
@@ -210,6 +230,64 @@ def case_hashes(case):
         "pool_sha256": digest(pool),
         "labels_sha256": digest(case.labels.model_dump()) if case.labels else None,
     }
+
+
+def validate_run_record(case, record):
+    """Reject old or changed inputs before judging or scoring a saved run."""
+    if not isinstance(record, dict) or record.get("protocol") != RESULT_PROTOCOL:
+        raise BenchmarkError(
+            "Run record is unbound or has an unknown protocol; rerun the case"
+        )
+    if record.get("case_id") != case.id:
+        raise BenchmarkError(f"Run record does not belong to case {case.id}")
+    for key, expected in case_hashes(case).items():
+        if key not in record or record[key] != expected:
+            raise BenchmarkError(
+                f"Run {case.id} has missing or changed {key}; rerun against the frozen case"
+            )
+
+
+def judgment_binding(case, record):
+    """Bind mappings to exact run content, not just reusable observation ids."""
+    validate_run_record(case, record)
+    return {
+        "protocol": "research-benchmark-judgment-binding-v1",
+        "case_id": case.id,
+        **case_hashes(case),
+        "record_sha256": digest(record),
+        "observations_sha256": digest(
+            (record.get("bundle") or {}).get("observations", [])
+        ),
+    }
+
+
+def _validate_mappings(case, record, mappings):
+    items = (record.get("bundle") or {}).get("observations", [])
+    refs = [item["ref"] for item in items]
+    if len(set(refs)) != len(refs):
+        raise BenchmarkError(f"Run {case.id} contains duplicate observation references")
+    if not isinstance(mappings, dict):
+        raise BenchmarkError(f"Judgment for {case.id} needs a mappings object")
+    facts = {fact.id for fact in case.labels.facts} if case.labels else set()
+    if any(
+        value is not None and (not isinstance(value, str) or value not in facts)
+        for value in mappings.values()
+    ):
+        raise BenchmarkError(f"Mapping for {case.id} names an unknown fact")
+    if set(mappings) != set(refs):
+        raise BenchmarkError(
+            f"Judgment for {case.id} must map every observation exactly once"
+        )
+
+
+def validate_judgment(case, record, judged):
+    """Validate saved human or model mappings, including complete coverage."""
+    expected = judgment_binding(case, record)
+    if not isinstance(judged, dict) or judged.get("binding") != expected:
+        raise BenchmarkError(
+            f"Judgment for {case.id} is unbound or stale; review or judge this exact run again"
+        )
+    _validate_mappings(case, record, judged.get("mappings"))
 
 
 def write_case(case, directory):
@@ -594,11 +672,13 @@ def _direct_feedback(bundle):
 
 def score_run(case, record, mappings):
     """Score one saved run with judge (or human) observation-to-fact mappings."""
+    validate_run_record(case, record)
     if case.labels is None:
         raise BenchmarkError(f"Case {case.id} has no labels")
     bundle = record.get("bundle")
     if not bundle or bundle.get("evaluation") is None:
         return {"status": "no_evaluation", "run_status": record.get("status")}
+    _validate_mappings(case, record, mappings)
     material_map, unmatched_materials = map_materials(case, bundle)
     pool = case.evidence_index()
     facts = {fact.id: fact for fact in case.labels.facts}
@@ -631,22 +711,28 @@ def score_run(case, record, mappings):
             else statements[key.split(":", 1)[1]],
             # Several observations of one fact merge into one finding, so
             # corroboration is not penalized as a duplicate claim.
-            "citations": grouped[key][:16],
+            "citations": grouped[key],
         }
         for key in order
     ]
+    if len(findings) > 64 or any(len(item["citations"]) > 16 for item in findings):
+        raise BenchmarkError(
+            f"Run {case.id} exceeds scoring limits (64 findings, 16 citations per finding); nothing was truncated"
+        )
     independent = set()
     for item in observations(bundle):
         independent.update(item["independent_keys"])
     value = bundle["evaluation"]["data"]
     output = q.Output.model_validate(
         {
-            "findings": findings[:64],
+            "findings": findings,
             "verdict": value["opportunity"]
             if value["opportunity"] != "unknown"
             else "insufficient",
             "independent_source_count": len(independent),
-            "direct_feedback_sufficient": _direct_feedback(bundle),
+            # Public first-person evidence labels are not the application's
+            # survey/directFeedbackVerified gate. Do not grade unlike claims.
+            "direct_feedback_sufficient": None,
         }
     )
     used = {key for fact in case.labels.facts for key in fact.evidence_ids} | {
@@ -655,6 +741,10 @@ def score_run(case, record, mappings):
         for citation in rows
         if citation["evidence_id"] in pool
     }
+    if len(used) > 64:
+        raise BenchmarkError(
+            f"Run {case.id} exceeds scoring limit of 64 evidence items; nothing was truncated"
+        )
     scored_case = q.ResearchCase(
         id=case.id,
         question=case.question.objective,
@@ -667,7 +757,7 @@ def score_run(case, record, mappings):
                 direct_feedback=pool[key].direct_feedback,
             )
             for key in sorted(used)
-        ][:64],
+        ],
         facts=case.labels.facts,
         accepted_verdicts=case.labels.accepted_verdicts,
         direct_feedback_sufficient=case.labels.direct_feedback_sufficient,
@@ -675,6 +765,13 @@ def score_run(case, record, mappings):
     score = q.score_output(scored_case, output)
     return {
         "status": "scored",
+        "assessment_status": "partially_measured",
+        "direct_feedback_measurement": {
+            "status": "not_measured",
+            "reference_public_feedback_sufficient": case.labels.direct_feedback_sufficient,
+            "pipeline_direct_feedback_gate": _direct_feedback(bundle),
+            "reason": "The production survey/verified-feedback gate is not a semantic judgment of public user testimony. Human review is required; strict all-criteria passage remains unavailable.",
+        },
         "score": score,
         "normalized_output": output.model_dump(),
         "unmatched_materials": unmatched_materials,
@@ -706,7 +803,47 @@ def _aggregate(rows):
         1 for row in rows if row.get("score", {}).get("meets_case_criteria")
     )
     result["scored_cases"] = sum(1 for row in rows if row.get("score"))
+    result["coverage"] = _coverage(rows)
     return result
+
+
+def _completed(row):
+    return row.get("run_status") in ("awaiting_approval", "completed") and not row.get(
+        "run_error"
+    )
+
+
+def _coverage(rows):
+    """Keep all planned cases in denominators, including absent run files."""
+    expected = len(rows)
+    completed = sum(_completed(row) for row in rows)
+    passed = sum(
+        _completed(row) and bool(row.get("score", {}).get("meets_case_criteria"))
+        for row in rows
+    )
+    return {
+        "expected": expected,
+        "recorded": sum(row.get("recorded", True) for row in rows),
+        "missing": sum(not row.get("recorded", True) for row in rows),
+        "completed": completed,
+        "failed": sum(
+            row.get("run_status") in ("failed", "not_created")
+            or bool(row.get("run_error") and row.get("run_status") != "paused")
+            for row in rows
+        ),
+        "paused": sum(row.get("run_status") == "paused" for row in rows),
+        "cancelled": sum(row.get("run_status") == "cancelled" for row in rows),
+        "scored": sum(bool(row.get("score")) for row in rows),
+        "partially_measured": sum(
+            row.get("assessment_status") == "partially_measured" for row in rows
+        ),
+        "no_evaluation": sum(row.get("status") == "no_evaluation" for row in rows),
+        "completion_rate": round(completed / expected, 6) if expected else None,
+        "completed_meeting_all_criteria": passed,
+        "completed_case_criteria_rate": round(passed / expected, 6)
+        if expected
+        else None,
+    }
 
 
 def _usage(record):
@@ -717,25 +854,55 @@ def _usage(record):
 def report(cases, records, judgments, *, config_id):
     """Aggregate per-case scores; only reviewed labels count as official."""
     by_case = {case.id: case for case in cases}
-    rows = []
+    if len(by_case) != len(cases):
+        raise BenchmarkError("Expected case ids must be unique")
+    by_record = {}
     for record in records:
-        case = by_case.get(record["case_id"])
+        case = by_case.get(record.get("case_id"))
         if case is None:
-            raise BenchmarkError(f"Run record for unknown case {record['case_id']}")
+            raise BenchmarkError(f"Run record for unknown case {record.get('case_id')}")
+        validate_run_record(case, record)
+        if case.id in by_record:
+            raise BenchmarkError(
+                f"Duplicate run record for case {case.id}; report trials separately"
+            )
+        if record.get("config_id") != config_id:
+            raise BenchmarkError(f"Run {case.id} does not match report configuration")
+        by_record[case.id] = record
+    if not isinstance(judgments, dict) or set(judgments) - set(by_record):
+        raise BenchmarkError("Judgments must refer only to supplied run records")
+    rows = []
+    for case in cases:
+        record = by_record.get(case.id)
         row = {
             "case_id": case.id,
             "split": case.question.split,
             "label_status": case.labels.status if case.labels else None,
             **case_hashes(case),
-            "run_status": record.get("status"),
-            "run_stage": record.get("stage"),
-            "run_error": record.get("error"),
-            "usage": _usage(record),
+            "recorded": record is not None,
+            "run_status": record.get("status") if record else "missing",
+            "run_stage": record.get("stage") if record else None,
+            "run_error": (record.get("error") or record.get("run_error"))
+            if record
+            else None,
+            "bundle_error": record.get("bundle_error") if record else None,
+            "usage": _usage(record) if record else None,
         }
-        if case.labels is not None:
-            judged = judgments.get(case.id, {})
-            row.update(score_run(case, record, judged.get("mappings", {})))
-            row["judge"] = judged.get("judge")
+        if record is None:
+            row["status"] = "missing_run"
+        elif case.labels is not None:
+            judged = judgments.get(case.id)
+            if judged is not None:
+                validate_judgment(case, record, judged)
+            if (record.get("bundle") or {}).get("evaluation") is not None:
+                if judged is None:
+                    raise BenchmarkError(
+                        f"Missing judgment for evaluated case {case.id}"
+                    )
+                row.update(score_run(case, record, judged["mappings"]))
+                row["judge"] = judged.get("judge")
+            else:
+                row["status"] = "no_evaluation"
         else:
             row["status"] = "unlabeled"
         rows.append(row)
@@ -751,11 +918,13 @@ def report(cases, records, judgments, *, config_id):
         "protocol": REPORT_PROTOCOL,
         "config_id": config_id,
         "cases": rows,
+        "coverage": _coverage(rows),
         "official": {
             "status": "measured"
             if any(r.get("score") for r in official)
             else "not_measured",
             "label_basis": "reviewed labels only",
+            "coverage": _coverage(official),
             **splits,
         },
         "provisional": {
@@ -764,11 +933,17 @@ def report(cases, records, judgments, *, config_id):
             else "not_measured",
             "label_basis": "draft labels; not a quality claim",
             "all": _aggregate(provisional),
+            **{
+                split: _aggregate([row for row in provisional if row["split"] == split])
+                for split in ("development", "holdout")
+            },
         },
         "limitations": [
             "Judge mappings decide semantic equivalence; grounding, citations and verdicts are checked deterministically.",
             "Frozen pools fix the material, not the live web; results show agent behavior on this material only.",
             "Draft labels are excluded from official aggregates until a person reviews them.",
+            "Quality means cover scored cases only; coverage and completion rates use all expected cases. Paused runs are not counted as completed.",
+            "Public direct-feedback semantics are not automatically measured by the production verification gate. All-criteria non-passage is not a semantic failure judgment when assessment_status is partially_measured.",
         ],
     }
 
@@ -783,15 +958,19 @@ def compare(base, candidate):
     keys = ("question_sha256", "pool_sha256", "labels_sha256")
     left = {row["case_id"]: row for row in base["cases"]}
     right = {row["case_id"]: row for row in candidate["cases"]}
-    pairs, excluded = [], []
+    if len(left) != len(base["cases"]) or len(right) != len(candidate["cases"]):
+        raise BenchmarkError("Reports must not contain duplicate case ids")
+    pairs, excluded, run_pairs = [], [], []
     for case_id in sorted(left.keys() & right.keys()):
         a, b = left[case_id], right[case_id]
         if any(a[key] != b[key] for key in keys):
             excluded.append({"case_id": case_id, "reason": "case_or_labels_changed"})
-        elif not (a.get("score") and b.get("score")):
-            excluded.append({"case_id": case_id, "reason": "not_scored_in_both"})
         else:
-            pairs.append((a, b))
+            run_pairs.append((a, b))
+            if not (a.get("score") and b.get("score")):
+                excluded.append({"case_id": case_id, "reason": "not_scored_in_both"})
+            else:
+                pairs.append((a, b))
     for case_id in sorted(left.keys() ^ right.keys()):
         excluded.append({"case_id": case_id, "reason": "present_in_one_report"})
 
@@ -827,6 +1006,23 @@ def compare(base, candidate):
         "base_config": base["config_id"],
         "candidate_config": candidate["config_id"],
         "paired_cases": len(pairs),
+        "run_comparison": {
+            "matched_expected_cases": len(run_pairs),
+            "base": _coverage([a for a, _ in run_pairs]),
+            "candidate": _coverage([b for _, b in run_pairs]),
+            "per_case": [
+                {
+                    "case_id": a["case_id"],
+                    "base_status": a.get("run_status"),
+                    "candidate_status": b.get("run_status"),
+                    "base_error": a.get("run_error"),
+                    "candidate_error": b.get("run_error"),
+                    "base_scored": bool(a.get("score")),
+                    "candidate_scored": bool(b.get("score")),
+                }
+                for a, b in run_pairs
+            ],
+        },
         "groups": groups,
         "per_case": [
             {

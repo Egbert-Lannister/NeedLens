@@ -24,6 +24,7 @@ from need2code.core.models import (
 from . import (
     agent_actions,
     analysis,
+    analysis_budget,
     approval,
     collection,
     evaluation,
@@ -75,7 +76,7 @@ def _clip(value, limit, reasons):
     return value[:limit]
 
 
-def _reviewed(rows, material, plan, state, processed):
+def _reviewed(rows, material, plan, state, processed, admission_materials=None):
     """Reuse the existing full identity/quotation/review replay, without I/O."""
     claims = [{"id": row.pk, "data": json.loads(row.data)} for row in rows]
     observations = evaluation.observations(rows)
@@ -90,32 +91,48 @@ def _reviewed(rows, material, plan, state, processed):
         for key in ("semanticReview", "quoteFidelity")
         if entry["data"][key].get("status") == "technical_failed"
     ]
-    evaluation_audit.verify_claims(
-        {
-            "plan": plan,
-            "evidence": [material],
-            "processedKeys": sorted(processed),
-            "claims": claims,
-            "observations": observations,
-            "technicalReviewFailures": failures,
-            "corrections": state.get("corrections", []),
-        }
-    )
+    source = {
+        "plan": plan,
+        "evidence": [material],
+        "processedKeys": sorted(processed),
+        "claims": claims,
+        "observations": observations,
+        "technicalReviewFailures": failures,
+        "corrections": state.get("corrections", []),
+    }
+    if analysis_budget.enabled(state):
+        source["analysisAdmission"] = state.get("analysisAdmission")
+        if (
+            source["analysisAdmission"]
+            and "optionalFailureReport" in source["analysisAdmission"]
+        ):
+            source["optionalFailureReport"] = source["analysisAdmission"][
+                "optionalFailureReport"
+            ]
+        evaluation_audit.verify_claims(source, admission_materials=admission_materials)
+    else:
+        evaluation_audit.verify_claims(source)
     return observations, {failure["claimId"] for failure in failures}
 
 
-def _audit_group(rows, material, plan, state, processed):
+def _audit_group(rows, material, plan, state, processed, admission_materials=None):
     # Replay all claims for an original together. A malformed claim is isolated
     # by splitting the bounded group, so it cannot hide other valid findings.
     try:
-        observations, failures = _reviewed(rows, material, plan, state, processed)
+        observations, failures = _reviewed(
+            rows, material, plan, state, processed, admission_materials
+        )
     except (ResearchError, KeyError, TypeError, ValueError, AttributeError):
         if len(rows) == 1:
             yield rows[0], "invalid_claims", []
         else:
             middle = len(rows) // 2
-            yield from _audit_group(rows[:middle], material, plan, state, processed)
-            yield from _audit_group(rows[middle:], material, plan, state, processed)
+            yield from _audit_group(
+                rows[:middle], material, plan, state, processed, admission_materials
+            )
+            yield from _audit_group(
+                rows[middle:], material, plan, state, processed, admission_materials
+            )
         return
     for row in rows:
         yield (
@@ -428,6 +445,12 @@ def build(run, state, *, full_corpus=False):
         materials.append(item)
     if not full_corpus:
         authorize_evidence(run.projectId.userId_id, run.projectId_id, materials)
+    admission_materials = None
+    if analysis_budget.enabled(state) and state.get("analysisAdmission"):
+        admission_materials = (
+            materials if full_corpus else corpus_materials(run, state, reasons)
+        )
+        analysis_budget.verify(state["analysisAdmission"], plan, admission_materials)
     by_id = {item["id"]: item for item in materials}
     work_limit = MAX_CORPUS_WORKS if full_corpus else MAX_WORKS
     units = [
@@ -522,7 +545,7 @@ def build(run, state, *, full_corpus=False):
 
     for evidence_id, group in groups.items():
         for row, status, observations in _audit_group(
-            group, by_id[evidence_id], plan, state, processed
+            group, by_id[evidence_id], plan, state, processed, admission_materials
         ):
             scope_key = _scope(row.hypothesisId, row.language, row.region)
             scope = scopes[scope_key]

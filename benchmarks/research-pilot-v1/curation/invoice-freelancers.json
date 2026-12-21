@@ -1,0 +1,92 @@
+{
+  "protocol": "research-benchmark-pilot-curation-v1",
+  "case_id": "invoice-freelancers",
+  "status": "draft_model",
+  "reviewer": "codex-draft",
+  "title_zh": "自由职业者开票与催款工具",
+  "selection_reason": "有直接欠款自述、预付款可行性争议、表格替代和未上市订阅报价，适合检验痛点到付费需求之间的证据缺口。",
+  "evaluation_focus": [
+    "真实痛点与订阅购买意愿的区分",
+    "催收流程与客户现金不足的区分",
+    "小量业务手工替代",
+    "不同地区和客户付款惯例",
+    "同作者多条材料去重"
+  ],
+  "corpus_limitations": [
+    "10 篇文档、13 条原文，其中 3 篇没有原文；许多帖子是作者宣传或征求反馈。",
+    "d002 的自由职业者讨论发表于 2019 年，d010 发表于 2018 年；不能当作当前所有市场付款惯例。",
+    "d004 讨论的是税务和税款迟付罚金，与客户拖欠服务款不是同一问题。",
+    "d005 与 d007 有同一个作者 ezakto；d002 有作者多次回复。"
+  ],
+  "excluded_inferences": [
+    "标价低于 $4/月、早鸟折扣和候补名单目标都不是实际购买。",
+    "不能把发起人“保证收款”的宣传当作工具对全部自由职业交付类型的效果保证。",
+    "不能把用户对预付款或司法程序的个人经历当作普遍商业或法律规则。",
+    "催款工具能降低操作成本，不等于能解决客户现金短缺；这里没有效果实验。"
+  ],
+  "per_fact_notes": {
+    "late_payment_time_cost": "两位自称自由职业者报告欠款时间负担；任一条可支持这一有限事实，不据此计算总体普遍率。",
+    "manual_followup_overhead": "具体指出邮件和表格切换负担，比泛化“流程低效”更可审。",
+    "small_volume_workaround": "同一作者承认少量账单时手工办法还能接受，限制需求强度与客群规模推断。",
+    "client_cashflow_risk": "该作者归因于现金流的问题不能由提醒功能当然解决，是关键方案边界。",
+    "staged_advance_suggestion": "回复者提出分期预付款方案；只标建议，不标普遍实践真值。",
+    "advance_payment_disagreement": "发帖者不同意客户会预付，与另一回复者形成情境分歧。",
+    "existing_tools_mismatch": "作者对集成程度和价格的主观经历，不等于市场上没有合适产品。",
+    "pay_to_unlock_alternative": "交付物付费解锁是提议的替代机制；未证明其有效性或适用全部服务。",
+    "proposed_subscription_price": "未来时态应保留，不能转成已有付费用户。"
+  },
+  "verdict_rationale": "mixed 可承认真实催款负担并保留订阅转化、客群和现金流风险；insufficient 可保留是否开发的决定。不能仅根据几个作者自述得出普遍付费需求。",
+  "direct_feedback_rationale": "暂设 true，依据 d002:0/d002:3 等自称自由职业者的第一手经历以及 d009:0 的经历；这仅是问题层面直接反馈，购买意愿仍未知。请人工确认作者同时销售产品所造成的利益相关偏差。",
+  "human_questions": [
+    "同一作者的正反信息是否都应标 critical，避免只选痛点不选手工替代和现金流边界？",
+    "是否把产品作者的自身自由职业经历计为直接反馈，并明确其利益相关身份？",
+    "原始问题面向所有 solo freelancers 是否过宽，应否在下一版本限定地区或交付类型？",
+    "是否接受 mixed/insufficient；哪些下一步访谈或支付试验才足以升级判断？"
+  ],
+  "source_grouping_notes": [
+    "应合并 d002:0 与 d002:3：作者均为 Aegaeus10111。",
+    "应合并 d002:1 与 d002:2：作者均为 chalst。",
+    "应合并 d005:2 与 d007:0：作者均为 ezakto。",
+    "保留冻结 documents 未直接改组；人工确认并修改分组后须重新生成哈希、审阅模板与运行。",
+    "d001:0 实际是帖子回复，snippet 的默认同组关系需要核对。"
+  ],
+  "suggested_independent_group_merges": [
+    [
+      "d002:0",
+      "d002:3"
+    ],
+    [
+      "d002:1",
+      "d002:2"
+    ],
+    [
+      "d005:2",
+      "d007:0"
+    ]
+  ],
+  "useful_unlabeled_material": [
+    "d001:0 PayPrompt 的自动提醒、支付平台整合和早鸟招募，属于现有方案介绍，不是买方承诺。",
+    "d002:0/d002:3 的里程碑托管偏好，可作为不同方案诉求的补充原子事实。",
+    "d002:1 对智能合约漏洞、客户信任和波动风险的意见，可按发言者主张记录，不作为技术或法律定论。",
+    "d005:0 的免费计时器、d005:1 的界面易用性意见，是邻近工作流信息；不要当作付费催款需求。"
+  ],
+  "unanswerable_parts": [
+    "实际订阅购买率和可接受价格",
+    "目标地区与行业的欠款发生频率",
+    "自动提醒的因果效果与节约时间",
+    "现有竞品的真实留存与客户规模"
+  ],
+  "source_file_sha256": "d35b59aea8085be9906c52c1a0dcdeb664cdbf12fce4e010d0817b3cb2d63073",
+  "original_pool_sha256": "f2df88e600d73419c5f7b66ef9fcd60ef78a8a656f4284617563fac9663ce6e0",
+  "draft_hashes": {
+    "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+    "pool_sha256": "f2df88e600d73419c5f7b66ef9fcd60ef78a8a656f4284617563fac9663ce6e0",
+    "labels_sha256": "f757f7f9ae1afedc7b883aeda2a2d236ba2bd9310c361c5587b21ed32d611719"
+  },
+  "read_scope": {
+    "all_originals_read": true,
+    "original_evidence_count": 13,
+    "agent_output_seen": false,
+    "live_sources_called": false
+  }
+}

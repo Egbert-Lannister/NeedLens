@@ -1,0 +1,21 @@
+{
+  "protocol": "research-benchmark-suite-manifest-v1",
+  "id": "research-pilot-v1",
+  "case_ids": [
+    "habit-tracker-retention",
+    "invoice-freelancers",
+    "meeting-notes-action-items",
+    "personal-finance-csv",
+    "read-later-backlog",
+    "self-hosted-analytics"
+  ],
+  "split": "development",
+  "purpose": "六例标注与评分流程试点；不作为独立留出或泛化效果证明",
+  "source_suite": "research-real-v1",
+  "excluded": [
+    {
+      "case_id": "dotfiles-sync",
+      "reason": "65条原文，16篇文档中15篇最终抽取状态为failed或partial；资料更多且跨HN/SO，保留作后续大资料池诊断，不删改原案例。"
+    }
+  ]
+}

@@ -400,6 +400,13 @@ def legacy_v1():
             runtime['protocol']=tool_loop.PROTOCOL_V1
             runtime['instructions']=tool_loop.RETRIEVAL_INSTRUCTIONS
             del runtime['maxToolCallsPerTurn']
+            runtime.pop('emptyResponseRepair',None)
+            runtime.pop('responseRepair',None)
+            runtime['tools']=tool_loop._registry(
+                runtime['scope'],lambda:None,source=result['purpose']=='source_page',
+                projection='contextProjection' in runtime,
+                cursor_feedback=runtime.get('readToolErrors')==tool_loop.context_tools.CURSOR_FEEDBACK_PROTOCOL,
+            ).definitions()
         return result
     tool_loop.prepare=prepare
 
@@ -453,7 +460,9 @@ run=setup('analyzing',width=1)
 async def request(target,body,timeout,cancelled):
     req=json.loads(body);calls.append(req)
     if len(calls)==1:
-        assert req['messages'][-2]['content']==tool_loop.BATCH_INSTRUCTIONS
+        assert req['messages'][-2]['content']==(
+            tool_loop.BATCH_INSTRUCTIONS+tool_loop.STRUCTURED_OUTPUT_CONTRACT
+            +tool_loop.context_tools.CURSOR_FEEDBACK_INSTRUCTIONS)
         return reply(batch(('research_list_skills',{}),('research_state',{}),
             ('research_find_evidence',{'query':'lost'}),('research_find_evidence',{'query':'price'})))
     history=json.loads(req['messages'][-1]['content'])['conversation']

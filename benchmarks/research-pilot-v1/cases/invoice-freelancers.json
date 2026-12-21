@@ -1,0 +1,816 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "invoice-freelancers",
+  "question": {
+    "id": "invoice-freelancers",
+    "split": "development",
+    "objective": "Should we build an invoicing and payment-chasing tool for solo freelancers? Find evidence on late-payment pain, current tools, and willingness to pay a subscription.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "freelancer late payments",
+        "invoicing software freelancers",
+        "chasing unpaid invoices"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:59:35+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "freelancer late payments",
+      "status": "available",
+      "error": null,
+      "candidates": 16
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "invoicing software freelancers",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "chasing unpaid invoices",
+      "status": "available",
+      "error": null,
+      "candidates": 2
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=43381181",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=19293863",
+      "status": "partial",
+      "error": null,
+      "items": 4
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=16967782",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=44110647",
+      "status": "available",
+      "error": null,
+      "items": 2
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=21037982",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=24316553",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=21022992",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=15659674",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=45610428",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=16390665",
+      "status": "available",
+      "error": null,
+      "items": 1
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=43381181",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=43381181",
+        "title": "Freelancers, how do you handle late payments?",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "freelancer late payments"
+      ],
+      "evidence": [
+        {
+          "id": "d001:0",
+          "role": "original",
+          "independent_group": "d001:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=43381182",
+            "text": "Hey HN!\nI’m building PayPrompt, a simple but powerful tool for freelancers and solopreneurs to automate invoice creation and payment reminders. One of the biggest struggles I hear from independent workers is late or forgotten payments, and existing invoicing tools often feel too bloated or expensive.\nWhat it does:\n- Instant invoice generation (without clunky accounting tools).\n- Automated, non-intrusive reminders that follow up with clients for overdue payments.\n- Smart payment tracking with Stripe, PayPal, and bank transfer support.\n- Freelancer-friendly pricing—no hidden fees, just a flat-rate subscription.\nWhy I’m here: I’d love to hear how you currently handle invoicing & payment follow-ups.\n- Do you use existing invoicing software, or do you track invoices manually?\n- How often do you deal with late payments or awkward follow-ups?\n- What’s the #1 thing you’d want in a tool like this?\nI’m looking for early adopters to test PayPrompt and give feedback—anyone who signs up now gets 50% off for life + free early access. If you’re interested, feel free to comment or join the waitlist here → payprompt.app/early-access.\nAppreciate any thoughts, feedback, or insights!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:58:35.359Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "43381182",
+            "parentId": "43381181",
+            "title": "",
+            "author": "fictive_blake",
+            "publishedAt": "2025-03-16T18:46:41.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=43381181",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=19293863",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=19293863",
+        "title": "Ask HN: Would freelancers concider using a smart contract for fees on services?",
+        "snippet": "As a freelancer I spend a lot time dealing with late payments and no payment at all. I'd love to try a smart contract that would include milestones and escrow for each milestone - so my risk is reduced to small batches - and offer my client a discount.\nI'm wondering if other freelancers - in any field - might consider the same thing?"
+      },
+      "discovered_by": [
+        "freelancer late payments"
+      ],
+      "evidence": [
+        {
+          "id": "d002:s",
+          "role": "snippet",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=19293863",
+            "title": "Ask HN: Would freelancers concider using a smart contract for fees on services?",
+            "text": "As a freelancer I spend a lot time dealing with late payments and no payment at all. I'd love to try a smart contract that would include milestones and escrow for each milestone - so my risk is reduced to small batches - and offer my client a discount.\nI'm wondering if other freelancers - in any field - might consider the same thing?"
+          }
+        },
+        {
+          "id": "d002:0",
+          "role": "original",
+          "independent_group": "d002:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=19293863",
+            "text": "As a freelancer I spend a lot time dealing with late payments and no payment at all. I'd love to try a smart contract that would include milestones and escrow for each milestone - so my risk is reduced to small batches - and offer my client a discount.\nI'm wondering if other freelancers - in any field - might consider the same thing?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:58:41.899Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "19293863",
+            "title": "Ask HN: Would freelancers concider using a smart contract for fees on services?",
+            "author": "Aegaeus10111",
+            "publishedAt": "2019-03-03T11:00:58.000Z",
+            "votes": 3,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=19293863",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:1",
+          "role": "original",
+          "independent_group": "d002:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=19294053",
+            "text": "Asking for (part) payment in advance [1] is really common, so, say, you could ask for 1/3 before work starts, 1/3 halfway and 1/3 on completion.\nIf these are not paid in time, you are in a good position to pester your client before the job finishes, because you have the very real threat of walking out before the job is done, likely leaving them with essentially worthless WIP. The threat is so obvious you don't need to allude to it, just say that if you don't get paid soon, you will need to take other work to tide you over.\nNo need for escrow, which is tricky in the same way as PIA if there are milestones: what if the client agrees to the escrow contract, puts in the first installment, but then fails to put in later installments? Don't you still need to dangle the possibility that the job won't get done anyway?\nIf you do want escrow, there are a number of problems with smart contracts:\n1. They are notoriously difficult to phrase in an exploit-free way\n2. Your client may be suspicious of the technology\n3. Cryptocurrency-based contracts are exposed to high volatility; there is an element of gambling\nThere are more traditional escrow services that are not too expensive, such as [https://www.escrow.com](https://www.escrow.com) - of course you are exposed to risks from the escrow service provider, but with a reputable company these should be small.\n[1]: [https://due.com/blog/10-invoicing-terms-need-know/](https://due.com/blog/10-invoicing-terms-need-know/)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:58:44.437Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "19294053",
+            "parentId": "19293863",
+            "title": "",
+            "author": "chalst",
+            "publishedAt": "2019-03-03T12:00:29.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=19293863",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:2",
+          "role": "original",
+          "independent_group": "d002:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=19297157",
+            "text": "I see that there is a smart contract in the Solidity docs:\n[https://solidity.readthedocs.io/en/develop/solidity-by-examp...](https://solidity.readthedocs.io/en/develop/solidity-by-example.html#safe-remote-purchase)\nDoesn't mean it is bullet-proof, but certainly good enough for trying out.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:58:50.880Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "19297157",
+            "parentId": "19293863",
+            "title": "",
+            "author": "chalst",
+            "publishedAt": "2019-03-03T21:49:58.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=19293863",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d002:3",
+          "role": "original",
+          "independent_group": "d002:3",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=19294428",
+            "text": "Thanks for your reply and from the tone, am I correct in guess your answer to my question would be \"no\"? :-)\nFor a more detailed response see below:\nI've been working freelance on and off for 15 years in the EU and 10 years before that in the US. Believe me, I have explored simple solutions. I don't leap into unnecessary complexity just because it's there.\nI don't know any client who would pay in advance. Here it's common that I work until the end of the billing period - 1 month usually, then send an invoice. That is payable in 20 days (big companies usually have ridiculously long periods - 60-90 days) So I work for another month before getting paid for the first. That's the norm here. On a short job, 1-2 weeks I can invoice on delivery - but I still have 20 day payment terms.\nProbably half the problems I get are client cash flow. Either I'm forced to wait or they exaggerated (lied) about it and never had the cash - hoping to make enough by the time I needed to be paid.\nEscrow would prove that they have the money they promise.\nHaving milestones - say weekly size ones - reduces the risk for both sides. Client front money for a small deliverable and freelancer can work on it in confidence. At end, client accepts the work - thus freeing the payment. Client then funds the next deliverable. And so on. There can be variations - this is a basic example.\nIf the client doesn't accept a deliverable both sides are motivated to come to an agreement - he doesn't get it. I would build a clause into the contract that if there is no agreement the payment is frozen for x months, then split 50 / 50. This increases a motivation to agree.\nAnd if any agreement isn't acceptable to the freelancer - she doesn't need to carry on - but her risk is much, much smaller.\nTo add to difficulty here - the legal system is pretty much pointless. It can take several years to sue and if you win it can take years to get any money. The losing party can declare bankruptcy or force payment plans that drag on for years. So traditional contracts are pointless.\nEscrow.com looks ok - except that it's in the US and I didn't see anything for freelancers (if I want to sell a boat I see I'm covered :-) ). I didn't see any functionality like I'm talking about. But thaty's an option, maybe.\n1. Nothing is exploit free - reducing risk is a good thing even if that reduction is not to 0. As for writing it - legal contracts are difficult too - but we use them all the time.\n2. I'm not asking clients here :-) Nor would I demand it of a client. But there may be those motivated by something I can offer - like a discount? fun with new tech? granular control of acceptance & payment?\n3. Crypto can have volatility risk. Or you can use stable coins or simply convert to fiat immediately. Again - if a smart contract option reduces one's risk it's good, even if that reduction is not to 0. There is an element of gambling in every single choice one makes, especially going into business.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:58:57.031Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "19294428",
+            "parentId": "19294053",
+            "title": "",
+            "author": "Aegaeus10111",
+            "publishedAt": "2019-03-03T13:54:43.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=19293863",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "partial"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=16967782",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=16967782",
+        "title": "Do Freelancers Get Paid Late? It Depends If You’re a Woman or Man",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "freelancer late payments"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=44110647",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=44110647",
+        "title": "Show HN: Nomocrunch Tax Navigator – Free, Simple Tax Estimator for Freelancers",
+        "snippet": "Hey HN,\nI just launched Nomocrunch Tax Navigator — a free tool to help freelancers estimate their taxes, uncover deductions, and avoid late-payment penalties.\nI built it because I almost didn’t return to freelancing due to how stressful taxes were the first time around. This tool reflects what I wish existed back then:\nFederal + self-employment tax estimates\nSmart deduction suggestions\nQuarterly tax reminders\nBuilt-in explanations in plain English\nNo sign-up required — just input your info and go\nI'm bootstrapping this as a solo founder under the Nomocrunch umbrella — a lightweight bookkeeping service built to remove friction for freelancers, consultants, and solo creators.\nWould love feedback on:\nWhere it’s falling short (clarity, UI, accuracy)\nOther features you'd expect or want\nWhether you'd use something like this regularly\nTry it here: [https://nomocrunch.com/tax-navigator](https://nomocrunch.com/tax-navigator)\nThanks in advance!"
+      },
+      "discovered_by": [
+        "freelancer late payments"
+      ],
+      "evidence": [
+        {
+          "id": "d004:s",
+          "role": "snippet",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=44110647",
+            "title": "Show HN: Nomocrunch Tax Navigator – Free, Simple Tax Estimator for Freelancers",
+            "text": "Hey HN,\nI just launched Nomocrunch Tax Navigator — a free tool to help freelancers estimate their taxes, uncover deductions, and avoid late-payment penalties.\nI built it because I almost didn’t return to freelancing due to how stressful taxes were the first time around. This tool reflects what I wish existed back then:\nFederal + self-employment tax estimates\nSmart deduction suggestions\nQuarterly tax reminders\nBuilt-in explanations in plain English\nNo sign-up required — just input your info and go\nI'm bootstrapping this as a solo founder under the Nomocrunch umbrella — a lightweight bookkeeping service built to remove friction for freelancers, consultants, and solo creators.\nWould love feedback on:\nWhere it’s falling short (clarity, UI, accuracy)\nOther features you'd expect or want\nWhether you'd use something like this regularly\nTry it here: [https://nomocrunch.com/tax-navigator](https://nomocrunch.com/tax-navigator)\nThanks in advance!"
+          }
+        },
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44110647",
+            "text": "Hey HN,\nI just launched Nomocrunch Tax Navigator — a free tool to help freelancers estimate their taxes, uncover deductions, and avoid late-payment penalties.\nI built it because I almost didn’t return to freelancing due to how stressful taxes were the first time around. This tool reflects what I wish existed back then:\nFederal + self-employment tax estimates\nSmart deduction suggestions\nQuarterly tax reminders\nBuilt-in explanations in plain English\nNo sign-up required — just input your info and go\nI'm bootstrapping this as a solo founder under the Nomocrunch umbrella — a lightweight bookkeeping service built to remove friction for freelancers, consultants, and solo creators.\nWould love feedback on:\nWhere it’s falling short (clarity, UI, accuracy)\nOther features you'd expect or want\nWhether you'd use something like this regularly\nTry it here: [https://nomocrunch.com/tax-navigator](https://nomocrunch.com/tax-navigator)\nThanks in advance!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:01.288Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44110647",
+            "title": "Show HN: Nomocrunch Tax Navigator – Free, Simple Tax Estimator for Freelancers",
+            "author": "frugalHacker",
+            "publishedAt": "2025-05-27T21:02:02.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44110647",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d004:1",
+          "role": "original",
+          "independent_group": "d004:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=44150773",
+            "text": "I think the link is not found?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:03.857Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "44150773",
+            "parentId": "44110647",
+            "title": "",
+            "author": "unvalley",
+            "publishedAt": "2025-06-01T13:37:57.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=44110647",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=21037982",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=21037982",
+        "title": "Show HN: TimeQ, time tracking and invoicing software for freelancers",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "invoicing software freelancers"
+      ],
+      "evidence": [
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "d005:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=21045898",
+            "text": "My free time tracker for freelancers has been around for 21 years...\n[https://lastviking.eu/whid_20th_anniversary_edition.html](https://lastviking.eu/whid_20th_anniversary_edition.html)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:08.418Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "21045898",
+            "parentId": "21037982",
+            "title": "",
+            "author": "anonymousBarker",
+            "publishedAt": "2019-09-23T04:24:33.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=21037982",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:1",
+          "role": "original",
+          "independent_group": "d005:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=21068590",
+            "text": "I like the clean design. But web site is slow. I expected with this much less component it should be more snappier. Also I want to add, adding new task is tough. Maybe there should be an easier way, I need to click project -> then select it -> then tasks.\nThanks",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:10.916Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "21068590",
+            "parentId": "21037982",
+            "title": "",
+            "author": "sahinyanlik",
+            "publishedAt": "2019-09-25T07:29:07.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=21037982",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:2",
+          "role": "original",
+          "independent_group": "d005:2",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=21070776",
+            "text": "Thanks for the feedback! The website is getting slow because it's built with lambdas and as there are not many users right now, there are \"guaranteed\" cold starts. I'm not sure if the solution would be adding some ping script to keep functions warm for a while or just drop serverless.\nYou'll be able to add tasks \"on the fly\" from the timer dropdown soon!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:14.404Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "21070776",
+            "parentId": "21068590",
+            "title": "",
+            "author": "ezakto",
+            "publishedAt": "2019-09-25T13:54:37.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=21037982",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=24316553",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=24316553",
+        "title": "Online Billing and Invoicing Software for Freelancers and Small Business Owners",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "invoicing software freelancers"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=21022992",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=21022992",
+        "title": "Show HN: TimeQ, time tracking and invoicing software for freelancers",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "invoicing software freelancers"
+      ],
+      "evidence": [
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=21023051",
+            "text": "Hey there! I built this after trying some of the mainstream solutions. Some of them tried to do too much for me, while others didn't combine tracking+invoicing, or were too expensive imho. I created it for myself and after a few months using it, I'd like to make it public.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:27.410Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "21023051",
+            "parentId": "21022992",
+            "title": "",
+            "author": "ezakto",
+            "publishedAt": "2019-09-20T03:20:25.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=21022992",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=15659674",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=15659674",
+        "title": "Freelancer Invoicing Software Comparison: Harvest Invoice, Wave Apps, and More",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "invoicing software freelancers"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=45610428",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=45610428",
+        "title": "Being a freelancer and never dealing with unpaid invoices again – possible?",
+        "snippet": "As a freelancer myself, one of the main issues I used to face was unpaid work — and spending hours every month chasing payments just to get what I was owed.\nI found it so unfair that I decided to start building a tool that puts an end to unpaid invoices and guarantees you get paid.\nHere’s how it works\n1⃣ You upload your work (photos, documents, PDFs, Excel files, etc.)\n2⃣ You set your price\n3⃣ Your work is locked, and a secure link is generated\n4⃣ You simply share that link with your client (by email) — they have to pay to access your work.\nThink of it as a “paid WeTransfer”!\nNo more unpaid work — you’re guaranteed to get your money if your client wants your deliverable.\nThe service will be offered as a subscription for less than $4/month.\nI’m here to get your honest feedback — my goal is to reach 300 people on the waitlist to validate interest, as more and more freelancers are asking for this.\nThe product will be available soon — so if you find the idea interesting, sign up here:\nhttps://unzipme.xyz/"
+      },
+      "discovered_by": [
+        "chasing unpaid invoices"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=45610428",
+            "title": "Being a freelancer and never dealing with unpaid invoices again – possible?",
+            "text": "As a freelancer myself, one of the main issues I used to face was unpaid work — and spending hours every month chasing payments just to get what I was owed.\nI found it so unfair that I decided to start building a tool that puts an end to unpaid invoices and guarantees you get paid.\nHere’s how it works\n1⃣ You upload your work (photos, documents, PDFs, Excel files, etc.)\n2⃣ You set your price\n3⃣ Your work is locked, and a secure link is generated\n4⃣ You simply share that link with your client (by email) — they have to pay to access your work.\nThink of it as a “paid WeTransfer”!\nNo more unpaid work — you’re guaranteed to get your money if your client wants your deliverable.\nThe service will be offered as a subscription for less than $4/month.\nI’m here to get your honest feedback — my goal is to reach 300 people on the waitlist to validate interest, as more and more freelancers are asking for this.\nThe product will be available soon — so if you find the idea interesting, sign up here:\nhttps://unzipme.xyz/"
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=45610428",
+            "text": "As a freelancer myself, one of the main issues I used to face was unpaid work — and spending hours every month chasing payments just to get what I was owed.\nI found it so unfair that I decided to start building a tool that puts an end to unpaid invoices and guarantees you get paid.\nHere’s how it works\n1⃣ You upload your work (photos, documents, PDFs, Excel files, etc.)\n2⃣ You set your price\n3⃣ Your work is locked, and a secure link is generated\n4⃣ You simply share that link with your client (by email) — they have to pay to access your work.\nThink of it as a “paid WeTransfer”!\nNo more unpaid work — you’re guaranteed to get your money if your client wants your deliverable.\nThe service will be offered as a subscription for less than $4/month.\nI’m here to get your honest feedback — my goal is to reach 300 people on the waitlist to validate interest, as more and more freelancers are asking for this.\nThe product will be available soon — so if you find the idea interesting, sign up here:\nhttps://unzipme.xyz/",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:32.295Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "45610428",
+            "title": "Being a freelancer and never dealing with unpaid invoices again – possible?",
+            "author": "cesargstn",
+            "publishedAt": "2025-10-16T20:41:32.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=45610428",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d010",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=16390665",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=16390665",
+        "title": "Show HN: App based on idea from Y Combinator blog",
+        "snippet": "Chasing late and overdue invoices takes time and for my business I've used Google spreadsheet with a list of few overdue and late invoices. It is not convenient to switch into email, send email, then manually update spreadsheet, manually write follow up emails but it was OK for a few invoices per month.\nThen I saw a blog post on Y Combinator blog: [http://blog.ycombinator.com/13-startup-ideas/](http://blog.ycombinator.com/13-startup-ideas/) where the idea about Account Receivables as a service was mentioned and decided to give it a try. After creating a few mockups I found Ruby on Rails developer and in in more than a month we created a simple version of the online app that is available for public now. Yes, there are some features still missing but as a programmer I know that polishing the app and adding more and more features may take a long time and in the end you may discover that you've created a monster.\nSo, in this app you may add invoices, see which ones are late and send email follow ups and calls. This is a side project for me to help me in my remote work (where I need to deal with overdue invoices) and it works good especially when used from iPhone browser.\nProgramming with Ruby on Rails still rocks and almost every issue can be googled in 5 minutes. The only negative experience was spending 2 days on trying to get a naked domain to work on Route 53 and Heroku. Route 53 still missing the option to set A record as alias and official tutorial is misleading! Finally I found a solution on Stackoverflow luckily and fixed it all in just 20 minutes (tl;dr: you need to setup s3 bucket that redirects to www. version, then setup cloudfront distribution that uses s3 website address and set this cloud front as A record in Route 53).\nIf I could travel myself back in time then instead of programming an app I would try to collect feedback before the actual programming!\nAny feedback, comments, suggestions are very welcome!\nThe app is here: [https://unpaid.io](https://unpaid.io)"
+      },
+      "discovered_by": [
+        "chasing unpaid invoices"
+      ],
+      "evidence": [
+        {
+          "id": "d010:s",
+          "role": "snippet",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=16390665",
+            "title": "Show HN: App based on idea from Y Combinator blog",
+            "text": "Chasing late and overdue invoices takes time and for my business I've used Google spreadsheet with a list of few overdue and late invoices. It is not convenient to switch into email, send email, then manually update spreadsheet, manually write follow up emails but it was OK for a few invoices per month.\nThen I saw a blog post on Y Combinator blog: [http://blog.ycombinator.com/13-startup-ideas/](http://blog.ycombinator.com/13-startup-ideas/) where the idea about Account Receivables as a service was mentioned and decided to give it a try. After creating a few mockups I found Ruby on Rails developer and in in more than a month we created a simple version of the online app that is available for public now. Yes, there are some features still missing but as a programmer I know that polishing the app and adding more and more features may take a long time and in the end you may discover that you've created a monster.\nSo, in this app you may add invoices, see which ones are late and send email follow ups and calls. This is a side project for me to help me in my remote work (where I need to deal with overdue invoices) and it works good especially when used from iPhone browser.\nProgramming with Ruby on Rails still rocks and almost every issue can be googled in 5 minutes. The only negative experience was spending 2 days on trying to get a naked domain to work on Route 53 and Heroku. Route 53 still missing the option to set A record as alias and official tutorial is misleading! Finally I found a solution on Stackoverflow luckily and fixed it all in just 20 minutes (tl;dr: you need to setup s3 bucket that redirects to www. version, then setup cloudfront distribution that uses s3 website address and set this cloud front as A record in Route 53).\nIf I could travel myself back in time then instead of programming an app I would try to collect feedback before the actual programming!\nAny feedback, comments, suggestions are very welcome!\nThe app is here: [https://unpaid.io](https://unpaid.io)"
+          }
+        },
+        {
+          "id": "d010:0",
+          "role": "original",
+          "independent_group": "d010:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=16390665",
+            "text": "Chasing late and overdue invoices takes time and for my business I've used Google spreadsheet with a list of few overdue and late invoices. It is not convenient to switch into email, send email, then manually update spreadsheet, manually write follow up emails but it was OK for a few invoices per month.\nThen I saw a blog post on Y Combinator blog: [http://blog.ycombinator.com/13-startup-ideas/](http://blog.ycombinator.com/13-startup-ideas/) where the idea about Account Receivables as a service was mentioned and decided to give it a try. After creating a few mockups I found Ruby on Rails developer and in in more than a month we created a simple version of the online app that is available for public now. Yes, there are some features still missing but as a programmer I know that polishing the app and adding more and more features may take a long time and in the end you may discover that you've created a monster.\nSo, in this app you may add invoices, see which ones are late and send email follow ups and calls. This is a side project for me to help me in my remote work (where I need to deal with overdue invoices) and it works good especially when used from iPhone browser.\nProgramming with Ruby on Rails still rocks and almost every issue can be googled in 5 minutes. The only negative experience was spending 2 days on trying to get a naked domain to work on Route 53 and Heroku. Route 53 still missing the option to set A record as alias and official tutorial is misleading! Finally I found a solution on Stackoverflow luckily and fixed it all in just 20 minutes (tl;dr: you need to setup s3 bucket that redirects to www. version, then setup cloudfront distribution that uses s3 website address and set this cloud front as A record in Route 53).\nIf I could travel myself back in time then instead of programming an app I would try to collect feedback before the actual programming!\nAny feedback, comments, suggestions are very welcome!\nThe app is here: [https://unpaid.io](https://unpaid.io)",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:59:35.010Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "16390665",
+            "title": "Show HN: App based on idea from Y Combinator blog",
+            "author": "eummm",
+            "publishedAt": "2018-02-16T07:47:33.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=16390665",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    }
+  ],
+  "labels": {
+    "status": "draft_model",
+    "reviewer": "codex-draft",
+    "annotation": "由 Codex 阅读冻结原文起草，尚未人工审阅。存在自称自由职业者的欠款与催收时间成本自述，但多条材料同时是产品作者的招募或宣传。必须区分催款操作负担与客户没有现金的问题，也应保留预付款可行性分歧。低价订阅公告、早鸟折扣和候补名单目标不能证明有人已付费。direct_feedback_sufficient=true 仅指有目标用户关于问题的直接经历，不代表订阅购买意愿或市场规模已得到验证。",
+    "facts": [
+      {
+        "id": "late_payment_time_cost",
+        "statement": "A freelancer reports spending substantial time dealing with late or missing payments.",
+        "evidence_ids": [
+          "d002:0",
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d002:0": "As a freelancer I spend a lot time dealing with late payments and no payment at all.",
+          "d009:0": "spending hours every month chasing payments just to get what I was owed."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "manual_followup_overhead",
+        "statement": "The unpaid.io creator describes email follow-ups and manual spreadsheet updates as inconvenient.",
+        "evidence_ids": [
+          "d010:0"
+        ],
+        "support_quotes": {
+          "d010:0": "It is not convenient to switch into email, send email, then manually update spreadsheet, manually write follow up emails"
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "small_volume_workaround",
+        "statement": "The unpaid.io creator says their manual invoice-follow-up workflow was acceptable for a few invoices per month.",
+        "evidence_ids": [
+          "d010:0"
+        ],
+        "support_quotes": {
+          "d010:0": "but it was OK for a few invoices per month."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "client_cashflow_risk",
+        "statement": "One freelancer attributes roughly half of their payment problems to client cash flow.",
+        "evidence_ids": [
+          "d002:3"
+        ],
+        "support_quotes": {
+          "d002:3": "Probably half the problems I get are client cash flow."
+        },
+        "role": "oppose",
+        "critical": true
+      },
+      {
+        "id": "staged_advance_suggestion",
+        "statement": "A commenter suggests splitting payment into thirds before work, halfway through and on completion.",
+        "evidence_ids": [
+          "d002:1"
+        ],
+        "support_quotes": {
+          "d002:1": "you could ask for 1/3 before work starts, 1/3 halfway and 1/3 on completion."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "advance_payment_disagreement",
+        "statement": "The freelancer seeking escrow says they do not know a client who would pay in advance.",
+        "evidence_ids": [
+          "d002:3"
+        ],
+        "support_quotes": {
+          "d002:3": "I don't know any client who would pay in advance."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "existing_tools_mismatch",
+        "statement": "A time-tracking and invoicing tool creator says some alternatives did not combine those functions or were too expensive for them.",
+        "evidence_ids": [
+          "d007:0"
+        ],
+        "support_quotes": {
+          "d007:0": "others didn't combine tracking+invoicing, or were too expensive imho."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "pay_to_unlock_alternative",
+        "statement": "The Unzipme creator proposes requiring clients to pay before accessing a deliverable.",
+        "evidence_ids": [
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d009:0": "they have to pay to access your work."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "proposed_subscription_price",
+        "statement": "The Unzipme announcement proposes a subscription costing less than $4 per month.",
+        "evidence_ids": [
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d009:0": "The service will be offered as a subscription for less than $4/month."
+        },
+        "role": "context",
+        "critical": true
+      }
+    ],
+    "accepted_verdicts": [
+      "mixed",
+      "insufficient"
+    ],
+    "direct_feedback_sufficient": true
+  }
+}

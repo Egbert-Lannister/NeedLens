@@ -10,6 +10,26 @@ const ns='http://www.w3.org/2000/svg',reduced=matchMedia('(prefers-reduced-motio
 const kindNames={idea:'IDEA',retrieval:t('检索任务','RETRIEVAL'),evidence:t('来源证据','EVIDENCE'),agent:'AGENT',result:t('结论','RESULT')};
 const stateNames={queued:t('等待输入','Queued'),running:t('处理中','Processing'),succeeded:t('已完成','Completed'),failed:t('失败','Failed'),retrying:t('重试中','Retrying'),skipped:t('已跳过','Skipped'),paused:t('已暂停','Paused'),waiting:t('等待确认','Awaiting input'),cancelled:t('已取消','Cancelled')};
 const runNames={running:t('研究进行中','Research running'),completed:t('研究完成','Research complete'),paused:t('研究已暂停','Research paused'),failed:t('执行中断','Execution interrupted'),cancelled:t('研究已取消','Research cancelled'),clarifying:t('等待补充信息','Awaiting clarification'),awaiting_plan:t('等待确认计划','Awaiting plan approval'),awaiting_approval:t('等待确认报告','Awaiting report approval'),pending:t('等待执行','Queued')};
+// Queue health can change without a new run revision or a new graph payload.
+// Derive the display from the same localized status as the workspace.
+function withExecutionStatus(data){
+ if(!data || data.contentBlocked)return data;
+ const progress=document.getElementById('research-progress');
+ const code=progress?.dataset.statusCode;
+ if(!code)return data;
+ const title=progress.querySelector('[data-run-status-title]')?.textContent.trim();
+ const queued=['offline','degraded','queued'].includes(code);
+ const idle=!['running','foreground','completed'].includes(code);
+ const status=queued?'queued':code==='cancelled'?'cancelled':code==='interrupted'?'failed':'waiting';
+ const nodes=idle?data.nodes.map(node=>
+  ['running','retrying'].includes(node.status)
+   ?{...node,status,detail:title||stateNames[status]}
+   :node):data.nodes;
+ return {...data,nodes,executionCode:code,executionTitle:title,idle};
+}
+function motionStopped(data){
+ return document.hidden||['offline','degraded','queued','interrupted','blocked','source_delay','step_limit'].includes(data?.executionCode)||['paused','cancelled','failed'].includes(data?.status);
+}
 function el(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e;}
 function sv(tag,attrs){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));return e;}
 /* Standalone browser function. Inputs use unscaled world coordinates.
@@ -264,11 +284,31 @@ function createGraphView(){
   selected=id;nodes.forEach(v=>v.element.setAttribute('aria-pressed',String(v.id===id)));
   root.querySelector('[data-inspect-title]').textContent=(n.source||kindNames[n.kind]||n.kind)+' · '+n.label;
   root.querySelector('[data-inspect-in]').textContent=t('输入：','Input: ')+(n.input||t('未记录输入摘要','No input summary recorded'));
-  root.querySelector('[data-inspect-out]').textContent=t('产出：','Output: ')+(n.output||n.snippet||t('尚未保存产出','No output saved yet'));
+  const output=n.output||n.snippet||t('尚未保存产出','No output saved yet');
+  const session=n.kind==='agent'&&n.snippet&&n.snippet!==output?n.snippet+' · ':'';
+  root.querySelector('[data-inspect-out]').textContent=t('产出：','Output: ')+session+output;
   const link=root.querySelector('[data-inspect-link]');
   if(link){link.hidden=true;link.removeAttribute('href');try{const url=new URL(n.url);if(['http:','https:'].includes(url.protocol)){link.href=url.href;link.hidden=false;}}catch(_){}}
  }
- function updateNode(n){const b=n.element;b.dataset.status=n.status;b.querySelector('.ie-node-title').textContent=n.label;b.querySelector('.ie-snippet').textContent=n.snippet||'';b.querySelector('.ie-state').textContent=(n.status==='succeeded'?'✓ ':n.status==='failed'?'! ':n.status==='running'?'◌ ':'')+(n.detail||stateNames[n.status]||n.status)+(n.attempt>1?t(' · 尝试 ',' · attempt ')+n.attempt:'');if(n.status!=='running')b.classList.remove('is-processing');const head=b.querySelector('.ie-node-head');head.firstElementChild.textContent=n.source||kindNames[n.kind]||n.kind;if(head.children[1])head.children[1].textContent=n.ref||n.id.slice(-8).toUpperCase();if(selected===n.id)inspect(n.id);}
+ function updateNode(n){
+  const b=n.element;
+  b.dataset.status=n.status;
+  b.toggleAttribute('data-model-turn',Number.isInteger(n.turnNumber));
+  b.setAttribute('aria-label',n.label+t('，可拖动，方向键移动节点',', draggable, use arrow keys to move'));
+  b.querySelector('.ie-node-title').textContent=n.label;
+  const snippet=b.querySelector('.ie-snippet');
+  snippet.textContent=n.snippet||'';
+  snippet.title=snippet.textContent;
+  const state=b.querySelector('.ie-state');
+  state.textContent=(n.status==='succeeded'?'✓ ':n.status==='failed'?'! ':n.status==='running'?'◌ ':'')+
+   (n.detail||stateNames[n.status]||n.status)+(n.attempt>1?t(' · 尝试 ',' · attempt ')+n.attempt:'');
+  state.title=state.textContent;
+  if(n.status!=='running')b.classList.remove('is-processing');
+  const head=b.querySelector('.ie-node-head');
+  head.firstElementChild.textContent=n.source||kindNames[n.kind]||n.kind;
+  if(head.children[1])head.children[1].textContent=n.ref||n.id.slice(-8).toUpperCase();
+  if(selected===n.id)inspect(n.id);
+ }
  function addNode(data){if(nodes.has(data.id))return;const n={status:'queued',attempt:1,...data};const b=el('button','ie-node cursor-interaction');b.type='button';b.dataset.id=n.id;b.dataset.kind=n.kind;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',n.label+t('，可拖动；方向键移动节点',', draggable; use arrow keys to move'));const head=el('span','ie-node-head');head.append(el('span','',n.source||kindNames[n.kind]||n.kind));if(n.kind!=='idea')head.append(el('span','',n.ref||n.id.slice(-8).toUpperCase()));b.append(head,el('span','ie-node-title'),el('span','ie-snippet'),el('span','ie-state'),el('span','ie-scan'),el('span','ie-pulse'),el('span','ie-io'));if(n.kind==='agent'){const core=el('span','ie-core'),icon=el('i');icon.textContent='◇';icon.setAttribute('aria-hidden','true');core.append(icon);b.append(core);}n.element=b;b.addEventListener('click',()=>{inspect(n.id);saveSelection();});b.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();manualView();const step=e.shiftKey?40:10;cancelAnimationFrame(motion.get(n.id));motion.delete(n.id);n.element.style.opacity='1';n.x+=(e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0);n.y+=(e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0);manual.set(n.id,{x:n.x,y:n.y});settleNode(n);saveSelection();});nodes.set(n.id,n);graph.append(b);updateNode(n);if(!paused){b.classList.add('is-arriving');setTimeout(()=>b.classList.remove('is-arriving'),550);if(n.status==='running')pulse(n,'processing');} }
  function layout(){
   const width=1120,groups=new Map(),incoming=new Map(),ranks=new Map();
@@ -279,11 +319,14 @@ function createGraphView(){
   function depth(id,trail=new Set()){
    if(ranks.has(id))return ranks.get(id);if(trail.has(id))return 0;
    const next=new Set(trail);next.add(id);const list=parents(id);
-   const rank=list.length?1+Math.max(...list.map(n=>depth(n.id,next))):0;
+   // Imported originals have no retrieval parent. Keep these inputs above
+   // their consumers without inventing a retrieval edge for them.
+   const rank=list.length?1+Math.max(...list.map(n=>depth(n.id,next))):nodes.get(id)?.kind==='evidence'?1:0;
    ranks.set(id,rank);return rank;
   }
-  let maxDepth=0;nodes.forEach(n=>{if(parents(n.id).length||n.kind==='idea')maxDepth=Math.max(maxDepth,depth(n.id));});
-  for(const n of nodes.values()){const rank=parents(n.id).length||n.kind==='idea'?depth(n.id):maxDepth+1;if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push(n);}
+  const hasRank=n=>parents(n.id).length||n.kind==='idea'||n.kind==='evidence';
+  let maxDepth=0;nodes.forEach(n=>{if(hasRank(n))maxDepth=Math.max(maxDepth,depth(n.id));});
+  for(const n of nodes.values()){const rank=hasRank(n)?depth(n.id):maxDepth+1;if(!groups.has(rank))groups.set(rank,[]);groups.get(rank).push(n);}
   let y=40;const ordered=[],plans=new Map(),placed=[],resolved=new Map();
   // Resolve every card's dimensions before choosing positions.
   for(const rank of [...groups.keys()].sort((a,b)=>a-b)){const group=groups.get(rank);for(let offset=0;offset<group.length;offset+=4){const row=group.slice(offset,offset+4),h=row.some(n=>n.kind==='evidence')?154:row.some(n=>n.kind==='agent')?148:126,w=row.length===1?320:236,start=(width-(row.length*w+28*(row.length-1)))/2;row.forEach((n,i)=>{n.w=w;n.h=h;plans.set(n.id,{id:n.id,x:start+i*(w+28),y,w,h});ordered.push(n);});y+=h+70;}}
@@ -303,10 +346,13 @@ function createGraphView(){
   const list=[...nodes.values()],state=snapshot?.status;
   const visibleEvidence=list.filter(n=>n.kind==='evidence').length,totalEvidence=snapshot?.counts?.evidence;
   root.querySelector('[data-evidence-count]').textContent=Number.isInteger(totalEvidence)&&totalEvidence>visibleEvidence?`${visibleEvidence} / ${totalEvidence}`:visibleEvidence;
-  root.querySelector('[data-active-count]').textContent=list.filter(n=>['running','retrying'].includes(n.status)&&n.kind!=='evidence').length;
-  root.querySelector('[data-run-label]').textContent=runNames[state]||state||t('暂无可读取的进度','No readable progress');
+  root.querySelector('[data-active-count]').textContent=list.filter(n=>['running','retrying'].includes(n.status)&&n.kind!=='evidence'&&!n.turnNumber).length;
+  root.querySelector('[data-run-label]').textContent=snapshot?.executionTitle||runNames[state]||state||t('暂无可读取的进度','No readable progress');
+  root.dataset.execution=snapshot?.executionCode||state||'unavailable';
+  root.classList.toggle('ie-idle',!!snapshot?.idle);
   root.querySelector('[data-report-state]').textContent=snapshot?.result?t('已有分析结论','Analysis available'):t('等待分析产出','Awaiting analysis');
   root.querySelector('[data-frontier]').textContent=state==='completed'?t('本次研究已结束 · 下方查看证据与报告','Research complete · evidence and report below'):['paused','cancelled','failed'].includes(state)?t('已停止推进 · 保留已保存的流程','Execution stopped · saved progress retained'):state?.startsWith('awaiting_')||state==='clarifying'?t('等待你的确认或补充','Waiting for your input or approval'):t('新任务与证据保存后自动出现','New saved tasks and evidence appear automatically');
+  if(snapshot?.idle&&snapshot.executionTitle)root.querySelector('[data-frontier]').textContent=snapshot.executionTitle;
   if(snapshot?.contentBlocked){root.querySelector('[data-run-label]').textContent=t('来源内容不可用','Source content unavailable');root.querySelector('[data-frontier]').textContent=t('相关证据和分析已从画布移除','Related evidence and analysis removed from the canvas');}root.dataset.runState=state||'unavailable';
  }
  function tick(now){const dt=lastTime?Math.min(60,now-lastTime):0;lastTime=now;if(!paused)packets.forEach(p=>p.t+=dt);packets=packets.filter(p=>{const path=paths.get(p.edgeId);if(!path||!path.getAttribute('d')||p.t>=p.duration){p.dot.remove();p.tail.remove();p.halo.remove();p.label.remove();p.sparks.forEach(s=>s.remove());if(path){if(!packets.some(q=>q!==p&&q.edgeId===p.edgeId&&q.t<q.duration))path.classList.remove('is-transfer');const target=nodes.get(edges.get(p.edgeId)?.to);pulse(target,'receiving');if(target?.status==='running')pulse(target,'processing');}return false;}const len=path.getTotalLength(),dist=len*Math.max(0,p.t/p.duration),pt=path.getPointAtLength(dist);p.dot.setAttribute('cx',pt.x);p.dot.setAttribute('cy',pt.y);p.label.setAttribute('x',pt.x+10);p.label.setAttribute('y',pt.y-9);[p.tail,p.halo].forEach(mark=>{mark.setAttribute('d',path.getAttribute('d'));mark.setAttribute('stroke-dasharray',`30 ${len+30}`);mark.setAttribute('stroke-dashoffset',String(30-dist));});p.sparks.forEach((s,i)=>{const at=path.getPointAtLength(Math.max(0,dist-(i+1)*11));s.setAttribute('cx',at.x);s.setAttribute('cy',at.y);});return true;});if(packets.length&&!paused)frame=requestAnimationFrame(tick);else{frame=0;lastTime=0;}}
@@ -340,7 +386,7 @@ function createGraphView(){
   const key=data.runId+':'+data.revision,initial=scene!==key;
   if(initial)reset(key);
   runId=data.runId;snapshot=data;
-  paused=['paused','cancelled','failed'].includes(data.status)||document.hidden;
+  paused=motionStopped(data);
   viewport.classList.toggle('ie-paused',paused);
   const incoming=new Map(data.nodes.map(n=>[n.id,n])),changed=[],added=[],newEdges=[];
   let layoutChanged=initial;
@@ -370,15 +416,24 @@ function createGraphView(){
   }
   // Only new facts move the camera. Identical polling responses leave it alone.
   const candidates=initial?[...nodes.keys()]:relevant;
-  const focus=candidates.findLast(id=>nodes.get(id)?.kind==='result')||candidates.findLast(id=>nodes.get(id)?.status==='running')||candidates.at(-1);
-  if(focus){focusId=focus;if(initial&&!layouts[scene])focusNode(nodes.get(focus),false);else if(!initial)scheduleFocus(focus);}
+  const focus=candidates.findLast(id=>nodes.get(id)?.kind==='result'||id==='agent:wait')||
+   candidates.findLast(id=>nodes.get(id)?.turnNumber&&nodes.get(id)?.status==='running')||
+   candidates.findLast(id=>nodes.get(id)?.status==='running')||added.at(-1)||candidates.at(-1);
+  if(focus){
+   focusId=focus;
+   if(initial&&!layouts[scene])focusNode(nodes.get(focus),false);
+   else if(!initial)scheduleFocus(focus);
+  }
   if(selected)inspect(selected);
-  if(paused)cancelFollow();
+  if(paused){
+   cancelFollow();
+   if(!document.hidden&&!initial&&focus==='agent:wait')focusNode(nodes.get(focus),true);
+  }
   root.dataset.revision=String(data.revision);root.dataset.updatedAt=data.updatedAt||'';
  }
  new ResizeObserver(()=>{paintCamera();if(follow&&!paused)focusNode(nodes.get(focusId)||[...nodes.values()].at(-1),false);}).observe(viewport);
  document.addEventListener('visibilitychange',()=>{
-  paused=document.hidden||['paused','cancelled','failed'].includes(snapshot?.status);viewport.classList.toggle('ie-paused',paused);
+  paused=motionStopped(snapshot);viewport.classList.toggle('ie-paused',paused);
   if(paused){cancelFollow();cancelAnimationFrame(frame);frame=0;lastTime=0;}else{if(packets.length&&!frame)frame=requestAnimationFrame(tick);if(follow)scheduleFocus(focusId,true);}
  });
  window.addEventListener('pagehide',()=>{saveSelection();cancelFollow();cancelAnimationFrame(frame);});
@@ -391,13 +446,20 @@ function paintResult(data){
  panel.hidden=!data;
  const body=root.querySelector('[data-result-rows]');body.replaceChildren();
  root.querySelector('[data-result-title]').textContent=data?.title||'';
- root.querySelector('[data-score]').textContent=Number.isFinite(data?.score)?String(data.score):'—';
+ const score=Number.isFinite(data?.score)?String(data.score)+(data.scoreUnit==='%'?'%':''):'';
+ root.querySelector('[data-score]').textContent=score||'—';
+ const badge=graph.querySelector('[data-kind="result"] .ie-node-head span:last-child');
+ if(badge){
+  const label=data?.scoreUnit==='%'?t('证据覆盖率','Evidence coverage'):t('评分','Score');
+  badge.textContent=score?label+' '+score:'';
+  badge.title=data?.scoreLabel||'';
+ }
  root.querySelector('[data-score-label]').textContent=data?.scoreLabel||t('未提供数值评分','No numeric score supplied');
  for(const row of data?.rows||[]){const tr=el('tr');for(const cell of row)tr.append(el('td','',String(cell??'')));body.append(tr);}
 }
 function sync(){
  const payload=document.getElementById('research-canvas-data');
- try{const data=payload?JSON.parse(payload.textContent):null;
+ try{const data=payload?withExecutionStatus(JSON.parse(payload.textContent)):null;
   const question=root.querySelector('[data-canvas-question]'),round=root.querySelector('[data-canvas-round]');
   function choices(select,items,label){if(!select)return;const value=select.value;select.replaceChildren(new Option(label,''),...items.map(item=>new Option(item.label,item.id)));if(items.some(item=>String(item.id)===value))select.value=value;}
   choices(question,(data?.questions||[]).map(q=>({id:q.id,label:q.question})),t('最近步骤','Recent steps'));
@@ -419,6 +481,7 @@ function sync(){
 root.querySelectorAll('[data-canvas-question], [data-canvas-round], [data-canvas-relation]').forEach(input=>input.addEventListener('change',sync));
 window.Need2CodeCanvas={sync};
 document.addEventListener('research:updated',sync);
+document.addEventListener('research:status',sync);
 document.addEventListener('htmx:afterSwap',event=>{if(event.detail?.target?.id==='research-progress')sync();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync,{once:true});else sync();
 })();

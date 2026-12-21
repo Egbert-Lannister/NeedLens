@@ -1,0 +1,71 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "invoice-freelancers",
+  "case_hashes": {
+    "question_sha256": "7219ab8876093865e3ad5a58a85fff55d78b88a3ac0b080148fa66e0a259b253",
+    "pool_sha256": "f2df88e600d73419c5f7b66ef9fcd60ef78a8a656f4284617563fac9663ce6e0",
+    "labels_sha256": "f757f7f9ae1afedc7b883aeda2a2d236ba2bd9310c361c5587b21ed32d611719"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "late_payment_time_cost",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "manual_followup_overhead",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "small_volume_workaround",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "client_cashflow_risk",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "staged_advance_suggestion",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "advance_payment_disagreement",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "existing_tools_mismatch",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "pay_to_unlock_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "proposed_subscription_price",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

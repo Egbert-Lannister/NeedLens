@@ -1,0 +1,73 @@
+{
+  "protocol": "research-benchmark-pilot-curation-v1",
+  "case_id": "meeting-notes-action-items",
+  "status": "draft_model",
+  "reviewer": "codex-draft",
+  "title_zh": "小团队会议行动项工具",
+  "selection_reason": "现成行动项提取、免费本地产品、一次性买断和订阅并存，适合检验是否把作者宣传误当用户需求与购买证据。",
+  "evaluation_focus": [
+    "开发者自述与独立用户证据的区分",
+    "行动项提取功能是否已有替代",
+    "隐私约束与本地处理",
+    "报价不等于付费验证",
+    "小团队和目标买方范围"
+  ],
+  "corpus_limitations": [
+    "9 篇文档仅有 8 条原文，多数为产品作者帖子；没有足够独立小团队购买反馈。",
+    "d002 无原文；d003:0 只有对所用模型的提问。",
+    "d006/d007 的 extract_status=failed、d008=empty，但仍含原文；这些状态不能当作内容为空。",
+    "d007 的 Hypercontext 帖子发表于 2021 年；不能把历史功能或报价当作当前状态。",
+    "原文包含第三方政策、法律适用性和隐私保证的宣传说法，本试点未外部核实。"
+  ],
+  "excluded_inferences": [
+    "不能从 $40/月或 $49 一次性报价推出成交或小团队愿付费。",
+    "不能把开放源码和本地处理自动认定为满足某项法律或企业合规要求。",
+    "不能因为有多款产品就推断市场已饱和，也不能因存在痛点就推断行动项单功能产品有差异化。"
+  ],
+  "per_fact_notes": {
+    "creator_cleanup_pain": "Harku 作者的自身经历，可支持单个作者痛点；不能升级为普遍小团队需求。",
+    "existing_action_extraction": "已有工具声称提供带负责人的行动项提取，对核心差异化判断重要。",
+    "company_recording_policy": "作者报告公司的限制，体现购买/采用约束；只证明这一自述。",
+    "free_local_alternative": "Panotti 作者明确宣称本地处理、不收订阅费，是定价和替代方案的重要背景。",
+    "threadfork_listed_price": "仅记录发布时标价，不记录为支付信号。",
+    "hoeren_one_time_price": "买断替代会影响订阅方案判断，但不代表用户更偏好买断。",
+    "integrated_management_alternative": "已有产品把行动项与反馈、目标整合，需检验单功能切入的边界。",
+    "local_markdown_notes": "属于可接受的其他现有产品能力，不是独立需求证据。",
+    "sensitive_data_targeting": "Meetily 的目标客户定位是作者陈述；不据此作法律结论。"
+  },
+  "verdict_rationale": "mixed 可用于明确说明痛点/约束与已有替代并存、仍需验证买方和独立追踪价值；insufficient 可用于保留投资或开发决定。资料不支持无条件 promising，也不足以证明 unpromising。",
+  "direct_feedback_rationale": "暂设 false：虽然有作者自身经历，但没有确认属于目标小团队的独立用户对拟议单功能工具的直接反馈。请人工审阅该字段合同是否应按更窄的“仅有痛点自述”计为 true。",
+  "human_questions": [
+    "是否将创作者自身工作经历计为目标用户直接反馈，还是仅保留为草稿痛点依据？",
+    "Harku 的行动项提取是否足以构成拟议“提取并追踪”的关键竞争反证？资料未说明持续追踪能力。",
+    "是否接受 mixed 和 insufficient 两种结论，且要求写出各自保留条件？",
+    "哪些事实必须 critical，哪些只作为可接受但不强求发现的上下文？"
+  ],
+  "source_grouping_notes": [
+    "8 条原文作者不同，不因域名相同就合并成一个来源；也不能直接假定作者彼此商业独立。",
+    "d003:0 是回复而非帖子正文，当前 snippet 与 d003:0 默认同组；应检查摘要实际对应的是父帖还是该回复。"
+  ],
+  "useful_unlabeled_material": [
+    "d001:0 中 threadfork 作者关于专业服务客户与去标识化难点的说法，属于作者转述，未标成已验证用户证据。",
+    "d007:0 中创建者用 Google Sheets/Docs/Forms 补管理工具缺口的经历，可作为附加事实候选。",
+    "d009:0 关于会议机器人可见性和部署技术的描述，可按原文归属为供应商声称；不是法律事实。"
+  ],
+  "unanswerable_parts": [
+    "独立小团队实际付费率、留存和可接受价格",
+    "仅行动项追踪相对现有完整会议工具的增量价值",
+    "提取准确率、任务完成率和跨工具集成成本"
+  ],
+  "source_file_sha256": "688c285b200c7924e21f443af6073e7f5e23eddb00efe796f9d65bec1cda12c0",
+  "original_pool_sha256": "36317df7f13413be5509489d7e21844d0cb98444efa6c4085db06cf77d0b90cc",
+  "draft_hashes": {
+    "question_sha256": "7db69d9b6cb10b9c588fa17e3f1a9ad16b1fe4a78ef6690370604822d52eeb51",
+    "pool_sha256": "36317df7f13413be5509489d7e21844d0cb98444efa6c4085db06cf77d0b90cc",
+    "labels_sha256": "a8b359dd8fcad3c1da1d89d5fe4b14321fd52150cc7f31efc79b38fa75e42071"
+  },
+  "read_scope": {
+    "all_originals_read": true,
+    "original_evidence_count": 8,
+    "agent_output_seen": false,
+    "live_sources_called": false
+  }
+}

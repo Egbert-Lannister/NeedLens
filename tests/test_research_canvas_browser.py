@@ -225,6 +225,45 @@ def audit_geometry(page):
     )
 
 
+def test_imported_evidence_precedes_analysis_without_a_fake_search(canvas_browser):
+    page = canvas_browser.new_page(reduced_motion="reduce")
+    snapshot = graph_snapshot(evidence_count=2, agent_count=3)
+    snapshot["edges"] = [edge for edge in snapshot["edges"] if edge["from"] != "search"]
+    mount(page, snapshot)
+    assert page.evaluate("""() => {
+        const first = document.querySelector('[data-id="agent-0"]').getBoundingClientRect();
+        return [...document.querySelectorAll('.ie-node[data-kind="evidence"]')]
+            .every(n => n.getBoundingClientRect().bottom < first.top);
+    }""")
+    expect(page.locator(".ie-link")).to_have_count(len(snapshot["edges"]))
+    page.close()
+
+
+def test_status_only_changes_pause_and_restore_running_nodes(canvas_browser):
+    page = canvas_browser.new_page()
+    mount(page, graph_snapshot(evidence_count=1))
+    page.evaluate("""() => {
+        const progress = document.querySelector('#research-progress');
+        const title = document.createElement('h3');
+        title.dataset.runStatusTitle = '';
+        progress.append(title);
+        window.localStatus = (code, text) => {
+          progress.dataset.statusCode = code;
+          title.textContent = text;
+          document.dispatchEvent(new Event('research:status'));
+        };
+        window.localStatus('offline', 'Waiting for a worker');
+    }""")
+    expect(page.locator("[data-active-count]")).to_have_text("0")
+    expect(page.locator("[data-run-label]")).to_have_text("Waiting for a worker")
+    expect(page.locator('.ie-node[data-status="queued"]')).to_have_count(2)
+    page.evaluate("window.localStatus('running','Research in progress')")
+    expect(page.locator("[data-active-count]")).to_have_text("2")
+    expect(page.locator('.ie-node[data-status="running"]')).to_have_count(2)
+    expect(page.locator("[data-run-label]")).to_have_text("Research in progress")
+    page.close()
+
+
 def test_progress_replacements_grow_graph_and_preserve_manual_view(canvas_browser):
     page = canvas_browser.new_page(viewport={"width": 1440, "height": 1100})
     errors = []

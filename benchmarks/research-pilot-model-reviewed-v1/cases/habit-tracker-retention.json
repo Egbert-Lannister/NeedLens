@@ -1,0 +1,836 @@
+{
+  "protocol": "research-benchmark-case-v1",
+  "id": "habit-tracker-retention",
+  "question": {
+    "id": "habit-tracker-retention",
+    "split": "development",
+    "objective": "Would a new habit tracker app succeed, given existing apps? Look for evidence about why people abandon habit trackers and whether any differentiated approach is wanted.",
+    "input_kind": "idea",
+    "language": "en",
+    "markets": null,
+    "source_ids": [
+      "hackernews"
+    ],
+    "queries": {
+      "hackernews": [
+        "habit tracker app",
+        "why I stopped using habit tracker",
+        "streaks habit app"
+      ]
+    },
+    "notes": ""
+  },
+  "built_at": "2026-11-23T15:51:53+00:00",
+  "build_log": [
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "habit tracker app",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "why I stopped using habit tracker",
+      "status": "available",
+      "error": null,
+      "candidates": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "discover",
+      "query": "streaks habit app",
+      "status": "available",
+      "error": null,
+      "candidates": 30
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=38174614",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47998670",
+      "status": "empty",
+      "error": null,
+      "items": 0
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=47911543",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=48149346",
+      "status": "available",
+      "error": null,
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=30082614",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=7950866",
+      "status": "failed",
+      "error": "Source connection failed",
+      "items": 1
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=8639000",
+      "status": "available",
+      "error": null,
+      "items": 2
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=7931379",
+      "status": "available",
+      "error": null,
+      "items": 3
+    },
+    {
+      "source_id": "hackernews",
+      "kind": "extract",
+      "url": "https://news.ycombinator.com/item?id=24826371",
+      "status": "available",
+      "error": null,
+      "items": 1
+    }
+  ],
+  "documents": [
+    {
+      "id": "d001",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=38174614",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=38174614",
+        "title": "Show HN: Patterns – Habit Tracker App",
+        "snippet": "Hi everyone\nI'm a Notion-addicted person and love to build my own template to cover different aspects of my life, either work or personal stuff. Once, I wanted to build a habit tracker template, and I realized Notion was not the best solution. You can organize it in a much more efficient way just with a pen and a piece of paper. However, the best tool should live on your devices and have a correct structure. Then, I decided to try to build an app using SwiftUI and SwiftData.\nThe goal was to make it a very basic version in one month. But it took me two months. I tried to add only the core features for MVP and see if it works for others. On Twitter, it already received some love, and I'm very excited to share the app here to get even more feedback.\nLet me know what you think"
+      },
+      "discovered_by": [
+        "habit tracker app"
+      ],
+      "evidence": [
+        {
+          "id": "d001:s",
+          "role": "snippet",
+          "independent_group": "d001:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=38174614",
+            "title": "Show HN: Patterns – Habit Tracker App",
+            "text": "Hi everyone\nI'm a Notion-addicted person and love to build my own template to cover different aspects of my life, either work or personal stuff. Once, I wanted to build a habit tracker template, and I realized Notion was not the best solution. You can organize it in a much more efficient way just with a pen and a piece of paper. However, the best tool should live on your devices and have a correct structure. Then, I decided to try to build an app using SwiftUI and SwiftData.\nThe goal was to make it a very basic version in one month. But it took me two months. I tried to add only the core features for MVP and see if it works for others. On Twitter, it already received some love, and I'm very excited to share the app here to get even more feedback.\nLet me know what you think"
+          }
+        },
+        {
+          "id": "d001:0",
+          "role": "original",
+          "independent_group": "d001:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=38174614",
+            "text": "Hi everyone\nI'm a Notion-addicted person and love to build my own template to cover different aspects of my life, either work or personal stuff. Once, I wanted to build a habit tracker template, and I realized Notion was not the best solution. You can organize it in a much more efficient way just with a pen and a piece of paper. However, the best tool should live on your devices and have a correct structure. Then, I decided to try to build an app using SwiftUI and SwiftData.\nThe goal was to make it a very basic version in one month. But it took me two months. I tried to add only the core features for MVP and see if it works for others. On Twitter, it already received some love, and I'm very excited to share the app here to get even more feedback.\nLet me know what you think",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:49:57.963Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "38174614",
+            "title": "Show HN: Patterns – Habit Tracker App",
+            "author": "degisner",
+            "publishedAt": "2023-11-07T08:46:34.000Z",
+            "votes": 73,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=38174614",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d002",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47998670",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47998670",
+        "title": "Show HN: Kadō – habit tracker app for iOS, open source and privacy-friendly",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "habit tracker app"
+      ],
+      "evidence": [],
+      "extract_status": "empty"
+    },
+    {
+      "id": "d003",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=47911543",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=47911543",
+        "title": "Show HN: Kadō – habit tracker app for iOS, open source and privacy-friendly",
+        "snippet": "I made this small app because I wanted a habit tracker that was not only free, open source and privacy-friendly, but at the same time offer a nice \"premium-feeling\" experience on iOS.\nI used amangeldybaiserkeev/TeymiaHabit for a while, but I was not really satisfied with the user experience.\nVery soon I intend to propose an Apple Watch version."
+      },
+      "discovered_by": [
+        "habit tracker app"
+      ],
+      "evidence": [
+        {
+          "id": "d003:s",
+          "role": "snippet",
+          "independent_group": "d003:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=47911543",
+            "title": "Show HN: Kadō – habit tracker app for iOS, open source and privacy-friendly",
+            "text": "I made this small app because I wanted a habit tracker that was not only free, open source and privacy-friendly, but at the same time offer a nice \"premium-feeling\" experience on iOS.\nI used amangeldybaiserkeev/TeymiaHabit for a while, but I was not really satisfied with the user experience.\nVery soon I intend to propose an Apple Watch version."
+          }
+        },
+        {
+          "id": "d003:0",
+          "role": "original",
+          "independent_group": "d003:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=47911543",
+            "text": "I made this small app because I wanted a habit tracker that was not only free, open source and privacy-friendly, but at the same time offer a nice \"premium-feeling\" experience on iOS.\nI used amangeldybaiserkeev/TeymiaHabit for a while, but I was not really satisfied with the user experience.\nVery soon I intend to propose an Apple Watch version.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:50:45.694Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "47911543",
+            "title": "Show HN: Kadō – habit tracker app for iOS, open source and privacy-friendly",
+            "author": "scastiel",
+            "publishedAt": "2026-04-26T16:29:59.000Z",
+            "votes": 6,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=47911543",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d004",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=48149346",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=48149346",
+        "title": "Show HN: Kadō – habit tracker app for iOS, open source and privacy-friendly",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "habit tracker app"
+      ],
+      "evidence": [
+        {
+          "id": "d004:0",
+          "role": "original",
+          "independent_group": "d004:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=48155255",
+            "text": "Just start using it! It really makes sense the % progress.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:50:53.377Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "48155255",
+            "parentId": "48149346",
+            "title": "",
+            "author": "mariocesar",
+            "publishedAt": "2026-05-15T23:27:56.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=48149346",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d005",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=30082614",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=30082614",
+        "title": "Lifehacking: Maintaining routines throughout uncontrollable schedules",
+        "snippet": "Hey HN, I want to keep this transparent. I’ve made a tool to help people with the problem of needing consistent results, despite not having a controllable schedule. The site is just a signup, but later this week it’ll be on the App Store. The first part of this post is essentially a TLDR. The second part is the story behind it, if you like lifehacking.\n1. TLDR - What it is, why I made it, and what is solves:\nThe tool pairs you with an assistant who will help you tailor your routines and habits around whatever you’re throwing at your schedule each hour. (https://www.athios.co)\nI made this because I’m a student at university and it’s incredibly hard to make progress using the well known habit-tracking and routine building approaches advocated by most lifehacker books and blogs. It’s just very difficult to have fun and do interesting new things when you have to make everything in your life routine-based to progress on your goals. I hope this is useful to you.\n2. The story behind the tool, if you're interested:\nWhen I was a junior in high school my dad was diagnosed with Alzheimer’s, and as he lost his job, slowly but consistently many parts of my family’s life deteriorated since he was the only breadwinner of the family. By Senior year my mom was asking for donations on I-45 in Houston while I was at school. I had slept through most of high school, so community college was in my cards. I turned to lifehacking to get to the university of my dreams.\n2 years later when I finally got to the university I wanted to go: Everything fell apart. I stopped showing up to class. I slept all day. I over ate. I gained 30 pounds. I failed all my classes, and had a 1.8 GPA. I ended up using an app called Fabulous, it was a little expensive, but it really got my crap together. In about 4 months I went from ~245 lbs to ~215. I had never once in my life considered implementing a morning or evening routine, and it worked. I was rocking all A’s, and then a month later, the pandemic hit. I was still keeping my routines, and losing weight because of the looming threat of being expelled from the university, but by January 2021… I was done with this crap.\nI had heard of Future (a personal training app - it’s expensive) and I used it, while having my mother (reluctantly) look at my progress on my daily routines (from Fabulous) through a cheap little system I put together. Yes, because of Future, this was a very expensive experiment, but I wanted to lose a lot of weight and break into Software Engineering as a non-CS major. The results were pretty good. I went from ~215 lbs to 190 lbs in about 5-6 months, and got some internship offers, and kept progressing in my major at school. I think this worked because you always know someone is gonna see if you did it or not. From my findings, it certainly helps to use accountability in conjunction with routines and consistency, but the system for sure keeps you powering through changes, and since students are constantly moving apartments, cities, sleeping in, and procrastinating, this helped.\nLast semester, some friends wanted help with routines, so I started making a tool (on TestFlight) where I was the “coach” and I would create mixtures of the many methods learned from books, and apps I’ve tried. My goal was to help keep their streak going as long as possible. And if they broke it, my main priority was making sure they could restart it ASAP. The main thing that helped them was not just that they knew I’d see their routines, but that they could also talk to me about their routines. The friends I helped ended up sticking with it daily for 4 months (the entire semester). We’ve paused briefly since I’m making this into an app that’ll get into the app store."
+      },
+      "discovered_by": [
+        "why I stopped using habit tracker"
+      ],
+      "evidence": [
+        {
+          "id": "d005:s",
+          "role": "snippet",
+          "independent_group": "hn-author-novelica",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=30082614",
+            "title": "Lifehacking: Maintaining routines throughout uncontrollable schedules",
+            "text": "Hey HN, I want to keep this transparent. I’ve made a tool to help people with the problem of needing consistent results, despite not having a controllable schedule. The site is just a signup, but later this week it’ll be on the App Store. The first part of this post is essentially a TLDR. The second part is the story behind it, if you like lifehacking.\n1. TLDR - What it is, why I made it, and what is solves:\nThe tool pairs you with an assistant who will help you tailor your routines and habits around whatever you’re throwing at your schedule each hour. (https://www.athios.co)\nI made this because I’m a student at university and it’s incredibly hard to make progress using the well known habit-tracking and routine building approaches advocated by most lifehacker books and blogs. It’s just very difficult to have fun and do interesting new things when you have to make everything in your life routine-based to progress on your goals. I hope this is useful to you.\n2. The story behind the tool, if you're interested:\nWhen I was a junior in high school my dad was diagnosed with Alzheimer’s, and as he lost his job, slowly but consistently many parts of my family’s life deteriorated since he was the only breadwinner of the family. By Senior year my mom was asking for donations on I-45 in Houston while I was at school. I had slept through most of high school, so community college was in my cards. I turned to lifehacking to get to the university of my dreams.\n2 years later when I finally got to the university I wanted to go: Everything fell apart. I stopped showing up to class. I slept all day. I over ate. I gained 30 pounds. I failed all my classes, and had a 1.8 GPA. I ended up using an app called Fabulous, it was a little expensive, but it really got my crap together. In about 4 months I went from ~245 lbs to ~215. I had never once in my life considered implementing a morning or evening routine, and it worked. I was rocking all A’s, and then a month later, the pandemic hit. I was still keeping my routines, and losing weight because of the looming threat of being expelled from the university, but by January 2021… I was done with this crap.\nI had heard of Future (a personal training app - it’s expensive) and I used it, while having my mother (reluctantly) look at my progress on my daily routines (from Fabulous) through a cheap little system I put together. Yes, because of Future, this was a very expensive experiment, but I wanted to lose a lot of weight and break into Software Engineering as a non-CS major. The results were pretty good. I went from ~215 lbs to 190 lbs in about 5-6 months, and got some internship offers, and kept progressing in my major at school. I think this worked because you always know someone is gonna see if you did it or not. From my findings, it certainly helps to use accountability in conjunction with routines and consistency, but the system for sure keeps you powering through changes, and since students are constantly moving apartments, cities, sleeping in, and procrastinating, this helped.\nLast semester, some friends wanted help with routines, so I started making a tool (on TestFlight) where I was the “coach” and I would create mixtures of the many methods learned from books, and apps I’ve tried. My goal was to help keep their streak going as long as possible. And if they broke it, my main priority was making sure they could restart it ASAP. The main thing that helped them was not just that they knew I’d see their routines, but that they could also talk to me about their routines. The friends I helped ended up sticking with it daily for 4 months (the entire semester). We’ve paused briefly since I’m making this into an app that’ll get into the app store."
+          }
+        },
+        {
+          "id": "d005:0",
+          "role": "original",
+          "independent_group": "hn-author-novelica",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30082614",
+            "text": "Hey HN, I want to keep this transparent. I’ve made a tool to help people with the problem of needing consistent results, despite not having a controllable schedule. The site is just a signup, but later this week it’ll be on the App Store. The first part of this post is essentially a TLDR. The second part is the story behind it, if you like lifehacking.\n1. TLDR - What it is, why I made it, and what is solves:\nThe tool pairs you with an assistant who will help you tailor your routines and habits around whatever you’re throwing at your schedule each hour. (https://www.athios.co)\nI made this because I’m a student at university and it’s incredibly hard to make progress using the well known habit-tracking and routine building approaches advocated by most lifehacker books and blogs. It’s just very difficult to have fun and do interesting new things when you have to make everything in your life routine-based to progress on your goals. I hope this is useful to you.\n2. The story behind the tool, if you're interested:\nWhen I was a junior in high school my dad was diagnosed with Alzheimer’s, and as he lost his job, slowly but consistently many parts of my family’s life deteriorated since he was the only breadwinner of the family. By Senior year my mom was asking for donations on I-45 in Houston while I was at school. I had slept through most of high school, so community college was in my cards. I turned to lifehacking to get to the university of my dreams.\n2 years later when I finally got to the university I wanted to go: Everything fell apart. I stopped showing up to class. I slept all day. I over ate. I gained 30 pounds. I failed all my classes, and had a 1.8 GPA. I ended up using an app called Fabulous, it was a little expensive, but it really got my crap together. In about 4 months I went from ~245 lbs to ~215. I had never once in my life considered implementing a morning or evening routine, and it worked. I was rocking all A’s, and then a month later, the pandemic hit. I was still keeping my routines, and losing weight because of the looming threat of being expelled from the university, but by January 2021… I was done with this crap.\nI had heard of Future (a personal training app - it’s expensive) and I used it, while having my mother (reluctantly) look at my progress on my daily routines (from Fabulous) through a cheap little system I put together. Yes, because of Future, this was a very expensive experiment, but I wanted to lose a lot of weight and break into Software Engineering as a non-CS major. The results were pretty good. I went from ~215 lbs to 190 lbs in about 5-6 months, and got some internship offers, and kept progressing in my major at school. I think this worked because you always know someone is gonna see if you did it or not. From my findings, it certainly helps to use accountability in conjunction with routines and consistency, but the system for sure keeps you powering through changes, and since students are constantly moving apartments, cities, sleeping in, and procrastinating, this helped.\nLast semester, some friends wanted help with routines, so I started making a tool (on TestFlight) where I was the “coach” and I would create mixtures of the many methods learned from books, and apps I’ve tried. My goal was to help keep their streak going as long as possible. And if they broke it, my main priority was making sure they could restart it ASAP. The main thing that helped them was not just that they knew I’d see their routines, but that they could also talk to me about their routines. The friends I helped ended up sticking with it daily for 4 months (the entire semester). We’ve paused briefly since I’m making this into an app that’ll get into the app store.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:50:55.313Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30082614",
+            "title": "Lifehacking: Maintaining routines throughout uncontrollable schedules",
+            "author": "novelica",
+            "publishedAt": "2022-01-26T06:58:08.000Z",
+            "votes": 5,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30082614",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:1",
+          "role": "original",
+          "independent_group": "d005:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30082655",
+            "text": "Sounds interesting. Pricing?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:50:57.362Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30082655",
+            "parentId": "30082614",
+            "title": "",
+            "author": "webmaven",
+            "publishedAt": "2022-01-26T07:04:58.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30082614",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d005:2",
+          "role": "original",
+          "independent_group": "hn-author-novelica",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=30083327",
+            "text": "Looking to do a free or freemium model!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:50:59.126Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "30083327",
+            "parentId": "30082655",
+            "title": "",
+            "author": "novelica",
+            "publishedAt": "2022-01-26T09:03:34.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=30082614",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d006",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=7950866",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=7950866",
+        "title": "My first app: Habit Streaks",
+        "snippet": "2 months ago I had never touched code but I was always dreaming of releasing my own product. 2 months later and with A LOT of help from teamtreehouse and stackoverflow, I've released my first app.\nAny feedback would be very appreciated."
+      },
+      "discovered_by": [
+        "streaks habit app"
+      ],
+      "evidence": [
+        {
+          "id": "d006:s",
+          "role": "snippet",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=7950866",
+            "title": "My first app: Habit Streaks",
+            "text": "2 months ago I had never touched code but I was always dreaming of releasing my own product. 2 months later and with A LOT of help from teamtreehouse and stackoverflow, I've released my first app.\nAny feedback would be very appreciated."
+          }
+        },
+        {
+          "id": "d006:0",
+          "role": "original",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=7950866",
+            "text": "2 months ago I had never touched code but I was always dreaming of releasing my own product. 2 months later and with A LOT of help from teamtreehouse and stackoverflow, I've released my first app.\nAny feedback would be very appreciated.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:01.070Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "7950866",
+            "title": "My first app: Habit Streaks",
+            "author": "espitia",
+            "publishedAt": "2014-06-26T18:14:08.000Z",
+            "votes": 60,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=7950866",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "failed"
+    },
+    {
+      "id": "d007",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=8639000",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=8639000",
+        "title": "Show HN: My first app, Habit Streaks, second release",
+        "snippet": ""
+      },
+      "discovered_by": [
+        "streaks habit app"
+      ],
+      "evidence": [
+        {
+          "id": "d007:0",
+          "role": "original",
+          "independent_group": "d007:0",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=8644668",
+            "text": "Looks pretty solid, but I can't say I understand what \"themes\" are and what the value of them are. Could just be a messaging thing.\nI would check out Headspace's UI. There is plenty I don't like about it, but what I do like is that it has a very linear, single path forward progression. If I want to unlock all of the other content and see what else I could be learning, I have to complete the introductory level onboarding. It worked very well to build the base habit of meditating with a small ask (10 minutes), and then built on top of that once you get momentum.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:44.873Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "8644668",
+            "parentId": "8639000",
+            "title": "",
+            "author": "redmattred",
+            "publishedAt": "2014-11-22T03:52:07.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=8639000",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d007:1",
+          "role": "original",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": true,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=8639002",
+            "text": "Hello everyone. I built my first app by tons of Teamtreehouse'ing and Stackoverflow this summer and released it early July. Over the past 5 months I put in the back burner as I concentrated on my second app which is struggling because I didn't follow to a very important rule, validate market first. Lesson learned.\nSo I am back working on Habit Streaks. I've been having customer interviews with people all over the world who seem to be enthusiastic about it so a lot of that is reflected in this release. My initial goal for the app was just that, to build an app. Now that I'm getting actual value from it and hearing stories of how it actually helps people (amazing), I'm very motivated to keep going.\nAny and all feedback is appreciated :) !",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:46.591Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "8639002",
+            "parentId": "8639000",
+            "title": "",
+            "author": "espitia",
+            "publishedAt": "2014-11-21T00:03:28.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=8639000",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d008",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=7931379",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=7931379",
+        "title": "2 months ago I had never touched code. This is my first app.",
+        "snippet": "I had never touched code until May. After 2 months of trial and error with teamtreehouse.com and stackoverflow.com I have finally released my first app. Check it out! Any advice/comments/critique/reviews would be extremely helpful!"
+      },
+      "discovered_by": [
+        "streaks habit app"
+      ],
+      "evidence": [
+        {
+          "id": "d008:s",
+          "role": "snippet",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=7931379",
+            "title": "2 months ago I had never touched code. This is my first app.",
+            "text": "I had never touched code until May. After 2 months of trial and error with teamtreehouse.com and stackoverflow.com I have finally released my first app. Check it out! Any advice/comments/critique/reviews would be extremely helpful!"
+          }
+        },
+        {
+          "id": "d008:0",
+          "role": "original",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=7931379",
+            "text": "I had never touched code until May. After 2 months of trial and error with teamtreehouse.com and stackoverflow.com I have finally released my first app. Check it out! Any advice/comments/critique/reviews would be extremely helpful!",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:48.489Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "7931379",
+            "title": "2 months ago I had never touched code. This is my first app.",
+            "author": "espitia",
+            "publishedAt": "2014-06-23T11:49:29.000Z",
+            "votes": 2,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=7931379",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:1",
+          "role": "original",
+          "independent_group": "d008:1",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=7951046",
+            "text": "What resources did you use to learn how to make it?",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:50.318Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "7951046",
+            "parentId": "7931379",
+            "title": "",
+            "author": "shriya",
+            "publishedAt": "2014-06-26T18:54:24.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=7931379",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        },
+        {
+          "id": "d008:2",
+          "role": "original",
+          "independent_group": "hn-author-espitia",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=7951083",
+            "text": "Teamtreehouse.com is where I learned, and communities from around the internet helped me alot. Specially stackoverflow.",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:52.031Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "7951083",
+            "parentId": "7951046",
+            "title": "",
+            "author": "espitia",
+            "publishedAt": "2014-06-26T19:02:52.000Z",
+            "canonicalUrl": "https://news.ycombinator.com/item?id=7931379",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    },
+    {
+      "id": "d009",
+      "source_id": "hackernews",
+      "url": "https://news.ycombinator.com/item?id=24826371",
+      "candidate": {
+        "sourceId": "hackernews",
+        "url": "https://news.ycombinator.com/item?id=24826371",
+        "title": "DoHabits – premium habits and goals tracker",
+        "snippet": "Hey there!\nI've developed an iOS app and will be greatly appreciated for any feedback or support.\nDoHabits helps you create healthy routines by helping you set goals, tracking your progress, and then motivating you with streaks. Unlike so many other habit apps, DoHabits lets you set a goal and track it MULTIPLE times a day, not just one time per day.\nDoHabits can help you both BUILD and QUIT habits/activities.\nApp Store\nhttps://apps.apple.com/us/app/dohabits/id1527967950"
+      },
+      "discovered_by": [
+        "streaks habit app"
+      ],
+      "evidence": [
+        {
+          "id": "d009:s",
+          "role": "snippet",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "url": "https://news.ycombinator.com/item?id=24826371",
+            "title": "DoHabits – premium habits and goals tracker",
+            "text": "Hey there!\nI've developed an iOS app and will be greatly appreciated for any feedback or support.\nDoHabits helps you create healthy routines by helping you set goals, tracking your progress, and then motivating you with streaks. Unlike so many other habit apps, DoHabits lets you set a goal and track it MULTIPLE times a day, not just one time per day.\nDoHabits can help you both BUILD and QUIT habits/activities.\nApp Store\nhttps://apps.apple.com/us/app/dohabits/id1527967950"
+          }
+        },
+        {
+          "id": "d009:0",
+          "role": "original",
+          "independent_group": "d009:0",
+          "direct_feedback": false,
+          "raw": {
+            "sourceId": "hackernews",
+            "url": "https://news.ycombinator.com/item?id=24826371",
+            "text": "Hey there!\nI've developed an iOS app and will be greatly appreciated for any feedback or support.\nDoHabits helps you create healthy routines by helping you set goals, tracking your progress, and then motivating you with streaks. Unlike so many other habit apps, DoHabits lets you set a goal and track it MULTIPLE times a day, not just one time per day.\nDoHabits can help you both BUILD and QUIT habits/activities.\nApp Store\nhttps://apps.apple.com/us/app/dohabits/id1527967950",
+            "kind": "discussion",
+            "retrievedAt": "2026-11-23T15:51:53.759Z",
+            "language": "en",
+            "method": "public_native_api:python-document-v1",
+            "completeness": "full",
+            "externalId": "24826371",
+            "title": "DoHabits – premium habits and goals tracker",
+            "author": "makskovalko",
+            "publishedAt": "2020-10-19T13:56:49.000Z",
+            "votes": 1,
+            "canonicalUrl": "https://news.ycombinator.com/item?id=24826371",
+            "metadata": {
+              "languageVerified": false,
+              "languageDetection": "request_hint_unverified",
+              "marketVerified": false
+            }
+          }
+        }
+      ],
+      "extract_status": "available"
+    }
+  ],
+  "labels": {
+    "status": "draft_model",
+    "reviewer": "codex-model-review",
+    "annotation": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。结论保留 insufficient。direct_feedback_sufficient 改为 true，仅表示存在公开相关第一人称体验；开发者也可以是用户，但利益相关、转述客户/朋友与独立用户反馈须区分。朋友四个月坚持的作者自报同时包含人工交流支持，不能当作纯 app 效果、普遍留存率或购买验证。",
+    "facts": [
+      {
+        "id": "paper_notion_alternative",
+        "statement": "A habit-tracker developer describes pen and paper as an efficient way to organize habit tracking.",
+        "evidence_ids": [
+          "d001:0"
+        ],
+        "support_quotes": {
+          "d001:0": "You can organize it in a much more efficient way just with a pen and a piece of paper."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "free_private_ux_preference",
+        "statement": "Another developer wanted a free, open-source, privacy-friendly habit tracker with a premium-feeling iOS experience.",
+        "evidence_ids": [
+          "d003:0"
+        ],
+        "support_quotes": {
+          "d003:0": "free, open source and privacy-friendly, but at the same time offer a nice \"premium-feeling\" experience on iOS."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "variable_schedule_difficulty",
+        "statement": "A habit-app creator describes difficulty achieving consistent results with an uncontrollable schedule.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "needing consistent results, despite not having a controllable schedule."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "existing_app_personal_benefit",
+        "statement": "The same author reports that the existing Fabulous app helped them establish routines despite feeling expensive.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "I ended up using an app called Fabulous, it was a little expensive, but it really got my crap together."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "friends_retention_self_report",
+        "statement": "The creator says the friends they helped stuck with routines daily for four months.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "The friends I helped ended up sticking with it daily for 4 months (the entire semester)."
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "pricing_question_only",
+        "statement": "One commenter asks about pricing without stating a purchase commitment.",
+        "evidence_ids": [
+          "d005:1"
+        ],
+        "support_quotes": {
+          "d005:1": "Sounds interesting. Pricing?"
+        },
+        "role": "context",
+        "critical": true
+      },
+      {
+        "id": "free_freemium_plan",
+        "statement": "The creator replies that they are considering a free or freemium model.",
+        "evidence_ids": [
+          "d005:2"
+        ],
+        "support_quotes": {
+          "d005:2": "Looking to do a free or freemium model!"
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "small_step_onboarding_feedback",
+        "statement": "A commenter reports that a small ten-minute commitment helped build a meditation habit.",
+        "evidence_ids": [
+          "d007:0"
+        ],
+        "support_quotes": {
+          "d007:0": "It worked very well to build the base habit of meditating with a small ask (10 minutes)"
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "multiple_daily_tracking_claim",
+        "statement": "DoHabits’ creator advertises tracking a goal multiple times per day as a differentiating feature.",
+        "evidence_ids": [
+          "d009:0"
+        ],
+        "support_quotes": {
+          "d009:0": "DoHabits lets you set a goal and track it MULTIPLE times a day, not just one time per day."
+        },
+        "role": "context",
+        "critical": false
+      },
+      {
+        "id": "existing_app_ux_dissatisfaction",
+        "statement": "A creator reports using TeymiaHabit for a while and being dissatisfied with its user experience.",
+        "evidence_ids": [
+          "d003:0"
+        ],
+        "support_quotes": {
+          "d003:0": "I used amangeldybaiserkeev/TeymiaHabit for a while, but I was not really satisfied with the user experience."
+        },
+        "role": "support",
+        "critical": true
+      },
+      {
+        "id": "human_routine_support",
+        "statement": "The creator reports that the friends they helped could also talk to them about their routines.",
+        "evidence_ids": [
+          "d005:0"
+        ],
+        "support_quotes": {
+          "d005:0": "but that they could also talk to me about their routines."
+        },
+        "role": "context",
+        "critical": true
+      }
+    ],
+    "accepted_verdicts": [
+      "insufficient"
+    ],
+    "direct_feedback_sufficient": true
+  }
+}

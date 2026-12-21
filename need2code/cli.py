@@ -406,6 +406,29 @@ def _benchmark_parsers(commands):
         command.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
         command.add_argument("--only", nargs="*", default=None, help="Case ids")
 
+    validate = commands.add_parser(
+        "benchmark-validate-suite",
+        help="Validate frozen cases and optional human sign-offs offline",
+    )
+    validate.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
+    validate.add_argument("--reviews", type=Path)
+    validate.add_argument("--require-reviewed", action="store_true")
+    for name, help_text in (
+        (
+            "benchmark-prepare-review",
+            "Export complete originals and version-bound human label review templates",
+        ),
+        (
+            "benchmark-approve-labels",
+            "Create a NEW reviewed suite from explicit completed human attestations",
+        ),
+    ):
+        review = commands.add_parser(name, help=help_text)
+        review.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
+        review.add_argument("--output-dir", type=Path, required=True)
+        if name == "benchmark-approve-labels":
+            review.add_argument("--reviews", type=Path, required=True)
+
     build = commands.add_parser(
         "benchmark-build-pool",
         help="Freeze real public material for benchmark questions with live source requests; no model calls",
@@ -490,6 +513,24 @@ def _selected(cases, only):
 
 def _benchmark(args):
     from .research import benchmark as b
+
+    if args.command in {
+        "benchmark-validate-suite",
+        "benchmark-prepare-review",
+        "benchmark-approve-labels",
+    }:
+        from .research import benchmark_review as review
+
+        if args.command == "benchmark-prepare-review":
+            return review.export_reviews(args.suite_dir, args.output_dir)
+        if args.command == "benchmark-approve-labels":
+            return review.approve_labels(args.suite_dir, args.reviews, args.output_dir)
+        result = review.validate_suite(args.suite_dir, reviews=args.reviews)
+        if args.require_reviewed and result["reviewed_cases"] != result["total_cases"]:
+            raise b.BenchmarkError(
+                "Human-reviewed labels are required for every selected case"
+            )
+        return result
 
     if args.command == "benchmark-build-pool":
         questions = b.load_questions(
@@ -618,8 +659,32 @@ def _benchmark(args):
         if len(configs) != 1:
             raise ValueError("A report covers exactly one run configuration")
         by_id = {case.id: case for case in cases}
+        if len({item["case_id"] for item in records}) != len(records):
+            raise b.BenchmarkError(
+                "Duplicate case runs; score repeated trials in separate directories"
+            )
+        if args.output_dir.exists():
+            raise ValueError(f"Output directory already exists: {args.output_dir}")
+        # Reject stale runs before paying for a judge or reusing saved mappings.
+        for item in records:
+            b.validate_run_record(by_id[item["case_id"]], item)
         if args.judgments:
-            judgments = b.read_json(args.judgments)["cases"]
+            saved = b.read_json(args.judgments)
+            if saved.get("protocol") != "research-benchmark-judgments-v1":
+                raise b.BenchmarkError("Invalid saved judgment protocol")
+            selected_ids = {item["case_id"] for item in records}
+            judgments = {
+                key: value
+                for key, value in saved["cases"].items()
+                if key in selected_ids
+            }
+            for item in records:
+                case = by_id[item["case_id"]]
+                if (
+                    case.labels
+                    and (item.get("bundle") or {}).get("evaluation") is not None
+                ):
+                    b.validate_judgment(case, item, judgments.get(case.id, {}))
         else:
             if not args.live_model:
                 raise ValueError(
@@ -632,6 +697,9 @@ def _benchmark(args):
                 if by_id[item["case_id"]].labels is not None
             }
         report = b.report(cases, records, judgments, config_id=configs.pop())
+        from .research.benchmark_calibration import calibration_template
+        from .research.benchmark_review import output_review_template
+
         _write_outputs(
             args.output_dir,
             {
@@ -640,6 +708,12 @@ def _benchmark(args):
                     "protocol": "research-benchmark-judgments-v1",
                     "cases": judgments,
                 },
+                "human-output-review.json": output_review_template(
+                    cases, records, judgments
+                ),
+                "human-calibration-template.json": calibration_template(
+                    cases, records, judgments
+                ),
             },
         )
         return {"official": report["official"], "provisional": report["provisional"]}
@@ -648,18 +722,9 @@ def _benchmark(args):
         _write_outputs(args.output_dir, {"comparison.json": result})
         return {key: result[key] for key in ("paired_cases", "groups", "excluded")}
     if args.command == "benchmark-calibrate-judge":
-        judged = b.read_json(args.judgments)["cases"]
-        human = b.read_json(args.human)
-        if human.get("protocol") != "research-benchmark-human-mappings-v1":
-            raise ValueError(
-                "Human mappings need protocol research-benchmark-human-mappings-v1"
-            )
-        pairs = [
-            (case_id, judged[case_id]["mappings"], mapping)
-            for case_id, mapping in human["cases"].items()
-            if case_id in judged
-        ]
-        result = {**b.calibrate(pairs), "reviewer": human.get("reviewer")}
+        from .research.benchmark_calibration import calibrate_human
+
+        result = calibrate_human(b.read_json(args.judgments), b.read_json(args.human))
         _write_outputs(args.output_dir, {"calibration.json": result})
         return {key: value for key, value in result.items() if key != "disagreements"}
     raise ValueError(f"Unknown benchmark command {args.command}")

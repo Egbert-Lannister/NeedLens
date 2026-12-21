@@ -1,0 +1,76 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "self-hosted-analytics",
+  "case_hashes": {
+    "question_sha256": "0db2787cb0e7b0f4ceff08f103910e854a613a57de7de623a67929ae98bd8d5a",
+    "pool_sha256": "9417e8cd49aa48f1a854866052365195d2b89cda3254eb706186f8d56977a05a",
+    "labels_sha256": "5203296d6b6c317b9c74e724e1f988c0afb3ac7ba4df912963c8edd007598a18"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "free_self_hosted_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "fugu_hosted_list_price",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "paying_existing_customer",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "usability_switch_reason",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "privacy_secondary_for_one_user",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "switch_to_free_competitor",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "price_objection",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "privacy_preference",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "self_hosting_requirements",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "reported_existing_business_revenue",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

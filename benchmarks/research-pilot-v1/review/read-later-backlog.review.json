@@ -1,0 +1,76 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "read-later-backlog",
+  "case_hashes": {
+    "question_sha256": "7832cf967769204e8ea477d77016eb479d606d26d45c00f9d57508bbef060810",
+    "pool_sha256": "21294991b5cfa3ecd4a7a8a736e27a67f8f8e7349293039ea62de5c62a237b91",
+    "labels_sha256": "c14d78b72fe3304d6f5c1b7a228dcbbc7b1b23f638648b434306b11f12c18cbc"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "backlog_overwhelming",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "topic_retrieval_need",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "unread_not_always_pain",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "selective_deletion_workaround",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "browser_retrieval_workaround",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "email_rediscovery_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "weekly_recap_existing_claim",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "future_paid_features_not_sales",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "commuting_reader_workaround",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "code_formatting_problem",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

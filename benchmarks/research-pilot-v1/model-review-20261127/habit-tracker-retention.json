@@ -1,0 +1,379 @@
+{
+  "protocol": "research-benchmark-model-review-v1",
+  "case_id": "habit-tracker-retention",
+  "reviewer_type": "model",
+  "reviewer": "Codex",
+  "status": "model_reviewed",
+  "review_date": "2026-11-27",
+  "review_scope": "对冻结资料作模型审阅，不联网、不核验供应商或真实用户身份，不冒充人工审阅。",
+  "original_case_path": "benchmarks/research-pilot-v1/cases/habit-tracker-retention.json",
+  "original_case_hashes": {
+    "question_sha256": "9f469cc76e5312b078affe99a61dbd963d16b2f47e8596feab8e161e808cc102",
+    "pool_sha256": "58ce6cdfd964b8a78d3d7fcedcbc433fa926b8d35c7e16706c9ee653c9c7481b",
+    "labels_sha256": "349be40be372707232478babc8700b13b4cc5eaff98cb04542c457ca4ef635f5"
+  },
+  "decisions": {
+    "fact_review": [
+      {
+        "fact_id": "paper_notion_alternative",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "free_private_ux_preference",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "variable_schedule_difficulty",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "support",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "existing_app_personal_benefit",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "friends_retention_self_report",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "pricing_question_only",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "free_freemium_plan",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "small_step_onboarding_feedback",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "multiple_daily_tracking_claim",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": false,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "existing_app_ux_dissatisfaction",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "support",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      },
+      {
+        "fact_id": "human_routine_support",
+        "decision": "accept",
+        "statement_supported": true,
+        "quotation_exact": true,
+        "role": "context",
+        "critical": true,
+        "rationale": "保留有限主体、时间与作者归属；原文支持该事实，引用逐字匹配。"
+      }
+    ],
+    "source_grouping": [
+      {
+        "group": "hn-author-novelica",
+        "author": "novelica",
+        "ids": [
+          "d005:s",
+          "d005:0",
+          "d005:2"
+        ]
+      },
+      {
+        "group": "hn-author-espitia",
+        "author": "espitia",
+        "ids": [
+          "d006:s",
+          "d006:0",
+          "d007:1",
+          "d008:s",
+          "d008:0",
+          "d008:2"
+        ]
+      }
+    ],
+    "snippet_identity_checks": [
+      {
+        "snippet_id": "d001:s",
+        "url": "https://news.ycombinator.com/item?id=38174614",
+        "matched_original_ids": [
+          "d001:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d003:s",
+        "url": "https://news.ycombinator.com/item?id=47911543",
+        "matched_original_ids": [
+          "d003:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d005:s",
+        "url": "https://news.ycombinator.com/item?id=30082614",
+        "matched_original_ids": [
+          "d005:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d006:s",
+        "url": "https://news.ycombinator.com/item?id=7950866",
+        "matched_original_ids": [
+          "d006:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d008:s",
+        "url": "https://news.ycombinator.com/item?id=7931379",
+        "matched_original_ids": [
+          "d008:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      },
+      {
+        "snippet_id": "d009:s",
+        "url": "https://news.ycombinator.com/item?id=24826371",
+        "matched_original_ids": [
+          "d009:0"
+        ],
+        "basis": "same_url_and_exact_text",
+        "decision": "与其真实原帖同组；不提供额外独立支持。"
+      }
+    ],
+    "direct_feedback": {
+      "definition": "公开原文中的第一人称经历或偏好，与目标任务相关；开发者可同时是用户但保留利益相关。摘要属于派生呈现而非新增直接反馈。",
+      "case_value": true,
+      "original_evidence_ids": [
+        "d001:0",
+        "d003:0",
+        "d005:0",
+        "d007:0",
+        "d007:1"
+      ],
+      "interested_creator_evidence_ids": [
+        "d001:0",
+        "d003:0",
+        "d005:0",
+        "d007:1"
+      ],
+      "rationale": "改为 true：scastiel 对 TeymiaHabit 的自身使用不满、novelica 对 Fabulous 与个人日程的经历、redmattred 的个人习惯形成体验，以及其他相关第一人称使用自述，都满足统一定义。开发者利益相关不让其自述自动失效；朋友留存仍是作者转述，不能改为独立朋友反馈。",
+      "not_equivalent_to": [
+        "verified_production_gate",
+        "purchase_evidence",
+        "representative_sample",
+        "independent_customer_validation"
+      ]
+    },
+    "accepted_verdicts": {
+      "value": [
+        "insufficient"
+      ],
+      "rationale": "保留 insufficient：确有第一人称体验，但总体以开发者公告和自报为主，没有代表性流失数据、新产品交易或可归因的留存证据。直接自述存在与研究仍不足可以同时成立。"
+    },
+    "critical_fact_ids": [
+      "free_private_ux_preference",
+      "variable_schedule_difficulty",
+      "friends_retention_self_report",
+      "pricing_question_only",
+      "existing_app_ux_dissatisfaction",
+      "human_routine_support"
+    ],
+    "evidence_grouping_scope": "按公开账号与相同原帖映射合并，不声称已验证现实身份，也不把不同账号自动证明为统计独立。"
+  },
+  "proposed_evidence_changes": [
+    {
+      "evidence_id": "d005:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/4/evidence/0/independent_group",
+      "from": "d005:0",
+      "to": "hn-author-novelica",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d005:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/4/evidence/1/independent_group",
+      "from": "d005:0",
+      "to": "hn-author-novelica",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d005:2",
+      "field": "independent_group",
+      "json_pointer": "/documents/4/evidence/3/independent_group",
+      "from": "d005:2",
+      "to": "hn-author-novelica",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d006:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/5/evidence/0/independent_group",
+      "from": "d006:0",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d006:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/5/evidence/1/independent_group",
+      "from": "d006:0",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d007:1",
+      "field": "independent_group",
+      "json_pointer": "/documents/6/evidence/1/independent_group",
+      "from": "d007:1",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d008:s",
+      "field": "independent_group",
+      "json_pointer": "/documents/7/evidence/0/independent_group",
+      "from": "d008:0",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d008:0",
+      "field": "independent_group",
+      "json_pointer": "/documents/7/evidence/1/independent_group",
+      "from": "d008:0",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d008:2",
+      "field": "independent_group",
+      "json_pointer": "/documents/7/evidence/3/independent_group",
+      "from": "d008:2",
+      "to": "hn-author-espitia",
+      "reason": "根据原文 author 身份合并；摘要需同 URL 且逐字匹配原帖，不能按数组首条回复归组。"
+    },
+    {
+      "evidence_id": "d001:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/0/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d003:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/2/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d005:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/4/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    },
+    {
+      "evidence_id": "d007:0",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/6/evidence/0/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。"
+    },
+    {
+      "evidence_id": "d007:1",
+      "field": "direct_feedback",
+      "json_pointer": "/documents/6/evidence/1/direct_feedback",
+      "from": false,
+      "to": true,
+      "reason": "公开原文含与本题相关的第一人称经历或偏好；仅作为自述，不表示事实已核实、付款成立或具代表性。 作者也为产品开发者，保留利益相关身份。"
+    }
+  ],
+  "label_changes": [
+    {
+      "field": "direct_feedback_sufficient",
+      "json_pointer": "/labels/direct_feedback_sufficient",
+      "from": false,
+      "to": true,
+      "reason": "改为 true：scastiel 对 TeymiaHabit 的自身使用不满、novelica 对 Fabulous 与个人日程的经历、redmattred 的个人习惯形成体验，以及其他相关第一人称使用自述，都满足统一定义。开发者利益相关不让其自述自动失效；朋友留存仍是作者转述，不能改为独立朋友反馈。"
+    },
+    {
+      "field": "annotation",
+      "json_pointer": "/labels/annotation",
+      "from": "Codex 根据冻结原文起草；未经人工复核，不计正式质量结果。草稿只接受 insufficient：材料能提出隐私、体验、灵活安排和陪伴等待验证假设，却不足以回答新习惯追踪产品会否成功或典型流失原因。没有强制判为失败，也不把供应方描述拼成正向商业结论。 草稿为 false：主要证据来自开发者个人经历和转述客户/朋友，没有明确、足够贴合“为什么放弃习惯追踪器”的目标用户原始反馈。零散 UI 建议和询价不满足该研究门槛；此项须人工确认操作定义。",
+      "to": "已于 2026-11-27 由 Codex 作模型复核，非人工金标。结论保留 insufficient。direct_feedback_sufficient 改为 true，仅表示存在公开相关第一人称体验；开发者也可以是用户，但利益相关、转述客户/朋友与独立用户反馈须区分。朋友四个月坚持的作者自报同时包含人工交流支持，不能当作纯 app 效果、普遍留存率或购买验证。",
+      "reason": "改写为准确的模型复核来源与统一直接反馈边界，不冒充人工金标。"
+    }
+  ],
+  "remaining_uncertainty": [
+    "“朋友持续四个月”仅由作者陈述，样本人数、选择机制和独立确认缺失。",
+    "该朋友案例同时有作者辅导和交流，不能把效果归因于习惯追踪 app 本身。",
+    "d004:0 的 “Just start using it!” 可能是刚开始使用也可能是建议，语法不足以确定第一人称，暂不标直接反馈。",
+    "d005:1 询价不等于支付意愿或购买，d005:2 定价计划不是消费者反馈。",
+    "市场成功与典型弃用原因仍不足；作者自身经验仅支持有限个案。"
+  ],
+  "proposed_case_hashes_with_draft_status": {
+    "question_sha256": "9f469cc76e5312b078affe99a61dbd963d16b2f47e8596feab8e161e808cc102",
+    "pool_sha256": "069277549a9df9406420e9fc65541bc1520f1a3205d3a40d9a1efe6e60238e71",
+    "labels_sha256": "8b66a2dd74322b5858b8da15f535bda426574462820c3e23ed3565c431a13bbd"
+  },
+  "status_note": "只写本复核报告；原 pilot 以及 labels.status 均未修改。root 可应用精确变更生成新副本，但模型复核不得转换为 human-reviewed。"
+}

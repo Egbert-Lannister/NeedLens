@@ -1,0 +1,132 @@
+{
+  "protocol": "research-benchmark-suite-validation-v1",
+  "status": "valid",
+  "cases": [
+    {
+      "case_id": "habit-tracker-retention",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 11,
+      "documents": 9,
+      "originals": 13,
+      "snippets": 6,
+      "original_characters": 7412,
+      "extract_statuses": {
+        "failed": 2,
+        "empty": 1,
+        "available": 6
+      },
+      "documents_without_originals": [
+        "d002"
+      ],
+      "exact_duplicate_originals": []
+    },
+    {
+      "case_id": "invoice-freelancers",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 9,
+      "documents": 10,
+      "originals": 13,
+      "snippets": 4,
+      "original_characters": 11327,
+      "extract_statuses": {
+        "available": 6,
+        "partial": 1,
+        "empty": 3
+      },
+      "documents_without_originals": [
+        "d003",
+        "d006",
+        "d008"
+      ],
+      "exact_duplicate_originals": []
+    },
+    {
+      "case_id": "meeting-notes-action-items",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 9,
+      "documents": 9,
+      "originals": 8,
+      "snippets": 7,
+      "original_characters": 10912,
+      "extract_statuses": {
+        "available": 5,
+        "empty": 2,
+        "failed": 2
+      },
+      "documents_without_originals": [
+        "d002"
+      ],
+      "exact_duplicate_originals": []
+    },
+    {
+      "case_id": "personal-finance-csv",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 11,
+      "documents": 10,
+      "originals": 22,
+      "snippets": 9,
+      "original_characters": 17180,
+      "extract_statuses": {
+        "empty": 2,
+        "available": 7,
+        "partial": 1
+      },
+      "documents_without_originals": [
+        "d001"
+      ],
+      "exact_duplicate_originals": []
+    },
+    {
+      "case_id": "read-later-backlog",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 10,
+      "documents": 9,
+      "originals": 31,
+      "snippets": 9,
+      "original_characters": 15671,
+      "extract_statuses": {
+        "available": 8,
+        "failed": 1
+      },
+      "documents_without_originals": [],
+      "exact_duplicate_originals": []
+    },
+    {
+      "case_id": "self-hosted-analytics",
+      "split": "development",
+      "label_status": "draft_model",
+      "facts": 10,
+      "documents": 12,
+      "originals": 31,
+      "snippets": 1,
+      "original_characters": 11057,
+      "extract_statuses": {
+        "failed": 5,
+        "partial": 1,
+        "empty": 3,
+        "available": 3
+      },
+      "documents_without_originals": [
+        "d001",
+        "d003",
+        "d006",
+        "d009",
+        "d011",
+        "d012"
+      ],
+      "exact_duplicate_originals": []
+    }
+  ],
+  "total_cases": 6,
+  "reviewed_cases": 0,
+  "human_reviews_validated": 0,
+  "model_quality": "not_measured",
+  "interpretation": "Structure and exact quotes checked; human truth, completeness and research quality are not inferred.",
+  "source_files_unchanged": true,
+  "pending_review_templates_match_cases": true
+}

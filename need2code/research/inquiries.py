@@ -23,6 +23,8 @@ def enabled(state):
 
 
 def _authority(run, state, row):
+    from . import delivery_policy
+
     plan = parse_plan(json.loads(row.data))
     if not plan.get("autonomy"):
         raise ResearchError("INQUIRY_APPROVAL_REQUIRED", 409)
@@ -39,6 +41,11 @@ def _authority(run, state, row):
         "sourceIds": plan["sourceIds"],
         "markets": plan["markets"],
         "limits": limits,
+        **(
+            {"deliveryPolicy": delivery_policy.authority(state)}
+            if delivery_policy.enabled(state)
+            else {}
+        ),
     }
 
 
@@ -243,6 +250,10 @@ def derive_queries(run, state, proposals, *, decision_ref):
         if existing:
             # A completed or failed identical query is not a fresh opportunity.
             continue
+        from . import delivery_policy
+
+        if not delivery_policy.admit_query(run, state, spec):
+            continue
         if derived_count(run) >= authority["limits"]["maxDerivedQueries"]:
             raise ResearchError("DERIVED_QUERY_BUDGET_EXHAUSTED", 409)
         task = ResearchTask.objects.create(
@@ -378,7 +389,10 @@ def authorize_task(run, state, task, *, depth=0):
 
 def enqueue_followups(run, state, parent, specs, result):
     """Keep source-discovered URLs tied to one authorized discovery response."""
+    from . import delivery_policy
+
     authority = approved_scope(run, state)
+    specs = delivery_policy.admit_followups(run, state, specs)
     parent_spec = json.loads(parent.spec)
     question = next(
         (

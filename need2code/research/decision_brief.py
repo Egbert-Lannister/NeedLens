@@ -5,10 +5,49 @@ reproducible from the approved decision frame and the saved reviewed result.
 """
 
 from . import evaluation
+from .delivery_policy import supports
 from .identity import bound_hash
 from .persistence import ResearchError
 
 PROTOCOL = "python-reviewed-decision-brief-v1"
+
+
+def _reviewed_headline(result, action, zh):
+    if result["sufficiency"] == "insufficient":
+        assessment = (
+            "Evidence is insufficient for an investment decision.",
+            "现有证据不足以支持投资决策。",
+        )
+    else:
+        assessment = {
+            "promising": (
+                "The reviewed evidence points to a promising opportunity.",
+                "经审核的证据显示该机会有潜力。",
+            ),
+            "unpromising": (
+                "The reviewed evidence indicates an unpromising opportunity.",
+                "经审核的证据显示该机会前景不佳。",
+            ),
+            "mixed": (
+                "The reviewed evidence gives a mixed picture of this opportunity.",
+                "经审核的证据对该机会给出的信号不一致。",
+            ),
+            "unknown": ("The opportunity remains undetermined.", "该机会仍待判断。"),
+        }[result["opportunity"]]
+    step = {
+        "hold": ("Defer further investment.", "暂缓进一步投入。"),
+        "public_research": ("Gather further public evidence.", "继续收集公开证据。"),
+        "user_validation": (
+            "Validate the open questions with target users.",
+            "与目标用户核实待解问题。",
+        ),
+        "prototype": (
+            "Consider a prototype to test the proposed solution.",
+            "考虑以原型检验拟议方案。",
+        ),
+        "build": ("Consider proceeding to development.", "考虑进入开发。"),
+    }[action]
+    return ("" if zh else " ").join((assessment[zh], step[zh]))
 
 
 def build(plan, result):
@@ -62,13 +101,21 @@ def build(plan, result):
         f"{item['sourceId']}: {item['status']} · {item.get('coverage', {}).get('scope', item.get('reason', ''))}"
         for item in result["sourceStatuses"]
     ]
+    recommendation = {
+        "optionId": chosen["id"],
+        "headline": chosen["label"],
+        "rationale": f"{result['sufficiency']} / {result['opportunity']}. 仅在全部范围判断一致且证据门槛满足时采用该选项，否则暂缓。 / Use a unanimous scoped decision subject to evidence gates; otherwise hold.",
+        "statementIds": selected,
+    }
+    coverage = result.get("analysisCoverage") or {}
+    if supports(coverage.get("deliveryContract"), "conservativeDecisionTitle"):
+        zh = any(market["language"] == "zh" for market in plan["markets"])
+        recommendation.update(
+            headline=_reviewed_headline(result, chosen["action"], zh),
+            plannedOptionLabel=chosen["label"],
+        )
     content = {
-        "recommendation": {
-            "optionId": chosen["id"],
-            "headline": chosen["label"],
-            "rationale": f"{result['sufficiency']} / {result['opportunity']}. 仅在全部范围判断一致且证据门槛满足时采用该选项，否则暂缓。 / Use a unanimous scoped decision subject to evidence gates; otherwise hold.",
-            "statementIds": selected,
-        },
+        "recommendation": recommendation,
         "findings": [
             {
                 "id": bound_hash([scope["hypothesis"]["id"], scope["market"]]),

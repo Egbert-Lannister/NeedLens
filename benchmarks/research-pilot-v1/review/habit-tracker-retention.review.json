@@ -1,0 +1,81 @@
+{
+  "protocol": "research-benchmark-label-review-v1",
+  "case_id": "habit-tracker-retention",
+  "case_hashes": {
+    "question_sha256": "9f469cc76e5312b078affe99a61dbd963d16b2f47e8596feab8e161e808cc102",
+    "pool_sha256": "58ce6cdfd964b8a78d3d7fcedcbc433fa926b8d35c7e16706c9ee653c9c7481b",
+    "labels_sha256": "349be40be372707232478babc8700b13b4cc5eaff98cb04542c457ca4ef635f5"
+  },
+  "reviewer": "",
+  "reviewed_at": "",
+  "decision": "pending",
+  "checks": {
+    "task_scope": null,
+    "pool_coverage": null,
+    "fact_coverage": null,
+    "quotes_and_entailment": null,
+    "counterevidence": null,
+    "source_independence": null,
+    "direct_feedback": null,
+    "verdict_boundaries": null
+  },
+  "facts": [
+    {
+      "fact_id": "paper_notion_alternative",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "free_private_ux_preference",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "variable_schedule_difficulty",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "existing_app_personal_benefit",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "friends_retention_self_report",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "pricing_question_only",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "free_freemium_plan",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "small_step_onboarding_feedback",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "multiple_daily_tracking_claim",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "existing_app_ux_dissatisfaction",
+      "decision": "pending",
+      "note": ""
+    },
+    {
+      "fact_id": "human_routine_support",
+      "decision": "pending",
+      "note": ""
+    }
+  ],
+  "unresolved_issues": [],
+  "notes": ""
+}

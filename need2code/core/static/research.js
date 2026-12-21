@@ -71,6 +71,7 @@
     let active = false, halted = null, verified = false, timer, pollMs = 10000, visibilityEpoch = 0;
     let refreshAt = current().dataset.researchWakeAt || null, handledWake = null;
     let forceNextBody = false, pendingManual = false, postBlocked = !!current().dataset.submittedAction;
+    let advancing = null;
     // login_required redirects HTML endpoints; fetch follows the 302 and sees
     // a successful login page. Treat that as lost access, not a parse error.
     const denied = response => [401, 403, 404, 410].includes(response.status) ||
@@ -173,6 +174,8 @@
       announce();
     }
     function updateStatus(payload) {
+      const oldCode = current()?.dataset.statusCode;
+      const oldTitle = current()?.querySelector('[data-run-status-title]')?.textContent;
       for (const [name, key] of [['title', 'title'], ['message', 'message'], ['action', 'action_label'], ['diagnostic', 'diagnostic']]) {
         for (const node of current()?.querySelectorAll(`[data-run-status-${name}]`) || []) {
           const text = payload.status?.[key] || '';
@@ -194,23 +197,50 @@
       if (current()) {
         current().dataset.statusCode = payload.status?.code || '';
         current().dataset.statusAttention = String(!!payload.status?.attention);
+        if (oldCode !== current().dataset.statusCode || oldTitle !== payload.status?.title) {
+          document.dispatchEvent(new Event('research:status'));
+        }
       }
     }
-    async function fetchBody(form) {
+    async function fetchBody(form, signal) {
       const epoch = visibilityEpoch;
       const response = await fetch(window.location.pathname, {
         method: form ? 'POST' : 'GET', credentials: 'same-origin',
-        headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined
+        headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined, signal
       });
+      if (signal?.aborted || (form && halted === 'access-error')) return false;
       if (denied(response)) { accessError(); return false; }
       const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = documentResult.getElementById('research-progress');
       if (!next) throw new Error('Unexpected response');
-      if (next.dataset.accessVersion !== current()?.dataset.accessVersion) clearProtected();
+      if (signal?.aborted || (form && (advancing?.accessChanged || halted === 'access-error'))) return false;
+      if (next.dataset.accessVersion !== current()?.dataset.accessVersion) {
+        if (signal && advancing) advancing.accessChanged = true;
+        clearProtected();
+      }
       if (stopped() || epoch !== visibilityEpoch) return false;
       replaceBody(document.importNode(next, true));
+      if (signal) {
+        const notice = current()?.querySelector('[data-advance-notice]');
+        if (notice) notice.hidden = false;
+      }
       if (!response.ok) { halted ||= form ? 'advance-error' : 'poll-error'; return false; }
       return true;
+    }
+    async function readStatus(signal) {
+      const response = await fetch(statusUrl, {
+        credentials: 'same-origin', headers: {'Accept': 'application/json'}, signal
+      });
+      if (signal?.aborted) return null;
+      if (denied(response)) { accessError(); return null; }
+      if (!response.ok) throw new Error('Status unavailable');
+      const payload = await response.json();
+      if (typeof payload.content_version !== 'string' || typeof payload.access_version !== 'string') throw new Error('Unexpected status');
+      return signal?.aborted ? null : payload;
+    }
+    function matchesBody(payload) {
+      return payload.content_version === current()?.dataset.contentVersion &&
+        payload.access_version === current()?.dataset.accessVersion;
     }
     async function poll(manual = false) {
       if (active) { if (manual) pendingManual = true; return; }
@@ -218,11 +248,8 @@
       active = true;
       const epoch = visibilityEpoch;
       try {
-        const response = await fetch(statusUrl, {credentials: 'same-origin', headers: {'Accept': 'application/json'}});
-        if (denied(response)) { accessError(); return; }
-        if (!response.ok) throw new Error('Status unavailable');
-        const payload = await response.json();
-        if (typeof payload.content_version !== 'string' || typeof payload.access_version !== 'string') throw new Error('Unexpected status');
+        const payload = await readStatus();
+        if (!payload) return;
         const accessChanged = payload.access_version !== current()?.dataset.accessVersion;
         if (accessChanged) clearProtected();
         if (stopped() || epoch !== visibilityEpoch) return;
@@ -235,7 +262,7 @@
           forceNextBody = false;
         }
         if (stopped()) return;
-        updateStatus(payload);
+        if (matchesBody(payload)) updateStatus(payload);
         const interval = Number(payload.poll_ms);
         pollMs = Number.isFinite(interval) ? Math.max(500, Math.min(interval, 60000)) : 10000;
         verified = true;
@@ -247,15 +274,51 @@
       } catch (_) { connectionError('poll-error'); }
       finally { active = false; scheduleNew(); }
     }
+    // The foreground POST owns the write lock in this tab. While it waits for
+    // a model, only read committed progress. Never submit an intermediate form.
+    function watchAdvance(job, delay) {
+      if (stopped() || halted || advancing !== job) return;
+      job.timer = setTimeout(async () => {
+        const signal = job.controller.signal;
+        if (signal.aborted || stopped() || halted) return;
+        try {
+          const payload = await readStatus(signal);
+          if (!payload || signal.aborted || stopped()) return;
+          if (payload.access_version !== current()?.dataset.accessVersion) {
+            job.accessChanged = true;
+            clearProtected();
+          }
+          if (!matchesBody(payload)) await fetchBody(null, signal);
+          if (!signal.aborted && !stopped() && matchesBody(payload)) updateStatus(payload);
+        } catch (_) {
+          // A failed observation never retries the write. The normal status
+          // check will reconcile the final response after the POST finishes.
+        }
+        if (!signal.aborted) watchAdvance(job, 1500);
+      }, delay);
+    }
+    function stopWatch() {
+      if (!advancing) return;
+      clearTimeout(advancing.timer);
+      advancing.controller.abort();
+    }
     async function advanceNew(form) {
       if (active || halted || stopped() || postBlocked || !form.isConnected) return;
       active = true;
+      advancing = {controller: new AbortController(), accessChanged: false};
+      watchAdvance(advancing, 1200);
       const notice = current()?.querySelector('[data-advance-notice]');
       if (notice) notice.hidden = false;
       try {
-        if (await fetchBody(form)) verified = false;
+        await fetchBody(form);
       } catch (_) { connectionError('advance-error'); }
-      finally { active = false; scheduleNew(); }
+      finally {
+        stopWatch();
+        advancing = null;
+        verified = false;
+        active = false;
+        scheduleNew();
+      }
     }
     async function lazyContent(detail) {
       if (active || halted || stopped() || !detail.open || !detail.isConnected || detail.dataset.loaded === 'true') return;
@@ -315,14 +378,19 @@
       poll(true);
     }, true);
     document.addEventListener('submit', event => {
-      if (current()?.contains(event.target)) { halted = 'submit'; clearTimeout(timer); }
+      if (current()?.contains(event.target)) { halted = 'submit'; clearTimeout(timer); stopWatch(); }
     });
     document.addEventListener('visibilitychange', () => {
       visibilityEpoch += 1;
       verified = false;
+      stopWatch();
+      if (advancing && !document.hidden) {
+        advancing.controller = new AbortController();
+        watchAdvance(advancing, 0);
+      }
       scheduleNew();
     });
-    window.addEventListener('pagehide', () => { halted = 'pagehide'; clearTimeout(timer); });
+    window.addEventListener('pagehide', () => { halted = 'pagehide'; clearTimeout(timer); stopWatch(); });
     markSubmitted();
     scheduleNew();
   }

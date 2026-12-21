@@ -217,6 +217,21 @@ def test_worker_uses_real_planning_ledger_and_commit_then_waits_for_approval(
     )
     requests, commits = [], []
 
+    # New planning responses select an approved market; the server restores
+    # objective, scope and permissions before the existing plan commit.
+    wire_plan = {
+        key: value
+        for key, value in plan.items()
+        if key not in {"objective", "markets", "sourceIds", "autonomy"}
+    }
+    wire_plan["tasks"] = [
+        {
+            **{key: value for key, value in task.items() if key not in {"language", "region"}},
+            "marketId": "market-1",
+        }
+        for task in plan["tasks"]
+    ]
+
     async def request(current_target, body, timeout, cancelled):
         assert current_target is target
         assert not connection.in_atomic_block
@@ -224,7 +239,7 @@ def test_worker_uses_real_planning_ledger_and_commit_then_waits_for_approval(
         response = {
             "choices": [
                 {
-                    "message": {"content": stringify({"questions": [], "plan": plan})},
+                    "message": {"content": stringify({"questions": [], "plan": wire_plan})},
                     "finish_reason": "stop",
                 }
             ],

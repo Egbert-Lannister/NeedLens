@@ -134,11 +134,18 @@ def begin(call, request_sha256, target, authorize=lambda: None):
                     raise ResearchError("MODEL_RECOVERY_CALL_ALREADY_INFLIGHT")
                 if row.pk not in call.allowed_unknown_ids:
                     raise ResearchError("MODEL_RECOVERY_UNKNOWN_REQUIRES_RESUME")
-            if attempt["status"] == "response_discarded" or (
+            if attempt["status"] == "response_discarded":
+                raise ResearchError("MODEL_RECOVERY_TERMINAL_FAILURE")
+            if (
                 attempt["status"] == "transport_failed"
                 and attempt.get("retryable") is not True
             ):
-                raise ResearchError("MODEL_RECOVERY_TERMINAL_FAILURE")
+                from . import provider_quota_recovery
+
+                if not provider_quota_recovery.permits(
+                    json.loads(run.researchState), row, attempt, len(attempts)
+                ):
+                    raise ResearchError("MODEL_RECOVERY_TERMINAL_FAILURE")
             if attempt.get("retryNotBefore"):
                 deadline = parse_datetime(attempt["retryNotBefore"])
                 if (

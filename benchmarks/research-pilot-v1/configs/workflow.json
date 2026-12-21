@@ -1,0 +1,9 @@
+{
+  "id": "pilot-workflow-v1",
+  "create": {
+    "orchestration_mode": "workflow",
+    "execution_mode": "foreground"
+  },
+  "max_steps": 300,
+  "resume_paused": 0
+}

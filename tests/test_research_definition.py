@@ -141,6 +141,8 @@ def test_frozen_work_replays_after_installed_skills_are_removed(
     from test_agent_actions import create_run
 
     run, state, _ = create_run(stage=stage)
+    # Exercise an actual v1 frozen request, not the newly created v2 contract.
+    state.pop("planningResponseProtocol", None)
     state.update(agent_policy.initial_state({"orchestration_mode": "agent"}))
     # This fixture is the pre-investigation contract whose exact prompts must
     # keep replaying after deployment. New V3 decisions have separate coverage.

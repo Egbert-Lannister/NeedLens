@@ -19,6 +19,7 @@ from .access import authorize_evidence
 from .analysis import Strict
 from .collection import plan_row
 from .definition import prepare_model_work
+from .delivery_policy import supports
 from .identity import bound_hash, stringify
 from .model_client import strict_json
 from .persistence import ResearchError
@@ -51,7 +52,12 @@ def prepare(run, state, target, *, context_only=False):
         if not row:
             raise ResearchError("EVALUATION_REQUIRED")
         materials = analysis.originals(run, state)
-        value = evaluation.verify(json.loads(row.data), plan, materials)
+        value = evaluation.verify(
+            json.loads(row.data),
+            plan,
+            materials,
+            expected_admission=state.get("analysisAdmission"),
+        )
         context = {
             "phase": "report",
             "plan": plan,
@@ -74,7 +80,10 @@ def prepare(run, state, target, *, context_only=False):
         raise ResearchError("SNAPSHOT_APPROVAL_REQUIRED")
     materials = json.loads(snapshot.evidence)
     value = evaluation.verify(
-        json.loads(snapshot.evaluation), json.loads(snapshot.plan), materials
+        json.loads(snapshot.evaluation),
+        json.loads(snapshot.plan),
+        materials,
+        expected_admission=state.get("analysisAdmission"),
     )
     authorize_evidence(run.projectId.userId_id, run.projectId_id, materials)
     context = {
@@ -205,9 +214,15 @@ def validate(raw, context):
 
 
 def report_text(plan, result):
+    if supports(
+        (result.get("analysisCoverage") or {}).get("deliveryContract"), "reportFormat"
+    ):
+        from . import report_v4
+
+        return report_v4.render(plan, result)
     zh = any(m["language"] == "zh" for m in plan["markets"])
     lines = [
-        f"# {plan['objective']}",
+        f"# {plan['objective'].splitlines()[0] if result.get('analysisCoverage') else plan['objective']}",
         "",
         ("研究充分性" if zh else "Research sufficiency") + f": {result['sufficiency']}",
         ("机会判断" if zh else "Opportunity") + f": {result['opportunity']}",
@@ -295,10 +310,130 @@ def report_text(plan, result):
         "## 计划假设" if zh else "## Plan assumptions",
         *[f"- {item}" for item in plan["assumptions"]],
     ]
+    if result.get("analysisCoverage"):
+        lines += _delivery_sections(plan, result, zh)
     return "\n".join(lines)
 
 
+def _delivery_sections(plan, result, zh):
+    """Only the new admission protocol changes report rendering and its seal."""
+    coverage = result["analysisCoverage"]
+    questions = {item["id"]: item["question"] for item in plan["hypotheses"]}
+    lines = [
+        "",
+        "## 研究覆盖范围" if zh else "## Research coverage",
+        ("目标用户：" if zh else "Target users: ") + plan["targetUsers"],
+        (
+            f"Analyzed windows: {len(coverage['admittedKeys'])}/{coverage['totalUnits']}; "
+            f"unread windows: {coverage['omittedUnits']}. "
+            f"Maximum candidate observations per window: {coverage['maxClaimsPerUnit']}."
+        ),
+    ]
+    lines.extend(f"- {limit}" for limit in coverage["limitations"])
+    failure_report = result.get("optionalFailureReport")
+    if failure_report and failure_report["failures"]:
+        lines += [
+            "",
+            "### 调查中的技术限制"
+            if zh
+            else "### Technical limitations during investigation",
+            (
+                "Some optional research steps failed response validation and could not be recovered within their correction limits. "
+                "Their proposed observations and actions were rejected, and are not findings in this report. "
+                "The admitted originals still went through the ordinary analysis, citation reviews and final evaluation."
+            ),
+        ]
+        for failure in failure_report["failures"]:
+            lines.append(
+                f"- {failure['purpose']}: {failure['errorCode']}. "
+                f"Originals available at failure: {failure['originalCountAtFailure']}; "
+                f"source calls recorded: {failure['sourcePagesAtFailure']}."
+            )
+        if failure_report.get("explorationClosure"):
+            lines.append(
+                "Exploration closed early after an optional planning failure. Unexecuted collection remains deferred; "
+                "this limitation is not evidence against the product or evidence of complete market coverage."
+            )
+    for scope in coverage["scopes"]:
+        lines.append(
+            f"- {questions[scope['hypothesisId']]} · {scope['market']['language']}: "
+            f"{scope['admittedUnits']} admitted, {scope['unreadUnits']} unread."
+        )
+    lines += ["", "## 来源与阅读记录" if zh else "## Sources and reading record"]
+    for material in result["inputSnapshot"]["evidence"]:
+        units = [
+            unit for unit in coverage["units"] if unit["evidenceId"] == material["id"]
+        ]
+        admitted = sum(unit["admitted"] for unit in units)
+        title = material.get("title") or material["sourceId"]
+        url = material.get("url")
+        source = f"[{title}](<{url}>)" if url else title
+        lines.append(
+            f"- [evidence:{material['id']}] {source}. "
+            f"Admitted windows across hypotheses: {admitted}; "
+            f"unread: {len(units) - admitted}."
+        )
+    if not result["inputSnapshot"]["evidence"]:
+        lines.append(
+            "No accessible original body was admitted; discovery snippets are not original evidence."
+        )
+    brief = decision_brief.build(plan, result)
+    lines += ["", "## 决策建议" if zh else "## Recommendation"]
+    if brief:
+        lines.append(brief["content"]["recommendation"]["headline"])
+    elif result["sufficiency"] != "sufficient":
+        lines.append(
+            "Insufficient evidence to decide whether to build; resolve the outstanding questions before increasing investment."
+        )
+    else:
+        lines.append(
+            f"Reviewed assessment: {result['sufficiency']} / {result['opportunity']}."
+        )
+    lines += [
+        "",
+        "## 下一步验证" if zh else "## Next validation",
+        "The following are proposed steps, not completed interviews, tests or verified payments.",
+        (
+            f"Proposed first pass: recruit 5 people matching this audience: {plan['targetUsers']}. "
+            "In a 30-minute session, ask each person to demonstrate one recent instance of the problem using their own existing workflow. "
+            "Record frequency, time spent, current tool costs, switching requirements and examples where the current approach works well."
+        ),
+        (
+            "Compare a low-fidelity version of the proposed workflow against that current approach on the same task. "
+            "Record task completion, time, errors and whether the person chooses to try it again. "
+            "Discuss a specific subscription offer only as stated intent; distinguish it from an actual authorized purchase."
+        ),
+        (
+            "Suggested pilot decision rule, to confirm before recruitment: continue only if at least 3 of 5 show a recurring material problem "
+            "and at least 3 of 5 prefer trying the proposed workflow without an unresolved adoption blocker. "
+            "This small convenience sample would justify another test, not estimate market demand or establish willingness to pay."
+        ),
+    ]
+    unresolved = [gap for gap in result["gaps"] if gap["status"] != "answered"]
+    for gap in unresolved:
+        lines.append(
+            f"- {questions[gap['hypothesisId']]} · {gap['kind']}: "
+            "collect authorized first-hand examples from the target users, compare the current workaround and its cost, "
+            "and agree the sample, observable outcome and decision threshold before testing. "
+            "Return the resulting originals and contrary observations for a new reviewed revision."
+        )
+    if not unresolved:
+        lines.append(
+            "Confirm the accepted decision and the scope of any next experiment before proceeding."
+        )
+    lines.append(
+        "Reconsider the recommendation only when new reviewed evidence resolves the relevant gaps; unread material cannot establish absence of demand or counterevidence."
+    )
+    return lines
+
+
 def action_plan(plan, result):
+    if supports(
+        (result.get("analysisCoverage") or {}).get("deliveryContract"), "reportFormat"
+    ):
+        from . import report_v4
+
+        return report_v4.validation_plan(plan, result, standalone=True)
     questions = {item["id"]: item["question"] for item in plan["hypotheses"]}
     lines = [
         "# 验证行动 / Validation actions",

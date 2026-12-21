@@ -16,6 +16,7 @@ from need2code.core.models import (
 from need2code.sources.catalog import source_catalog
 
 from . import agent_policy
+from .delivery_policy import EVALUATION_DRAFT_KEYS, V6_PROTOCOL
 from .identity import bound_hash, stringify
 from .persistence import ResearchError
 from .plans import Market
@@ -157,12 +158,21 @@ def create(owner_id, project_id, body):
             "decisionBriefPolicy": "decision-brief-v1",
             "foregroundProtocol": FOREGROUND_PROTOCOL,
             "planningProtocol": PLANNING_PROTOCOL,
+            "planningResponseProtocol": "planning-response-v3",
+            "pathPlanningResponseProtocol": "research-path-response-v2",
         }
         state.update(
             selected_agent_state
             if selected_agent_state is not None
             else agent_policy.initial_state(body)
         )
+        state["planningResponseProtocol"] = (
+            (state.get("deliveryPolicy") or {})
+            .get("config", {})
+            .get("planningResponse", state["planningResponseProtocol"])
+        )
+        if (state.get("deliveryPolicy") or {}).get("protocol") == V6_PROTOCOL:
+            state["evaluationDraftProtocol"] = EVALUATION_DRAFT_KEYS
         run = ValidationRun.objects.create(
             projectId=project,
             objective=objective,

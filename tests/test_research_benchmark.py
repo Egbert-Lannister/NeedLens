@@ -269,9 +269,26 @@ def bundle_for(case, statements, opportunity="mixed"):
     }
 
 
+def run_record(case, bundle=None, **extra):
+    return {
+        "protocol": b.RESULT_PROTOCOL,
+        "case_id": case.id,
+        "config_id": "v1",
+        **b.case_hashes(case),
+        "status": "awaiting_approval",
+        "bundle": bundle,
+        **extra,
+    }
+
+
+def bound_judgment(case, record, mappings):
+    return {"mappings": mappings, "binding": b.judgment_binding(case, record)}
+
+
 def test_score_maps_run_materials_merges_corroboration_and_penalizes_unmapped():
     case = labeled(build()[0])
     record = {
+        **run_record(case),
         "case_id": case.id,
         "status": "awaiting_approval",
         "bundle": bundle_for(
@@ -316,7 +333,7 @@ def test_score_maps_run_materials_merges_corroboration_and_penalizes_unmapped():
     with pytest.raises(b.BenchmarkError, match="unknown fact"):
         b.score_run(case, record, {"o0": "invented"})
     assert (
-        b.score_run(case, {"bundle": None, "status": "failed"}, {})["status"]
+        b.score_run(case, run_record(case, status="failed"), {})["status"]
         == "no_evaluation"
     )
 
@@ -340,26 +357,27 @@ def test_report_keeps_draft_labels_out_of_official_and_compare_pairs_cases():
             ("Would not pay", "d001:1", "I would never pay for this"),
         ],
     )
+    weak_records = [run_record(case, weak) for case in (base_case, draft)]
+    strong_records = [
+        run_record(case, strong, config_id="v2") for case in (base_case, draft)
+    ]
     judged_weak = {
-        "case-a": {"mappings": {"o0": "backlog_pain"}},
-        "case-b": {"mappings": {"o0": "backlog_pain"}},
+        case.id: bound_judgment(case, record, {"o0": "backlog_pain"})
+        for case, record in zip((base_case, draft), weak_records)
     }
     judged_strong = {
-        "case-a": {"mappings": {"o0": "backlog_pain", "o1": "no_pay"}},
-        "case-b": {"mappings": {"o0": "backlog_pain", "o1": "no_pay"}},
+        case.id: bound_judgment(case, record, {"o0": "backlog_pain", "o1": "no_pay"})
+        for case, record in zip((base_case, draft), strong_records)
     }
     left = b.report(
         [base_case, draft],
-        [{"case_id": "case-a", "bundle": weak}, {"case_id": "case-b", "bundle": weak}],
+        weak_records,
         judged_weak,
         config_id="v1",
     )
     right = b.report(
         [base_case, draft],
-        [
-            {"case_id": "case-a", "bundle": strong},
-            {"case_id": "case-b", "bundle": strong},
-        ],
+        strong_records,
         judged_strong,
         config_id="v2",
     )
@@ -395,6 +413,187 @@ def test_calibration_reports_agreement_and_kappa():
         b.calibrate([("c", {}, human)])
 
 
+def test_public_feedback_labels_are_not_graded_as_production_verification():
+    case = labeled(build()[0])
+    case.labels.direct_feedback_sufficient = True
+    bundle = bundle_for(case, [("Backlog pain", "d001:0", "900 unread articles")])
+    bundle["evaluation"]["data"]["scopes"] = [
+        {"hypothesis": {"requiresDirectFeedback": True}, "observations": []}
+    ]
+    record = {
+        "protocol": b.RESULT_PROTOCOL,
+        "case_id": case.id,
+        **b.case_hashes(case),
+        "bundle": bundle,
+    }
+    scored = b.score_run(case, record, {"o0": "backlog_pain"})
+    assert scored["score"]["metrics"]["direct_feedback_accuracy"] is None
+    assert scored["assessment_status"] == "partially_measured"
+    assert (
+        scored["direct_feedback_measurement"]["pipeline_direct_feedback_gate"] is False
+    )
+    assert (
+        scored["direct_feedback_measurement"]["reference_public_feedback_sufficient"]
+        is True
+    )
+    assert scored["score"]["meets_case_criteria"] is False
+
+
+@pytest.mark.parametrize("field", ["question_sha256", "pool_sha256", "labels_sha256"])
+def test_scoring_rejects_changed_or_missing_run_case_bindings(field):
+    case = labeled(build()[0])
+    record = run_record(case)
+    for stale in (
+        {**record, field: "f" * 64},
+        {k: v for k, v in record.items() if k != field},
+    ):
+        with pytest.raises(b.BenchmarkError, match=field):
+            b.score_run(case, stale, {})
+        with pytest.raises(b.BenchmarkError, match=field):
+            judge.judge_case(
+                case, stale, {}, send=lambda _: pytest.fail("must not call judge")
+            )
+
+
+def test_judgment_is_bound_to_exact_run_and_all_observations():
+    case = labeled(build()[0])
+    record = run_record(
+        case, bundle_for(case, [("Backlog", "d001:0", "900 unread articles")])
+    )
+    judged = bound_judgment(case, record, {"o0": "backlog_pain"})
+    b.validate_judgment(case, record, judged)
+    changed = json.loads(json.dumps(record))
+    changed["bundle"]["observations"][0]["data"]["statement"] = "An unrelated claim"
+    with pytest.raises(b.BenchmarkError, match="stale"):
+        b.validate_judgment(case, changed, judged)
+    with pytest.raises(b.BenchmarkError, match="unbound"):
+        b.validate_judgment(case, record, {"mappings": judged["mappings"]})
+    for mappings in ({}, {"o0": None, "extra": None}):
+        with pytest.raises(b.BenchmarkError, match="every observation"):
+            b.validate_judgment(case, record, {**judged, "mappings": mappings})
+    with pytest.raises(b.BenchmarkError, match="unknown fact"):
+        b.validate_judgment(case, record, {**judged, "mappings": {"o0": "made-up"}})
+
+
+def test_duplicate_observations_cannot_share_one_mapping():
+    case = labeled(build()[0])
+    bundle = bundle_for(case, [("Backlog", "d001:0", "900 unread articles")])
+    bundle["observations"] *= 2
+    record = run_record(case, bundle)
+    with pytest.raises(b.BenchmarkError, match="duplicate observation"):
+        b.score_run(case, record, {"o0": "backlog_pain"})
+
+
+def test_report_retains_missing_failed_and_paused_cases_in_denominators():
+    first = labeled(build()[0])
+    cases = [
+        b.BenchmarkCase.model_validate(
+            {
+                **first.model_dump(),
+                "id": f"case-{index}",
+                "question": {**first.question.model_dump(), "id": f"case-{index}"},
+            }
+        )
+        for index in range(4)
+    ]
+    bundle = bundle_for(first, [("Backlog", "d001:0", "900 unread articles")])
+    completed = run_record(cases[0], bundle)
+    records = [
+        completed,
+        run_record(cases[1], status="failed", error="MODEL_ERROR"),
+        run_record(cases[2], status="paused", error="AGENT_SUPPLEMENT_REQUIRED"),
+    ]
+    judgments = {
+        cases[0].id: bound_judgment(cases[0], completed, {"o0": "backlog_pain"})
+    }
+    result = b.report(cases, records, judgments, config_id="v1")
+    coverage = result["coverage"]
+    assert {
+        k: coverage[k]
+        for k in (
+            "expected",
+            "recorded",
+            "missing",
+            "completed",
+            "failed",
+            "paused",
+            "scored",
+        )
+    } == {
+        "expected": 4,
+        "recorded": 3,
+        "missing": 1,
+        "completed": 1,
+        "failed": 1,
+        "paused": 1,
+        "scored": 1,
+    }
+    assert coverage["completion_rate"] == 0.25
+    assert result["official"]["development"]["coverage"] == coverage
+    assert result["cases"][3]["status"] == "missing_run"
+    comparison = b.compare(result, result)
+    assert comparison["paired_cases"] == 1
+    assert comparison["run_comparison"]["matched_expected_cases"] == 4
+    assert comparison["run_comparison"]["base"]["missing"] == 1
+    assert len(comparison["excluded"]) == 3
+    with pytest.raises(b.BenchmarkError, match="Duplicate run"):
+        b.report(cases, [completed, completed], judgments, config_id="v1")
+
+
+@pytest.mark.parametrize("count, mapping", [(17, "backlog_pain"), (65, None)])
+def test_score_rejects_over_limit_findings_or_citations_without_truncation(
+    count, mapping
+):
+    case = labeled(build()[0])
+    bundle = bundle_for(case, [("Backlog", "d001:0", "900 unread articles")] * count)
+    record = run_record(case, bundle)
+    with pytest.raises(b.BenchmarkError, match="nothing was truncated"):
+        b.score_run(case, record, {f"o{index}": mapping for index in range(count)})
+
+
+def test_score_rejects_over_limit_evidence_without_truncation():
+    data = labeled(build()[0]).model_dump()
+    original = data["documents"][0]["evidence"][1]
+    extra = [
+        {**original, "id": f"extra-{index}", "independent_group": f"extra-{index}"}
+        for index in range(66)
+    ]
+    data["documents"][0]["evidence"].extend(extra)
+    data["labels"]["facts"] = [
+        {
+            "id": f"fact-{index}",
+            "statement": "Backlog exists",
+            "evidence_ids": [
+                item["id"] for item in extra[index * 22 : (index + 1) * 22]
+            ],
+            "support_quotes": {
+                item["id"]: "900 unread articles"
+                for item in extra[index * 22 : (index + 1) * 22]
+            },
+            "role": "support",
+            "critical": True,
+        }
+        for index in range(3)
+    ]
+    case = b.BenchmarkCase.model_validate(data)
+    record = run_record(
+        case, bundle_for(case, [("Backlog", "d001:0", "900 unread articles")])
+    )
+    with pytest.raises(b.BenchmarkError, match="64 evidence items"):
+        b.score_run(case, record, {"o0": None})
+
+
+def test_report_requires_judgments_and_rejects_cross_config_records():
+    case = labeled(build()[0])
+    record = run_record(
+        case, bundle_for(case, [("Backlog", "d001:0", "900 unread articles")])
+    )
+    with pytest.raises(b.BenchmarkError, match="Missing judgment"):
+        b.report([case], [record], {}, config_id="v1")
+    with pytest.raises(b.BenchmarkError, match="report configuration"):
+        b.report([case], [record], {}, config_id="another-config")
+
+
 def envelope(value):
     return {
         "choices": [{"message": {"content": json.dumps(value)}}],
@@ -405,13 +604,14 @@ def envelope(value):
 def test_judge_maps_every_observation_and_rejects_invented_facts():
     case = labeled(build()[0])
     record = {
+        **run_record(case),
         "bundle": bundle_for(
             case,
             [
                 ("Backlogs reach 900", "d001:0", "900 unread articles"),
                 ("Unrelated", "d001:1", "I just declare bankruptcy"),
             ],
-        )
+        ),
     }
     seen = []
 
@@ -536,8 +736,11 @@ original = fixture_model.answer
 def answer(request):
     value = original(request)
     if 'You are a research planner' in request['messages'][0]['content']:
+        scope = json.loads(request['messages'][1]['content'])
+        market = next(m for m in scope['approvedMarkets'] if m['language'] == 'en')
         value['plan']['tasks'] = [{'id': 't1', 'kind': 'discover', 'sourceId': 'hackernews',
-            'query': 'unread backlog pocket', 'language': 'en', 'hypothesisIds': ['h'],
+            'query': 'unread backlog pocket', 'marketId': market['marketId'], 'hypothesisIds': ['h'],
+            'intent': 'support', 'expectedInformation': 'Original accounts of unread articles',
             'rationale': 'Find people describing their backlog'}]
     return value
 fixture_model.answer = answer

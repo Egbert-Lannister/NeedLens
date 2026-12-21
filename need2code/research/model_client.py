@@ -6,7 +6,8 @@ validation rejects is not sealed; the same call uses the next physical attempt,
 up to the existing budget of three. The legacy executor's structured-failure
 code stays sealed, because that sequence already turns the error into its next
 ordinal. A sealed body that the checker still rejects is released the same way.
-Transport failures keep their backoff.
+Native envelopes and calls with a frozen correction protocol retain the billed
+original for validation and replay. Transport failures keep their backoff.
 """
 
 import asyncio
@@ -190,6 +191,10 @@ def _provider_choice(saved, personal):
     return choice
 
 
+def configured_provider(user):
+    return _provider_choice(user.llmProvider, user.llmApiKey)
+
+
 def configured_target(owner_id, purpose=None):
     user = User.objects.get(pk=owner_id)
     try:
@@ -366,6 +371,7 @@ def execute(
     validate=None,
     response_validate=None,
     cancelled=lambda: False,
+    retain_rejected_response=False,
 ):
     if connection.in_atomic_block:
         raise ResearchError("MODEL_NETWORK_INSIDE_TRANSACTION", 500)
@@ -381,6 +387,9 @@ def execute(
     if cancelled():
         raise ResearchError("MODEL_REQUEST_CANCELLED")
     body = stringify(request)
+    from . import native_reply
+
+    native = native_reply.is_request(request)
     request_hash = text_hash(body)
     target_identity = {"endpoint": target.endpoint, "model": target.model}
     while True:
@@ -407,18 +416,6 @@ def execute(
                 envelope = strict_json(raw)
                 if not isinstance(envelope, dict):
                     raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
-                choices = envelope.get("choices")
-                if (
-                    not isinstance(choices, list)
-                    or not choices
-                    or not isinstance(choices[0], dict)
-                ):
-                    raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
-                message = choices[0].get("message")
-                if not isinstance(message, dict) or not isinstance(
-                    message.get("content"), str
-                ):
-                    raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
                 observed = envelope.get("usage")
                 token_usage = (
                     {
@@ -431,12 +428,31 @@ def execute(
                     if isinstance(observed, dict)
                     else None
                 )
-                persisted = {
-                    "content": message["content"],
-                    "finishReason": choices[0].get("finish_reason") or None,
-                    "usage": token_usage,
-                }
-            if response_validate is not None:
+                if native:
+                    persisted = native_reply.persist_response(envelope, token_usage)
+                else:
+                    choices = envelope.get("choices")
+                    if (
+                        not isinstance(choices, list)
+                        or not choices
+                        or not isinstance(choices[0], dict)
+                    ):
+                        raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
+                    message = choices[0].get("message")
+                    if not isinstance(message, dict) or not isinstance(
+                        message.get("content"), str
+                    ):
+                        raise ResearchError("MODEL_RESPONSE_STRUCTURE", 422)
+                    persisted = {
+                        "content": message["content"],
+                        "finishReason": choices[0].get("finish_reason") or None,
+                        "usage": token_usage,
+                    }
+            if native:
+                values = native_reply.validate_response(persisted, request, validate)
+                if response_validate is not None:
+                    values = response_validate(persisted)
+            elif response_validate is not None:
                 values = response_validate(persisted)
             elif not persisted["content"].strip():
                 raise ResearchError("MODEL_EMPTY_RESPONSE", 422)
@@ -480,6 +496,7 @@ def execute(
         if (
             failure is not None
             and persisted is not None
+            and not (native or retain_rejected_response)
             and failure.code not in HOST_REJECTION_CODES
             and failure.code != "LEGACY_MODEL_STRUCTURED_FAILURE"
             and failure.code not in ("MODEL_TIMEOUT", "MODEL_CONNECTION_FAILED")

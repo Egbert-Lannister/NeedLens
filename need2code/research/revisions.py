@@ -109,6 +109,16 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
         if body.get("retry_failed") and not failed and not legacy:
             raise ResearchError("NO_FAILED_COLLECTION_TASKS")
         prior_hash = bound_hash(state)
+        from . import agent_policy, delivery_policy
+
+        if delivery_policy.enabled(state):
+            # Only a newly requested plan starts a fresh exploration window.
+            # Leave lifetime usage and all historical billing records intact.
+            state["deliveryUsageAtRevision"] = agent_policy.usage(run, state)
+            state["deliveryPolicy"] = delivery_policy.initial(
+                state["deliveryPolicy"]["protocol"]
+            )
+            state.pop("analysisAdmission", None)
         mapping = insights.copy_evidence(run, previous, revision)
         progress_reset = None
         if legacy:

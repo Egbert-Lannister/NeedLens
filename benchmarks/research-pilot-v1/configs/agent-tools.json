@@ -1,0 +1,19 @@
+{
+  "id": "pilot-agent-tools-v1",
+  "create": {
+    "orchestration_mode": "agent",
+    "execution_mode": "foreground",
+    "agent_runtime": "tools",
+    "agent_research": true,
+    "agent_parallelism": 1,
+    "agent_context_bytes": 196608,
+    "agent_profiles": {
+      "retrievalProfile": "lexical-v1",
+      "planningProfile": "paths-v1",
+      "collaborationProfile": "missions-v1",
+      "contextProfile": "projection-v1"
+    }
+  },
+  "max_steps": 300,
+  "resume_paused": 0
+}

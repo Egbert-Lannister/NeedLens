@@ -16,6 +16,7 @@ from need2code.core.models import (
 )
 from need2code.sources.catalog import source_catalog
 
+from . import planning_contract_v2, planning_contract_v3
 from .definition import prepare_model_work
 from .identity import bound_hash, stringify
 from .model_client import strict_json
@@ -146,20 +147,85 @@ def prepare(run, state, target, *, context_only=False):
 
         context["inquiryProtocol"] = inquiries.PROTOCOL
         context["autonomy"] = ResearchAutonomy().model_dump()
+    response_protocol = state.get("planningResponseProtocol")
+    if response_protocol not in (
+        None,
+        planning_contract_v2.PROTOCOL,
+        planning_contract_v3.PROTOCOL,
+        planning_contract_v3.REPAIR_PROTOCOL,
+    ):
+        raise ResearchError("PLANNING_RESPONSE_PROTOCOL_NOT_VERIFIED")
+    if response_protocol:
+        context["responseProtocol"] = response_protocol
+        context["approvedMarkets"] = planning_contract_v2.approved_markets(
+            context["markets"]
+        )
+    if response_protocol == planning_contract_v3.REPAIR_PROTOCOL:
+        if (
+            state.get("deliveryPolicy", {}).get("protocol")
+            != planning_contract_v3.REPAIR_DELIVERY
+        ):
+            raise ResearchError("PLANNING_RESPONSE_PROTOCOL_NOT_VERIFIED")
+        context["deliveryContract"] = planning_contract_v3.REPAIR_DELIVERY
+    latest_schema = response_protocol in (
+        planning_contract_v3.PROTOCOL,
+        planning_contract_v3.REPAIR_PROTOCOL,
+    )
     return prepare_model_work(
         purpose="research_planning",
         context=context,
         target=target,
-        skill_name="research-planning",
-        payload=context,
-        contract=PlanningReply,
-        schema_prefix="\nPlan schema: ",
+        skill_name=(
+            "research-planning-v4"
+            if response_protocol == planning_contract_v3.REPAIR_PROTOCOL
+            else "research-planning-v3"
+            if latest_schema
+            else "research-planning-v2"
+            if response_protocol
+            else "research-planning"
+        ),
+        payload={
+            **context,
+            "taskTargetGuide": planning_contract_v3.task_target_guide(context),
+        }
+        if response_protocol == planning_contract_v3.REPAIR_PROTOCOL
+        else context,
+        contract=(
+            planning_contract_v3.response_contract(context)
+            if latest_schema
+            else planning_contract_v2.PlanningResponse
+            if response_protocol
+            else PlanningReply
+        ),
+        schema_prefix="\nPlanningResponse schema: "
+        if response_protocol
+        else "\nPlan schema: ",
         context_only=context_only,
     )
 
 
 def authorize(run, state, work):
     context = work["context"]
+    if context.get("responseProtocol") == planning_contract_v3.REPAIR_PROTOCOL and (
+        context.get("deliveryContract") != planning_contract_v3.REPAIR_DELIVERY
+        or state.get("deliveryPolicy", {}).get("protocol")
+        != planning_contract_v3.REPAIR_DELIVERY
+    ):
+        raise ResearchError("FROZEN_PLANNING_CONTEXT_CHANGED")
+    if state.get("planningResponseProtocol") != context.get("responseProtocol"):
+        raise ResearchError("FROZEN_PLANNING_CONTEXT_CHANGED")
+    if "responseProtocol" in context and (
+        context["responseProtocol"]
+        not in (
+            planning_contract_v2.PROTOCOL,
+            planning_contract_v3.PROTOCOL,
+            planning_contract_v3.REPAIR_PROTOCOL,
+        )
+        or state.get("planningResponseProtocol") != context["responseProtocol"]
+        or context.get("approvedMarkets")
+        != planning_contract_v2.approved_markets(state["markets"])
+    ):
+        raise ResearchError("FROZEN_PLANNING_CONTEXT_CHANGED")
     if "inquiryProtocol" in context and (
         state.get("inquiryProtocol") != context["inquiryProtocol"]
     ):
@@ -190,6 +256,29 @@ def authorize(run, state, work):
 
 
 def validate(raw, context):
+    if "responseProtocol" not in context:
+        return _validate_v1(raw, context)
+    if len(raw.encode("utf-8")) > 262144:
+        raise ResearchError("MODEL_RESPONSE_LIMIT", 413)
+    response_contract = (
+        planning_contract_v3
+        if context["responseProtocol"]
+        in (planning_contract_v3.PROTOCOL, planning_contract_v3.REPAIR_PROTOCOL)
+        else planning_contract_v2
+    )
+    bound, audit = response_contract.bind_response(strict_json(raw), context, raw=raw)
+    result = _validate_v1(stringify(bound), context)
+    result["planningResponseAudit"] = audit
+    return result
+
+
+def execute(*args, **kwargs):
+    from .planning_repair import execute as execute_with_repair
+
+    return execute_with_repair(*args, **kwargs)
+
+
+def _validate_v1(raw, context):
     if len(raw.encode("utf-8")) > 262144:
         raise ResearchError("MODEL_RESPONSE_LIMIT", 413)
     result = strict_json(raw)
@@ -237,9 +326,13 @@ def validate(raw, context):
         source not in context["sourceIds"] for source in plan["sourceIds"]
     ):
         raise ResearchError("PLAN_SCOPE_CHANGED", 422)
-    markets = lambda values: sorted(
-        (m["language"], normalized(m.get("region", "")), m["priority"]) for m in values
-    )
+
+    def markets(values):
+        return sorted(
+            (m["language"], normalized(m.get("region", "")), m["priority"])
+            for m in values
+        )
+
     if markets(plan["markets"]) != markets(context["markets"]):
         raise ResearchError("PLAN_SCOPE_CHANGED", 422)
     if "decisionFrame" not in plan:
@@ -307,6 +400,13 @@ def validate(raw, context):
 
 
 def commit(run, state, result):
+    for audit_key in ("planningResponseAudit", "planningRepairAudit"):
+        if audit_key in result:
+            state[audit_key] = result[audit_key]
+        else:
+            # These fields describe the latest response only; historical
+            # receipts remain attached to their journaled model calls/steps.
+            state.pop(audit_key, None)
     state["sourceStatuses"] = readiness(state["sourceIds"])
     state["questions"] = result["questions"]
     plan = result["plan"]

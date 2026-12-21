@@ -123,12 +123,17 @@ def complete(target, system, payload, *, timeout=180, send=None):
 
 def judge_case(case, record, target, *, send=None, seed=0):
     """Map each observation of one run to a reviewed fact id or null."""
+    binding = b.judgment_binding(case, record)
     if case.labels is None:
         raise b.BenchmarkError(f"Case {case.id} has no labels to judge against")
     bundle = record.get("bundle") or {}
     items = b.observations(bundle) if bundle.get("observations") else []
     if not items:
-        return {"mappings": {}, "judge": {"protocol": JUDGE_PROTOCOL, "calls": []}}
+        return {
+            "mappings": {},
+            "binding": binding,
+            "judge": {"protocol": JUDGE_PROTOCOL, "calls": []},
+        }
     shuffled = list(items)
     # Fixed order independent of the configuration under test.
     random.Random(f"{seed}:{case.id}").shuffle(shuffled)
@@ -168,6 +173,7 @@ def judge_case(case, record, target, *, send=None, seed=0):
         raise b.BenchmarkError(f"Judge did not map every observation for {case.id}")
     return {
         "mappings": mappings,
+        "binding": binding,
         "judge": {
             "protocol": JUDGE_PROTOCOL,
             "labels_sha256": b.case_hashes(case)["labels_sha256"],

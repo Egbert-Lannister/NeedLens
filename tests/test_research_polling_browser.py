@@ -206,6 +206,17 @@ def tick(page, ms=2100):
     page.wait_for_timeout(30)
 
 
+def wait_for_manual_advance(page, state):
+    # Refresh involves a status GET and a body GET before the 500 ms POST
+    # timer can start. Advancing a virtual second in one jump can outrun both
+    # real browser network callbacks on a loaded host.
+    for _ in range(10):
+        tick(page, 200)
+        if "POST" in state["requests"]:
+            return
+    pytest.fail(f"Manual refresh did not resume progress: {state['requests']}")
+
+
 def dirty(page):
     page.locator("#experiment-details").evaluate("node => node.open = true")
     field = page.locator('[name="audience"]')
@@ -214,6 +225,50 @@ def dirty(page):
     field.focus()
     field.evaluate("node => node.setSelectionRange(3, 9)")
     return field
+
+
+def test_long_advance_observes_commits_without_a_second_post(browser_page):
+    page = browser_page
+    state = mount(page, advance=True)
+    state["hold_body"] = True
+    tick(page, 300)
+    tick(page, 800)
+    assert state["requests"].count("POST") == 1
+    post = state["pending"].pop()
+    state["hold_body"] = False
+    state["payload"]["content_version"] = "v2"
+    state["body"] = progress("v2", advance=True)
+    tick(page, 1700)
+    expect(page.locator("#research-progress")).to_have_attribute(
+        "data-content-version", "v2"
+    )
+    tick(page, 3500)
+    assert state["requests"].count("POST") == 1
+    assert state["requests"].count("GET") == 1
+    state["payload"]["content_version"] = "v3"
+    post.fulfill(content_type="text/html", body=progress("v3"))
+    tick(page, 2100)
+    expect(page.locator("#research-progress")).to_have_attribute(
+        "data-content-version", "v3"
+    )
+    assert state["requests"].count("POST") == 1
+
+
+def test_revoked_access_while_advancing_rejects_late_post_body(browser_page):
+    page = browser_page
+    state = mount(page, advance=True)
+    state["hold_body"] = True
+    tick(page, 300)
+    tick(page, 800)
+    post = state["pending"].pop()
+    state["status_code"] = 403
+    tick(page, 1800)
+    expect(page.locator("#research-canvas-data")).to_have_count(0)
+    post.fulfill(content_type="text/html", body=progress("v2", advance=True))
+    tick(page, 3200)
+    expect(page.locator("#large-body")).to_have_count(0)
+    expect(page.locator("#research-canvas-data")).to_have_count(0)
+    assert state["requests"].count("POST") == 1
 
 
 def test_health_and_diagnostic_update_without_changing_body_or_input(browser_page):
@@ -414,9 +469,7 @@ def test_server_rejected_draft_persists_and_never_auto_resumes(browser_page):
     assert "POST" not in state["requests"]
     assert state["requests"].count("status") >= 2
     page.get_by_role("button", name="Refresh", exact=True).click()
-    tick(page, 1000)
-    tick(page, 800)
-    assert "POST" in state["requests"]
+    wait_for_manual_advance(page, state)
 
 
 def test_stale_lazy_response_refreshes_status_and_body_before_retry(browser_page):
@@ -445,10 +498,8 @@ def test_manual_refresh_waits_for_inflight_response_instead_of_being_lost(browse
     page.get_by_role("button", name="Refresh", exact=True).click()
     state["hold_body"] = False
     state["pending"].pop().fulfill(content_type="text/html", body=state["body"])
-    tick(page, 1000)
-    tick(page, 1000)
+    wait_for_manual_advance(page, state)
     assert state["requests"].count("GET") >= 2
-    assert "POST" in state["requests"]
 
 
 def test_lazy_conflict_revocation_clears_old_content_even_when_status_disconnects(
