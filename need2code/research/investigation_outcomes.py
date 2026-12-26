@@ -586,7 +586,8 @@ def _cost(events, ledger_data):
         known = [item[field] for item in usage if item[field] is not None]
         result[field] = {
             "total": sum(known) if complete and len(known) == len(attempts) else None,
-            "observed_subtotal": sum(known),
+            "observed_subtotal": sum(known) if known else None,
+            "measured_records": len(known),
         }
     return result
 

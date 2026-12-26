@@ -402,6 +402,28 @@ def main():
 def _benchmark_parsers(commands):
     from .research.benchmark import DEFAULT_SUITE
 
+    baseline = commands.add_parser(
+        "benchmark-baseline",
+        help="Audit a complete suite and optional local run ledger offline. Never calls providers.",
+    )
+    baseline.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
+    baseline.add_argument(
+        "--database", type=Path, help="Explicit local SQLite file, read only"
+    )
+    baseline.add_argument("--base", type=Path, help="Saved benchmark report")
+    baseline.add_argument("--candidate", type=Path, help="Saved benchmark report")
+    baseline.add_argument(
+        "--retrieval",
+        action="store_true",
+        help="Run the six-case frozen pilot diagnostics",
+    )
+    baseline.add_argument(
+        "--ranking-dir",
+        type=Path,
+        help="Optional archived ranking JSONL for --retrieval",
+    )
+    baseline.add_argument("--output-dir", type=Path, required=True)
+
     def suite(command):
         command.add_argument("--suite-dir", type=Path, default=DEFAULT_SUITE)
         command.add_argument("--only", nargs="*", default=None, help="Case ids")
@@ -513,6 +535,34 @@ def _selected(cases, only):
 
 def _benchmark(args):
     from .research import benchmark as b
+
+    if args.command == "benchmark-baseline":
+        from .research import decision_baseline
+
+        if bool(args.base) != bool(args.candidate):
+            raise ValueError("Supply both --base and --candidate, or neither")
+        if args.ranking_dir and not args.retrieval:
+            raise ValueError("--ranking-dir requires --retrieval")
+        cases = b.load_suite(args.suite_dir)
+        files = {
+            "decisions.json": decision_baseline.compare(
+                cases,
+                b.read_json(args.base) if args.base else None,
+                b.read_json(args.candidate) if args.candidate else None,
+            )
+        }
+        if args.retrieval:
+            from .research import retrieval_baseline
+
+            files["retrieval.json"] = retrieval_baseline.evaluate(
+                args.ranking_dir, suite_directory=args.suite_dir
+            )
+        if args.database:
+            from .research import runtime_baseline
+
+            files["runtime.json"] = runtime_baseline.audit(args.database)
+        _write_outputs(args.output_dir, files)
+        return {"cases": len(cases), "reports": list(files)}
 
     if args.command in {
         "benchmark-validate-suite",

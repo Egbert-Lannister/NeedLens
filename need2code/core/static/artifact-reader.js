@@ -2,6 +2,34 @@
   "use strict";
   const root = document.getElementById("artifact-reader");
   if (!root) return;
+  const entries = Array.from(root.querySelectorAll(".vr-outline a"), link => ({
+    link, panel: document.getElementById(link.hash.slice(1))
+  })).filter(entry => entry.panel);
+  if (entries.length) {
+    let nextFrame = null;
+    function syncOutline() {
+      nextFrame = null;
+      let current = entries[0], lastTop = -Infinity;
+      for (const entry of entries) {
+        const top = entry.panel.getBoundingClientRect().top;
+        if (top > 105) break;
+        // Adjacent charts can share a row. Honor the clicked section.
+        if (top > lastTop || entry.link.hash === location.hash) current = entry;
+        lastTop = top;
+      }
+      for (const entry of entries) {
+        if (entry === current) entry.link.setAttribute("aria-current", "location");
+        else entry.link.removeAttribute("aria-current");
+      }
+    }
+    function schedule() {
+      if (nextFrame === null) nextFrame = requestAnimationFrame(syncOutline);
+    }
+    window.addEventListener("scroll", schedule, {passive: true});
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    syncOutline();
+  }
   const original = root.querySelector("#artifact-original");
   const button = root.querySelector("[data-copy-artifact]");
   const status = root.querySelector(".artifact-copy-status");

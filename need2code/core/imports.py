@@ -19,6 +19,7 @@ from .models import (
     SurveyQuestion,
     SurveyResponse,
 )
+from .project_setup import material_inventory
 from .views import api_user
 
 
@@ -201,6 +202,7 @@ def page(request, project_id):
         "imports.html",
         {
             "project": project,
+            "materials": material_inventory(project),
             "records": records,
             "surveys": Survey.objects.filter(projectId=project),
             "error": error,

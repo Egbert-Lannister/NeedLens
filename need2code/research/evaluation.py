@@ -19,7 +19,13 @@ from need2code.core.models import (
     ResearchTask,
 )
 
-from . import analysis, analysis_budget, evaluation_choices, investigation_calibration
+from . import (
+    analysis,
+    analysis_budget,
+    evaluation_choices,
+    investigation_calibration,
+    material_routes,
+)
 from .analysis import Strict, Text
 from .approval import enqueue, gaps
 from .collection import plan_row
@@ -168,7 +174,7 @@ def observations(claims):
     return values
 
 
-def inputs(run, state):
+def inputs(run, state, *, reading=False):
     plan = json.loads(plan_row(run, state).data)
     materials = analysis.originals(run, state)
     processed = set(
@@ -176,10 +182,20 @@ def inputs(run, state):
             runId=run.pk, revision=state["revision"]
         ).values_list("evidenceId", flat=True)
     )
-    if any(
-        work["key"] not in processed
-        for work in analysis.works(run, state, plan, materials)
-    ):
+    admission = None
+    if analysis_budget.enabled(state):
+        # Evaluation always uses the complete authorized corpus. Replay once
+        # before trusting its ordered work keys, including between reading batches.
+        admission = analysis_budget.verify(
+            state.get("analysisAdmission"), plan, materials, state=state
+        )
+        incomplete = any(key not in processed for key in admission["admittedKeys"])
+    else:
+        incomplete = any(
+            work["key"] not in processed
+            for work in analysis.works(run, state, plan, materials)
+        )
+    if incomplete:
         raise ResearchError("ANALYSIS_INCOMPLETE")
     claims = analysis.claim_rows(run, state)
     result = {
@@ -206,10 +222,14 @@ def inputs(run, state):
         "corrections": state.get("corrections", []),
         "processedKeys": sorted(processed),
     }
-    if analysis_budget.enabled(state):
-        result["analysisAdmission"] = analysis_budget.verify(
-            state.get("analysisAdmission"), plan, materials
-        )
+    if admission is not None:
+        result["analysisAdmission"] = admission
+        if (
+            not reading
+            and admission.get("selection") in analysis_budget.READING_VERSIONS
+            and not admission["stopReason"]
+        ):
+            raise ResearchError("ANALYSIS_INCOMPLETE")
     from . import delivery_policy
 
     failure_report = delivery_policy.optional_failure_report(run, state)
@@ -317,17 +337,24 @@ def prepare(run, state, target, *, selection=None):
             context.get("analysisAdmission", {}).get("deliveryContract"),
             "evidenceReview",
         ):
+            if material_routes.enabled(source):
+                context["materialRoutes"] = material_routes.summary(
+                    source, saved, scope
+                )
             if protocol := _draft_protocol(state, context):
                 context["evaluationDraftProtocol"] = protocol
             skill_name = "gap-evidence-review" if previous else "gap-evidence-draft"
             if evaluation_choices.adjudicates(context):
                 skill_name += "-proposals"
+            view = evaluation_choices.payload(context)
             return prepare_model_work(
                 purpose="research_evaluation_" + context["phase"],
                 context=context,
                 target=target,
                 skill_name=skill_name,
-                payload=evaluation_choices.payload(context),
+                instructions=evaluation_choices.instructions(context, view),
+                compact=evaluation_choices.compact(context),
+                payload=view,
                 contract=evaluation_choices.Review
                 if previous
                 else evaluation_choices.Draft,
@@ -377,13 +404,25 @@ def prepare(run, state, target, *, selection=None):
 
 def authorize(run, state, work):
     context = work["context"]
+    source = inputs(run, state)
     if (
         context["protocol"] != PROTOCOL
         or context.get("evaluationDraftProtocol") != _draft_protocol(state, context)
-        or bound_hash(inputs(run, state)) != context["inputHash"]
+        or bound_hash(source) != context["inputHash"]
         or bound_hash(state.get("pythonEvaluationScopes", {}))
         != context["priorScopesHash"]
     ):
+        raise ResearchError("EVALUATION_INPUT_CHANGED")
+    if material_routes.enabled(source) and context["phase"] in ("draft", "review"):
+        expected = material_routes.summary(
+            source, state.get("pythonEvaluationScopes"), context["scope"]
+        )
+        if (
+            context.get("materialRoutes") != expected
+            or bound_hash(context["inputs"]) != context["inputHash"]
+        ):
+            raise ResearchError("EVALUATION_INPUT_CHANGED")
+    elif "materialRoutes" in context:
         raise ResearchError("EVALUATION_INPUT_CHANGED")
     if "investigation" in context:
         from . import controller
@@ -769,6 +808,10 @@ def compile_result(run, state, source, saved, *, investigation=None):
         "auditProtocol": "python-evaluation-audit-v1",
         "inputSnapshot": source,
     }
+    if material_routes.enabled(source):
+        evaluation["materialRoutesHash"] = bound_hash(
+            material_routes.rows(source, saved)
+        )
     if "analysisAdmission" in source:
         evaluation["analysisCoverage"] = source["analysisAdmission"]
     if "optionalFailureReport" in source:

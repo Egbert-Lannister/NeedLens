@@ -89,6 +89,26 @@ def test_source_routes_without_runtime_and_keeps_authorization():
     assert "directSource" not in collection.prepare(old, old_state, TARGET)["context"]
 
 
+def test_direct_source_without_delivery_rechecks_opt_in_and_task():
+    run, state, _ = create_run()
+    state.update(
+        agent_policy.initial_state(
+            {
+                "orchestration_mode": "agent",
+                "agent_runtime": "tools",
+                "agent_dispatch": agent_policy.APPROVED_FIRST,
+            }
+        )
+    )
+    prepared = collection.prepare(run, state, TARGET)
+    assert tool_loop.prepare(run, state, prepared, TARGET) == prepared
+    assert "agentRuntime" not in prepared
+    collection.authorize(run, state, prepared)
+    state["agentControl"].pop("dispatchPolicy")
+    with pytest.raises(ResearchError, match="DELIVERY_POLICY_CHANGED"):
+        collection.authorize(run, state, prepared)
+
+
 def test_empty_or_unrelated_mission_is_deferred_without_spending_segment():
     run, state, _ = delivery_run()
     assert missions.candidates(run, state) == []

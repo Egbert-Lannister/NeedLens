@@ -36,7 +36,7 @@
   </section>
   <div class="ie-console">
     <section><h3><span class="ie-console-dot" aria-hidden="true"></span>ACTIVITY <span>/ {% t '画布动态' 'CANVAS UPDATES' %}</span></h3><div class="ie-events" aria-live="polite" data-events></div></section>
-    <section class="ie-inspector" aria-live="polite"><h3>INSPECT <span>/ {% t '节点数据' 'NODE DATA' %}</span></h3><p data-inspect-title>{% t '选择节点查看输入与产出' 'Select a node to inspect its input and output' %}</p><p data-inspect-in></p><p data-inspect-out></p><a data-inspect-link hidden target="_blank" rel="noopener noreferrer">{% t '查看原始来源' 'View original source' %} ↗</a></section>
+    <section class="ie-inspector" aria-live="polite"><h3>INSPECT <span>/ {% t '节点数据' 'NODE DATA' %}</span></h3><p data-inspect-title>{% t '选择节点查看输入与产出' 'Select a node to inspect its input and output' %}</p><p data-inspect-in></p><div data-inspect-original data-evidence-base="/projects/{{ project_id }}/research/{{ run_id }}/content/evidence/"></div><p data-inspect-out></p><p data-inspect-finding></p><p data-inspect-basis></p><p data-inspect-limits></p><a data-inspect-link hidden target="_blank" rel="noopener noreferrer">{% t '查看原始来源' 'View original source' %} ↗</a></section>
   </div>
   <section class="ie-result-summary" data-result-summary hidden aria-label="{% t '已保存的分析摘要' 'Saved analysis summary' %}">
     <div class="ie-reporthead"><div><p class="ie-kicker">RESEARCH FINDINGS</p><h3 data-result-title>{% t '分析结果' 'Analysis results' %}</h3></div><div class="ie-score" data-result-score><span data-score></span><small data-score-label></small></div></div>

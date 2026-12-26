@@ -1,14 +1,17 @@
 {% extends 'base.html' %}{% load language %}{% block content %}
 <a href="/projects/{{ project.id }}">{{ project.title }}</a>
-<h1>{% t '公开反馈与竞品评论' 'Public feedback and reviews' %}</h1>
+<h1>{% t '项目反馈与评论' 'Project feedback and reviews' %}</h1>
+{% include 'research/material_inventory.html' %}
+<a href="/projects/{{ project.id }}/research/new">{% t '前往研究设置' 'Open research setup' %}</a>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form method="post" class="card">{% csrf_token %}<input type="hidden" name="action" value="paste">
-<h2>{% t '粘贴反馈' 'Paste feedback' %}</h2>
+<form method="post" class="card" id="paste-material">{% csrf_token %}<input type="hidden" name="action" value="paste">
+<h2>{% t '粘贴项目材料' 'Paste project materials' %}</h2>
+<p class="setup-help" id="paste-help">{% t '只粘贴获准使用的原文，移除个人信息。用空行分隔多条反馈，每条最多保留 4000 个字符。' 'Paste only authorized text, with personal information removed. Separate entries with blank lines. Only the first 4,000 characters of each entry are kept.' %}</p>
 <label>{% t '来源名称' 'Source name' %}<input name="source_name" required maxlength="4000"></label>
 <label>{% t '来源类型' 'Source type' %}<select name="source_type">{% for kind in source_types %}<option>{{ kind }}</option>{% endfor %}</select></label>
-<label>{% t '原始评论（空行分隔）' 'Original comments (separate with blank lines)' %}<textarea name="text" rows="6" required></textarea></label>
+<label>{% t '材料原文（空行分隔）' 'Original comments (separate with blank lines)' %}<textarea name="text" aria-describedby="paste-help" rows="6" required></textarea></label>
 <button>{% t '保存反馈' 'Save feedback' %}</button></form>
-<form method="post" enctype="multipart/form-data" class="card">{% csrf_token %}<input type="hidden" name="action" value="upload">
+<form method="post" enctype="multipart/form-data" class="card" id="import-reviews">{% csrf_token %}<input type="hidden" name="action" value="upload">
 <h2>{% t '导入评论表格' 'Import review table' %}</h2>
 <label>{% t '文件来源名称' 'File source name' %}<input name="source_name" required></label>
 <label>{% t '文件来源类型' 'File source type' %}<select name="source_type">{% for kind in source_types %}<option>{{ kind }}</option>{% endfor %}</select></label>

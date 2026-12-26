@@ -145,6 +145,17 @@ def upstream_truncated(original):
     return bool(limit and complete)
 
 
+def _can_be_digest(item):
+    # Only a GitHub issue body can be classified as a generated aggregate.
+    url = item.get("url")
+    return item.get("sourceId") == "github" and isinstance(url, str) and "#" not in url
+
+
+def discovery_only(item):
+    """Check eligibility without scanning unrelated originals for embedded leads."""
+    return _can_be_digest(item) and profile(item)["discoveryOnly"]
+
+
 def profile(item):
     original = item.get("text") if isinstance(item.get("text"), str) else ""
     opening = utf16_slice(original, 0, 2500)
@@ -154,12 +165,7 @@ def profile(item):
         title_identity(item["title"]) if isinstance(item.get("title"), str) else None
     )
     own = github_target(item.get("url"))
-    supported = (
-        item.get("sourceId") == "github"
-        and own
-        and own[2] == "issues"
-        and "#" not in item["url"]
-    )
+    supported = own and own[2] == "issues" and _can_be_digest(item)
     generated = re.search(
         r"(?:^|[|｜>])\s*(?:生成时间|生成于|generated(?:\s+(?:at|on))?|generation\s+time)\s*[:：]\s*\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:\s|$)",
         opening,

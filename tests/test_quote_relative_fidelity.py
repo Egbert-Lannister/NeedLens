@@ -8,7 +8,7 @@ from test_agent_actions import TARGET
 from test_analysis_admission import admitted_run, extract_all
 
 from need2code.compat import utf16_length
-from need2code.research import analysis, analysis_budget, delivery_policy
+from need2code.research import agent_policy, analysis, analysis_budget, delivery_policy
 from need2code.research.identity import stringify
 from need2code.research.persistence import ResearchError
 
@@ -68,11 +68,23 @@ def test_absolute_document_offset_is_never_repaired_as_a_valid_quote_span():
 
 
 @pytest.mark.django_db
-def test_v3_prepared_request_replays_same_evidence_with_quote_relative_coordinates():
+@pytest.mark.parametrize(
+    "protocol",
+    [
+        delivery_policy.PROTOCOL,
+        delivery_policy.V2_PROTOCOL,
+        delivery_policy.V3_PROTOCOL,
+    ],
+)
+def test_prepared_request_replays_same_evidence_with_quote_relative_coordinates(
+    protocol,
+):
     run, state, plan = admitted_run(
         text="Researchers lose notes. 🗒️ " * 950, closed=False
     )
-    state["deliveryPolicy"] = delivery_policy.initial(delivery_policy.V3_PROTOCOL)
+    if protocol != delivery_policy.V3_PROTOCOL:
+        state["agentControl"]["dispatchPolicy"] = agent_policy.APPROVED_FIRST
+    state["deliveryPolicy"] = delivery_policy.initial(protocol)
     state["deliveryPolicy"]["closure"] = {"reason": "fixture"}
     analysis_budget.freeze(run, state)
     extract_all(run, state, plan)
@@ -93,6 +105,7 @@ def test_v3_prepared_request_replays_same_evidence_with_quote_relative_coordinat
     messages = request["request"]["messages"]
     citation = json.loads(messages[-1]["content"])["claim"]["citations"][0]
     assert citation["quote"] == claim["citations"][0]["quote"]
+    assert "start" not in citation and "end" not in citation
     assert citation["quoteStartUtf16"] == 0
     assert (
         citation["quoteEndUtf16"]

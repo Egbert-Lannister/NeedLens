@@ -12,6 +12,7 @@ from django.views.decorators.http import require_http_methods
 
 from .http import ApiError, api_errors, read_json
 from .models import Project, User, ValidationRun
+from .project_setup import active_research, material_inventory
 
 
 def api_user(view):
@@ -111,10 +112,25 @@ def workspace(request, project_id):
         .order_by("-createdAt")
         .values("id", "status", "currentStage", "engineVersion", "createdAt")[:10]
     )
+    active = active_research(project)
+    run_ids = [run["id"] for run in runs]
+    if active and active["id"] not in run_ids:
+        run_ids.append(active["id"])
     summaries = list_summaries(
         request.user.pk,
-        [run["id"] for run in runs],
+        run_ids,
         language=request.session.get("language", "zh"),
     )
+    if active:
+        active["display"] = summaries.get(active["id"])
     run_cards = [{**run, "display": summaries.get(run["id"])} for run in runs]
-    return render(request, "workspace.html", {"project": project, "runs": run_cards})
+    return render(
+        request,
+        "workspace.html",
+        {
+            "project": project,
+            "runs": run_cards,
+            "active_research": active,
+            "materials": material_inventory(project),
+        },
+    )

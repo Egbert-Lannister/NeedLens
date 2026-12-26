@@ -1,6 +1,8 @@
 """Frozen v3 manual-plan contract and content-based task identities."""
 
 import ipaddress
+import re
+import unicodedata
 from typing import Annotated, Literal
 
 from ada_url import URL
@@ -129,6 +131,30 @@ class DecisionFrame(Contract):
         return self
 
 
+ProposalText = Annotated[Text, Field(min_length=1, max_length=300)]
+
+
+class ValidationProposal(Contract):
+    """A proposed method for a core question, never a source or an action."""
+
+    hypothesisId: ProposalText
+    procedure: ProposalText
+    metric: ProposalText
+    records: ProposalText
+    decisionRule: ProposalText
+
+    @field_validator("*")
+    @classmethod
+    def plain_text(cls, value):
+        if re.search(r"[\r\n<>\x00-\x1f]|://|www\.|\]\(", value, re.IGNORECASE):
+            raise ValueError("Proposals must be single-line text without links")
+        return value
+
+
+class ProposedDecisionFrame(DecisionFrame):
+    validationProposal: ValidationProposal | None = None
+
+
 class Task(Contract):
     id: Text
     kind: Literal["discover", "extract"]
@@ -172,6 +198,55 @@ class Task(Contract):
         return self
 
 
+def public_search_phrase(value):
+    """Short public nouns only. This does not authorize a source or a URL."""
+    text = unicodedata.normalize("NFKC", value)
+    if text and (
+        not re.fullmatch(r"[^\W_]+(?:[ -][^\W_]+)*", text)
+        or re.search(r"\b(?:OR|AND|NOT)\b|(?:\d[ -]?){7}|[a-zA-Z0-9]{24,}", text)
+        or re.search(r"\b(?:sk-|ghp-|bearer |api key |password )", text, re.IGNORECASE)
+    ):
+        raise ValueError(
+            "Use short public words without links, operators or identifiers"
+        )
+    return value
+
+
+class SearchPivot(Contract):
+    """Approved terms for a possible later search, never an executable task."""
+
+    focus: str = Field(min_length=1, max_length=60)
+    publisher: str = Field(max_length=60)
+    alternative: str = Field(max_length=120)
+    gapKind: str
+
+    @field_validator("focus", "publisher", "alternative")
+    @classmethod
+    def terms(cls, value):
+        return public_search_phrase(value)
+
+    @field_validator("gapKind")
+    @classmethod
+    def supported_gap(cls, value):
+        from .approval import GAP_KINDS
+
+        if value not in GAP_KINDS:
+            raise ValueError("Unknown question gap")
+        return value
+
+
+class SearchTask(Task):
+    # A discovered original inherits its approved parent's fields. Only the
+    # planning wire contract restricts this to initial discover tasks.
+    searchPivot: SearchPivot | None = None
+
+    @model_validator(mode="after")
+    def web_only(self):
+        if self.searchPivot and self.sourceId != "web":
+            raise ValueError("Search pivots are limited to web discovery")
+        return self
+
+
 class ResearchAutonomy(Contract):
     protocol: Literal["research-autonomy-v1"] = "research-autonomy-v1"
     maxDerivedQueries: int = Field(default=24, ge=0, le=48)
@@ -187,12 +262,20 @@ class Plan(Contract):
     decisionFrame: DecisionFrame | None = None
     autonomy: ResearchAutonomy | None = None
     hypotheses: list[Hypothesis] = Field(min_length=1, max_length=12)
-    sourceIds: list[Text] = Field(min_length=1)
+    sourceIds: list[Text]
+    projectMaterialsOnly: Literal[True] | None = None
     tasks: list[Task] = Field(max_length=48)
     assumptions: list[Text] = Field(max_length=20)
 
     @model_validator(mode="after")
     def scope(self):
+        if self.projectMaterialsOnly:
+            if self.sourceIds or self.tasks:
+                raise ValueError(
+                    "Project material research cannot authorize external sources"
+                )
+        elif not self.sourceIds:
+            raise ValueError("A source is required for external research")
         if len({h.id for h in self.hypotheses}) != len(self.hypotheses):
             raise ValueError("Hypothesis IDs must be unique")
         if not any(h.importance == "core" for h in self.hypotheses):
@@ -203,6 +286,24 @@ class Plan(Contract):
             raise ValueError("Markets must be unique")
         if len(set(self.sourceIds)) != len(self.sourceIds):
             raise ValueError("Source IDs must be unique")
+        return self
+
+
+class ProposedPlan(Plan):
+    """Extend only the opt-in draft. Existing response schemas stay frozen."""
+
+    decisionFrame: ProposedDecisionFrame | None = None
+    # Narrow the immutable wire list without widening v1's strict list schema.
+    tasks: list[SearchTask] = Field(max_length=48)  # type: ignore[assignment]
+
+    @model_validator(mode="after")
+    def proposal_scope(self):
+        proposal = self.decisionFrame and self.decisionFrame.validationProposal
+        if proposal and not any(
+            h.id == proposal.hypothesisId and h.importance == "core"
+            for h in self.hypotheses
+        ):
+            raise ValueError("A proposal must reference a core hypothesis")
         return self
 
 
@@ -241,7 +342,7 @@ def task_key(task):
 
 def parse_plan(raw):
     try:
-        plan = Plan.model_validate(raw).model_dump(exclude_none=True)
+        plan = ProposedPlan.model_validate(raw).model_dump(exclude_none=True)
         catalog = {source["id"]: source for source in source_catalog()}
         if any(source_id not in catalog for source_id in plan["sourceIds"]):
             raise ValueError("Unknown source in plan")

@@ -260,7 +260,16 @@ def candidates(run, state):
                 )
             )
         if investigation_cycle.active(run, state):
-            choices.extend(_analysis_candidates(run, state, registered_gaps))
+            from .agent_policy import approved_first
+
+            # Finish ready approved pages before starting new analysis. Reviews
+            # of existing claims still take priority over further collection.
+            defer_analysis = bool(choices) and approved_first(state)
+            choices.extend(
+                item
+                for item in _analysis_candidates(run, state, registered_gaps)
+                if not defer_analysis or item["kind"] != "analyze"
+            )
         from . import missions
 
         if exploring:

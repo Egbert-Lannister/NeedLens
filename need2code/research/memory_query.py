@@ -23,6 +23,10 @@ from .identity import bound_hash, text_hash
 from .memory import memory_tokens
 from .model_client import strict_json
 from .persistence import ResearchError
+from .source_profile import profile
+
+PROTOCOL = "memory-originals-v2"
+MAX_CANDIDATES = 30
 
 
 class Assessment(Strict):
@@ -36,7 +40,20 @@ class Assessment(Strict):
 
 
 class Assessments(Strict):
-    results: list[Assessment] = Field(max_length=30)
+    results: list[Assessment] = Field(max_length=MAX_CANDIDATES)
+
+
+def _usable(item):
+    return (
+        item.get("kind") != "search_snippet"
+        and isinstance(item.get("text"), str)
+        and bool(item["text"].strip())
+        and not any(
+            (item.get("metadata") or {}).get(key) is True
+            for key in ("deleted", "superseded", "excluded")
+        )
+        and not profile(item)["discoveryOnly"]
+    )
 
 
 def candidates(run):
@@ -62,40 +79,61 @@ def candidates(run):
     )
     sql, parameters = permitted.query.sql_with_params()
     expression = " OR ".join('"' + token.replace('"', '""') + '"' for token in tokens)
+    found = []
     with connection.cursor() as cursor:
         cursor.execute(
             'SELECT versionId FROM "ResearchMemoryFts" WHERE "ResearchMemoryFts" MATCH %s AND versionId IN ('
             + sql
-            + ") ORDER BY rank LIMIT 30",
+            + ") ORDER BY rank, rowid",
             [expression, *parameters],
         )
-        ids = [row[0] for row in cursor.fetchall()]
-    found = []
-    for version in ResearchDocumentVersion.objects.filter(pk__in=ids).order_by("id"):
-        item = json.loads(version.data)
-        if (
-            not isinstance(item.get("text"), str)
-            or not item["text"].strip()
-            or any(
-                item.get("metadata", {}).get(key) is True
-                for key in ("deleted", "superseded", "excluded")
-            )
-        ):
-            continue
-        found.append(
-            {
-                "versionId": version.pk,
-                "dataHash": text_hash(version.data),
-                "contentHash": version.contentHash,
-            }
-        )
+        # A page of discovery leads may hide usable originals further down.
+        # Follow FTS order, never the database's ordering of opaque version IDs.
+        while rows := cursor.fetchmany(MAX_CANDIDATES):
+            ids = [row[0] for row in rows]
+            versions = ResearchDocumentVersion.objects.in_bulk(ids)
+            for key in ids:
+                version = versions.get(key)
+                if not version or not _usable(json.loads(version.data)):
+                    continue
+                found.append(
+                    {
+                        "versionId": version.pk,
+                        "dataHash": text_hash(version.data),
+                        "contentHash": version.contentHash,
+                    }
+                )
+                if len(found) == MAX_CANDIDATES:
+                    return found
     return found
+
+
+def new_reference(run, created_at):
+    """Freeze eligible originals and the request protocol together at approval."""
+    selected = candidates(run)
+    if not selected:
+        return None
+    return {
+        "protocol": PROTOCOL,
+        "asOf": iso_milliseconds(created_at),
+        "candidates": selected,
+    }
+
+
+def _instructions(reference):
+    # Older approvals keep their exact prompt, even before the first attempt.
+    if "protocol" not in reference:
+        return ""
+    if reference["protocol"] != PROTOCOL:
+        raise ResearchError("MEMORY_QUERY_CHANGED")
+    return "Return a single JSON object matching the supplied schema."
 
 
 def prepare(run, state, target, *, context_only=False):
     reference = state.get("memoryQuery")
     if not reference:
         raise ResearchError("MEMORY_QUERY_NOT_REGISTERED")
+    instructions = _instructions(reference)
     plan = json.loads(plan_row(run, state).data)
     context = {"reference": reference, "plan": plan}
     payload = {
@@ -133,6 +171,7 @@ def prepare(run, state, target, *, context_only=False):
         )
     return prepare_model_work(
         purpose="memory_applicability",
+        instructions=instructions,
         context=context,
         target=target,
         skill_name="research-memory",

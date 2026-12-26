@@ -1,0 +1,4 @@
+{% load language %}
+<nav class="artifact-tabs" aria-label="{% t '成果类型' 'Artifact type' %}">
+  {% for item in artifacts %}<a href="{% url 'artifact-reader' project_id run_id item.key %}?snapshot={{ snapshot_id|urlencode }}" {% if item.key == artifact.key %}aria-current="page"{% endif %}>{% if visual.sections %}{% include 'research/report_icon.html' with icon=item.key %}{% endif %}{{ item.title }}</a>{% endfor %}
+</nav>

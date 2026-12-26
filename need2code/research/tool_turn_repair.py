@@ -21,6 +21,7 @@ STRUCTURED_PROTOCOL = "tool-structured-response-repair-v2"
 CONTRACT_PROTOCOL = "tool-contract-response-repair-v3"
 CONTRACT_V4_PROTOCOL = "tool-contract-response-repair-v4"
 CONTRACT_ERROR = "AGENT_RESPONSE_CONTRACT"
+COVERAGE_ERROR = "ANALYSIS_COVERAGE_MISMATCH"
 MAX_REPAIRS_PER_SESSION = 3
 LIMITS = {"perTurn": 1, "perSession": MAX_REPAIRS_PER_SESSION}
 INSTRUCTIONS = (
@@ -164,6 +165,18 @@ def validate_contract(work, content):
         raise ResearchError(CONTRACT_ERROR, 422)
 
 
+def _analysis_turn(work):
+    from . import analysis
+
+    context = work.get("context", {})
+    return (
+        policy(work) in {CONTRACT_PROTOCOL, CONTRACT_V4_PROTOCOL}
+        and work.get("purpose") == "research_analysis"
+        and context.get("protocol") == analysis.PROTOCOL
+        and context.get("phase") == "analysis"
+    )
+
+
 def _content_error(work, content):
     if not isinstance(content, str):
         return None
@@ -177,6 +190,16 @@ def _content_error(work, content):
                 return error.code
     if contract_feedback(work, content) is not None:
         return CONTRACT_ERROR
+    if _analysis_turn(work):
+        # A retained, failed response in an existing tool session must pass
+        # the same pure validation again before any new call can be frozen.
+        from . import analysis
+
+        try:
+            analysis.validate(content, work["context"])
+        except ResearchError as error:
+            if error.status == 422 and error.code == COVERAGE_ERROR:
+                return error.code
     return None
 
 
@@ -345,11 +368,38 @@ def _original(work, turn):
 
 def _document(work, turn, step_id, original_row, original):
     request = deepcopy(turn["request"])
-    feedback = contract_feedback(work, original["response"]["content"])
-    request["messages"] += [
-        {"role": "assistant", "content": original["response"]["content"]},
-        {"role": "user", "content": _instructions(work, feedback)},
-    ]
+    code = _content_error(work, original["response"]["content"])
+    limits = LIMITS
+    if code == COVERAGE_ERROR:
+        from . import analysis
+
+        limits = {**LIMITS, "remainingAttempts": 3 - original["physicalAttempt"]}
+        _require(limits["remainingAttempts"] > 0)
+        feedback = {
+            "code": code,
+            "action_executed": False,
+            "frozen_context_hash": bound_hash(work["context"]),
+            **analysis.reference_requirements(work["context"]),
+        }
+        # A fresh extraction, without reintroducing the rejected claims or
+        # treating the broader tool search results as registered passages.
+        request["messages"].append(
+            {
+                "role": "user",
+                "content": (
+                    "The previous extraction failed the passage coverage check. "
+                    "Return only a fresh final extraction in the original schema, "
+                    "without requesting any tools. Use only the original passages "
+                    "in this unit. Host validation feedback: " + stringify(feedback)
+                ),
+            }
+        )
+    else:
+        feedback = contract_feedback(work, original["response"]["content"])
+        request["messages"] += [
+            {"role": "assistant", "content": original["response"]["content"]},
+            {"role": "user", "content": _instructions(work, feedback)},
+        ]
     limit = work["agentRuntime"].get("contextProjection", {}).get("maxBytes")
     if limit is not None:
         from .context_projection import size
@@ -357,14 +407,14 @@ def _document(work, turn, step_id, original_row, original):
         _require(size(request) <= limit, "TOOL_TURN_REPAIR_REQUEST_LIMIT")
     return {
         "protocol": policy(work),
-        "limits": LIMITS,
+        "limits": limits,
         "parentWorkHash": bound_hash(work),
         "turn": turn,
         "originalTurnStepId": step_id,
         "originalTurnHash": bound_hash(turn),
         "originalAttemptId": original_row.pk,
         "originalResponseSha256": original["responseSha256"],
-        "errorCode": _content_error(work, original["response"]["content"]),
+        "errorCode": code,
         **({"validationFeedback": feedback} if feedback is not None else {}),
         "work": {
             "protocol": policy(work),
@@ -422,7 +472,7 @@ def frozen_calls(run, state, work):
 def _audit(document, attempt_id):
     return {
         "protocol": document["protocol"],
-        "limits": LIMITS,
+        "limits": document["limits"],
         "parentWorkHash": document["parentWorkHash"],
         "originalTurnStepId": document["originalTurnStepId"],
         "originalAttemptId": document["originalAttemptId"],
@@ -474,6 +524,8 @@ def _freeze(call, request, target, authorize, work, supplied_turn, error_code):
             return documents[key]
         _require(len(documents) < MAX_REPAIRS_PER_SESSION, "TOOL_TURN_REPAIR_LIMIT")
         original_row, original = _original(work, turn)
+        if error_code == COVERAGE_ERROR and original["physicalAttempt"] >= 3:
+            raise ResearchError(COVERAGE_ERROR, 422)
         document = _document(work, turn, step_id, original_row, original)
         _require(document["errorCode"] == error_code)
         ResearchMemoryOperation.objects.create(
@@ -523,18 +575,34 @@ def execute(
             allowed.add("MODEL_INVALID_JSON")
         if policy(parent_work) in {CONTRACT_PROTOCOL, CONTRACT_V4_PROTOCOL}:
             allowed.add(CONTRACT_ERROR)
+        if _analysis_turn(parent_work):
+            allowed.add(COVERAGE_ERROR)
         if error.code not in allowed or not enabled(parent_work):
             raise
         document = _freeze(
             call, request, target, authorize, parent_work, turn, error.code
         )
+
+    def validate_correction(raw):
+        if document["errorCode"] == COVERAGE_ERROR:
+            # A coverage correction can only return a final extraction. Never
+            # let a model turn this corrective call into a further tool action.
+            from . import analysis
+
+            analysis.validate(raw, parent_work["context"])
+        return validate(raw)
+
     # No catch around the correction: another blank/invalid reply ends this turn.
     result = model_client.execute(
-        replace(call, ordinal=1),
+        replace(
+            call,
+            ordinal=1,
+            physical_limit=document["limits"].get("remainingAttempts", 3),
+        ),
         document["work"]["request"],
         target=target,
         authorize=authorize,
-        validate=validate,
+        validate=validate_correction,
         cancelled=cancelled,
         retain_rejected_response=True,
     )

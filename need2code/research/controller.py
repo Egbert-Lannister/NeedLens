@@ -184,7 +184,7 @@ def recovery_candidates(run, state):
 
 def next_unit(run, state):
     """Choose a handler and action metadata without performing I/O."""
-    from . import delivery_policy, path_planning
+    from . import agent_policy, delivery_policy, path_planning
 
     control = state["agentControl"]
     delivery_policy.advance(run, state)
@@ -195,39 +195,16 @@ def next_unit(run, state):
     choices = candidates(run, state)
     if not choices:
         raise ResearchError("SOURCE_RETRY_NOT_BEFORE", 503)
-    # Action, model-call and source-page quotas no longer stop a run.
-    # public = agent_policy.public_state(run, state)
-    # if (
-    #     investigation_cycle.active(run, state)
-    #     and any(item["kind"] in {"analyze", "semantic", "fidelity"} for item in choices)
-    #     and public["used"]["model_calls"] >= public["limits"]["model_calls"]
-    # ):
-    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
-    # affordable = [
-    #     item
-    #     for item in choices
-    #     if item["budget"] == "local"
-    #     or public["used"][
-    #         "source_pages" if item["budget"] == "source" else "model_calls"
-    #     ]
-    #     < public["limits"][
-    #         "source_pages" if item["budget"] == "source" else "model_calls"
-    #     ]
-    # ]
-    # if not affordable or public["used"]["actions"] >= public["limits"]["actions"]:
-    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
-    affordable = choices
     direct = None
-    if delivery_policy.enabled(state):
-        eligible = set(path_planning.hard_eligible(affordable))
+    if delivery_policy.enabled(state) or agent_policy.approved_first(state):
+        eligible = set(path_planning.hard_eligible(choices))
+        legal_choices = [item for item in choices if item["id"] in eligible]
         required = [
             item
-            for item in affordable
-            if item["id"] in eligible
-            and item["kind"]
+            for item in legal_choices
+            if item["kind"]
             in {"analyze", "semantic", "fidelity", "evaluate_draft", "evaluate_review"}
         ]
-        legal_choices = [item for item in affordable if item["id"] in eligible]
         if required:
             direct = required[0]
         else:
@@ -236,22 +213,22 @@ def next_unit(run, state):
             direct = legal_choices[0]
     if (
         direct is not None
-        or len(affordable) == 1
+        or len(choices) == 1
         and not (
             path_planning.enabled(state)
             and investigation_enabled(state, run.currentStage)
         )
     ):
-        item = direct or affordable[0]
-        investigation = investigation_for(run, state, affordable)
+        item = direct or choices[0]
+        investigation = investigation_for(run, state, choices)
         pending = {
             "candidate": item,
             "summary": (
-                "The delivery policy dispatches this ready, approved source task."
+                "Dispatching a ready, approved source task."
                 if direct
                 and item["kind"] == "collect_page"
                 and delivery_policy.source_first(state)
-                else "The delivery policy deterministically dispatches this required or sole authorized action."
+                else "Dispatching a required or sole authorized action."
                 if direct
                 else "Only one authorized action is available."
             ),

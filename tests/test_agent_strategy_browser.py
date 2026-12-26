@@ -12,6 +12,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from typing import ClassVar
 
+import fixture_model
 import httpx
 import pytest
 from fixture_model import ModelHandler
@@ -34,7 +35,39 @@ def browser_channel():
 
 
 @pytest.mark.parametrize("runtime", ["bounded", "tools"])
-def test_agent_choice_receipt_and_hidden_foreground_dispatch(tmp_path, runtime):
+def test_agent_choice_receipt_and_hidden_foreground_dispatch(
+    tmp_path, runtime, monkeypatch
+):
+    from test_question_investigation import path_choice
+
+    fixture_answer = fixture_model.answer
+
+    def answer(request):
+        payload = json.loads(request["messages"][1]["content"])
+        if "mission" in payload and "approved_question" in payload:
+            return {
+                "status": "completed",
+                "summary": "The supplied material contains no direct user interview.",
+                "findings": [],
+                "next_questions": [],
+                "stop_reason": "A new first-hand record is required.",
+            }
+        scope = payload.get("path_planning")
+        if not scope:
+            return fixture_answer(request)
+        selected = next(
+            candidate["id"]
+            for candidate in payload["candidates"]
+            if candidate["kind"] == "request_input"
+            and candidate["id"] in scope["eligible_ids"]
+        )
+        return path_choice(
+            {"context": {"observation": payload, "pathPlanning": scope}},
+            selected=selected,
+        )
+
+    monkeypatch.setattr(fixture_model, "answer", answer)
+
     class AgentModel(ModelHandler):
         calls: ClassVar[list] = []
 
@@ -142,6 +175,11 @@ print(project.pk)
                     page.goto(base + f"/projects/{project_id}/research/new")
                     page.locator("[name=orchestration_mode]").select_option("agent")
                     page.locator("select[name=agent_runtime]").select_option(runtime)
+                    if runtime == "tools":
+                        # Exercise a human handoff. A reserved delivery budget
+                        # closes exploration when the fixture has no ready tasks.
+                        expect(page.locator("[name=agent_research]")).to_be_checked()
+                        page.locator("[name=agent_delivery_policy]").select_option("")
                     page.locator("[name=execution_mode]").select_option("foreground")
                     page.locator("[name=source_ids][value=hackernews]").uncheck()
                     page.locator("[name=source_ids][value=stackoverflow]").uncheck()
@@ -155,7 +193,7 @@ print(project.pk)
                     )
                     page.get_by_role("button", name="Approve plan and continue").click()
                     expect(page.locator("[data-agent-status]")).to_contain_text(
-                        "Use the approved action to inspect the remaining evidence gap.",
+                        "Dispatching a required or sole authorized action.",
                         timeout=90000,
                     )
                     page.evaluate(
@@ -188,7 +226,7 @@ print(project.pk)
                         "Last action result"
                     )
                     expect(page.locator("[data-agent-status]")).to_contain_text(
-                        "completed"
+                        "Request missing source material from the user · Completed"
                     )
                     assert any(
                         json.loads(call["messages"][1]["content"]).get("protocol")
@@ -200,6 +238,10 @@ print(project.pk)
                         base + f"/api/projects/{project_id}/agent/runs/{run_id}"
                     ).json()
                     agent = detail["run"]["research"]["agent"]
+                    assert agent["runtime"] == runtime
+                    assert agent["research_protocol"] == (
+                        "research-inquiries-v1" if runtime == "tools" else None
+                    )
                     assert agent["cycle"] == "research-investigation-cycle-v1"
                     assert agent["wait"]["reason"] == "user_input"
                     assert detail["run"]["status"] == "paused"

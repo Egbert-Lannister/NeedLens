@@ -33,6 +33,9 @@ class Call:
     ordinal: int
     purpose: str
     allowed_unknown_ids: tuple = ()
+    # A corrective request has its own frozen body (ordinal 1), but can
+    # spend only the remainder of the original three physical attempts.
+    physical_limit: int = 3
 
     def __post_init__(self):
         contracts.ensure(
@@ -41,6 +44,8 @@ class Call:
             and self.lease_token
             and contracts.safe_int(self.revision, 1)
             and contracts.safe_int(self.ordinal)
+            and type(self.physical_limit) is int
+            and 1 <= self.physical_limit <= 3
             and contracts.sha(self.logical_task_key)
             and isinstance(self.purpose, str)
             and re.fullmatch(r"[a-zA-Z0-9_:-]{1,128}", self.purpose)
@@ -154,7 +159,7 @@ def begin(call, request_sha256, target, authorize=lambda: None):
                     or deadline > timezone.now()
                 ):
                     raise ResearchError("MODEL_RECOVERY_RETRY_NOT_BEFORE")
-        if len(attempts) >= 3:
+        if len(attempts) >= call.physical_limit:
             raise ResearchError("MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED")
         from . import agent_policy
 

@@ -28,10 +28,52 @@ STATE_PATHS = (
     "contentBlock",
 )
 
+# A rejected HTTP 400 is durably recorded as non-retryable. Keep transient
+# failures and the explicit provider-quota recovery path eligible for resume.
+RESTART_ERRORS = {
+    "MODEL_RECOVERY_TERMINAL_FAILURE",
+    "MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED",
+    "MODEL_HTTP_400",
+}
+
 
 def runtime_error_message(code, language="zh"):
     """Explain bounded-session failures without implying new execution authority."""
     messages = (
+        (
+            {"MODEL_RECOVERY_TERMINAL_FAILURE"},
+            "本次模型请求已终止，无法重放或继续重试。已保存的研究记录和调用账本仍可查看。",
+            "This model request is final and cannot be replayed or retried. Saved research records and the call ledger remain available.",
+        ),
+        (
+            {"MODEL_RECOVERY_PHYSICAL_BUDGET_EXHAUSTED"},
+            "该请求的重试次数已用尽，无法从此检查点继续。已保存的记录仍可查看。",
+            "This request has exhausted its retries. The checkpoint cannot continue. Saved records remain available.",
+        ),
+        (
+            {"MODEL_HTTP_400"},
+            "模型服务拒绝了本次请求（HTTP 400）。请检查模型、服务地址和请求格式是否兼容。原请求无法重试。",
+            "The provider rejected this request (HTTP 400). Check the model, endpoint and request format for compatibility. This request cannot be retried.",
+        ),
+        (
+            {"ANALYSIS_COVERAGE_MISMATCH"},
+            "模型返回的已读片段清单与本次指定的原文片段不一致。本次分析未通过完整性检查，未提交相关结论。",
+            "The passages reported as read did not match the assigned originals. The analysis failed the coverage check and its findings were not committed.",
+        ),
+        (
+            {"REVIEW_ROLE_ESCALATION"},
+            "引文核验将依据不足的材料标为支持或反对证据。系统已拦截这次判断，请核对原文和研究问题。",
+            "The review assigned a supporting or opposing role without sufficient grounding. The judgment was blocked. Check the original and the research question.",
+        ),
+        (
+            {
+                "REVIEW_COVERAGE_MISMATCH",
+                "QUOTE_LOCATOR_MISMATCH",
+                "UNWITNESSED_REVIEW",
+            },
+            "引文核验未能完整对应原文或定位引用片段，本次判断未通过核验。请核对原文和引用范围。",
+            "The citation review could not match all required passages. Check the originals and the quoted ranges.",
+        ),
         (
             {"AGENT_CHOICE_NOT_PRIORITIZED"},
             "助手选择未对应当前优先证据缺口，结果未提交。请检查保存的调查依据后重试。",
@@ -686,6 +728,8 @@ def display_for(
         code = {"offline": "offline", "degraded": "degraded"}.get(
             worker_health["availability"], "queued"
         )
+    elif status == "running" and row.get("leaseUntil") and row["leaseUntil"] > now:
+        code = "running"
     else:
         code = "running" if job else "foreground" if status == "running" else "paused"
     display = present(code, language)
@@ -695,6 +739,13 @@ def display_for(
     explanation = runtime_error_message(display["diagnostic"], language)
     if explanation and code in {"paused", "interrupted", "blocked"}:
         display["message"] = explanation
+        if display["diagnostic"] in RESTART_ERRORS:
+            display["restart_required"] = True
+            display["action_label"] = (
+                "Cancel this run before starting a new one in this project"
+                if language == "en"
+                else "先取消当前研究，再在此项目中发起新研究"
+            )
     return display
 
 

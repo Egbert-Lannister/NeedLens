@@ -21,6 +21,7 @@ from .identity import bound_hash, stringify
 from .persistence import ResearchError
 from .plans import Market
 from .policies import FOREGROUND_PROTOCOL, PLANNING_PROTOCOL, PYTHON_POLICIES
+from .report_layout import PROTOCOL as REPORT_LAYOUT_PROTOCOL
 
 
 def initial_markets(objective):
@@ -83,8 +84,11 @@ def create(owner_id, project_id, body):
         not isinstance(s, str) for s in source_ids
     ):
         raise ResearchError("INVALID_SOURCE", 400)
+    only_materials = body.get("project_materials_only", False)
+    if type(only_materials) is not bool or (only_materials and source_ids):
+        raise ResearchError("INVALID_SOURCE", 400)
     available = [source["id"] for source in source_catalog()]
-    sources = list(dict.fromkeys(source_ids)) or available
+    sources = [] if only_materials else list(dict.fromkeys(source_ids)) or available
     if any(source not in available for source in sources):
         raise ResearchError("INVALID_SOURCE", 400)
     # A profile is a small strict schema. Validate it before the legacy request
@@ -112,6 +116,14 @@ def create(owner_id, project_id, body):
             if not ValidationRun.objects.filter(pk=run_id, projectId=project).exists():
                 raise ResearchError("CREATED_RUN_NO_LONGER_AVAILABLE", 410)
             return run_id
+        if only_materials:
+            from .evidence import project_materials
+
+            if not any(
+                item["text"].strip()
+                for item in project_materials(ValidationRun(projectId=project))
+            ):
+                raise ResearchError("PROJECT_MATERIALS_REQUIRED", 400)
         objective = js_trim(objective or "") or project.ideaDescription or project.title
         try:
             markets = (
@@ -137,6 +149,7 @@ def create(owner_id, project_id, body):
             "inputKind": body.get("input_kind", "idea"),
             "markets": markets,
             "sourceIds": sources,
+            **({"projectMaterialsOnly": True} if only_materials else {}),
             "answers": {},
             "messages": [{"role": "user", "content": objective}],
             "questions": [],
@@ -156,6 +169,7 @@ def create(owner_id, project_id, body):
             **PYTHON_POLICIES,
             "allowedUnknownAttemptIds": [],
             "decisionBriefPolicy": "decision-brief-v1",
+            "reportLayoutPolicy": REPORT_LAYOUT_PROTOCOL,
             "foregroundProtocol": FOREGROUND_PROTOCOL,
             "planningProtocol": PLANNING_PROTOCOL,
             "planningResponseProtocol": "planning-response-v3",
@@ -173,6 +187,10 @@ def create(owner_id, project_id, body):
         )
         if (state.get("deliveryPolicy") or {}).get("protocol") == V6_PROTOCOL:
             state["evaluationDraftProtocol"] = EVALUATION_DRAFT_KEYS
+            if agent_policy.approved_first(state):
+                from .planning import PRIMARY_RESEARCH
+
+                state["primaryResearch"] = PRIMARY_RESEARCH
         run = ValidationRun.objects.create(
             projectId=project,
             objective=objective,

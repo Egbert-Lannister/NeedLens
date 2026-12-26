@@ -3,3 +3,10 @@
 @media(max-width:760px){.rw-overview-grid{grid-template-columns:1fr}.rw-heading{align-items:start;flex-direction:column}.rw-tools{display:grid;grid-template-columns:1fr;gap:.5rem}.rw-drawer{inset:.5rem;width:calc(100vw - 1rem);padding:1rem}.rw-question{padding:.9rem}}
 
 #idea-live-engine .ie-command label{min-width:0;max-width:min(100%,320px);flex:1 1 180px}#idea-live-engine .ie-command select{max-width:100%;width:100%}
+.rw-plan-tasks { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(22rem,100%),1fr)); gap:.9rem; padding:0; list-style-position:inside }
+.rw-plan-tasks li { border:1px solid #304659; background:#0c1723; padding:.9rem 1rem; border-radius:9px; min-width:0 }
+.rw-plan-tasks span,.rw-plan-tasks li::marker,[data-approve-plan] span { color:#a4bbc8; font-size:.85rem }
+.rw-plan-query { white-space:pre-wrap; color:#8fe7d2; font-weight:500; margin:.4rem 0 }
+.rw-approval-scope { border-top:1px solid #304659; margin-top:1.3rem }
+#research-progress [data-approve-plan] { display:flex; gap:1rem; align-items:center; flex-wrap:wrap; margin-top:1.2rem }
+#research-workspace #research-progress [data-approve-plan] button { margin:0; color:#092a26; background:#86efce; font-weight:600 }

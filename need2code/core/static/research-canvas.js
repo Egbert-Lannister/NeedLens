@@ -265,17 +265,39 @@ function createGraphView(){
  function restoreLayout(){const state=layouts[scene];if(!state){if(viewport.clientWidth<600){camera.k=.9;focusNode([...nodes.values()].at(-1),false,true);}else fit(false);return;}if(state.camera&&[state.camera.x,state.camera.y,state.camera.k].every(Number.isFinite)){camera={x:state.camera.x,y:state.camera.y,k:clamp(state.camera.k,.25,1.8)};}follow=state.follow!==false;paintCamera();}
  function renderLogs(){
   const holder=root.querySelector('[data-events]');
-  holder.replaceChildren(...logs.map(l=>{const row=el('div','ie-event');row.append(el('time','',String(l.seq).padStart(3,'0')),el('span','',l.text));return row;}));
+  const expanded=new Set([...holder.querySelectorAll('details[open]')].map(d=>d.dataset.group));
+  const groups=[];
+  for(const entry of logs){
+   const node=nodes.get(entry.nodeId),last=groups.at(-1);
+   const key=node?.activity&&JSON.stringify([node.activity,node.round,node.status]);
+   if(key&&last?.key===key)last.entries.push(entry);
+   else groups.push({key,entries:[entry],label:node?.activity});
+  }
+  holder.replaceChildren(...groups.slice(0,4).map(group=>{
+   const rows=group.entries.map(l=>{
+    const row=el('div','ie-event');row.append(el('time','',String(l.seq).padStart(3,'0')),el('span','',l.text));return row;
+   });
+   if(rows.length===1)return rows[0];
+   const details=el('details','ie-activity-group');
+   details.dataset.group=group.entries.at(-1).nodeId;
+   details.open=expanded.has(details.dataset.group);
+   details.append(el('summary','',group.label+' × '+rows.length),...rows);
+   return details;
+  }));
  }
  function log(e){
   if(!e.message)return;
-  logs.unshift({seq:e.seq,text:e.message,nodeId:e.nodeId});logs=logs.slice(0,4);renderLogs();
+  logs.unshift({seq:(logs[0]?.seq||0)+1,text:e.message,nodeId:e.nodeId});logs=logs.slice(0,24);renderLogs();
  }
  function clearInspector(){
   selected=null;
   root.querySelector('[data-inspect-title]').textContent=t('选择节点查看输入与产出','Select a node to inspect its input and output');
   root.querySelector('[data-inspect-in]').textContent='';
   root.querySelector('[data-inspect-out]').textContent='';
+  root.querySelector('[data-inspect-basis]').textContent='';
+  root.querySelector('[data-inspect-finding]').textContent='';
+  root.querySelector('[data-inspect-limits]').textContent='';
+  root.querySelector('[data-inspect-original]').replaceChildren();
   const link=root.querySelector('[data-inspect-link]');
   if(link){link.hidden=true;link.removeAttribute('href');}
  }
@@ -283,10 +305,35 @@ function createGraphView(){
   const n=nodes.get(id);if(!n)return;
   selected=id;nodes.forEach(v=>v.element.setAttribute('aria-pressed',String(v.id===id)));
   root.querySelector('[data-inspect-title]').textContent=(n.source||kindNames[n.kind]||n.kind)+' · '+n.label;
-  root.querySelector('[data-inspect-in]').textContent=t('输入：','Input: ')+(n.input||t('未记录输入摘要','No input summary recorded'));
+  const inputs=root.querySelector('[data-inspect-in]');
+  inputs.textContent=n.input?t('输入 · ','Input · ')+n.input:'';
+  const originals=root.querySelector('[data-inspect-original]');
+  originals.replaceChildren();
+  const refs=[];
+  for(const id of n.originalRefs||[]){
+   const item=nodes.get(id);
+   if(!item||item.kind!=='evidence'||!id.startsWith('evidence:'))continue;
+   refs.push(item.ref);
+   const excerpt=el('p','ie-original',t('原文摘录 · ','Original excerpt · ')+item.ref+' · '+(item.snippet||item.label));
+   const evidenceId=id.slice('evidence:'.length);
+   if(/^[a-zA-Z0-9_-]+$/.test(evidenceId)&&originals.dataset.evidenceBase){
+    const button=el('button','',t('定位原文','Locate original'));
+    button.type='button';button.dataset.workspaceUrl=originals.dataset.evidenceBase+encodeURIComponent(evidenceId);
+    if(n.citationRef===id&&n.basis){
+     button.dataset.workspaceQuote=n.basis;
+     if(Number.isInteger(n.citationStart))button.dataset.workspaceQuoteStart=String(n.citationStart);
+    }
+    excerpt.append(' ',button);
+   }
+   originals.append(excerpt);
+  }
   const output=n.output||n.snippet||t('尚未保存产出','No output saved yet');
   const session=n.kind==='agent'&&n.snippet&&n.snippet!==output?n.snippet+' · ':'';
-  root.querySelector('[data-inspect-out]').textContent=t('产出：','Output: ')+session+output;
+  root.querySelector('[data-inspect-out]').textContent=t('产出摘要 · ','Output summary · ')+session+output;
+  root.querySelector('[data-inspect-finding]').textContent=n.finding?t('关联发现 · ','Related finding · ')+n.finding:'';
+  root.querySelector('[data-inspect-limits]').textContent=n.limitations?t('限制 · ','Limitations · ')+n.limitations:'';
+  const basis=[n.basis,refs.join(', ')].filter(Boolean).join(' · ');
+  root.querySelector('[data-inspect-basis]').textContent=t('依据 · ','Basis · ')+(basis||t('未记录可展示的关联依据','No displayable basis recorded'));
   const link=root.querySelector('[data-inspect-link]');
   if(link){link.hidden=true;link.removeAttribute('href');try{const url=new URL(n.url);if(['http:','https:'].includes(url.protocol)){link.href=url.href;link.hidden=false;}}catch(_){}}
  }
@@ -408,6 +455,9 @@ function createGraphView(){
   if(initial){
    restoreLayout();const saved=layouts[scene];if(saved?.selected)inspect(saved.selected);
    log({seq:1,message:t('已载入保存的研究进度','Saved research progress loaded')});
+   for(const id of added.filter(id=>nodes.get(id)?.activity).slice(-12)){
+    const n=nodes.get(id);log({nodeId:id,message:n.label+' · '+(n.detail||stateNames[n.status]||n.status)});
+   }
   }else{
    for(const id of relevant.slice(-4)){const n=nodes.get(id);log({seq:logs.length+1,nodeId:id,message:n.label+' · '+(n.detail||stateNames[n.status]||n.status)});if(n.status==='running')pulse(n,'processing');else if(n.status==='succeeded')pulse(n,'outputting');}
    const transfers=new Map(newEdges.map(e=>[e.id,e]));

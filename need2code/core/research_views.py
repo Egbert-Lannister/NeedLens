@@ -1,4 +1,5 @@
 import json
+import os
 import secrets
 
 from django.contrib.auth.decorators import login_required
@@ -14,6 +15,7 @@ from need2code.agent_runs import services
 from need2code.agent_runs import status as run_status
 from need2code.research import (
     agent_messages,
+    agent_policy,
     delivery_policy,
     insights,
     reads,
@@ -23,9 +25,26 @@ from need2code.research.canvas import build_canvas_snapshot
 from need2code.research.model_client import configured_provider
 from need2code.research.persistence import ResearchError
 from need2code.sources.catalog import source_catalog
+from need2code.sources.configuration import discovery_notice
 
 from .insight_form_drafts import card_for_version, project_forms
 from .models import Project
+from .project_setup import (
+    active_research,
+    material_inventory,
+    previous_setup,
+    recommended_sources,
+)
+
+
+def _default_grounded_review(user):
+    """Only preselect the form option. Explicit choices and frozen jobs win."""
+    provider = configured_provider(user)
+    return provider == "deepseek" or (
+        provider == "custom"
+        and os.environ.get("CUSTOM_GROUNDED_REVIEW") == "1"
+        and not (user.llmApiKey or user.llmBaseUrl or user.llmModel)
+    )
 
 
 def agent_budgets(post, *, default=None):
@@ -93,7 +112,7 @@ def agent_profile_upload(upload):
 def new_page(request, project_id):
     project = get_object_or_404(Project, pk=project_id, userId=request.user)
     error, status = "", 200
-    values = {
+    values: dict[str, str | list[str] | bool] = {
         "objective": project.ideaDescription,
         "input_kind": "idea",
         "execution_mode": "foreground",
@@ -117,13 +136,17 @@ def new_page(request, project_id):
             "execution_mode": request.POST.get("execution_mode", "foreground"),
             "source_ids": request.POST.getlist("source_ids"),
         }
+        if request.POST.get("project_materials_only") == "true":
+            # Without JavaScript the default source checkboxes still submit.
+            values.update(project_materials_only=True, source_ids=[])
         try:
-            if not values["source_ids"]:
+            if not values["source_ids"] and not values.get("project_materials_only"):
                 raise ResearchError("SOURCE_SELECTION_REQUIRED", 400)
             strategy = {}
             if "orchestration_mode" in request.POST:
                 strategy["orchestration_mode"] = strategy_values["orchestration_mode"]
             if strategy_values["orchestration_mode"] == "agent":
+                strategy["agent_dispatch"] = agent_policy.APPROVED_FIRST
                 if parallelism_value not in parallelism_options:
                     raise ResearchError("INVALID_AGENT_PARALLELISM", 400)
                 # Preserve the hash of older forms replayed without this field.
@@ -142,6 +165,14 @@ def new_page(request, project_id):
                         request.POST.get("agent_delivery_policy")
                         in delivery_policy.CONFIGS
                     ):
+                        strategy["agent_reading"] = (
+                            request.POST["agent_reading"]
+                            if request.POST["agent_delivery_policy"]
+                            == delivery_policy.V6_PROTOCOL
+                            and request.POST.get("agent_reading")
+                            in delivery_policy.FOCUSED_VERSIONS
+                            else delivery_policy.ADAPTIVE
+                        )
                         strategy["agent_delivery_policy"] = (
                             "research-delivery-v2"
                             if request.POST.get("agent_native_reply") == "true"
@@ -165,12 +196,25 @@ def new_page(request, project_id):
             return redirect(f"/projects/{project_id}/research/{run_id}")
         except ResearchError as exc:
             error, status = exc.code, exc.status
+    active = active_research(project)
+    sources = source_catalog()
+    if active:
+        active["display"] = run_status.list_summaries(
+            request.user.pk,
+            [active["id"]],
+            language=request.session.get("language", "zh"),
+        ).get(active["id"])
     return render(
         request,
         "research/new.html",
         {
             "project": project,
-            "sources": source_catalog(),
+            "active_research": active,
+            "materials": material_inventory(project),
+            "sources": sources,
+            "discovery_notice": discovery_notice(),
+            "previous_setup": None if active else previous_setup(project, sources),
+            "recommended_sources": recommended_sources(project, sources),
             "error": error,
             "form_values": values,
             "strategy_values": strategy_values,
@@ -183,7 +227,7 @@ def new_page(request, project_id):
             "delivery_enabled": request.method != "POST"
             or request.POST.get("agent_delivery_policy") in delivery_policy.CONFIGS,
             "grounded_review_enabled": (
-                configured_provider(request.user) == "deepseek"
+                _default_grounded_review(request.user)
                 if request.method == "GET"
                 else request.POST.get("agent_delivery_policy")
                 == delivery_policy.V6_PROTOCOL
@@ -384,7 +428,12 @@ def page(request, project_id, run_id):
         # Read one SQLite snapshot so polling cannot combine an old run with a
         # completed job and stop before displaying the committed result.
         with transaction.atomic():
-            saved_run = reads.run_detail(request.user.pk, project_id, run_id)
+            saved_run = reads.run_detail(
+                request.user.pk,
+                project_id,
+                run_id,
+                request.session.get("language", "zh"),
+            )
             saved_execution = services.execution(request.user.pk, project_id, run_id)
             saved_insights = None
             research = saved_run.get("research", {})
@@ -518,7 +567,12 @@ def content(request, project_id, run_id, section, evidence_id=None):
             expected = request.headers.get("X-Research-Content-Version")
             if expected and expected != live_status["content_version"]:
                 raise ResearchError("RESEARCH_CONTENT_CHANGED")
-            detail = reads.run_detail(request.user.pk, project_id, run_id)
+            detail = reads.run_detail(
+                request.user.pk,
+                project_id,
+                run_id,
+                request.session.get("language", "zh") if section == "report" else None,
+            )
             if detail.get("research", {}).get("purged"):
                 raise ResearchError("SOURCE_PURGED", 410)
             if detail.get("research", {}).get("contentBlock"):

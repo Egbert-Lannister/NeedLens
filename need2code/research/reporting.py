@@ -11,10 +11,18 @@ from need2code.core.models import (
     AgentStep,
     AiOutput,
     ResearchEvaluation,
+    ResearchMemoryOperation,
     ResearchSnapshot,
 )
 
-from . import analysis, decision_brief, evaluation, experiments
+from . import (
+    analysis,
+    decision_brief,
+    evaluation,
+    experiments,
+    model_client,
+    report_layout,
+)
 from .access import authorize_evidence
 from .analysis import Strict
 from .collection import plan_row
@@ -64,6 +72,18 @@ def prepare(run, state, target, *, context_only=False):
             "evidence": materials,
             "evaluation": value,
         }
+        # Existing runs keep their local transition and frozen action identity.
+        if state.get("reportLayoutPolicy") == report_layout.PROTOCOL:
+            context["reportLayoutPolicy"] = report_layout.PROTOCOL
+            return prepare_model_work(
+                purpose="research_report",
+                context=context,
+                target=target,
+                skill_name="research-report-layout",
+                payload={} if context_only else report_layout.payload(plan, value),
+                contract=report_layout.Layout,
+                context_only=context_only,
+            )
         return {
             "purpose": "research_report",
             "context": context,
@@ -143,6 +163,8 @@ def authorize(run, state, work):
     context = work["context"]
     authorize_evidence(run.projectId.userId_id, run.projectId_id, context["evidence"])
     if context["phase"] == "report":
+        if context.get("reportLayoutPolicy") != state.get("reportLayoutPolicy"):
+            raise ResearchError("REPORT_INPUT_CHANGED")
         current = analysis.originals(run, state)
         if (
             bound_hash(current) != bound_hash(context["evidence"])
@@ -182,10 +204,45 @@ def authorize(run, state, work):
             raise ResearchError("EXPERIMENT_CARDS_CHANGED")
 
 
-execute = analysis.execute
+def execute(call, request, **kwargs):
+    if request.get("internal"):
+        return analysis.execute(call, request, **kwargs)
+    if call.purpose != "research_report":
+        return model_client.execute(call, request, **kwargs)
+    try:
+        return model_client.execute(call, request, **kwargs)
+    except ResearchError as error:
+        # Only exhausted, journalled layout failures may degrade to local design.
+        # Never swallow cancellation, authorization, billing or recovery errors.
+        if error.status not in (422, 502) or error.code == "MODEL_HTTP_402":
+            raise
+        last = (
+            ResearchMemoryOperation.objects.filter(
+                userId=call.owner_id, scope=call.scope
+            )
+            .order_by("-key")
+            .first()
+        )
+        attempt = json.loads(last.result) if last else {}
+        if (
+            not last
+            or attempt.get("status") != "transport_failed"
+            or attempt.get("errorCode") != error.code
+            or attempt.get("physicalAttempt") != 3
+        ):
+            raise
+        kwargs["authorize"]()
+        return {"value": None, "attemptId": last.pk, "replayed": False}
 
 
 def validate(raw, context):
+    if context["phase"] == "report":
+        return report_layout.validate(
+            strict_json(raw),
+            report_layout.datasets(
+                context["plan"], context["evaluation"], english=True
+            ),
+        )
     contract = ArtifactReview if context["phase"] == "artifact_review" else Artifacts
     try:
         value = contract.model_validate(strict_json(raw)).model_dump()
@@ -317,6 +374,8 @@ def report_text(plan, result):
 
 def _delivery_sections(plan, result, zh):
     """Only the new admission protocol changes report rendering and its seal."""
+    from . import adaptive_reading
+
     coverage = result["analysisCoverage"]
     questions = {item["id"]: item["question"] for item in plan["hypotheses"]}
     lines = [
@@ -329,6 +388,7 @@ def _delivery_sections(plan, result, zh):
             f"Maximum candidate observations per window: {coverage['maxClaimsPerUnit']}."
         ),
     ]
+    lines.extend(adaptive_reading.report_note(coverage, zh))
     lines.extend(f"- {limit}" for limit in coverage["limitations"])
     failure_report = result.get("optionalFailureReport")
     if failure_report and failure_report["failures"]:
@@ -454,6 +514,11 @@ def commit(run, state, value):
     )["context"]
     if context["phase"] == "report":
         text = report_text(context["plan"], context["evaluation"])
+        presentation = {}
+        if context.get("reportLayoutPolicy") == report_layout.PROTOCOL:
+            presentation["reportLayout"] = report_layout.seal(
+                context["plan"], context["evaluation"], text, state["revision"], value
+            )
         ResearchSnapshot.objects.create(
             runId=run,
             revision=state["revision"],
@@ -463,6 +528,7 @@ def commit(run, state, value):
             report=text,
             artifacts=stringify(
                 {
+                    **presentation,
                     "report": text,
                     "actionPlan": action_plan(context["plan"], context["evaluation"]),
                     "decisionBrief": decision_brief.build(

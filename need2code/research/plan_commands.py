@@ -85,6 +85,8 @@ def _mutate(owner_id, project_id, run_id, action, body):
             if run.status != "awaiting_plan":
                 raise ResearchError("INVALID_STATE")
             plan = parse_plan(body.get("plan"))
+            if state.get("projectMaterialsOnly") != plan.get("projectMaterialsOnly"):
+                raise ResearchError("PLAN_SCOPE_CHANGED", 422)
             previous = (
                 ResearchPlan.objects.filter(runId=run, revision=revision)
                 .order_by("-version")

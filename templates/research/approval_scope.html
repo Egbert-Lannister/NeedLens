@@ -1,5 +1,44 @@
-{% load language %}
-{% if run.research.agent.delivery_policy.protocol == 'research-delivery-v3' or run.research.agent.delivery_policy.protocol == 'research-delivery-v4' or run.research.agent.delivery_policy.protocol == 'research-delivery-v5' or run.research.agent.delivery_policy.protocol == 'research-delivery-v6' %}<p>{% t '本次批准后，系统会优先从计划内的公开来源取证，并优先读取已发现的原文。' 'After approval, the agent will collect from the public sources in the plan, prioritizing the originals it discovers.' %}</p>{% endif %}
-{% if run.research.agent.delivery_policy.protocol == 'research-delivery-v2' or run.research.agent.delivery_policy.protocol == 'research-delivery-v3' or run.research.agent.delivery_policy.protocol == 'research-delivery-v4' or run.research.agent.delivery_policy.protocol == 'research-delivery-v5' or run.research.agent.delivery_policy.protocol == 'research-delivery-v6' %}<p data-native-reply-approval>{% t '本次批准启用新版协调回复：只有协调与调查工具回合关闭推理模式并使用函数回复；核心计划、分析、核验和评价仍使用原推理配置。可选调查合同故障将保留记录并在评价与报告中披露，不会被标记为研究成功。' 'Approval includes revised coordinator replies: only coordinator and investigation tool turns disable thinking and use function replies. Core planning, analysis, verification and evaluation retain their reasoning configuration. Optional investigation contract failures are retained and disclosed in evaluation and reporting, never marked as research success.' %}</p>{% endif %}
-{% if run.research.agent.delivery_policy %}<p data-delivery-approval>{% t '本次批准包括有限范围研究：最多分析 8 个原文片段，每片段最多提取一条候选观察；未读范围和延后采集会明确披露。阶段说明不算完整报告。' 'Approval includes bounded research: at most 8 original windows and one candidate observation per window. Unread coverage and deferred collection are disclosed. A status note is not a completed report.' %}</p>{% endif %}
-{% if run.research.plan.autonomy %}<div class="rw-approval-scope"><h3>{% t '本次批准的自主调查范围' 'Scope of this investigation approval' %}</h3><p>{% t '允许的来源' 'Approved sources' %}: {{ run.research.plan.sourceIds|join:', ' }}</p><p>{% t '允许的市场' 'Approved markets' %}: {% for market in run.research.plan.markets %}{{ market.language }} {{ market.region|default:'' }}{% if not forloop.last %} · {% endif %}{% endfor %}</p><p>{% t '本版本累计子额度' 'Cumulative sub-limits for this revision' %}: {% t '派生查询' 'Derived queries' %} {{ run.research.plan.autonomy.maxDerivedQueries }} · {% t '调查执行片段' 'Mission segments' %} {{ run.research.plan.autonomy.maxMissionSegments }} · {% t '向量服务调用' 'Embedding calls' %} {{ run.research.plan.autonomy.maxEmbeddingCalls }}</p><p>{% t '行动、模型调用和来源页数只记录用量，不再暂停研究；范围扩展仍需重新批准。' 'Action, model-call, and source-page counts are recorded and do not pause research. Scope expansion requires renewed approval.' %}</p></div>{% endif %}
+{% load language research_labels %}
+<div class="rw-approval-scope" data-approval-scope>
+  <h3>{% t '本次批准的调查范围' 'Scope of this approval' %}</h3>
+  <p>{% t '允许的市场' 'Approved markets' %} · {% for market in plan.markets %}{% research_label market.language %} {{ market.region|default:'' }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
+  {% if plan.projectMaterialsOnly %}
+    <p>{% t '仅用项目内已授权材料，不检索外部来源。' 'Use only authorized project materials. No external source searches.' %}</p>
+  {% else %}
+    <p>{% t '外部来源' 'External sources' %} · {% for source in plan.sourceIds %}{% research_source source %}{% if not forloop.last %}、{% endif %}{% empty %}{% t '无' 'None' %}{% endfor %}</p>
+    <p>{% t '可使用项目材料和当前已授权的记忆。后续调查限于上方来源、市场和研究问题，扩大范围需重新审批。' 'Project materials and currently authorized memory may be used. Further research stays within these sources, markets and questions. Expanding scope requires a new approval.' %}</p>
+  {% endif %}
+  {% if plan.autonomy %}<p>{% t '调查上限' 'Investigation limits' %} · {% t '派生查询' 'Derived queries' %} {{ plan.autonomy.maxDerivedQueries }} · {% t '调查执行片段' 'Mission segments' %} {{ plan.autonomy.maxMissionSegments }} · {% t '向量服务调用' 'Embedding calls' %} {{ plan.autonomy.maxEmbeddingCalls }}</p>{% endif %}
+  {% if 'web' in plan.sourceIds and plan.autonomy.maxDerivedQueries > 0 and not plan.projectMaterialsOnly and not run.research.contentBlock and not run.research.purged %}
+    {% with version=run.research.agent.delivery_policy.config.gapSearch %}
+      {% if version == 'gap-search-v1' or version == 'gap-search-v2' %}
+        <div data-gap-search-approval>
+          <p><strong>{% t '公开网页追查' 'Follow-up web searches' %}</strong> · {% t '首轮检索未取得可用原文、结果偏题或只有间接线索时，Agent 可自主追查，按记录名称搜索、限定站点或改查其他发布方。' 'If the first search yields no usable originals, off-topic results or only indirect leads, the agent may search by record name, narrow the search to a site or try another publisher.' %}</p>
+          {% if version == 'gap-search-v2' %}
+            {% if run.research.agent.delivery_policy.config.analysisProfile == 'adaptive-evidence-v9' %}
+              <p>{% t '同一问题和市场内，Agent 可组合已批准的公开检索词，追查不同环节的操作文档和独立记录，寻找提供原始信息的新发布方。' 'Within the same question and market, the agent can combine approved public search terms to locate documentation and independent records from publishers at different steps.' %}</p>
+            {% endif %}
+            <p>{% t 'Agent 可从同一次网页检索返回的公开标题、摘要或原文小标题中提炼短术语，与已批准的公开情境词组合。它也可在新发现的一手文档站点内检索，或去掉品牌名，改查尚未覆盖的情境。' 'The agent may extract short terms from public titles, snippets or page headings returned by the same web search and combine them with approved public terms describing the situation. It may also search a newly found primary source site or drop brand names to explore a situation the results missed.' %}</p>
+            <p>{% t '追查不会向搜索服务发送整段原文、个人标识或私有材料。提炼术语和改写查询无需额外调用模型。派生查询和来源额度、安全检查、网站访问限制及原文核验要求仍然适用。' 'Follow-up searches never send whole passages, personal identifiers or private materials to the search provider. Extracting terms and rewriting queries require no extra model call. Existing derived query limits, source budgets, safety checks, site access restrictions and verification of original sources still apply.' %}</p>
+          {% else %}
+            <p>{% t '追查只用获批的公开词和搜索结果中的公开域名，不向搜索服务发送原文或项目私有记录。追查计入派生查询和来源额度，遵守网站访问限制，改写查询无需额外调用模型。' 'Follow-ups use only approved public terms and public domains from search results. Source text and private project records stay out of search requests. Existing derived query limits, source budgets and site access restrictions apply. Rewriting a query requires no extra model call.' %}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+  {% if run.research.agent.delivery_policy.config.analysisProfile|adaptive_reading %}
+    {% if run.research.agent.delivery_policy.config.maxReplacementReads and 'web' in plan.sourceIds and not plan.projectMaterialsOnly %}
+    <p>{% t '公开网页查询未取得可用原文时，Agent 可在同一批搜索结果中另选最多两页。仍受本次来源总额度、网站访问限制和原文核验约束。' 'If a public web query yields no usable originals, the agent may try up to two other pages from the same results. The total source budget, access restrictions and verification rules still apply.' %}</p>
+    {% endif %}
+    {% if run.research.agent.delivery_policy.config.analysisProfile|focused_reading %}
+      <p data-delivery-approval>{% t 'Agent 按研究问题和具体场景筛选原文，优先深读能补充新信息的段落，跳过无关或重复内容。每批核验后再决定是否补读，并为语义核验、引文核验和最终评估预留额度。证据不足的问题保留为待验证。' 'The agent matches passages to each question and scenario, prioritizes new information and skips unrelated or repeated material. It decides whether to read more after each batch and reserves capacity for semantic checks, quotation checks and final evaluation. Questions with insufficient evidence remain open.' %}</p>
+    {% else %}
+      <p data-delivery-approval>{% t 'Agent 会按问题选择原文，分批核验，再根据证据缺口调整深读范围。它会为语义核验、引文核验及最终评估预留额度。证据不足的问题会保留为待验证。' 'The agent selects originals for each question and reviews them in batches, adjusting its reading as evidence gaps change. It reserves capacity for semantic checks, quotation checks and final evaluation. Questions with insufficient evidence remain open.' %}</p>
+    {% endif %}
+    <p>{% t '本次研究的模型调用上限' 'Model call limit for this research' %} · {{ run.research.agent.limits.model_calls }} {% t '次，含重试' 'including retries' %}</p>
+  {% elif run.research.agent.delivery_policy %}
+    <p data-delivery-approval>{% t '最多分析' 'Analyze up to' %} {{ run.research.agent.delivery_policy.config.maxAnalysisUnits }} {% t '个原文片段，每片段最多提取一条候选观察。报告会说明未读范围和延后采集的内容。' 'original passages with up to one candidate observation per passage. The report discloses unread material and deferred collection.' %}</p>
+  {% endif %}
+{% if run.research.agent.delivery_policy.protocol == 'research-delivery-v2' or run.research.agent.delivery_policy.protocol == 'research-delivery-v3' or run.research.agent.delivery_policy.protocol == 'research-delivery-v4' or run.research.agent.delivery_policy.protocol == 'research-delivery-v5' or run.research.agent.delivery_policy.protocol == 'research-delivery-v6' %}<details data-research-detail-key="approval-runtime"><summary>{% t '查看模型回复与核验设置' 'View model response and review settings' %}</summary><p data-native-reply-approval>{% t '本次批准启用新版协调回复：只有协调与调查工具回合关闭推理模式并使用函数回复；核心计划、分析、核验和评价仍使用原推理配置。可选调查合同故障将保留记录并在评价与报告中披露，不会被标记为研究成功。' 'Approval includes revised coordinator replies: only coordinator and investigation tool turns disable thinking and use function replies. Core planning, analysis, verification and evaluation retain their reasoning configuration. Optional investigation contract failures are retained and disclosed in evaluation and reporting, never marked as research success.' %}</p></details>{% endif %}
+</div>

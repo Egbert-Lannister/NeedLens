@@ -143,6 +143,10 @@ def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE, sessions=True):
               'parentStepId', json_extract(work, '$.context.parentStepId'),
               'batchId', json_extract(work, '$.context.batchId'),
               'taskId', json_extract(work, '$.context.taskId'),
+              'hypothesisId', COALESCE(
+                  json_extract(work, '$.context.work.hypothesis.id'),
+                  json_extract(work, '$.context.claim.hypothesisId'),
+                  json_extract(work, '$.context.scope.hypothesis.id')),
               'evidenceIds', json((
                 SELECT json_group_array(ref) FROM (SELECT ref FROM (
                   SELECT json_extract(work, '$.context.material.id') ref
@@ -198,7 +202,7 @@ def step_page(run_id, revision, *, before=None, limit=PAGE_SIZE, sessions=True):
         for r in records
     ]
     if sessions:
-        parents = {}
+        parents: dict[str, SimpleNamespace] = {}
         for row, record in zip(rows, records):
             if record[10]:
                 key = session_store.session_id(
@@ -224,7 +228,8 @@ def timeline(detail, *, before=None):
                 "sequence": row.sequence,
                 "stage": row.stage,
                 "status": row.status,
-                "phase": json.loads(row.input)["context"].get("phase"),
+                "phase": (phase := json.loads(row.input)["context"].get("phase")),
+                "group": (row.stage, phase, row.status),
                 "attempt": max(1, row.retryCount + 1),
                 "updated_at": row.updatedAt,
             }

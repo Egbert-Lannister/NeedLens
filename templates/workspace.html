@@ -1,12 +1,46 @@
 {% extends 'base.html' %}{% load language %}{% block content %}
 <main class="n2-page" data-app-page="project">
   <a class="n2-text-link" href="/dashboard">{% t '所有项目' 'All projects' %}</a>
-  <header class="n2-hero n2-hero-project"><div><p class="n2-eyebrow">PROJECT WORKSPACE</p><h1>{{ project.title }}</h1><p class="n2-muted">{{ project.ideaDescription }}</p><div class="n2-actions"><a class="n2-button" data-project-open data-project-id="{{ project.id }}" href="/projects/{{ project.id }}/research/{% if runs %}{{ runs.0.id }}{% else %}new{% endif %}">{% if runs %}{% t '进入研究画布' 'Open research canvas' %}{% else %}{% t '配置并开始研究' 'Configure and start research' %}{% endif %}</a>{% if runs %}<a class="n2-button-secondary" href="/projects/{{ project.id }}/research/new">{% t '发起新研究' 'Start new research' %}</a>{% endif %}</div></div><div class="n2-idea-node"><span class="n2-eyebrow">IDEA</span>{% if runs %}<h2>{{ runs.0.display.title }}</h2><p>{{ runs.0.display.message }}</p>{% else %}<h2>{% t '想法已保存' 'Idea saved' %}</h2><p>{% t '下一步，选择研究来源并启动动态画布。' 'Next, choose research sources and start the live canvas.' %}</p>{% endif %}</div></header>
+  <header class="n2-hero n2-hero-project">
+    <div>
+      <p class="n2-eyebrow">PROJECT WORKSPACE</p>
+      <h1>{{ project.title }}</h1>
+      <p class="n2-muted">{{ project.ideaDescription }}</p>
+      <div class="n2-actions">
+        <a class="n2-button" data-project-open data-project-id="{{ project.id }}" href="/projects/{{ project.id }}/research/{% if active_research %}{{ active_research.id }}{% elif runs %}{{ runs.0.id }}{% else %}new{% endif %}">{% if runs %}{% t '进入研究画布' 'Open research canvas' %}{% else %}{% t '配置并开始研究' 'Configure and start research' %}{% endif %}</a>
+        {% if active_research %}
+          <a class="n2-button-secondary" href="/projects/{{ project.id }}/research/{{ active_research.id }}#research-progress">{% if active_research.display.restart_required %}{% t '查看取消与重启步骤' 'Review restart steps' %}{% else %}{% t '继续或取消研究' 'Continue or cancel research' %}{% endif %}</a>
+        {% elif runs %}
+          <a class="n2-button-secondary" href="/projects/{{ project.id }}/research/new">{% t '发起新研究' 'Start new research' %}</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="n2-idea-node"{% if active_research %} data-active-research{% endif %}>
+      {% if active_research %}
+        <span class="n2-eyebrow">{% t '未结束的研究' 'Unfinished research' %}</span>
+        <h2>{{ active_research.display.title }}</h2>
+        <p>{{ active_research.objective|truncatechars:90 }}</p>
+        <p>{% if active_research.display.restart_required %}{{ active_research.display.action_label }}{% else %}{% t '完成或取消这项研究后，即可发起新研究。' 'Finish or cancel this research before starting another.' %}{% endif %}</p>
+      {% elif runs %}
+        <h2>{{ runs.0.display.title }}</h2><p>{{ runs.0.display.message }}</p>
+      {% else %}
+        <h2>{% t '想法已保存' 'Idea saved' %}</h2>
+        <p>{% t '下一步，选择研究来源并启动动态画布。' 'Next, choose research sources and start the live canvas.' %}</p>
+      {% endif %}
+    </div>
+  </header>
   <section aria-labelledby="materials-heading"><div class="n2-section-head"><div><p class="n2-eyebrow">RESEARCH INPUTS</p><h2 id="materials-heading">{% t '项目资料与工具' 'Materials and tools' %}</h2></div></div>
+    <div class="setup-materials">
+      {% include 'research/material_inventory.html' %}
+      <div class="n2-actions">
+        <a class="n2-button-secondary" data-paste-material href="/projects/{{ project.id }}/public-signals#paste-material">{% t '粘贴项目材料' 'Paste project materials' %}</a>
+        <a class="n2-button-secondary" href="/projects/{{ project.id }}/public-signals#import-reviews">{% t '导入评论文件（CSV / Excel）' 'Import reviews from CSV or Excel' %}</a>
+      </div>
+    </div>
     <div class="n2-tool-grid">
-      <a class="n2-card" href="/projects/{{ project.id }}/imports"><span class="n2-eyebrow">IMPORT</span><h3>{% t '材料导入' 'Import materials' %}</h3><p>{% t '整理已有文档与亲自收集的反馈。' 'Bring in existing documents and feedback you collected.' %}</p></a>
+      <a class="n2-card" href="/projects/{{ project.id }}/imports"><span class="n2-eyebrow">IMPORT</span><h3>{% t '导入问卷回复' 'Import survey responses' %}</h3><p>{% t '将 CSV 或 Excel 表格中的回复导入已有问卷。' 'Map responses from a CSV or Excel file to an existing survey.' %}</p></a>
       <a class="n2-card" href="/projects/{{ project.id }}/survey"><span class="n2-eyebrow">SURVEY</span><h3>{% t '问卷与回收' 'Surveys and responses' %}</h3><p>{% t '直接了解用户的问题与使用场景。' 'Understand user problems and contexts directly.' %}</p></a>
-      <a class="n2-card" href="/projects/{{ project.id }}/public-signals"><span class="n2-eyebrow">SIGNALS</span><h3>{% t '公开反馈' 'Public feedback' %}</h3><p>{% t '查看来源中的讨论和需求线索。' 'Inspect discussions and potential needs from sources.' %}</p></a>
+      <a class="n2-card" href="/projects/{{ project.id }}/public-signals"><span class="n2-eyebrow">SIGNALS</span><h3>{% t '反馈与评论' 'Feedback and reviews' %}</h3><p>{% t '粘贴反馈原文、导入评论表格或查看已保存的材料。' 'Paste feedback, import a review table or view saved records.' %}</p></a>
       <a class="n2-card" href="/projects/{{ project.id }}/memory"><span class="n2-eyebrow">MEMORY</span><h3>{% t '研究记忆' 'Research memory' %}</h3><p>{% t '管理可授权给后续研究的材料。' 'Manage materials available to future research.' %}</p></a>
       <a class="n2-card" href="/projects/{{ project.id }}/evidence-board"><span class="n2-eyebrow">EVIDENCE</span><h3>{% t '证据板' 'Evidence board' %}</h3><p>{% t '集中核对观点与证据。' 'Review claims and supporting evidence together.' %}</p></a>
       <a class="n2-card" href="/projects/{{ project.id }}/tools"><span class="n2-eyebrow">DELIVERABLES</span><h3>{% t '分析与文档' 'Analysis and documents' %}</h3><p>{% t '管理假设、分析与生成的项目文档。' 'Manage hypotheses, analyses and project documents.' %}</p></a>

@@ -117,28 +117,40 @@ def parse_public_url(raw):
     return url.copy_with(host=host, fragment=None)
 
 
+def _lookup_public(host, port, deadline):
+    from .public_dns import resolve_placeholders
+
+    addresses = list(
+        dict.fromkeys(
+            item[4][0]
+            for item in socket.getaddrinfo(
+                host, port, socket.AF_UNSPEC, socket.SOCK_STREAM
+            )
+        )
+    )
+    if addresses and not all(public_address(address) for address in addresses):
+        addresses = resolve_placeholders(host, addresses, deadline)
+    if not addresses or not all(public_address(address) for address in addresses):
+        raise SourceError("blocked", "Source resolved to a non-public address")
+    return addresses
+
+
 def resolve_public(host, port, timeout):
     if not _dns_slots.acquire(blocking=False):
         raise SourceError("overloaded", "DNS resolver capacity is exhausted")
     try:
-        future = _resolver.submit(
-            socket.getaddrinfo, host, port, socket.AF_UNSPEC, socket.SOCK_STREAM
-        )
+        deadline = time.monotonic() + timeout
+        future = _resolver.submit(_lookup_public, host, port, deadline)
     except BaseException:
         _dns_slots.release()
         raise
     future.add_done_callback(lambda _: _dns_slots.release())
     try:
-        addresses = list(
-            dict.fromkeys(item[4][0] for item in future.result(timeout=timeout))
-        )
+        return future.result(timeout=max(0, deadline - time.monotonic()))
     except (OSError, FutureTimeout):
         raise SourceError(
             "failed", "Source hostname resolution failed or timed out"
         ) from None
-    if not addresses or any(not public_address(address) for address in addresses):
-        raise SourceError("blocked", "Source resolved to a non-public address")
-    return addresses
 
 
 @dataclass(frozen=True)
@@ -235,6 +247,10 @@ class PublicHttp:
                     current.port or (443 if current.scheme == "https" else 80),
                     remaining,
                 )
+                if cancelled():
+                    raise SourceError("cancelled", "Source operation was cancelled")
+                if time.monotonic() >= deadline:
+                    raise SourceError("failed", "Source request timed out")
                 # Connect to the validated numeric address, while preserving Host
                 # and TLS SNI/certificate checks for the original hostname.
                 pinned = current.copy_with(host=addresses[0])

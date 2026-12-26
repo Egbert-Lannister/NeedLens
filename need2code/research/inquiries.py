@@ -385,6 +385,10 @@ def authorize_task(run, state, task, *, depth=0):
         or validate_query(saved.get("proposal"), proof.inquiry, authority, plan) != spec
     ):
         raise ResearchError("DERIVED_QUERY_PROOF_CHANGED", 409)
+    elif authority.get("deliveryPolicy", {}).get("config", {}).get("gapSearch"):
+        from . import gap_search
+
+        gap_search.authorize(run, state, task, saved.get("decision_ref"))
 
 
 def enqueue_followups(run, state, parent, specs, result):
@@ -392,8 +396,35 @@ def enqueue_followups(run, state, parent, specs, result):
     from . import delivery_policy
 
     authority = approved_scope(run, state)
-    specs = delivery_policy.admit_followups(run, state, specs)
     parent_spec = json.loads(parent.spec)
+    complementary = None
+    if parent_spec["sourceId"] == "web" and authority.get("deliveryPolicy", {}).get(
+        "config", {}
+    ).get("gapSearch"):
+        from .replacement_reads import blocked_hosts, restricted
+
+        blocked = blocked_hosts(
+            ResearchTask.objects.filter(runId=run, revision=state["revision"])
+        )
+        specs = [spec for spec in specs if not restricted(spec["url"], blocked)]
+        if (
+            authority["deliveryPolicy"]["config"]["analysisProfile"]
+            in delivery_policy.CHAIN_VERSIONS
+        ):
+            from . import primary_leads
+
+            if (
+                authority["deliveryPolicy"]["config"]["analysisProfile"]
+                == delivery_policy.FOCUSED
+            ):
+                specs, complementary = primary_leads.by_record(
+                    parent_spec, specs, result
+                )
+            else:
+                specs = primary_leads.prioritize(parent_spec, specs, result)
+    specs = delivery_policy.admit_followups(
+        run, state, specs, complementary=complementary
+    )
     question = next(
         (
             row

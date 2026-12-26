@@ -670,6 +670,41 @@ def _direct_feedback(bundle):
     )
 
 
+def score_normalized(case: BenchmarkCase, output: q.Output):
+    """Apply the same frozen evidence subset to new and rechecked outputs."""
+    if case.labels is None:
+        raise BenchmarkError(f"Case {case.id} has no labels")
+    pool = case.evidence_index()
+    used = {key for fact in case.labels.facts for key in fact.evidence_ids} | {
+        citation.evidence_id
+        for finding in output.findings
+        for citation in finding.citations
+        if citation.evidence_id in pool
+    }
+    if len(used) > 64:
+        raise BenchmarkError(
+            f"Run {case.id} exceeds scoring limit of 64 evidence items; nothing was truncated"
+        )
+    scored_case = q.ResearchCase(
+        id=case.id,
+        question=case.question.objective,
+        annotation=case.labels.annotation,
+        evidence=[
+            q.Evidence(
+                id=key,
+                text=pool[key].body,
+                independent_group=pool[key].independent_group,
+                direct_feedback=pool[key].direct_feedback,
+            )
+            for key in sorted(used)
+        ],
+        facts=case.labels.facts,
+        accepted_verdicts=case.labels.accepted_verdicts,
+        direct_feedback_sufficient=case.labels.direct_feedback_sufficient,
+    )
+    return q.score_output(scored_case, output)
+
+
 def score_run(case, record, mappings):
     """Score one saved run with judge (or human) observation-to-fact mappings."""
     validate_run_record(case, record)
@@ -680,7 +715,6 @@ def score_run(case, record, mappings):
         return {"status": "no_evaluation", "run_status": record.get("status")}
     _validate_mappings(case, record, mappings)
     material_map, unmatched_materials = map_materials(case, bundle)
-    pool = case.evidence_index()
     facts = {fact.id: fact for fact in case.labels.facts}
     grouped: dict[str, list] = {}
     order = []
@@ -735,34 +769,7 @@ def score_run(case, record, mappings):
             "direct_feedback_sufficient": None,
         }
     )
-    used = {key for fact in case.labels.facts for key in fact.evidence_ids} | {
-        citation["evidence_id"]
-        for rows in grouped.values()
-        for citation in rows
-        if citation["evidence_id"] in pool
-    }
-    if len(used) > 64:
-        raise BenchmarkError(
-            f"Run {case.id} exceeds scoring limit of 64 evidence items; nothing was truncated"
-        )
-    scored_case = q.ResearchCase(
-        id=case.id,
-        question=case.question.objective,
-        annotation=case.labels.annotation,
-        evidence=[
-            q.Evidence(
-                id=key,
-                text=pool[key].body,
-                independent_group=pool[key].independent_group,
-                direct_feedback=pool[key].direct_feedback,
-            )
-            for key in sorted(used)
-        ],
-        facts=case.labels.facts,
-        accepted_verdicts=case.labels.accepted_verdicts,
-        direct_feedback_sufficient=case.labels.direct_feedback_sufficient,
-    )
-    score = q.score_output(scored_case, output)
+    score = score_normalized(case, output)
     return {
         "status": "scored",
         "assessment_status": "partially_measured",

@@ -263,7 +263,7 @@ print(project.pk)
                 page.close()
                 release.set()
                 # Only explicitly queued jobs continue after closing the page.
-                expected_calls = 2 if execution_mode == "foreground" else 6
+                expected_calls = 2 if execution_mode == "foreground" else 7
                 for _ in range(900):
                     if len(SlowModel.calls) == expected_calls:
                         break
@@ -290,13 +290,16 @@ print(project.pk)
                 expect(
                     page.get_by_role("heading", name="Saved report", exact=True)
                 ).to_be_visible()
-                assert len(SlowModel.calls) == 6
+                expect(
+                    page.locator('[data-visual-report][data-origin="agent"]')
+                ).to_have_count(1)
+                assert len(SlowModel.calls) == 7
                 page.get_by_role("button", name="Pause", exact=True).click()
                 page.get_by_role("button", name="Verify checkpoint and resume").click()
                 expect(
                     page.get_by_role("button", name="Confirm conclusion")
                 ).to_be_visible()
-                assert len(SlowModel.calls) == 6
+                assert len(SlowModel.calls) == 7
                 open_saved_documents(page)
                 page.screenshot(
                     path=str(tmp_path / "research-report.png"), full_page=True
@@ -307,7 +310,7 @@ print(project.pk)
                 expect(
                     page.get_by_role("heading", name="PRD", exact=True)
                 ).to_be_visible(timeout=90000)
-                assert len(SlowModel.calls) == 7
+                assert len(SlowModel.calls) == 8
                 expect(
                     page.get_by_text("UNVALIDATED EXPERIMENT", exact=False).first
                 ).to_be_visible()

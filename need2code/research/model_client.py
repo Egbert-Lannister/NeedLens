@@ -371,7 +371,7 @@ def execute(
     validate=None,
     response_validate=None,
     cancelled=lambda: False,
-    retain_rejected_response=False,
+    retain_rejected_response: bool | frozenset[str] = False,
 ):
     if connection.in_atomic_block:
         raise ResearchError("MODEL_NETWORK_INSIDE_TRANSACTION", 500)
@@ -496,7 +496,12 @@ def execute(
         if (
             failure is not None
             and persisted is not None
-            and not (native or retain_rejected_response)
+            and not (
+                native
+                or retain_rejected_response is True
+                or isinstance(retain_rejected_response, frozenset)
+                and failure.code in retain_rejected_response
+            )
             and failure.code not in HOST_REJECTION_CODES
             and failure.code != "LEGACY_MODEL_STRUCTURED_FAILURE"
             and failure.code not in ("MODEL_TIMEOUT", "MODEL_CONNECTION_FAILED")
@@ -508,7 +513,7 @@ def execute(
             else:
                 result.update(retryable=True, errorCode=failure.code, hostRejected=True)
                 ledger.finish(ticket, result, usage, authorize)
-            if ticket["attempt"]["physicalAttempt"] >= 3:
+            if ticket["attempt"]["physicalAttempt"] >= call.physical_limit:
                 raise failure
             continue
         if (
@@ -531,6 +536,7 @@ def execute(
                     headers, ticket["attempt"]["physicalAttempt"], timeout_ms / 1000
                 )
                 if retryable
+                and ticket["attempt"]["physicalAttempt"] < call.physical_limit
                 else None
             )
             result.update(

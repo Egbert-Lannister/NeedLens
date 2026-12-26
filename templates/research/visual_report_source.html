@@ -1,0 +1,23 @@
+{% load language %}
+{% with inline_limit=220 %}
+{% if panel.chart == 'quotes' and row.quote and row.quote|length <= inline_limit %}
+  <blockquote>{{ row.quote }}</blockquote>
+{% endif %}
+{% if row.citation or row.limits or row.quote and panel.chart != 'quotes' or row.quote|length > inline_limit %}
+<details class="vr-source" data-research-detail-key="visual:{{ report.revision }}:{{ panel.dataset }}:{{ forloop.counter }}">
+  <summary>
+    {% if panel.chart == 'quotes' and row.quote|length > inline_limit %}
+      {% if row.limits %}{% t '查看完整引文与限制' 'Read full quote and limitations' %}{% else %}{% t '查看完整引文' 'Read full quote' %}{% endif %}
+    {% elif row.citation or row.quote and panel.chart != 'quotes' %}
+      {% if row.limits %}{% t '查看依据与限制' 'Evidence and limitations' %}{% else %}{% t '查看依据' 'View evidence' %}{% endif %}
+    {% else %}
+      {% t '查看限制' 'View limitations' %}
+    {% endif %}
+    <span class="vr-sr"> · {{ row.label }}</span>
+  </summary>
+  {% if row.quote and panel.chart != 'quotes' or row.quote|length > inline_limit %}<blockquote>{{ row.quote }}</blockquote>{% endif %}
+  {% if row.citation %}<cite>{{ row.citation }}</cite>{% endif %}
+  {% if row.limits %}<ul>{% for limit in row.limits %}<li>{{ limit }}</li>{% endfor %}</ul>{% endif %}
+</details>
+{% endif %}
+{% endwith %}

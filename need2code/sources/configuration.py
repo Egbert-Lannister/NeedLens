@@ -6,10 +6,19 @@ from typing import Any
 from need2code.credentials import source_secret
 from need2code.research.persistence import ResearchError
 
-from . import deep
+from . import deep, public_dns
 from .catalog import source_catalog
 from .transport import SourceError
 from .web import search_provider
+
+
+def discovery_notice():
+    """Describe third-party routing without reading credentials or making requests."""
+    try:
+        search = search_provider()
+    except SourceError:
+        search = None
+    return {"keenable": search == "keenable", "google_dns": public_dns.enabled()}
 
 
 def collector(owner, cancelled=lambda: False, source_id=None, kind=None):
@@ -85,7 +94,7 @@ def status(owner):
             ),
         )
         result["web_search_configured"] = (
-            search == "duckduckgo"
+            search in {"duckduckgo", "keenable"}
             or search == "searxng"
             and bool(os.environ.get("SEARXNG_URL"))
             or search == "tavily"

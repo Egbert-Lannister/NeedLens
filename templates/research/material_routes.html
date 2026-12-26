@@ -1,0 +1,36 @@
+{% load language research_labels %}
+<details class="vr-routes" data-research-detail-key="material-routes">
+  <summary>
+    {% t '查看材料去向' 'Trace materials' %}
+    <span>{{ routes.rows|length }} {% t '份原文' 'originals' %} · {{ routes.columns|length }} {% t '个研究范围' 'scopes' %}</span>
+  </summary>
+  <p>
+    {% t '已深读' 'Read' %} {{ routes.read }} / {{ routes.eligible }} {% t '份候选原文。' 'eligible originals.' %}
+    {% if routes.outside %}{% t '另有' 'The table also includes' %} {{ routes.outside }} {% t '份材料不在任何问题的深读范围内，也列在下表。' 'outside all question scopes.' %}{% endif %}
+    {% t '每行对应一份原文。列中数字为复核保留的观察数，仅适用于该问题与市场。搜索摘要不参与核验。' 'One row per original. Counts are retained observations for that question and market only. Search snippets are excluded.' %}
+  </p>
+  <ul class="vr-route-key">
+  {% for column in routes.columns %}<li><b>{{ column.label }} · {{ column.market }}</b> {{ column.question }}</li>{% endfor %}
+  </ul>
+  <div class="vr-route-scroll" role="region" aria-label="{% t '材料去向明细' 'Material details' %}" tabindex="0">
+    <table>
+      <thead><tr>
+        <th scope="col">{% t '原文与编号' 'Original and ID' %}</th>
+        {% for column in routes.columns %}<th scope="col">{{ column.label }} · {{ column.market }}</th>{% endfor %}
+      </tr></thead>
+      <tbody>
+      {% for row in routes.rows %}
+        <tr>
+          <th scope="row">
+            {% if row.title %}{{ row.title }}{% elif row.project %}{% t '项目材料' 'Project material' %}{% else %}{% research_source row.source %}{% endif %}
+            <small>{{ row.ref }} · {{ row.short_id }}</small>
+          </th>
+          {% for cell in row.cells %}
+          <td><span data-route-status="{{ cell.status }}">{{ cell.label }}{% if cell.retained %} · {{ cell.retained }}{% endif %}</span>{% if cell.omitted and cell.status != 'omitted' %}<small>{% t '未采用' 'Omitted' %} · {{ cell.omitted }}</small>{% endif %}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>

@@ -1,0 +1,70 @@
+{% load language research_labels %}
+<article data-research-plan>
+  <h2>{% t '研究计划' 'Research plan' %} · {{ run.research.planVersion }}</h2>
+  <p>{{ plan.objective }}</p>
+  <p><strong>{% t '目标用户' 'Target users' %}</strong> · {{ plan.targetUsers }}</p>
+  <h3>{% t '要回答的问题' 'Questions to answer' %}</h3>
+  {% for hypothesis in plan.hypotheses %}
+    <p>{{ hypothesis.id }} · {% research_label hypothesis.importance %}{% if hypothesis.requiresDirectFeedback %} · {% t '需要一手反馈' 'Direct feedback required' %}{% endif %} · {{ hypothesis.question }}</p>
+  {% endfor %}
+  {% if plan.decisionFrame.validationProposal %}
+    {% with proposal=plan.decisionFrame.validationProposal %}
+      <section data-validation-proposal>
+        <h3>{% t '拟议验证方法' 'Proposed validation' %} · {{ proposal.hypothesisId }}</h3>
+        <p>{% t '批准研究计划只允许取证与分析。执行以下验证仍需另行批准。' 'Plan approval permits research and analysis only. Running this validation requires separate approval.' %}</p>
+        <ul class="rw-plan-tasks">
+          <li><strong>{% t '具体做法' 'Procedure' %}</strong> · {{ proposal.procedure }}</li>
+          <li><strong>{% t '衡量指标' 'Measure' %}</strong> · {{ proposal.metric }}</li>
+          <li><strong>{% t '独立核对' 'Cross-check' %}</strong> · {{ proposal.records }}</li>
+          <li><strong>{% t '继续或停止' 'When to continue or stop' %}</strong> · {{ proposal.decisionRule }}</li>
+        </ul>
+      </section>
+    {% endwith %}
+  {% endif %}
+  {% if plan.assumptions %}
+    <h3>{% t '待验证的假设' 'Assumptions to check' %}</h3>
+    <ul>{% for assumption in plan.assumptions %}<li>{{ assumption }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if run.status == 'awaiting_plan' and run.research.executionSupported and not run.research.contentBlock and not run.research.purged %}
+    <section data-plan-tasks>
+      <h3>{% t '首批查询与原文读取' 'Initial queries and source reads' %} · {{ plan.tasks|length }}</h3>
+      {% if plan.tasks %}
+        <ol class="rw-plan-tasks">
+          {% for task in plan.tasks %}
+            <li>
+              <strong>{% research_source task.sourceId %} · {% if task.kind == 'extract' %}{% t '读取原文' 'Read source' %}{% else %}{% research_label task.kind %}{% endif %}</strong>
+              <span> · {% research_label task.language %} {{ task.region|default:'' }} · {{ task.hypothesisIds|join:', ' }}</span>
+              {% if task.query %}<div class="rw-plan-query">{{ task.query }}</div>{% endif %}
+              {% if task.url %}<div class="rw-plan-query">{{ task.url }}</div>{% endif %}
+              {% for url in task.urls %}<div class="rw-plan-query">{{ url }}</div>{% endfor %}
+              <div>{{ task.rationale }}</div>
+              {% if task.expectedInformation %}<div>{% t '希望查明' 'Expected information' %} · {{ task.expectedInformation }}</div>{% endif %}
+              {% if task.searchPivot and task.sourceId == 'web' and task.kind == 'discover' and 'web' in plan.sourceIds and plan.autonomy.maxDerivedQueries > 0 and not plan.projectMaterialsOnly %}
+                {% with pivot=task.searchPivot version=run.research.agent.delivery_policy.config.gapSearch %}
+                  {% if version == 'gap-search-v1' or version == 'gap-search-v2' %}
+                    <div data-search-pivot>
+                      <strong>{% t '备选追查方向' 'Possible follow-up' %}</strong>{% if pivot.gapKind %} · {% research_label pivot.gapKind %}{% endif %}
+                      {% if pivot.focus %}<div>{% t '事件或记录名称' 'Event or record name' %} · {{ pivot.focus }}</div>{% endif %}
+                      {% if pivot.publisher %}<div>{% t '发布方' 'Publisher' %} · {{ pivot.publisher }}</div>{% endif %}
+                      {% if pivot.alternative %}<div>{% t '备选检索词' 'Alternative query' %} · {{ pivot.alternative }}</div>{% endif %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p>{% t '本计划未安排首批外部查询或网页读取。' 'This plan has no initial external queries or page reads.' %}</p>
+      {% endif %}
+    </section>
+    {% include 'research/approval_scope.html' %}
+    <form method="post" data-approve-plan>
+      {% include 'research/envelope.html' %}
+      <input type="hidden" name="action" value="approve-plan">
+      <input type="hidden" name="plan_version" value="{{ run.research.planVersion }}">
+      <button>{% t '确认计划并继续' 'Approve plan and continue' %}</button>
+      <span>{% t '仅批准上方已保存的版本。如需修改，请先在下方保存新版本。' 'Only the saved version above will be approved. To change it, save a new version below first.' %}</span>
+    </form>
+  {% endif %}
+</article>

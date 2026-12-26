@@ -1,10 +1,57 @@
-{% load language %}
+{% load language research_labels %}
 <article class="card" data-agent-status>
   <h3>{% t 'Agent 研究策略' 'Agent research strategy' %}</h3>
-  {% if agent.delivery_policy %}<p data-delivery-policy>{% t '本轮采用有限范围研究：最多分析' 'This research analyzes at most' %} {{ agent.delivery_policy.config.maxAnalysisUnits }} {% t '个原文片段，每个最多提取一条候选观察；保留双重核验和最终评估的预算。报告会列出未读范围。' 'original windows, with at most one candidate observation per window. Budget is reserved for both citation reviews and final evaluation. Unread coverage is disclosed in the report.' %}</p>{% if agent.delivery_policy.closure %}<p>{% t '探索已收束，正在完成已纳入材料的核验与交付。未执行的采集任务保留为待续工作。' 'Exploration is closed. Admitted material proceeds through review and reporting; unexecuted collection tasks remain deferred.' %}</p>{% endif %}{% endif %}
+  {% with version=agent.delivery_policy.config.gapSearch trail=agent.delivery_policy.searchTrail plan=run.research.plan %}
+    {% if trail and 'web' in plan.sourceIds and plan.autonomy.maxDerivedQueries > 0 and not plan.projectMaterialsOnly and not run.research.purged and not run.research.contentBlock and run.status != 'awaiting_plan' %}
+      {% if version == 'gap-search-v1' or version == 'gap-search-v2' %}
+        <details data-search-trail data-research-detail-key="search-trail">
+          <summary>{% t '网页追查记录' 'Web search follow-ups' %} · {{ trail|length }}</summary>
+          <ol class="rw-plan-tasks">
+            {% for entry in trail %}
+              {% if version == 'gap-search-v2' or entry.approach == 'site' or entry.approach == 'alternative' or entry.approach == 'focus' %}
+                <li>
+                  <strong>{{ entry.question }}</strong>{% if entry.language %} · {% research_label entry.language %}{% endif %}
+                  <div>
+                    {% if entry.reason == 'missing' %}{% t '未取得可用原文' 'No usable original found' %}
+                    {% elif entry.reason == 'off_topic' %}{% t '原文偏离主题' 'Off-topic originals' %}
+                    {% elif entry.reason == 'indirect' %}{% t '只有间接线索' 'Only indirect leads' %}
+                    {% else %}{% t '原有结果不足' 'Insufficient results' %}{% endif %}
+                    {% if entry.approach == 'site' %} · {% t '限定站点检索' 'Search within a site' %}
+                    {% elif entry.approach == 'alternative' %} · {% t '改查其他发布方或独立记录' 'Try another publisher or independent record' %}
+                    {% elif entry.approach == 'focus' %} · {% t '按记录名称检索' 'Search by record name' %}
+                    {% elif entry.approach == 'term' %} · {% t '从本轮结果提炼短术语' 'Use a short term from these results' %}
+                      {% if entry.term %}<strong class="rw-plan-query" data-search-term>{{ entry.term }}</strong>{% endif %}
+                    {% elif entry.approach == 'publisher' %} · {% t '限定到新发现的一手文档站点' 'Search a newly found primary source site' %}
+                    {% elif entry.approach == 'explore' %} · {% t '沿相关环节寻找其他原始记录与发布方' 'Look for original records from other publishers at a related step' %}
+                    {% elif entry.approach == 'scene' %} · {% t '去掉品牌名，改查未覆盖的情境' 'Drop the brand name to explore a missing scenario' %}{% endif %}
+                  </div>
+                  <div class="rw-plan-query"><span>{% t '原检索词' 'Previous query' %}</span> · {{ entry.previous }}</div>
+                  <div class="rw-plan-query"><span>{% t '新检索词' 'Follow-up query' %}</span> · {{ entry.query }}</div>
+                </li>
+              {% endif %}
+            {% endfor %}
+          </ol>
+        </details>
+      {% endif %}
+    {% endif %}
+  {% endwith %}
+  {% if agent.delivery_policy.config.analysisProfile|adaptive_reading %}
+    {% if agent.reading %}
+      {% include 'research/reading.html' with reading=agent.reading %}
+    {% elif agent.delivery_policy.config.analysisProfile|focused_reading %}
+      <p data-delivery-policy>{% t 'Agent 按问题和场景分批深读，优先选择能补充新信息的段落，跳过无关或重复内容。每批核验后再决定是否继续。' 'The agent reads in batches by question and scenario, prioritizing new information and skipping unrelated or repeated passages. It checks each batch before deciding whether to continue.' %}</p>
+    {% else %}
+      <p data-delivery-policy>{% t 'Agent 按研究问题分批深读，核验后再决定是否补读，并为双重核验和最终评估预留额度。' 'The agent reads in batches by research question, checks the evidence before choosing further material and reserves capacity for both reviews and final evaluation.' %}</p>
+    {% endif %}
+  {% elif agent.delivery_policy %}
+    <p data-delivery-policy>{% t '本轮最多分析' 'This research analyzes at most' %} {{ agent.delivery_policy.config.maxAnalysisUnits }} {% t '个原文片段，每个最多提取一条候选观察。系统会为双重核验和最终评估预留额度，报告会列出未读范围。' 'original windows, with at most one candidate observation per window. Budget is reserved for both citation reviews and final evaluation. Unread coverage is disclosed in the report.' %}</p>
+    {% if agent.delivery_policy.closure %}<p>{% t '探索已收束，正在完成已纳入材料的核验与交付。未执行的采集任务保留为待续工作。' 'Exploration has closed. Admitted material proceeds through review and reporting. Unexecuted collection tasks remain deferred.' %}</p>{% endif %}
+  {% endif %}
   {% if agent.policy_profile %}<p data-policy-profile>{% t '本次策略配置' 'Selected policy profile' %}: {{ agent.policy_profile.profile_id }} · {% t '最多调查轮数' 'Maximum investigation rounds' %}: {{ agent.policy_profile.stopping.max_rounds }} · {% t '连续无进展停止阈值' 'Rounds without progress before stopping' %}: {{ agent.policy_profile.stopping.no_progress_rounds }}. {% t '仅在完成本轮评估后判断是否继续；审批和配额仍照常生效。' 'Continuation is decided after the round evaluation; approvals and limits still apply.' %}</p>{% endif %}
   {% if agent.strategy == 'research-investigation-v1' %}<p>{% t '按证据缺口、核验需求和来源覆盖安排后续任务。' 'Prioritize follow-up tasks by evidence gaps, verification needs and source coverage.' %}</p>{% endif %}
-  {% if agent.cycle %}<p data-investigation-cycle>{% t '每次采集后，优先分析并核验已有原文，再按更新后的证据缺口继续调查。所有行动均限于已批准的计划。' 'After collection, analyze and verify available originals before continuing with the updated evidence gaps. Every action remains within the approved plan.' %}</p>{% endif %}
+  {% if run.research.plan.projectMaterialsOnly %}<p data-investigation-cycle>{% t '只分析本项目已授权材料，不执行外部检索。' 'Only authorized materials from this project are analyzed. External searches are disabled.' %}</p>
+  {% elif run.research.approvedFirst %}<p data-investigation-cycle>{% t '先核验已有候选观察，再完成已批准且可执行的来源采集，然后分析新材料。所有行动均限于已批准的计划。' 'Review existing candidate observations first, complete ready collection tasks in the approved plan, then analyze new material. Actions stay within the approved plan.' %}</p>
+  {% elif agent.cycle %}<p data-investigation-cycle>{% t '每次采集后，优先分析并核验已有原文，再按更新后的证据缺口继续调查。所有行动均限于已批准的计划。' 'After collection, analyze and verify available originals before continuing with the updated evidence gaps. Every action remains within the approved plan.' %}</p>{% endif %}
   <p>{% t '同时工作的研究助手上限' 'Concurrent research agent limit' %}: {{ agent.parallelism|default:1 }}</p>
   <p>{% t '行动' 'Actions' %} {{ agent.used.actions }} · {% t '模型调用（含未知结果）' 'Model calls (including unknown outcomes)' %} {{ agent.used.model_calls }} · {% t '来源页数' 'Source pages' %} {{ agent.used.source_pages }}</p>
   {% if agent.current_action %}
@@ -12,7 +59,7 @@
   {% if agent.current_action.gap_ids %}<p>{% t '关联研究缺口' 'Related research gaps' %}: {{ agent.current_action.gap_ids|join:', ' }}</p>{% endif %}
   {% include 'research/investigation.html' with assessment=agent.current_action.investigation %}
   {% endif %}
-  {% if agent.last_receipt %}<p>{% t '最近行动结果' 'Last action result' %}: {{ agent.last_receipt.label }} · {{ agent.last_receipt.status }}</p><p>{{ agent.last_receipt.summary }}</p>{% if agent.last_receipt.gap_ids %}<p>{% t '关联研究缺口' 'Related research gaps' %}: {{ agent.last_receipt.gap_ids|join:', ' }}</p>{% endif %}{% endif %}
+  {% if agent.last_receipt %}<p>{% t '最近行动结果' 'Last action result' %}: {{ agent.last_receipt.label }} · {% research_label agent.last_receipt.status %}</p><p>{{ agent.last_receipt.summary }}</p>{% if agent.last_receipt.gap_ids %}<p>{% t '关联研究缺口' 'Related research gaps' %}: {{ agent.last_receipt.gap_ids|join:', ' }}</p>{% endif %}{% endif %}
   {% if not agent.current_action %}{% include 'research/investigation.html' with assessment=agent.last_receipt.investigation %}{% endif %}
   {% if agent.verified_progress %}<p data-investigation-progress>{% t '本轮新增已核验的核心问题进展' 'New verified milestones for core questions this round' %}: {{ agent.verified_progress.new_core_milestones }} · {% t '连续未取得此类进展的轮数' 'Consecutive rounds without these milestones' %}: {{ agent.verified_progress.no_progress_rounds }}. {% t '材料页数增加不等于问题得到解答。' 'More source pages do not by themselves answer a research question.' %}</p>{% endif %}
   {% if agent.subagents %}

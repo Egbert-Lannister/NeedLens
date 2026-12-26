@@ -1,0 +1,6 @@
+{% load language %}
+<p class="setup-material-stats" data-material-count>
+  {% t '项目已保存' 'Saved in this project' %} <strong>{{ materials.total }}</strong> {% t '条记录' 'records' %}
+  <span> · {% t '反馈' 'Feedback' %} {{ materials.comments }} · {% t '网页' 'Pages' %} {{ materials.pages }} · {% t '问卷回复' 'Survey responses' %} {{ materials.responses }}</span>
+</p>
+<p class="setup-help">{% t '确认研究计划时，系统会读取届时已保存的项目材料并去重。分析时可能将原文发送给你配置的模型。' 'When you approve the plan, the system reads the project materials saved at that time and removes duplicates. Original text may be sent to your configured model for analysis.' %}</p>

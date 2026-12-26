@@ -46,6 +46,16 @@ def plan_row(run, state):
     return row
 
 
+def _dispatch_authority(state):
+    """Bind direct collection to its saved policy, separate from task approval."""
+    from . import agent_policy, delivery_policy
+
+    authority = delivery_policy.authority(state)
+    if agent_policy.approved_first(state):
+        return {"dispatchPolicy": agent_policy.APPROVED_FIRST, "delivery": authority}
+    return authority
+
+
 def prepare(run, state, target, *, selection=None):
     from . import delivery_policy
 
@@ -123,11 +133,12 @@ def prepare(run, state, target, *, selection=None):
             or cp.status != "available"
         ):
             raise ResearchError("COLLECTION_CHECKPOINT_CHANGED")
-        if delivery_policy.enabled(state):
+        authority = _dispatch_authority(state)
+        if authority is not None:
             context.update(
                 directSource=delivery_policy.DIRECT_SOURCE,
                 schedulingProtocol=delivery_policy.SCHEDULING_PROTOCOL,
-                deliveryPolicyHash=bound_hash(delivery_policy.authority(state)),
+                deliveryPolicyHash=bound_hash(authority),
             )
     elif delivery_policy.closure_requested(state):
         context["deliveryClosureHash"] = bound_hash(state["deliveryPolicy"]["closure"])
@@ -138,12 +149,15 @@ def authorize(run, state, work):
     from . import delivery_policy
 
     context = work["context"]
-    if "directSource" in context and (
-        not delivery_policy.enabled(state)
-        or context["directSource"] != delivery_policy.DIRECT_SOURCE
+    authority = _dispatch_authority(state)
+    if (
+        "directSource" in context
+        or (authority is not None and work["request"].get("task"))
+    ) and (
+        authority is None
+        or context.get("directSource") != delivery_policy.DIRECT_SOURCE
         or context.get("schedulingProtocol") != delivery_policy.SCHEDULING_PROTOCOL
-        or context.get("deliveryPolicyHash")
-        != bound_hash(delivery_policy.authority(state))
+        or context.get("deliveryPolicyHash") != bound_hash(authority)
         or work["purpose"] != "source_page"
         or not work["request"].get("task")
     ):

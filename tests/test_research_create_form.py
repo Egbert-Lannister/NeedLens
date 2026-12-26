@@ -12,10 +12,12 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import pytest
+from django.template.loader import render_to_string
 from playwright.sync_api import expect, sync_playwright
 
 import need2code
-from need2code.core.models import Project, User, ValidationRun
+from need2code.core.models import Project, PublicComment, User, ValidationRun
+from need2code.sources.catalog import source_catalog
 
 pytestmark = pytest.mark.django_db
 FIELDS = ("actions", "model_calls", "source_pages")
@@ -32,6 +34,17 @@ def project(client):
 
 def url(project):
     return f"/projects/{project.pk}/research/new"
+
+
+def test_discovery_notice_tracks_configured_services(client, project, monkeypatch):
+    monkeypatch.delenv("NEED2CODE_SOURCE_DNS", raising=False)
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "duckduckgo")
+    assert b"data-discovery-notice" not in client.get(url(project)).content
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "keenable")
+    page = client.get(url(project)).content
+    assert b"Keenable" in page and b"Google Public DNS" not in page
+    monkeypatch.setenv("NEED2CODE_SOURCE_DNS", "google-https-on-fake-ip")
+    assert b"Google Public DNS" in client.get(url(project)).content
 
 
 def body(**changes):
@@ -63,12 +76,14 @@ def test_server_ignores_posted_limits(client, project, bad):
     "protocol",
     [
         "research-delivery-v1",
+        "research-delivery-v2",
         "research-delivery-v3",
         "research-delivery-v4",
         "research-delivery-v5",
+        "research-delivery-v6",
     ],
 )
-def test_bounded_delivery_is_explicit_in_new_research_form(client, project, protocol):
+def test_web_delivery_selects_adaptive_reading(client, project, protocol):
     response = client.get(url(project))
     assert response.context["delivery_enabled"] is True
     submitted = body(
@@ -78,7 +93,69 @@ def test_bounded_delivery_is_explicit_in_new_research_form(client, project, prot
     )
     assert client.post(url(project), submitted).status_code == 302
     run = ValidationRun.objects.get(projectId=project)
-    assert json.loads(run.researchState)["deliveryPolicy"]["protocol"] == protocol
+    state = json.loads(run.researchState)
+    assert state["agentControl"]["dispatchPolicy"] == "approved-first-v1"
+    assert state["deliveryPolicy"]["protocol"] == protocol
+    config = state["deliveryPolicy"]["config"]
+    assert config["analysisProfile"] == "adaptive-evidence-v1"
+    assert "maxAnalysisUnits" not in config
+
+
+@pytest.mark.parametrize(
+    "protocol,requested,profile",
+    [
+        ("research-delivery-v6", "adaptive-evidence-v2", "adaptive-evidence-v2"),
+        ("research-delivery-v6", "adaptive-evidence-v3", "adaptive-evidence-v3"),
+        ("research-delivery-v6", "adaptive-evidence-v4", "adaptive-evidence-v4"),
+        ("research-delivery-v6", "adaptive-evidence-v5", "adaptive-evidence-v5"),
+        ("research-delivery-v6", "adaptive-evidence-v6", "adaptive-evidence-v6"),
+        ("research-delivery-v6", "adaptive-evidence-v7", "adaptive-evidence-v7"),
+        ("research-delivery-v6", "adaptive-evidence-v8", "adaptive-evidence-v8"),
+        ("research-delivery-v6", "adaptive-evidence-v9", "adaptive-evidence-v9"),
+        ("research-delivery-v6", "adaptive-evidence-v10", "adaptive-evidence-v10"),
+        ("research-delivery-v6", "adaptive-evidence-v11", "adaptive-evidence-v11"),
+        ("research-delivery-v5", "adaptive-evidence-v11", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v10", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v9", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v8", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v7", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v6", "adaptive-evidence-v1"),
+    ],
+)
+def test_new_form_activates_focused_reading_only_for_v6(
+    client, project, protocol, requested, profile
+):
+    page = client.get(url(project)).content
+    assert b'name="agent_reading" value="adaptive-evidence-v11"' in page
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy=protocol,
+        agent_reading=requested,
+    )
+    assert client.post(url(project), submitted).status_code == 302
+    run = ValidationRun.objects.get(projectId=project)
+    policy = json.loads(run.researchState)["deliveryPolicy"]
+    assert policy["protocol"] == protocol
+    assert policy["config"]["analysisProfile"] == profile
+    assert "maxAnalysisUnits" not in policy["config"]
+    agent = {"delivery_policy": policy}
+    context = {"agent": agent, "run": {"research": {"agent": agent}}}
+    for view in ("approval_scope", "agent_status"):
+        html = render_to_string(f"research/{view}.html", context)
+        assert "最多分析" not in html
+        assert ("跳过无关或重复内容" in html) == (profile != "adaptive-evidence-v1")
+
+
+def test_no_delivery_preserves_unbounded_research(client, project):
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy="",
+    )
+    assert client.post(url(project), submitted).status_code == 302
+    run = ValidationRun.objects.get(projectId=project)
+    assert "deliveryPolicy" not in json.loads(run.researchState)
 
 
 def test_deepseek_new_agent_form_defaults_to_guided_evidence_review(
@@ -88,6 +165,37 @@ def test_deepseek_new_agent_form_defaults_to_guided_evidence_review(
     page = client.get(url(project))
     assert 'value="research-delivery-v6" selected' in page.content.decode()
     assert 'value="research-delivery-v1" selected' not in page.content.decode()
+
+
+def test_custom_review_preset_never_overrides_explicit_selection(
+    monkeypatch, client, project
+):
+    monkeypatch.setenv("AI_PROVIDER", "custom")
+    monkeypatch.delenv("CUSTOM_GROUNDED_REVIEW", raising=False)
+    assert b'value="research-delivery-v1" selected' in client.get(url(project)).content
+    monkeypatch.setenv("CUSTOM_GROUNDED_REVIEW", "1")
+    assert b'value="research-delivery-v6" selected' in client.get(url(project)).content
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy="research-delivery-v1",
+    )
+    assert client.post(url(project), submitted).status_code == 302
+    run = ValidationRun.objects.get(projectId=project)
+    assert json.loads(run.researchState)["deliveryPolicy"]["protocol"] == (
+        "research-delivery-v1"
+    )
+
+
+def test_custom_review_preset_does_not_apply_to_personal_endpoints(
+    monkeypatch, client, project
+):
+    monkeypatch.setenv("AI_PROVIDER", "custom")
+    monkeypatch.setenv("CUSTOM_GROUNDED_REVIEW", "1")
+    owner = project.userId
+    owner.llmBaseUrl = "https://personal.example"
+    owner.save(update_fields=["llmBaseUrl"])
+    assert b'value="research-delivery-v1" selected' in client.get(url(project)).content
 
 
 def test_workflow_ignores_invalid_drafts_but_retains_them_on_error(client, project):
@@ -106,6 +214,22 @@ def test_workflow_ignores_invalid_drafts_but_retains_them_on_error(client, proje
     assert client.post(url(project), submitted).status_code == 302
     run = ValidationRun.objects.get(projectId=project)
     assert "agentControl" not in json.loads(run.researchState)
+
+
+def test_materials_only_without_records_preserves_selection_and_offers_paste(
+    client, project
+):
+    response = client.post(url(project), body(project_materials_only="true"))
+    assert response.status_code == 400
+    assert response.context["error"] == "PROJECT_MATERIALS_REQUIRED"
+    assert response.context["form_values"]["source_ids"] == []
+    assert response.context["form_values"]["project_materials_only"] is True
+    assert "项目中还没有可用材料" in response.content.decode()
+    assert (
+        f"/projects/{project.pk}/public-signals#paste-material"
+        in response.content.decode()
+    )
+    assert not ValidationRun.objects.filter(projectId=project).exists()
 
 
 @pytest.fixture
@@ -185,14 +309,25 @@ def mount(page, html, path):
 
 
 def submit(page, posts):
-    page.locator("[data-research-create] button").click()
+    page.locator("[data-research-create] button[type=submit]").click()
     expect(page.locator("body")).to_have_text("Submitted locally")
     assert len(posts) == 1
     return posts[0]
 
 
 @pytest.mark.browser
-def test_browser_submits_agent_settings_without_budget_fields(client, project, browser):
+@pytest.mark.parametrize(
+    "provider,protocol,profile",
+    [
+        ("custom", "research-delivery-v1", "adaptive-evidence-v1"),
+        ("deepseek", "research-delivery-v6", "adaptive-evidence-v11"),
+    ],
+)
+def test_browser_submits_agent_settings_without_budget_fields(
+    client, project, browser, monkeypatch, provider, protocol, profile
+):
+    monkeypatch.setenv("AI_PROVIDER", provider)
+    monkeypatch.delenv("CUSTOM_GROUNDED_REVIEW", raising=False)
     html = client.get(url(project)).content.decode()
     with browser() as instance:
         page = instance.new_page()
@@ -202,14 +337,123 @@ def test_browser_submits_agent_settings_without_budget_fields(client, project, b
         strategy = form.locator('[name="orchestration_mode"]')
         expect(strategy).to_have_value("agent")
         expect(limits).to_be_visible()
+        research = form.locator('[name="agent_research"]')
+        runtime = form.locator('select[name="agent_runtime"]')
+        delivery = form.locator('select[name="agent_delivery_policy"]')
+        expect(runtime).to_have_value("tools")
+        expect(research).to_be_enabled()
+        expect(research).to_be_checked()
+        expect(delivery).to_have_value(protocol)
+        runtime.select_option("bounded")
+        expect(research).to_be_disabled()
+        expect(delivery).to_be_disabled()
+        runtime.select_option("tools")
+        expect(research).to_be_enabled()
+        research.uncheck()
+        expect(delivery).to_be_disabled()
+        research.check()
         expect(limits.locator('input[name^="agent_budget_"]')).to_have_count(0)
         strategy.select_option("workflow")
         expect(limits).to_be_hidden()
         strategy.select_option("agent")
         expect(limits).to_be_visible()
         submitted = submit(page, posts)
+        assert submitted["agent_runtime"] == ["tools"]
+        assert submitted["agent_research"] == ["true"]
+        assert submitted["agent_delivery_policy"] == [protocol]
+        assert submitted["agent_reading"] == ["adaptive-evidence-v11"]
+        assert "project_materials_only" not in submitted
         assert not any(key.startswith("agent_budget_") for key in submitted)
     assert client.post(url(project), submitted).status_code == 302
+    state = json.loads(ValidationRun.objects.get(projectId=project).researchState)
+    assert state["inquiryProtocol"] == "research-inquiries-v1"
+    assert state["deliveryPolicy"]["protocol"] == protocol
+    assert state["deliveryPolicy"]["config"]["analysisProfile"] == profile
+    assert state["agentControl"]["dispatchPolicy"] == "approved-first-v1"
+    assert "projectMaterialsOnly" not in state
+
+
+@pytest.mark.browser
+def test_reuse_is_explicit_and_recommended_sources_are_additive(
+    client, project, browser
+):
+    project.targetUsers = "Android and iOS app developers"
+    project.save(update_fields=["targetUsers"])
+    objective = 'Check "<switching costs>" for this app'
+    ValidationRun.objects.create(
+        projectId=project,
+        status="completed",
+        engineVersion=3,
+        objective=objective,
+        researchState=json.dumps({"sourceIds": ["web", "no-longer-in-catalog"]}),
+    )
+    response = client.get(url(project))
+    suggested = response.context["recommended_sources"]
+    assert {"appstore", "googleplay", "github"} <= set(suggested)
+    assert not {"reddit", "youtube", "rss"}.intersection(suggested)
+    with browser() as instance:
+        page = instance.new_page()
+        posts = mount(page, response.content.decode(), url(project))
+        form = page.locator("[data-research-create]")
+        expect(form.locator("[name=objective]")).to_have_value(project.ideaDescription)
+        web = form.locator("[name=source_ids][value=web]")
+        expect(web).not_to_be_checked()
+        expect(form.locator("[name=source_ids]:checked")).to_have_count(2)
+        form.locator("[data-reuse-research]").click()
+        expect(form.locator("[name=objective]")).to_have_value(objective)
+        expect(web).to_be_checked()
+        expect(form.locator("[name=source_ids]:checked")).to_have_count(1)
+        form.locator('[data-source-select="recommended"]').click()
+        expect(web).to_be_checked()
+        submitted = submit(page, posts)
+        assert set(submitted["source_ids"]) == {"web", *suggested}
+    assert client.post(url(project), submitted).status_code == 302
+    state = json.loads(
+        ValidationRun.objects.get(projectId=project, status="running").researchState
+    )
+    assert set(state["sourceIds"]) == {"web", *suggested}
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("scripts", [True, False])
+def test_browser_can_use_only_project_materials(client, project, browser, scripts):
+    PublicComment.objects.create(
+        projectId=project, sourceType="manual", content="授权反馈"
+    )
+    html = client.get(url(project)).content.decode()
+    count = len(source_catalog())
+    with browser() as instance:
+        page = instance.new_page(java_script_enabled=scripts)
+        posts = mount(page, html, url(project))
+        form = page.locator("[data-research-create]")
+        counter = form.locator("[data-source-count]")
+        expect(counter).to_have_text(f"已选 2 / {count}")
+        expect(form.locator("[data-material-count] strong")).to_have_text("1")
+        if scripts:
+            form.get_by_role("button", name="全选").click()
+            expect(form.locator("[name=source_ids]:checked")).to_have_count(count)
+            expect(counter).to_have_text(f"已选 {count} / {count}")
+            form.get_by_role("button", name="清空").click()
+            expect(form.locator("[name=source_ids]:checked")).to_have_count(0)
+            expect(form.locator("[data-source-required]")).to_be_visible()
+            form.locator("[name=source_ids][value=github]").check()
+            expect(counter).to_have_text(f"已选 1 / {count}")
+        form.get_by_role("checkbox", name="仅用项目材料").check()
+        if scripts:
+            expect(form.locator("[name=source_ids]:checked")).to_have_count(0)
+            expect(form.locator("[name=source_ids]").first).to_be_disabled()
+            expect(form.locator("[data-source-required]")).to_be_hidden()
+            expect(counter).to_have_text(f"已选 0 / {count}")
+        submitted = submit(page, posts)
+        assert submitted["project_materials_only"] == ["true"]
+        if scripts:
+            assert "source_ids" not in submitted
+        else:
+            assert set(submitted["source_ids"]) == {"hackernews", "stackoverflow"}
+    assert client.post(url(project), submitted).status_code == 302
+    state = json.loads(ValidationRun.objects.get(projectId=project).researchState)
+    assert state["projectMaterialsOnly"] is True
+    assert state["sourceIds"] == []
 
 
 @pytest.mark.browser

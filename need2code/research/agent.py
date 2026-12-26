@@ -1,5 +1,7 @@
 """Compose the execution kernel with existing research protocols and ledgers."""
 
+from functools import partial
+
 from need2code.harness.agent import Agent, AgentDefinition
 from need2code.harness.contracts import (
     HarnessError,
@@ -23,12 +25,12 @@ def _executor(handler, work):
     if execute is planning.execute and not planning_repair.enabled(work):
         return model_client.execute
     # Evaluation shares analysis.execute, including its local-only transitions.
-    if (
-        execute is analysis.execute
-        and not work["request"].get("internal")
-        and not domain_response_repair.enabled(work)
-    ):
-        return model_client.execute
+    if execute is analysis.execute and not work["request"].get("internal"):
+        if not domain_response_repair.enabled(work):
+            return model_client.execute
+        if "analysisAdmission" not in work["context"]:
+            # Ordinary validation failures still use unchanged physical retries.
+            return partial(execute, selective=True)
     return execute
 
 

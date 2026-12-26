@@ -8,7 +8,7 @@ import json
 from collections import Counter
 from types import SimpleNamespace
 
-from . import analysis, analysis_budget
+from . import analysis, analysis_budget, material_routes
 from .approval import gaps
 from .delivery_policy import supports
 from .identity import bound_hash, stringify
@@ -79,7 +79,9 @@ def verify_claims(source, *, admission_materials=None):
         identities.add(row["id"])
         claim = row["data"]
         if manifest is not None:
-            if claim.get("analysisAdmission") != analysis_budget.binding(manifest):
+            if claim.get("analysisAdmission") != analysis_budget.binding(
+                manifest, claim.get("analysisWorkKey")
+            ):
                 raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
         elif "analysisAdmission" in claim:
             raise ResearchError("ANALYSIS_ADMISSION_REQUIRED")
@@ -151,7 +153,9 @@ def verify_claims(source, *, admission_materials=None):
                 "phase": phase,
             }
             if manifest is not None:
-                context["analysisAdmission"] = analysis_budget.binding(manifest)
+                context["analysisAdmission"] = analysis_budget.binding(
+                    manifest, claim["analysisWorkKey"]
+                )
                 context["domainResponseRepair"] = "research-domain-response-repair-v1"
             context.update(claimId=row["id"], claim=before, materials=[original])
             if review.get("protocol") != analysis.PROTOCOL or review.get(
@@ -189,11 +193,20 @@ def verify_claims(source, *, admission_materials=None):
         source["technicalReviewFailures"],
         "EVALUATION_FAILURE_COVERAGE_CHANGED",
     )
+    if manifest is not None and admission_materials is None:
+        from . import adaptive_reading
+
+        adaptive_reading.verify_history(manifest, source)
 
 
 def derive(source, saved):
     from .evaluation import validate_canonical
 
+    reading = source.get("analysisAdmission") or {}
+    if reading.get("selection") in analysis_budget.READING_VERSIONS and not reading.get(
+        "stopReason"
+    ):
+        raise ResearchError("ANALYSIS_INCOMPLETE")
     plan = source["plan"]
     if saved["inputHash"] != bound_hash(source):
         raise ResearchError("EVALUATION_INPUT_CHANGED")
@@ -330,6 +343,8 @@ def derive(source, saved):
         "sourceStatuses": source["sourceStatuses"],
         "technicalReviewFailures": source["technicalReviewFailures"],
     }
+    if material_routes.enabled(source):
+        result["materialRoutesHash"] = bound_hash(material_routes.rows(source, saved))
     if "analysisAdmission" in source:
         result["analysisCoverage"] = source["analysisAdmission"]
     if "optionalFailureReport" in source:

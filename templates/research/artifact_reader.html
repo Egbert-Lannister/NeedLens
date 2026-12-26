@@ -1,8 +1,9 @@
 {% extends 'base.html' %}{% load language static %}
 {% block content %}
 <link rel="stylesheet" href="{% static 'artifact-reader.css' %}">
+{% if visual.sections %}<link rel="stylesheet" href="{% static 'visual-report.css' %}">{% endif %}
 <script src="{% static 'artifact-reader.js' %}" defer></script>
-<main id="artifact-reader">
+<main id="artifact-reader"{% if visual.sections %} class="has-visual-report"{% endif %}>
   {% if error %}
   <section class="artifact-empty" role="alert">
     <h1>{% t '暂时无法读取成果' 'Saved artifact unavailable' %}</h1>
@@ -14,6 +15,17 @@
     <p><a href="/dashboard">{% t '返回项目列表' 'Back to projects' %}</a></p>
   </section>
   {% else %}
+  {% if visual.sections %}
+  <aside class="vr-rail">
+    <a class="vr-back" href="/projects/{{ project_id }}/research/{{ run_id }}">{% include 'research/report_icon.html' with icon='back' %}{% t '返回研究工作区' 'Back to workspace' %}</a>
+    {% include 'research/artifact_tabs.html' %}
+    <nav class="vr-outline" aria-label="{% t '报告目录' 'Report contents' %}">
+      <p>{% t '报告目录' 'On this page' %}</p>
+      {% for panel in visual.sections %}<a href="#report-{{ panel.dataset }}"{% if forloop.first %} aria-current="location"{% endif %}>{{ panel.title }}</a>{% endfor %}
+      <a href="#report-text">{% t '报告全文' 'Full report' %}</a>
+    </nav>
+  </aside>
+  {% else %}
   <header class="artifact-heading">
     <a href="/projects/{{ project_id }}/research/{{ run_id }}">← {% t '返回研究工作区' 'Back to research workspace' %}</a>
     <p class="artifact-eyebrow">{% t '已保存研究成果' 'SAVED RESEARCH ARTIFACTS' %}</p>
@@ -22,21 +34,34 @@
     <p class="artifact-meta">{% if revision %}{% t '研究版本' 'Research revision' %} {{ revision }} · {% endif %}{% t '只读' 'Read only' %}{% if artifact %} · <span>{% t '已保存' 'Saved' %}</span>{% endif %}</p>
     <p class="artifact-note">{% t '阅读当前版本已保存且允许展示的内容；保存不代表结论已确认。' 'Read the current revision’s saved, available content. Saved does not mean the conclusion is confirmed.' %}</p>
   </header>
+  {% endif %}
   {% if artifacts %}
-  <nav class="artifact-tabs" aria-label="{% t '成果类型' 'Artifact type' %}">
-    {% for item in artifacts %}<a href="{% url 'artifact-reader' project_id run_id item.key %}?snapshot={{ snapshot_id|urlencode }}" {% if item.key == artifact.key %}aria-current="page"{% endif %}>{{ item.title }}</a>{% endfor %}
-  </nav>
+  {% if not visual.sections %}{% include 'research/artifact_tabs.html' %}{% endif %}
   <section class="artifact-document" aria-labelledby="artifact-title">
     <div class="artifact-toolbar">
-      <h2 id="artifact-title">{{ artifact.title }}</h2>
+      {% if visual.sections %}
+        <div class="vr-meta">{% include 'research/report_icon.html' with icon='report' %}{{ artifact.title }} <span class="vr-version">{% t '版本' 'Revision' %} {{ revision }}</span>
+        {% if run.approval_status == 'approved' %}<span class="vr-state approved">{% t '结论已确认' 'Approved' %}</span>{% else %}<span class="vr-state">{% t '结论待确认' 'Awaiting approval' %}</span>{% endif %}</div>
+      {% else %}<h2 id="artifact-title">{{ artifact.title }}</h2>{% endif %}
       <div class="artifact-actions">
-        <a class="artifact-download" href="{% url 'artifact-download' project_id run_id artifact.key %}?snapshot={{ snapshot_id|urlencode }}">{% t '下载 Markdown' 'Download Markdown' %}</a>
-        <button type="button" data-copy-artifact hidden>{% t '复制原文' 'Copy original' %}</button>
+        <button type="button" data-copy-artifact hidden>{% if visual.sections %}{% include 'research/report_icon.html' with icon='copy' %}{% endif %}{% t '复制原文' 'Copy original' %}</button>
+        <a class="artifact-download" href="{% url 'artifact-download' project_id run_id artifact.key %}?snapshot={{ snapshot_id|urlencode }}">{% if visual.sections %}{% include 'research/report_icon.html' with icon='download' %}{% endif %}{% t '下载 Markdown' 'Download Markdown' %}</a>
       </div>
     </div>
     <p class="artifact-copy-status" role="status" aria-live="polite"
        data-copied="{% t '已复制原文。' 'Original copied.' %}"
        data-copy-failed="{% t '无法访问剪贴板，请选择原文复制或下载 Markdown。' 'Clipboard unavailable. Select the original text to copy, or download Markdown.' %}"></p>
+    {% if visual.sections %}
+      <header class="vr-title">
+        <h1 id="artifact-title">{{ report_title }}</h1>
+        {% if report_title != run.objective %}<details><summary>{% t '查看完整研究目标' 'Read the complete research objective' %}</summary><p>{{ run.objective|linebreaksbr }}</p></details>{% endif %}
+        <p>{% if visual.origin == 'agent' %}{% t '由 Agent 编排' 'Agent layout' %}{% else %}{% t '自动编排' 'Adaptive layout' %}{% endif %}<span aria-hidden="true">·</span>{% t '只读' 'Read only' %}
+          {% for panel in visual.sections %}{% if panel.dataset == 'next_steps' %}<span aria-hidden="true">·</span><a href="#report-next_steps">{{ panel.title }} ↓</a>{% endif %}{% endfor %}
+          <span aria-hidden="true">·</span><a href="#report-text">{% t '跳至报告全文' 'Skip to full text' %} ↓</a></p>
+      </header>
+      {% include 'research/visual_report.html' with standalone=True %}
+      <h3 id="report-text" tabindex="-1">{% t '报告全文' 'Full report' %}</h3>
+    {% endif %}
     {% if large_text %}<p class="artifact-note">{% t '内容较长，已切换为原文阅读。下载可保留完整格式。' 'This long document is shown as original text. Download it to preserve the full formatting.' %}</p>{% endif %}
     {% if raw_default %}
       <h3>{% t '原文' 'Original text' %}</h3>

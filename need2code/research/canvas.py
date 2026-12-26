@@ -8,6 +8,7 @@ saved task/material reference.
 
 import json
 import math
+from collections import Counter, defaultdict
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -67,7 +68,7 @@ def _url(value):
     return ""
 
 
-def saved_step_metadata(rows, revision, evidence_ids, task_ids):
+def saved_step_metadata(rows, revision, evidence_ids, task_ids, hypothesis_ids=()):
     """Whitelist metadata from frozen work, never expose prompts or responses.
 
     A step without an explicit matching revision cannot safely be attributed
@@ -104,6 +105,7 @@ def saved_step_metadata(rows, revision, evidence_ids, task_ids):
             {ref for ref in refs if isinstance(ref, str) and ref in evidence_ids}
         )
         task_id = context.get("taskId") or work.get("taskId")
+        hypothesis_id = context.get("hypothesisId")
         session = row.__dict__.get("session")
         action = {
             "research_agent_decision": "agent_decision",
@@ -124,6 +126,12 @@ def saved_step_metadata(rows, revision, evidence_ids, task_ids):
                 if isinstance(task_id, str) and task_id in task_ids
                 else None,
                 "evidenceIds": refs,
+                **(
+                    {"hypothesisId": hypothesis_id}
+                    if isinstance(hypothesis_id, str)
+                    and hypothesis_id in hypothesis_ids
+                    else {}
+                ),
                 **(
                     {"round": context["round"]}
                     if type(context.get("round")) is int
@@ -275,11 +283,7 @@ def build_canvas_snapshot(run, language="zh"):
         "nodes": [],
         "edges": [],
         "result": None,
-        "questions": [
-            {"id": item.get("id"), "question": _text(item.get("question"), 160)}
-            for item in _items(_object(research.get("plan")).get("hypotheses"))
-            if isinstance(item, dict)
-        ],
+        "questions": [],
     }
     nodes, edges = snapshot["nodes"], snapshot["edges"]
     known, edge_ids = {}, set()
@@ -331,7 +335,20 @@ def build_canvas_snapshot(run, language="zh"):
         snapshot["contentBlocked"] = True
         return snapshot
 
+    snapshot["questions"] = [
+        {"id": item["id"], "question": _text(item.get("question"), 160)}
+        for item in map(
+            _object, _items(_object(research.get("plan")).get("hypotheses"))
+        )
+        if isinstance(item.get("id"), str)
+    ]
+    questions = {item["id"]: item["question"] for item in snapshot["questions"]}
     catalog = {item["id"]: item["name"] for item in source_catalog()}
+    catalog.update(
+        manual=tr("项目材料", "Project material"),
+        survey=tr("问卷回复", "Survey response"),
+        web=tr("公开网页", "Public web pages"),
+    )
 
     def source_name(source_id):
         return catalog.get(source_id, source_id) or tr(
@@ -342,7 +359,11 @@ def build_canvas_snapshot(run, language="zh"):
     evidence = [
         _object(item)
         for item in _items(research.get("evidence"))
-        if not _object(_object(item).get("metadata")).get("excluded")
+        if not any(
+            _object(_object(item).get("metadata")).get(flag)
+            for flag in ("excluded", "deleted", "superseded")
+        )
+        and not _object(item).get("purged")
         and _object(item).get("kind") != "excluded"
     ]
     snapshot["window"] = {
@@ -388,13 +409,23 @@ def build_canvas_snapshot(run, language="zh"):
             label,
             execution_state(task.get("status")),
             source=source,
-            ref=f"T{index + 1:02}",
+            ref=f"T{index + 1 + snapshot['window']['omitted_tasks']:02}",
             attempt=max(1, attempts) if type(attempts) is int else 1,
             url=_url(task.get("url")),
-            input=_text(task.get("query") or task.get("url")),
+            input=_text(task.get("query")) or _url(task.get("url")),
+            basis=_text(task.get("rationale"), 300),
+            round=task.get("round"),
             hypothesisIds=_items(task.get("hypothesisIds")),
         )
         connect("idea", node_id)
+        if task.get("nonPublicResolution"):
+            known[node_id].update(
+                output=tr("已拦截非公网地址", "Non-public address blocked"),
+                limitations=tr(
+                    "此请求未能获取公网原文，不能据此判断证据是否存在。",
+                    "No original could be retrieved by this request. This does not establish an absence of evidence.",
+                ),
+            )
         response = _object(task.get("result"))
         references = list(_items(response.get("evidenceIds")))
         records = [_object(value) for value in _items(response.get("evidence"))]
@@ -416,21 +447,39 @@ def build_canvas_snapshot(run, language="zh"):
             if key:
                 material_tasks.setdefault(key, set()).add(node_id)
 
+    linked_materials = defaultdict(list)
+    material_index = {}
     for index, item in enumerate(evidence):
         raw_id = _text(item.get("id"), 200)
         if not raw_id:
             continue
         node_id = "evidence:" + raw_id
         evidence_ids[raw_id] = node_id
+        material_index[raw_id] = item
         source = source_name(_text(item.get("sourceId"), 200))
+        original = _text(item.get("text"), 260)
         add(
             node_id,
             "evidence",
-            _text(item.get("title"), 180) or source,
+            _text(item.get("title"), 180) or original.strip()[:40] or source,
             source=source,
-            ref=f"E{index + 1:02}",
-            snippet=_text(item.get("text"), 260),
-            output=_text(item.get("text")),
+            ref=f"E{index + 1 + snapshot['window']['omitted_evidence']:02}",
+            snippet=original,
+            originalRefs=[node_id],
+            limitations=tr(
+                "仅有检索摘要，不能作为原文证据。",
+                "Only a search snippet is available. It is not an original source.",
+            )
+            if item.get("kind") == "search_snippet"
+            else "",
+            output=tr(
+                "已保存检索摘要，需读取原文", "Search snippet saved. Original required."
+            )
+            if item.get("kind") == "search_snippet"
+            else tr(
+                "已收录材料，可对照原文核验",
+                "Material saved for comparison with the original",
+            ),
             url=_url(item.get("url")),
             hypothesisIds=_items(item.get("hypothesisIds")),
         )
@@ -441,6 +490,72 @@ def build_canvas_snapshot(run, language="zh"):
         )
         for task_node in sorted(parents):
             connect(task_node, node_id)
+            linked_materials[task_node].append(node_id)
+
+    for task_node in task_ids.values():
+        matched = linked_materials[task_node]
+        task_node_data = known[task_node]
+        if matched:
+            task_node_data["originalRefs"] = matched[:4]
+            task_node_data["output"] = tr(
+                f"当前画布可核对 {len(matched)} 条关联材料",
+                f"{len(matched)} linked materials visible on this canvas",
+            )
+        elif task_node_data["status"] == "succeeded":
+            task_node_data["output"] = tr(
+                "已执行，当前画布未找到关联材料",
+                "Completed. No linked materials in the visible window.",
+            )
+
+    # Only show observations from accepted evaluation scopes that still match
+    # currently readable text and a question bound to that source. Never use
+    # the raw step response, stored prompt, or an old snapshot as an original.
+    observations: dict[str, list[dict]] = defaultdict(list)
+    evaluation = _object(research.get("evaluation"))
+    for scope in map(_object, _items(evaluation.get("scopes"))):
+        if scope.get("reviewAccepted") is not True:
+            continue
+        question_id = _object(scope.get("hypothesis")).get("id")
+        if not isinstance(question_id, str) or question_id not in questions:
+            continue
+        for finding in map(_object, _items(scope.get("observations"))):
+            citation = _object(finding.get("citation"))
+            key = _text(citation.get("evidenceId"), 200)
+            material = material_index.get(key)
+            quote = citation.get("quote")
+            statement = _text(finding.get("statement"), 220)
+            if (
+                material
+                and material.get("kind") != "search_snippet"
+                and question_id in _items(material.get("hypothesisIds"))
+                and isinstance(quote, str)
+                and quote.strip()
+                and isinstance(material.get("text"), str)
+                and quote in material["text"]
+                and statement
+                and len(observations[key]) < 4
+            ):
+                observations[key].append(
+                    {
+                        "question": question_id,
+                        "finding": statement,
+                        "basis": quote[:150],
+                        "citationRef": evidence_ids[key],
+                        "citationStart": citation.get("start")
+                        if type(citation.get("start")) is int
+                        else None,
+                        "limitations": " · ".join(
+                            _text(value, 140)
+                            for value in _items(finding.get("limitations"))[:2]
+                        ),
+                    }
+                )
+    for key, findings in observations.items():
+        if findings:
+            node = known[evidence_ids[key]]
+            node.update(
+                {k: value for k, value in findings[0].items() if k != "question"}
+            )
 
     steps = [
         _object(item)
@@ -546,11 +661,18 @@ def build_canvas_snapshot(run, language="zh"):
                 "agent",
                 tr(f"模型第 {number} 轮", f"Model turn {number}"),
                 status,
-                ref="LLM",
+                ref=f"{parent['ref']}.{number}",
+                activity=tr("模型调用", "Model calls"),
                 turnNumber=number,
                 toolCount=count,
                 round=step.get("round"),
                 hypothesisIds=parent["hypothesisIds"],
+                originalRefs=parent.get("originalRefs", []),
+                basis=parent.get("basis", ""),
+                citationRef=parent.get("citationRef"),
+                citationStart=parent.get("citationStart"),
+                finding=parent.get("finding", ""),
+                limitations=parent.get("limitations", ""),
                 input=parent["label"],
                 snippet=summary,
                 output=summary,
@@ -585,40 +707,112 @@ def build_canvas_snapshot(run, language="zh"):
             or stage
             or tr("Agent 任务", "Agent task")
         )
+        task_node = (
+            known.get(task_ids.get(step.get("taskId")), {})
+            if isinstance(step.get("taskId"), str)
+            else {}
+        )
+        refs = [
+            key
+            for key in _items(step.get("evidenceIds"))
+            if isinstance(key, str) and key in evidence_ids
+        ]
+        originals = [evidence_ids[key] for key in refs[:4]] or task_node.get(
+            "originalRefs", []
+        )
+        question = _text(step.get("hypothesisId"))
+        question_ids = (
+            [question]
+            if question in questions
+            else sorted(
+                {
+                    key
+                    for ref in refs
+                    for key in hypothesis_refs.get(ref, [])
+                    if isinstance(key, str)
+                }
+            )
+            or task_node.get("hypothesisIds", [])
+        )
+        summary = _text(active.get("summary"), 240) or task_node.get("input", "")
+        if not summary:
+            summary = " · ".join(
+                questions[q] for q in question_ids[:2] if q in questions
+            )
+        basis = task_node.get("basis", "")
+        finding = ""
+        citation_ref = citation_start = None
+        limitations = task_node.get("limitations", "")
+        output = ""
+        if status in ("completed", "succeeded"):
+            output = task_node.get("output", "") or {
+                "analysis": tr(
+                    "已分析指定片段，候选观察需另行核验",
+                    "Passage analyzed. Candidate observations require separate review.",
+                ),
+                "semantic": tr(
+                    "已完成语义核验，仍需结合引文核验结果",
+                    "Semantic review complete. Quotation review is also required.",
+                ),
+                "fidelity": tr("已完成原文引文检查", "Quotation review complete"),
+                "agent_decision": tr("已保存本轮行动选择", "Action selection saved"),
+                "transition": tr("已完成阶段切换", "Stage transition saved"),
+            }.get(phase, "")
+            if stage == "planning" and questions:
+                output = tr(
+                    f"当前计划含 {len(questions)} 个问题",
+                    f"Current plan contains {len(questions)} questions",
+                )
+                summary = _text(run.get("objective"), 240)
+            if phase in {"analysis", "semantic", "fidelity"}:
+                related = next(
+                    (
+                        entry
+                        for key in refs
+                        for entry in observations.get(key, [])
+                        if entry["question"] == question
+                    ),
+                    None,
+                )
+                if related:
+                    finding = related["finding"]
+                    basis = related["basis"]
+                    citation_ref = related["citationRef"]
+                    citation_start = related["citationStart"]
+                    limitations = related["limitations"]
+        sequence = step.get("sequence")
         add(
             node_id,
             "agent",
             label,
             execution_state(status),
             **session,
-            ref=f"A{positions[step.get('id')] + 1:02}",
+            activity=label,
+            finding=finding,
+            citationRef=citation_ref,
+            citationStart=citation_start,
+            limitations=limitations,
+            ref=f"A{sequence if type(sequence) is int else positions[raw_id] + 1:02}",
             attempt=step.get("attempt", 1),
             round=step.get("round"),
-            hypothesisIds=sorted(
-                {
-                    key
-                    for ref in step.get("evidenceIds", [])
-                    for key in hypothesis_refs.get(ref, [])
-                    if isinstance(key, str)
-                }
-            ),
-            input=tr("已绑定的证据", "Bound evidence")
-            + ": "
-            + ", ".join(step.get("evidenceIds", []))
-            if step.get("evidenceIds")
-            else _text(active.get("summary"), 240)
+            hypothesisIds=question_ids,
+            originalRefs=originals,
+            basis=basis,
+            input=summary
             or tr(
                 "执行元数据；未保存可展示的输入摘要",
                 "Execution metadata; no displayable input summary recorded",
             ),
-            output=session["snippet"]
-            if session
-            else tr(
-                "执行状态已保存；结论与引用请查看研究问题和证据面板",
-                "Execution status recorded; see research questions and evidence for findings and citations",
-            )
-            if status in ("completed", "succeeded", "response_saved")
-            else tr("尚未提交研究产出", "Research output has not been committed"),
+            output=output
+            or session.get("snippet")
+            or (
+                tr(
+                    "执行状态已保存；结论与引用请查看研究问题和证据面板",
+                    "Execution status recorded; see research questions and evidence for findings and citations",
+                )
+                if status in ("completed", "succeeded", "response_saved")
+                else tr("尚未提交研究产出", "Research output has not been committed")
+            ),
             **(
                 {
                     "detail": tr(
@@ -656,7 +850,7 @@ def build_canvas_snapshot(run, language="zh"):
 
     # Public sessions can outlive the visible step window. Do not guess a
     # parent or a chronological position when its step is not available.
-    for raw_id, session in sessions.items():
+    for index, (raw_id, session) in enumerate(sessions.items(), 1):
         if raw_id not in by_id:
             add(
                 "session:" + raw_id,
@@ -664,7 +858,7 @@ def build_canvas_snapshot(run, language="zh"):
                 _text(session.get("label"), 160)
                 or tr("研究助手", "Research assistant"),
                 execution_state(session.get("status")),
-                ref="LLM",
+                ref=f"S{index:02}",
                 **session_fields(session),
             )
 
@@ -728,7 +922,6 @@ def build_canvas_snapshot(run, language="zh"):
         for predecessor in previous:
             connect(predecessor, current, "sequence")
 
-    evaluation = _object(research.get("evaluation"))
     artifacts = _object(research.get("artifacts"))
     legacy_result = _object(run.get("result"))
     if evaluation or artifacts or legacy_result:
@@ -794,9 +987,24 @@ def build_canvas_snapshot(run, language="zh"):
             "scoreLabel": score_label,
             "rows": rows,
         }
-        add("result", "result", title, output=_text(recommendation.get("rationale")))
+        add(
+            "result",
+            "result",
+            title,
+            input=_text(run.get("objective"), 240),
+            output=_text(recommendation.get("rationale"))
+            or " · ".join(row[1] for row in rows[:2]),
+            originalRefs=[
+                evidence_ids[key] for key, values in observations.items() if values
+            ][:4],
+        )
         # The report/evaluation is an observed artifact. Its incoming edge is
         # execution order, not a fabricated claim that every source supports it.
         for predecessor in previous:
             connect(predecessor, "result", "sequence")
+    # Put the saved reference first: titles can be truncated on small cards.
+    labels = Counter(node["label"] for node in nodes)
+    for node in nodes:
+        if labels[node["label"]] > 1 and node.get("ref"):
+            node["label"] = f"{node['ref']} · {node['label']}"
     return snapshot

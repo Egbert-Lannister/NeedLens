@@ -50,6 +50,104 @@ def task(response):
     return response["plan"]["tasks"][0]
 
 
+def test_materials_only_scope_is_bound_by_server(context, response):
+    allow_sources(context)
+    context["projectMaterialsOnly"] = True
+    schema = contract.response_contract(context).model_json_schema()
+    assert schema["$defs"]["PlanningDraft"]["properties"]["tasks"]["maxItems"] == 0
+    assert "enum" not in schema["$defs"]["PlanningTask"]["properties"]["sourceId"]
+    with pytest.raises(ResearchError, match="PLAN_SCOPE_CHANGED"):
+        validate(response, context)
+    response["plan"]["tasks"] = []
+    plan = validate(response, context)[0]["plan"]
+    assert plan["projectMaterialsOnly"] is True
+    assert plan["tasks"] == plan["sourceIds"] == []
+    with pytest.raises(ResearchError, match="INVALID_PLAN"):
+        planning.parse_plan({**plan, "sourceIds": ["github"]})
+    plan.pop("projectMaterialsOnly")
+    with pytest.raises(ResearchError, match="INVALID_PLAN"):
+        planning.parse_plan(plan)
+
+
+@pytest.mark.django_db
+def test_materials_only_until_approval_creates_no_external_work(response):
+    import json
+    from types import SimpleNamespace
+
+    from need2code.compat import iso_milliseconds
+    from need2code.core.models import (
+        Project,
+        PublicComment,
+        ResearchTask,
+        User,
+        ValidationRun,
+    )
+    from need2code.research import (
+        agent_policy,
+        analysis,
+        approval,
+        controller,
+        delivery_policy,
+        inquiries,
+        intake,
+    )
+
+    owner = User.objects.create(email="local-plan@example.invalid")
+    project = Project.objects.create(userId=owner, title="Local research")
+    body = {
+        "idempotencyKey": "local-material-creation",
+        "project_materials_only": True,
+        "markets": [{"language": "en", "priority": 1}],
+        "orchestration_mode": "agent",
+        "agent_runtime": "tools",
+        "agent_dispatch": agent_policy.APPROVED_FIRST,
+        "agent_research": True,
+        "agent_delivery_policy": delivery_policy.PROTOCOL,
+    }
+    with pytest.raises(ResearchError, match="INVALID_SOURCE"):
+        intake.create(owner.pk, project.pk, {**body, "source_ids": ["web"]})
+    with pytest.raises(ResearchError, match="PROJECT_MATERIALS_REQUIRED"):
+        intake.create(owner.pk, project.pk, body)
+    PublicComment.objects.create(
+        projectId=project,
+        sourceType="other",
+        content="I spend time reviewing unprocessed orders.",
+    )
+    run = ValidationRun.objects.get(pk=intake.create(owner.pk, project.pk, body))
+    state = json.loads(run.researchState)
+    prepared = planning.prepare(
+        run, state, SimpleNamespace(model="fixture"), context_only=True
+    )
+    assert prepared["context"]["sourceDefinitions"] == []
+    planning.authorize(run, state, prepared)
+    response["plan"]["tasks"] = []
+    planning.commit(
+        run, state, planning.validate(stringify(response), prepared["context"])
+    )
+    run.researchState = stringify(state)
+    run.save()
+    approval.approve_plan(
+        owner.pk,
+        project.pk,
+        run.pk,
+        {
+            "expectedRevision": 1,
+            "expectedUpdatedAt": iso_milliseconds(run.updatedAt),
+            "idempotencyKey": "approve-no-sources",
+            "version": 1,
+        },
+    )
+    run.refresh_from_db()
+    state = json.loads(run.researchState)
+    assert inquiries.approved_scope(run, state)["sourceIds"] == []
+    assert not ResearchTask.objects.filter(runId=run).exists()
+    assert len(analysis.originals(run, state)) == 1
+    handler, action = controller.next_unit(run, state)
+    assert handler == analysis
+    assert action["candidate"]["kind"] == "analyze"
+    assert state["analysisAdmission"]["selection"] == "original-coverage-v1"
+
+
 def allow_sources(context, *sources):
     context["sourceIds"] = list(sources)
     context["sourceStatuses"] = [

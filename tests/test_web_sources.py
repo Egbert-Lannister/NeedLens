@@ -6,10 +6,81 @@ from test_store_github_sources import site as shared_site
 
 from need2code.sources.deep import NativeCollector
 from need2code.sources.services import configured_request
-from need2code.sources.transport import PublicHttp, SourceError
-from need2code.sources.web import page
+from need2code.sources.transport import PublicHttp, SourceError, SourceResponse
+from need2code.sources.web import page, search
 
 site = shared_site
+
+
+def test_keenable_public_search_exposes_only_scoped_leads(monkeypatch):
+    from need2code.sources import configuration
+
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "keenable")
+    assert configuration.status(None)["web_search_configured"]
+    client = NativeCollector(tavily_key="not-for-this-provider")
+
+    def request(url, *, content, headers, accepts):
+        assert url == "https://api.keenable.ai/v1/search/public"
+        assert accepts(url)
+        assert not accepts("https://api.keenable.ai/v1/other")
+        assert not accepts("https://unrelated.example/v1/search/public")
+        assert set(headers) == {"Content-Type", "X-Keenable-Title"}
+        payload = json.loads(content)
+        assert set(payload) == {"query", "max_results"}
+        assert payload["query"].startswith("交接班 site:")
+        assert payload["max_results"] == 5
+        results = [
+            {"url": "https://unrelated.example/item", "title": "Other"},
+            {
+                "url": "https://v2ex.com/t/123",
+                "snippet": "Search only",
+                "title": "Scoped",
+            },
+            {"url": "https://v2ex.com/t/123", "snippet": "Duplicate"},
+        ]
+        return SourceResponse(url, 200, {}, json.dumps({"results": results}).encode())
+
+    monkeypatch.setattr(client, "response", request)
+    found = search(
+        client,
+        "v2ex",
+        {"query": "交接班", "language": "zh", "hypothesisIds": ["h1"]},
+        {},
+    )
+    assert not found.get("evidence")
+    assert found["candidates"] == [
+        {
+            "sourceId": "v2ex",
+            "url": "https://v2ex.com/t/123",
+            "title": "Scoped",
+            "snippet": "Search only",
+            "language": "zh",
+            "discoveryMethod": "keenable_search",
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("body", "code", "status"),
+    [
+        ({"results": []}, 200, "empty"),
+        ({"error": "invalid"}, 200, "failed"),
+        ([], 200, "failed"),
+        ({"error": "limit"}, 429, "rate_limited"),
+        ({}, 403, "access_denied"),
+    ],
+)
+def test_keenable_failures_do_not_silently_change_providers(
+    site, monkeypatch, body, code, status
+):
+    routes, calls, collect = site
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "keenable")
+    path = "/api.keenable.ai/v1/search/public"
+    routes[path] = (body, {}, code)
+    result = collect("web", {"kind": "discover", "query": "workflow", "language": "en"})
+    assert result["status"] == status
+    assert not result.get("evidence")
+    assert [(method, target) for method, target, _ in calls] == [("POST", path)]
 
 
 def test_public_search_extract_and_feed_run_in_real_subprocesses(site, monkeypatch):
@@ -74,6 +145,80 @@ def test_search_scope_and_private_targets_are_not_accepted(site, monkeypatch):
         "web", {"kind": "extract", "url": "http://localhost/private", "language": "en"}
     )
     assert denied["status"] == "blocked" and len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("source", "rejected", "accepted"),
+    [
+        (
+            "web",
+            [
+                "http://127.0.0.1/private",
+                "https://10.0.0.1/notes",
+                "https://198.18.0.80/fake",
+                "https://[::1]/",
+                "https://[::ffff:192.168.0.1]/",
+                "http://[fe80::1]/",
+            ],
+            ["https://example.com/notes", "https://8.8.8.8/public"],
+        ),
+        (
+            "v2ex",
+            [
+                "https://v2ex.com/",
+                "https://v2ex.com/go/python",
+                "https://v2ex.com/member/user",
+                "https://v2ex.com/t/not-a-topic",
+                "https://v2ex.com/t/41not-a-topic",
+                "https://v2ex.com/search?q=/t/91",
+                "https://other.example/t/42",
+            ],
+            ["https://www.v2ex.com/t/42?p=3", "https://v2ex.com/t/73"],
+        ),
+        (
+            "wechat",
+            [
+                "https://mp.weixin.qq.com/mp/homepage?hid=2",
+                "https://mp.weixin.qq.com/wiki?id=xyz",
+                "https://mp.weixin.qq.com/mp/wappoc_appmsgcaptcha",
+            ],
+            [
+                "https://mp.weixin.qq.com/s/article-1",
+                "https://mp.weixin.qq.com/s?__biz=abc&mid=123",
+            ],
+        ),
+        (
+            "xiaohongshu",
+            [
+                "https://open.xiaohongshu.com/help/list/27",
+                "https://www.xiaohongshu.com/home",
+            ],
+            [
+                "https://www.xiaohongshu.com/explore/1234567890abcdef12345678",
+                "https://xhslink.com/a/example",
+            ],
+        ),
+    ],
+)
+def test_search_filters_unusable_leads_before_followup_window(
+    source, rejected, accepted, monkeypatch
+):
+    monkeypatch.setenv("WEB_SEARCH_PROVIDER", "tavily")
+    client = NativeCollector(tavily_key="fixture")
+    results = [
+        {"url": url, "content": "Discovery lead only"}
+        for url in [*rejected, *accepted, accepted[0]]
+    ]
+
+    def reply(url, **kwargs):
+        assert url == "https://api.tavily.com/search"
+        return SourceResponse(url, 200, {}, json.dumps({"results": results}).encode())
+
+    monkeypatch.setattr(client, "response", reply)
+    response = search(client, source, {"query": "交接班", "language": "zh"}, {})
+    assert response["status"] == "available"
+    assert [row["url"] for row in response["candidates"]] == accepted
+    assert not response.get("evidence")
 
 
 def test_remote_scrapers_fetch_the_checked_address(monkeypatch):

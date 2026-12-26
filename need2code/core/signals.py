@@ -26,6 +26,7 @@ from .models import (
     SignalImportDraft,
     ValidationInsight,
 )
+from .project_setup import material_inventory
 from .views import api_user
 
 SOURCE_TYPES = (
@@ -502,6 +503,7 @@ def page(request, project_id):
         "signals.html",
         {
             "project": project,
+            "materials": material_inventory(project),
             "sources": sources_data(project_id),
             "source_types": SOURCE_TYPES,
             "drafts": drafts,

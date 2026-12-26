@@ -13,7 +13,16 @@ import pytest
 from django.utils import timezone
 
 from need2code.agent_runs.models import AgentRunJob
-from need2code.core.models import Project, User, ValidationRun
+from need2code.core.models import (
+    DiscoveredSource,
+    ExtractedContent,
+    Project,
+    PublicComment,
+    Survey,
+    SurveyResponse,
+    User,
+    ValidationRun,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -196,6 +205,96 @@ def test_new_project_form_retains_validation_and_persists_the_real_project(
     assert project.ideaDescription == body["ideaDescription"]
     assert project.targetUsers == body["targetUsers"]
     assert not ValidationRun.objects.filter(projectId=project).exists()
+
+
+def test_material_inventory_and_paste_entry_are_project_scoped(client, owner):
+    project = project_for(owner)
+    base = f"/projects/{project.pk}"
+    other = project_for(owner, "Another project")
+    PublicComment.objects.create(
+        projectId=other, sourceType="manual", content="Elsewhere"
+    )
+    source = DiscoveredSource.objects.create(
+        projectId=project, url="https://example.invalid", title="Guide"
+    )
+    ExtractedContent.objects.create(
+        projectId=project,
+        discoveredSourceId=source,
+        url=source.url,
+        content="Original page",
+    )
+    survey = Survey.objects.create(projectId=project, title="Follow-up")
+    SurveyResponse.objects.create(surveyId=survey, answers='{"q":"Yes"}')
+    response = client.post(
+        base + "/public-signals",
+        {
+            "action": "paste",
+            "source_name": "Notes",
+            "source_type": "other",
+            "text": "First note\n\nSecond note",
+        },
+    )
+    assert response.status_code == 302
+    for path in ("", "/research/new", "/imports", "/public-signals"):
+        response = client.get(base + path)
+        assert response.context["materials"] == {
+            "total": 4,
+            "comments": 2,
+            "pages": 1,
+            "responses": 1,
+        }
+        html = response.content.decode()
+        assert "确认研究计划时" in html
+        assert "data-material-count" in html
+        if path == "/public-signals":
+            assert 'id="paste-material"' in html
+        else:
+            assert base + "/public-signals#paste-material" in html
+            assert "导入问卷回复" in html
+            assert "First note" not in html
+    assert not ValidationRun.objects.filter(projectId=project).exists()
+
+
+def test_unfinished_research_is_visible_before_editing_even_outside_recent_history(
+    client, owner
+):
+    project = project_for(owner)
+    base = f"/projects/{project.pk}"
+    entry = base + "/research/new"
+    response = client.post(
+        entry, {"operation_key": uuid.uuid4().hex, "source_ids": ["github"]}
+    )
+    assert response.status_code == 302
+    active = ValidationRun.objects.get(projectId=project)
+    active.status = "paused"
+    active.save(update_fields=["status"])
+    ValidationRun.objects.bulk_create(
+        [
+            ValidationRun(
+                projectId=project, objective=f"Other run {i}", status="completed"
+            )
+            for i in range(10)
+        ]
+    )
+    for path in (base, entry):
+        response = client.get(path)
+        html = response.content.decode()
+        assert "data-active-research" in html
+        assert response.context["active_research"]["id"] == active.pk
+        assert f"{base}/research/{active.pk}#research-progress" in html
+        assert "data-research-create" not in html
+    active.refresh_from_db()
+    assert active.status == "paused"
+    active.error = "MODEL_RECOVERY_TERMINAL_FAILURE"
+    active.save(update_fields=["error"])
+    for path in (base, entry):
+        html = client.get(path).content.decode()
+        assert "先取消当前研究" in html
+        assert "继续或取消研究" not in html
+        assert "恢复或取消已有任务" not in html
+    active.status = "cancelled"
+    active.save(update_fields=["status"])
+    assert "data-research-create" in client.get(entry).content.decode()
 
 
 def test_research_configuration_creates_real_queued_run_and_opens_its_canvas(

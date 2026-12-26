@@ -1,11 +1,13 @@
 """Read-only presentation of the authoritative current saved-artifact projection."""
 
+import re
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.utils.http import content_disposition_header
+from django.utils.text import Truncator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -40,10 +42,24 @@ def private_response(view):
     return never_cache(wrapped)
 
 
-def saved_artifacts(request, project_id, run_id):
+def report_title(objective):
+    """Keep an initial question legible without losing access to its full scope."""
+    if len(objective) > 64:
+        first = re.match(r"[^?？\n]{4,99}[?？](?=\s|[^\x00-\x7f])", objective)
+        if first and "://" not in first[0]:
+            return first[0].strip()
+    return Truncator(objective).chars(120)
+
+
+def saved_artifacts(request, project_id, run_id, *, visual=False):
     # Never read snapshot.artifacts directly: snapshot_export intentionally keeps
     # unverified historical audit text, whereas run_detail filters display data.
-    detail = reads.run_detail(request.user.pk, project_id, run_id)
+    detail = reads.run_detail(
+        request.user.pk,
+        project_id,
+        run_id,
+        request.session.get("language", "zh") if visual else None,
+    )
     research = detail.get("research", {})
     if research.get("purged"):
         raise ResearchError("SOURCE_PURGED", 410)
@@ -80,7 +96,9 @@ def reader(request, project_id, run_id, kind=None):
     try:
         if kind is not None and kind not in KINDS:
             raise ResearchError("NOT_FOUND", 404)
-        detail, research, available = saved_artifacts(request, project_id, run_id)
+        detail, research, available = saved_artifacts(
+            request, project_id, run_id, visual=kind in (None, "report")
+        )
         selected = next(
             (item for item in available if kind is None or item["key"] == kind), None
         )
@@ -101,12 +119,16 @@ def reader(request, project_id, run_id, kind=None):
         "research/artifact_reader.html",
         {
             "run": detail,
+            "report_title": report_title(detail.get("objective") or ""),
             "project_id": project_id,
             "run_id": run_id,
             "revision": research.get("revision"),
             "snapshot_id": research.get("snapshotId"),
             "artifacts": available,
             "artifact": selected,
+            "visual": research.get("visualReport")
+            if selected and selected["key"] == "report"
+            else None,
             "blocks": formatted,
             "raw_default": bool(selected and selected["key"] == "prompt") or large,
             "large_text": large,

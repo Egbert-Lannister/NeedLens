@@ -1,8 +1,10 @@
 """Read saved research without running a model, recrawling, or resealing hashes."""
 
 import json
+from collections import Counter
 
 from django.db import connection, transaction
+from django.utils import timezone
 
 from need2code.compat import iso_milliseconds
 from need2code.core.http import row_data
@@ -12,6 +14,7 @@ from need2code.core.models import (
     ResearchEvaluation,
     ResearchEvidence,
     ResearchPlan,
+    ResearchProcessedEvidenceV3,
     ResearchSnapshot,
     ResearchTask,
     ResearchUsage,
@@ -21,6 +24,7 @@ from need2code.core.models import (
 from . import agent_policy
 from .access import authorize_evidence
 from .evidence_coverage import evidence_coverage
+from .identity import text_hash
 from .persistence import ResearchError
 from .session_store import MESSAGE_TOOL, SESSION_TOOL, TURN_TOOL
 
@@ -60,7 +64,7 @@ def evidence_data(row):
     }
 
 
-def usage_data(run, owner_id):
+def usage_data(run, owner_id, *, active_lease=None):
     rows = list(ResearchUsage.objects.filter(runId=run))
     prefix = f"research-model:v1:{run.pk}:"
     with connection.cursor() as cursor:
@@ -75,6 +79,10 @@ def usage_data(run, owner_id):
             )
             SELECT
                 COALESCE(SUM(CASE WHEN json_extract(data, '$.status') = 'started' THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN json_extract(data, '$.status') = 'started'
+                    AND json_extract(data, '$.leaseTokenSha256') = %s THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN json_extract(data, '$.status') IN ('started','inherited_unknown')
+                    AND json_extract(data, '$.purpose') = 'source_page' THEN 1 ELSE 0 END), 0),
                 COALESCE(SUM(CASE WHEN json_extract(data, '$.status') = 'inherited_unknown' THEN 1 ELSE 0 END), 0),
                 COALESCE(SUM(CASE WHEN valid != 1
                     OR json_extract(data, '$.protocol') IS NOT 'persistent-model-attempts-v1'
@@ -91,9 +99,17 @@ def usage_data(run, owner_id):
                     )) THEN 1 ELSE 0 END), 0)
             FROM scoped
         """,
-            [owner_id, prefix, prefix + "\uffff", prefix, prefix, run.pk],
+            [
+                owner_id,
+                prefix,
+                prefix + "\uffff",
+                prefix,
+                prefix,
+                text_hash(active_lease) if active_lease else None,
+                run.pk,
+            ],
         )
-        started, inherited, invalid = cursor.fetchone()
+        started, in_progress, sources, inherited, invalid = cursor.fetchone()
     if invalid:
         raise ResearchError("MODEL_RECOVERY_USAGE_CORRUPT_LEDGER")
     unknown = started + inherited
@@ -101,10 +117,16 @@ def usage_data(run, owner_id):
     known_cost = sum(row.estimatedCostUsd or 0 for row in rows)
     result = {
         "calls": len(rows) + unknown,
-        "modelCalls": sum(not r.model.startswith("source/") for r in rows) + unknown,
-        "toolCalls": sum(r.model.startswith("source/") for r in rows),
+        "modelCalls": sum(not r.model.startswith("source/") for r in rows)
+        + unknown
+        - sources,
+        "toolCalls": sum(r.model.startswith("source/") for r in rows) + sources,
+        # Preserve unsettled attempts in the audit totals. Only the live
+        # display separates requests owned by the current unexpired lease.
+        "inProgressCalls": in_progress,
+        "interruptedUnknownCalls": unknown - in_progress,
         "unknownCalls": unknown,
-        "unknownOutcomeModelCalls": unknown,
+        "unknownOutcomeModelCalls": unknown - sources,
         "recordedCalls": len(rows),
         "actualCallsLowerBound": len(rows),
         "actualModelCallsLowerBound": sum(
@@ -132,7 +154,67 @@ def usage_data(run, owner_id):
     return result
 
 
-def run_detail(owner_id, project_id, run_id):
+def reading_summary(run_id, state, evidence):
+    """Count committed work separately from selected work and distinct originals."""
+    from .delivery_policy import READING_VERSIONS
+
+    admission = state.get("analysisAdmission") or {}
+    if admission.get("selection") not in READING_VERSIONS:
+        return None
+    sources = {
+        item["id"]: item["sourceId"]
+        for item in evidence
+        if not (item.get("metadata") or {}).get("excluded")
+    }
+    selected = set(admission["admittedKeys"])
+    completed = selected.intersection(
+        ResearchProcessedEvidenceV3.objects.filter(
+            runId=run_id, revision=state["revision"]
+        ).values_list("evidenceId", flat=True)
+    )
+    originals = set()
+    covered = set()
+    selected_units = {}
+    for unit in admission["units"]:
+        evidence_id = unit["evidenceId"]
+        if evidence_id not in sources:
+            # Do not present partial source counts for withdrawn material.
+            return None
+        originals.add(evidence_id)
+        if unit["key"] in selected:
+            selected_units[unit["key"]] = {
+                "question": unit.get("hypothesisId"),
+                "source": sources[evidence_id],
+                "reason": unit.get("reason"),
+                "completed": unit["key"] in completed,
+            }
+        if unit["key"] in completed:
+            covered.add(evidence_id)
+    totals = Counter(sources[key] for key in originals)
+    read = Counter(sources[key] for key in covered)
+    return {
+        "originals": len(originals),
+        "covered": len(covered),
+        "total_units": admission["totalUnits"],
+        "completed_units": len(completed),
+        "pending_units": len(selected - completed),
+        "unselected_units": admission["omittedUnits"],
+        "unit_limit": admission["maxUnits"],
+        "batches": sum(bool(batch["keys"]) for batch in admission["rounds"]),
+        "rounds": [
+            [selected_units[key] for key in batch["keys"] if key in selected_units]
+            for batch in admission["rounds"]
+            if batch["keys"]
+        ],
+        "stop": admission["stopReason"],
+        "sources": [
+            {"source": source, "covered": read[source], "originals": totals[source]}
+            for source in sorted(totals, key=lambda s: (-read[s], -totals[s], s))
+        ],
+    }
+
+
+def run_detail(owner_id, project_id, run_id, visual_language=None):
     with transaction.atomic():
         run = owned_run(owner_id, project_id, run_id)
         state = json.loads(run.researchState)
@@ -206,9 +288,26 @@ def run_detail(owner_id, project_id, run_id):
             else {"report": snapshot.report, "actionPlan": ""}
         )
         presentation_warnings = []
+        visual_report = None
         if artifacts and snapshot:
             saved_evidence = json.loads(snapshot.evidence)
             authorize_evidence(owner_id, project_id, saved_evidence)
+            if (
+                visual_language
+                and not state.get("contentBlock")
+                and artifacts.get("report")
+            ):
+                from . import report_layout
+
+                try:
+                    visual_report = report_layout.project(
+                        snapshot, artifacts, saved_evidence, state, visual_language
+                    )
+                except ResearchError as error:
+                    presentation_warnings.append(error.code)
+            # Only the checked projection is display data. The original layout
+            # stays in the audit export with its own verification status.
+            artifacts.pop("reportLayout", None)
             if artifacts.get("decisionBrief"):
                 from .legacy_bound.brief import verify as verify_brief
 
@@ -274,16 +373,29 @@ def run_detail(owner_id, project_id, run_id):
                 ("sourceStatuses", []),
             )
         }
+        # A frozen, running step is normal while an advance request holds its
+        # lease. A second tab must neither resume nor advance it. The status
+        # token changes on expiry even when the original process disappeared.
+        in_progress = bool(
+            run.status == "running"
+            and run.leaseUntil
+            and run.leaseUntil > timezone.now()
+        )
         research.update(
             executionSupported=state.get("foregroundProtocol")
             == "python-foreground-v1",
+            requestInProgress=in_progress,
             needsResume=run.status in ("paused", "failed")
-            or bool(state.get("foregroundWork"))
-            and not AgentStep.objects.filter(
-                pk=(state.get("foregroundWork") or {}).get("stepId"),
-                runId=run,
-                status="pending",
-            ).exists(),
+            or (
+                run.status == "running"
+                and not in_progress
+                and bool(state.get("foregroundWork"))
+                and not AgentStep.objects.filter(
+                    pk=state["foregroundWork"].get("stepId"),
+                    runId=run,
+                    status="pending",
+                ).exists()
+            ),
             contentBlock=state.get("contentBlock"),
             plan=json.loads(plan.data) if plan and not purged else None,
             planVersion=plan.version if plan else 0,
@@ -320,7 +432,10 @@ def run_detail(owner_id, project_id, run_id):
                 }
                 for h in history
             ],
-            usage=usage_data(run, owner_id),
+            usage=usage_data(
+                run, owner_id, active_lease=run.leaseToken if in_progress else None
+            ),
+            approvedFirst=agent_policy.approved_first(state),
             agent=agent_policy.public_state(run, state) if not purged else None,
             purged=purged,
         )
@@ -331,6 +446,20 @@ def run_detail(owner_id, project_id, run_id):
                 research["delivery"] = delivery.current(owner_id, project_id, run_id)
             except ResearchError as error:
                 presentation_warnings.append(error.code)
+        if not research["contentBlock"]:
+            blocked_count = 0
+            for task in research["tasks"]:
+                result_data = task.get("result")
+                if (
+                    task["status"] == "failed"
+                    and isinstance(result_data, dict)
+                    and result_data.get("status") == "blocked"
+                    and (result_data.get("error") or task["error"])
+                    == "Source resolved to a non-public address"
+                ):
+                    task["nonPublicResolution"] = True
+                    blocked_count += 1
+            research["nonPublicResolutionCount"] = blocked_count
         if not purged and not research["executionSupported"] and run.engineVersion == 3:
             from . import legacy_recovery
 
@@ -431,8 +560,12 @@ def run_detail(owner_id, project_id, run_id):
                         research["needsResume"] = True
                 except ResearchError as error:
                     research["legacyRecoveryError"] = error.code
+        if in_progress:
+            research["needsResume"] = False
         if presentation_warnings:
             research["presentationWarnings"] = presentation_warnings
+        if visual_report:
+            research["visualReport"] = visual_report
         if purged:
             research.update(questions=[], answers={}, messages=[], sourceStatuses=[])
         # Only metadata from this revision reaches the interactive canvas.
@@ -443,6 +576,10 @@ def run_detail(owner_id, project_id, run_id):
 
         canvas_rows, canvas_cursor = ([], None)
         if not purged and not research.get("contentBlock"):
+            if research.get("agent"):
+                reading = reading_summary(run.pk, state, evidence)
+                if reading:
+                    research["agent"]["reading"] = reading
             # Preserve the original evaluation and its compileHash verbatim.
             research["evidenceCoverage"] = evidence_coverage(research["evaluation"])
             canvas_rows, canvas_cursor = step_page(
@@ -461,6 +598,11 @@ def run_detail(owner_id, project_id, run_id):
                     if item.get("metadata", {}).get("excluded") is not True
                 },
                 {task["id"] for task in research["tasks"]},
+                {
+                    item["id"]
+                    for item in (research["plan"] or {}).get("hypotheses", [])
+                    if isinstance(item, dict) and isinstance(item.get("id"), str)
+                },
             )
         )
         research["canvasWindow"] = {
@@ -515,6 +657,31 @@ def snapshot_export(owner_id, project_id, run_id, snapshot_id):
             from . import decision_brief, experiments, legacy_experiment_execution
             from .legacy_bound import brief as legacy_brief
 
+            if "reportLayout" in artifacts:
+                from . import report_layout, reporting
+
+                try:
+                    plan = json.loads(snapshot.plan)
+                    if (
+                        not verified
+                        or evaluation.get("protocol") != "python-bound-evaluation-v1"
+                        or artifacts.get("report") != snapshot.report
+                        or reporting.report_text(plan, evaluation) != snapshot.report
+                    ):
+                        raise ResearchError("DELIVERY_REPORT_CHANGED", 409)
+                    report_layout.verify(
+                        artifacts["reportLayout"],
+                        plan,
+                        evaluation,
+                        snapshot.report,
+                        snapshot.revision,
+                    )
+                    artifact_checks["reportLayout"] = {"status": "verified"}
+                except ResearchError as error:
+                    artifact_checks["reportLayout"] = {
+                        "status": "unverified",
+                        "error": error.code,
+                    }
             if artifacts.get("boundHandoff"):
                 try:
                     legacy_experiment_execution.verify_handoff(snapshot, artifacts)

@@ -98,6 +98,8 @@ def approve_plan(owner, project_id, run_id, body):
             ):
                 raise ResearchError("STALE_PLAN")
             plan = parse_plan(json.loads(row.data))
+            if state.get("projectMaterialsOnly") != plan.get("projectMaterialsOnly"):
+                raise ResearchError("PLAN_SCOPE_CHANGED", 422)
             enqueue(run, state, plan["tasks"])
             evidence.store(
                 run,
@@ -132,16 +134,10 @@ def approve_plan(owner, project_id, run_id, body):
 
             inquiries.approve(run, state, row)
             run.status, run.currentStage, run.error = "running", "executing", None
-            from need2code.compat import iso_milliseconds
-
             from . import memory_query
 
-            candidates = memory_query.candidates(run)
-            if candidates:
-                state["memoryQuery"] = {
-                    "asOf": iso_milliseconds(row.createdAt),
-                    "candidates": candidates,
-                }
+            if reference := memory_query.new_reference(run, row.createdAt):
+                state["memoryQuery"] = reference
                 run.currentStage = "memory"
             run.researchState = stringify(state)
             run.updatedAt = next_timestamp(run.updatedAt)

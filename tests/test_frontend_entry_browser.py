@@ -40,6 +40,7 @@ def test_real_entry_project_creation_and_configuration_reach_saved_canvas(tmp_pa
         NEED2CODE_SECRET_KEY="synthetic-frontend-entry-secret",
         NEED2CODE_ALLOWED_HOSTS="127.0.0.1,localhost",
         NEED2CODE_HTTPS="0",
+        AI_PROVIDER="custom",
         DJANGO_SETTINGS_MODULE="need2code.settings",
     )
     seed = """
@@ -139,16 +140,30 @@ user.save()
                     project_url = page.url
                     project_id = project_url.rsplit("/", 1)[1]
                     expect(page.locator('[data-app-page="project"]')).to_be_visible()
+                    page.locator("[data-paste-material]").click()
+                    paste = page.locator("#paste-material")
+                    expect(paste).to_be_in_viewport()
+                    paste.locator('[name="source_name"]').fill("授权记录")
+                    paste.locator('[name="text"]').fill("合成反馈一。\n\n合成反馈二。")
+                    paste.get_by_role("button", name="保存反馈").click()
+                    expect(page.locator("[data-material-count] strong")).to_have_text(
+                        "2"
+                    )
+                    page.goto(project_url)
                     expect(page.locator("[data-project-open]")).to_have_attribute(
                         "href", f"/projects/{project_id}/research/new"
                     )
                     page.locator("[data-project-open]").click()
                     setup_url = page.url
                     expect(page.locator("[data-research-create]")).to_be_visible()
+                    expect(page.locator("[data-material-count] strong")).to_have_text(
+                        "2"
+                    )
+                    expect(page.locator("[name=agent_research]")).to_be_enabled()
+                    expect(page.locator("[name=agent_research]")).to_be_checked()
                     expect(page.locator('[name="objective"]')).to_have_value(objective)
                     page.locator('[name="execution_mode"]').select_option("worker")
-                    for checkbox in page.locator('[name="source_ids"]').all():
-                        checkbox.uncheck()
+                    page.get_by_role("button", name="清空").click()
                     page.locator('[name="source_ids"][value="github"]').check()
                     page.evaluate("window.scrollTo(0, 0)")
                     setup_image = tmp_path / "research-setup.png"
@@ -158,7 +173,7 @@ user.save()
                     shutil.copyfile(
                         setup_image, screenshots / "frontend-entry-setup.png"
                     )
-                    page.locator("[data-research-create] button").click()
+                    page.locator("[data-research-create] button[type=submit]").click()
                     expect(page).to_have_url(
                         re.compile(
                             re.escape(base)
@@ -185,6 +200,12 @@ user.save()
                     assert detail_response.ok
                     detail = detail_response.json()
                     assert detail["run"]["id"] == run_id
+                    agent = detail["run"]["research"]["agent"]
+                    assert agent["runtime"] == "tools"
+                    assert agent["research_protocol"] == "research-inquiries-v1"
+                    assert (
+                        agent["delivery_policy"]["protocol"] == "research-delivery-v1"
+                    )
                     assert detail["execution"]["mode"] == "worker"
                     assert detail["execution"]["status"] == "queued"
                     assert detail["run"]["research"]["usage"]["modelCalls"] == 0
@@ -230,6 +251,18 @@ user.save()
                     for path in (base + "/dashboard", project_url, setup_url, run_url):
                         page.goto(path)
                         assert_fits_mobile(page)
+                        if path in (project_url, setup_url):
+                            expect(
+                                page.locator("[data-active-research]")
+                            ).to_be_visible()
+                            expect(
+                                page.locator("[data-research-create]")
+                            ).to_have_count(0)
+                            expect(
+                                page.locator(
+                                    f'a[href="{run_url.removeprefix(base)}#research-progress"]'
+                                )
+                            ).to_be_visible()
                     expect(page.locator("#idea-live-engine")).to_be_visible()
                     page.screenshot(
                         path=str(tmp_path / "mobile-canvas.png"),

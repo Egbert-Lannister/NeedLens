@@ -98,6 +98,31 @@ def request_body(run, **extra):
     }
 
 
+def test_materials_only_cannot_be_widened_by_editing_plan(owner):
+    client, _, project, run = owner
+    state = json.loads(run.researchState)
+    state.update(sourceIds=[], projectMaterialsOnly=True)
+    run.researchState = json.dumps(state)
+    run.save()
+    plan = {
+        **plan_fixture(),
+        "sourceIds": [],
+        "tasks": [],
+        "projectMaterialsOnly": True,
+    }
+    ResearchPlan.objects.filter(runId=run).update(data=json.dumps(plan))
+    url = f"/api/projects/{project.pk}/agent/runs/{run.pk}/plan"
+    denied = client.put(
+        url, request_body(run, plan=plan_fixture()), content_type="application/json"
+    )
+    assert denied.status_code == 422 and b"PLAN_SCOPE_CHANGED" in denied.content
+    plan["targetUsers"] = "Store managers"
+    changed = client.put(
+        url, request_body(run, plan=plan), content_type="application/json"
+    )
+    assert changed.status_code == 200, changed.content
+
+
 @pytest.mark.parametrize("clock_offset", [0, -1000])
 def test_plan_revision_replay_conflict_and_lease(owner, monkeypatch, clock_offset):
     client, _, project, run = owner

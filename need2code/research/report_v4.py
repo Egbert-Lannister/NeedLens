@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 
-from . import decision_brief
+from . import adaptive_reading, decision_brief
 from .delivery_policy import supports
 
 GAPS = {
@@ -83,6 +83,59 @@ def _reviewed_background(scope, reviewed_gaps, gap_by_id, materials, zh, selecte
     return lines
 
 
+def proposed_check(plan, result, zh):
+    """Only the approved method may be proposed, never as observed evidence."""
+    proposal = (plan.get("decisionFrame") or {}).get("validationProposal")
+    if not proposal:
+        return None
+    key = proposal["hypothesisId"]
+    pending = [
+        scope
+        for scope in result["scopes"]
+        if scope["hypothesis"]["id"] == key
+        and (not scope["reviewAccepted"] or scope["sufficiency"] != "sufficient")
+    ]
+    if not pending:
+        return None
+    roles = {
+        item["role"]
+        for scope in pending
+        if scope["reviewAccepted"]
+        for item in scope["observations"]
+    }
+    if "oppose" in roles:
+        guard = (
+            "Keep contrary cases in the comparison and check where the proposal fails.",
+            "单列反例，检查哪些条件下建议方案不适用。",
+        )
+    elif "support" in roles:
+        guard = (
+            "Seek an independent replication. Keep failures in the results.",
+            "用独立记录复验，保留未改善和失败的情况。",
+        )
+    else:
+        guard = (
+            "Establish a real baseline before testing. Do not count examples as measured results.",
+            "先用真实记录建立基线，示例不能计入实测结果。",
+        )
+    question = pending[0]["hypothesis"]["question"]
+    note = (
+        "Proposed in the research plan. Requires separate approval. No test has been performed by the agent.",
+        "以下是计划中拟议的验证方法，仍需另行批准。Agent 未执行验证。",
+    )[zh]
+    return {
+        "note": note,
+        "question": question,
+        "steps": [
+            (("Before testing", "开始前")[zh], guard[zh]),
+            (("Procedure", "具体做法")[zh], proposal["procedure"]),
+            (("Measure", "衡量指标")[zh], proposal["metric"]),
+            (("Cross-check", "独立核对")[zh], proposal["records"]),
+            (("When to continue or stop", "继续或停止")[zh], proposal["decisionRule"]),
+        ],
+    }
+
+
 def validation_plan(plan, result, *, standalone=False):
     zh = any(market["language"] == "zh" for market in plan["markets"])
     unresolved = [gap for gap in result["gaps"] if gap["status"] != "answered"]
@@ -92,6 +145,11 @@ def validation_plan(plan, result, *, standalone=False):
         lines.extend(
             (("目标用户：" if zh else "Target users: ") + plan["targetUsers"], "")
         )
+    proposal = proposed_check(plan, result, zh)
+    if proposal:
+        lines.extend((proposal["note"], "", proposal["question"], ""))
+        lines.extend(f"- **{label}** · {value}" for label, value in proposal["steps"])
+        return "\n".join(lines)
     if not open_kinds:
         lines.append(
             "请审阅结论，再决定是否批准下一步。"
@@ -170,7 +228,11 @@ def render(plan, result):
         if zh
         else f"Research sufficiency: {status}. Opportunity: {opportunity}."
     )
-    if brief and "plannedOptionLabel" in recommendation:
+    if (
+        brief
+        and "plannedOptionLabel" in recommendation
+        and not plan["decisionFrame"].get("validationProposal")
+    ):
         option_id = recommendation["optionId"]
         lines.extend(
             (
@@ -318,6 +380,7 @@ def render(plan, result):
         if zh
         else f"The run saved {len(materials)} material records, including {leads} search snippets. Analysis covered {read} of {total} hypothesis-specific passages, drawn from {len(counts)} source records. {unread} passages remained unread."
     )
+    lines.extend(adaptive_reading.report_note(coverage, zh))
     if groups and len(groups) < len(counts):
         lines.append(
             f"已分析原文中可辨识的来源分组有 {len(groups)} 个；同一讨论串可包含多条记录。"

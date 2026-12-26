@@ -1,0 +1,42 @@
+{% load language research_labels %}
+<div class="reading-coverage" data-delivery-policy data-reading-coverage>
+  <div class="reading-totals">
+    <span>{% t '已深读原文' 'Originals analyzed' %} <strong>{{ reading.covered }} / {{ reading.originals }}</strong></span>
+    <span>{% t '深读批次' 'Batches' %} <strong>{{ reading.batches }}</strong></span>
+    {% if reading.pending_units %}<span>{% t '待分析单元' 'Queued units' %} <strong>{{ reading.pending_units }}</strong></span>{% endif %}
+  </div>
+  {% if reading.stop %}
+    <p data-reading-stop>{% t '停止深读' 'Reading stopped' %} · {% research_label reading.stop %}</p>
+  {% else %}
+    <p>{% t '每批核验后，Agent 会根据证据缺口和剩余额度决定是否继续深读。' 'After each batch the agent checks remaining evidence gaps and capacity before reading more.' %}</p>
+  {% endif %}
+  <details data-research-detail-key="reading-coverage">
+    <summary>{% t '查看来源与阅读范围' 'Sources and reading coverage' %}</summary>
+    {% if reading.sources %}
+      <p>{% t '每个来源按已深读原文数与候选原文总数统计，同一份原文只计一次。搜索摘要不计入原文。' 'Counts show analyzed and eligible originals by source. Each original counts once. Search snippets are excluded.' %}</p>
+      <dl>
+        {% for item in reading.sources %}
+          <div>
+            <dt>{% research_source item.source %}</dt>
+            <dd>{{ item.covered }} / {{ item.originals }}</dd>
+          </div>
+        {% endfor %}
+      </dl>
+    {% endif %}
+    {% for batch in reading.rounds %}
+      <div class="reading-batch">
+        <strong>{% t '批次' 'Batch' %} {{ forloop.counter }}</strong>
+        <ul>
+          {% for choice in batch %}
+            <li>
+              <span>{{ choice.question }} · {% research_source choice.source %}</span>
+              <span>{% research_label choice.reason %}{% if not choice.completed %} · {% t '待分析' 'Queued' %}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+    <p>{% t '候选分析单元' 'Candidate units' %} {{ reading.total_units }} · {% t '已完成' 'Completed' %} {{ reading.completed_units }} · {% t '未选入' 'Not selected' %} {{ reading.unselected_units }}</p>
+    <p>{% t '同一份原文可按片段和研究问题拆成多个单元。按预算最多可分析' 'An original can yield multiple units across passages and research questions. The budget allows up to' %} {{ reading.unit_limit }} {% t '个单元。未读内容无法用来判断需求是否存在。' 'units. Unread material cannot establish whether demand exists.' %}</p>
+  </details>
+</div>

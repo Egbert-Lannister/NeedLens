@@ -8,6 +8,7 @@
 | --- | --- |
 | Agent 分层、证据缺口调度、多轮工具、持久化子会话、按需上下文与 Skills、审批边界 | [Agent 架构](Agent_Architecture.md) |
 | 调度策略案例、规范化输出评分、模型结果导入与效果评测边界 | [研究质量评测](Research_Quality_Evaluation.md) |
+| Agent 证据检索、反证、结论和实际用量的本机对照 | [证据能力离线基线](Agent_Evidence_Baseline.md) |
 | 当前实现范围与验收状态 | [Python 验收矩阵](Python_Rewrite_Acceptance.md) |
 | Python 迁移过程 | [迁移记录](Python_Migration_Progress.md) |
 | 验收机器记录 | [acceptance-results.json](acceptance-results.json) |

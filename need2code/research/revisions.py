@@ -116,7 +116,16 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
             # Leave lifetime usage and all historical billing records intact.
             state["deliveryUsageAtRevision"] = agent_policy.usage(run, state)
             state["deliveryPolicy"] = delivery_policy.initial(
-                state["deliveryPolicy"]["protocol"]
+                state["deliveryPolicy"]["protocol"],
+                adaptive=delivery_policy.adaptive(state),
+                reading_version=state["deliveryPolicy"]["config"]["analysisProfile"]
+                if delivery_policy.adaptive(state)
+                else delivery_policy.ADAPTIVE,
+                replacements="maxReplacementReads" in state["deliveryPolicy"]["config"],
+                gap_search="gapSearch" in state["deliveryPolicy"]["config"],
+                search_version=state["deliveryPolicy"]["config"].get(
+                    "gapSearch", delivery_policy.GAP_SEARCH
+                ),
             )
             state.pop("analysisAdmission", None)
         mapping = insights.copy_evidence(run, previous, revision)

@@ -11,8 +11,10 @@ from pydantic import Field
 
 from need2code.compat import utf16_length
 
+from . import material_routes
 from .analysis import Strict, Text
-from .delivery_policy import EVALUATION_DRAFT_KEYS, supports
+from .delivery_policy import COMPACT_VERSIONS, EVALUATION_DRAFT_KEYS, supports
+from .identity import stringify
 from .persistence import ResearchError
 
 Gap = Literal[
@@ -82,6 +84,91 @@ def _aliases(context):
     return {f"e{index}": item for index, item in enumerate(context["available"], 1)}
 
 
+def compact(context):
+    # Read the verified admission version, not a model-supplied option.
+    return context.get("analysisAdmission", {}).get("profile") in COMPACT_VERSIONS
+
+
+_STATUS_NOTE = (
+    " Each sourceStatuses row inherits all fields of its state. "
+    "Access failures and partial reads cannot establish absence."
+)
+_SOURCE_NOTE = (
+    " Resolve each evidence source and independentKeys by materialKey in materialIndex. "
+    "Multiple quotations from one material are not independent."
+)
+
+
+def instructions(context, view):
+    text = material_routes.INSTRUCTIONS if "materialRoutes" in context else ""
+    if compact(context):
+        statuses = view["sourceStatuses"]
+        if isinstance(statuses, dict) and "states" in statuses:
+            text += _STATUS_NOTE
+        if "materialIndex" in view:
+            text += _SOURCE_NOTE
+    return text
+
+
+def _status_table(statuses):
+    """Factor shared access/coverage fields, keeping order and every task key."""
+    if not isinstance(statuses, list) or len(statuses) < 2:
+        return statuses
+    states: dict[str, dict] = {}
+    rows: list[list] = []
+    indexes: dict[str, str] = {}
+    for status in statuses:
+        if not isinstance(status, dict) or "sourceId" not in status:
+            return statuses
+        detail = {k: v for k, v in status.items() if k not in ("sourceId", "taskKey")}
+        signature = stringify(detail)
+        if signature not in indexes:
+            code = f"s{len(states) + 1}"
+            states[code] = detail
+            indexes[signature] = code
+        row = [indexes[signature], status["sourceId"]]
+        if "taskKey" in status:
+            row.append(status["taskKey"])
+        rows.append(row)
+    table = {
+        "columns": ["state", "sourceId", "taskKey?"],
+        "states": states,
+        "rows": rows,
+    }
+    return (
+        table
+        if len(stringify(table)) + len(_STATUS_NOTE) < len(stringify(statuses))
+        else statuses
+    )
+
+
+def _share_sources(view):
+    """Share only identical attribution within one original and one scope.
+
+    Keep each evidence alias, quotation, grounded statement, qualification and
+    limitation intact. The model still assigns or omits every observation.
+    """
+    index: dict[str, dict] = {}
+    for item in view["evidence"].values():
+        label = item["materialKey"]
+        attribution = {k: item[k] for k in ("source", "independentKeys")}
+        if index.setdefault(label, attribution) != attribution:
+            return
+    # Removing the repeated object must pay for the lookup table itself.
+    if len(index) == len(view["evidence"]):
+        return
+    shared = {"materialIndex": index}
+    inline = sum(
+        len(stringify(index[item["materialKey"]])) - 1
+        for item in view["evidence"].values()
+    )
+    if inline <= len(stringify(shared)) + len(_SOURCE_NOTE):
+        return
+    view.update(shared)
+    for item in view["evidence"].values():
+        del item["source"], item["independentKeys"]
+
+
 def payload(context):
     source, scope = context["inputs"], context["scope"]
     aliases = _aliases(context)
@@ -124,6 +211,17 @@ def payload(context):
         ],
         "optionalFailureReport": source.get("optionalFailureReport"),
     }
+    if "materialRoutes" in context:
+        view["materialRoutes"] = context["materialRoutes"]
+        labels = {
+            row["id"]: f"m{i}"
+            for i, row in enumerate(material_routes.originals(source), 1)
+        }
+        for alias, item in aliases.items():
+            evidence[alias]["materialKey"] = labels[item["citation"]["evidenceId"]]
+        if compact(context):
+            view["sourceStatuses"] = _status_table(view["sourceStatuses"])
+            _share_sources(view)
     if adjudicates(context):
         view["allowedOptionIds"] = [
             option["id"]

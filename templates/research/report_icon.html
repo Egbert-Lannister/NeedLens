@@ -1,0 +1,15 @@
+<svg class="vr-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+{% if icon == 'back' %}<path d="M10 5 3 12l7 7M3 12h18"/>
+{% elif icon == 'copy' %}<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/>
+{% elif icon == 'download' %}<path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+{% elif icon == 'report' %}<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 17v-3m4 3v-6m4 6v-2"/>
+{% elif icon == 'prompt' %}<path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/>
+{% elif icon == 'actionPlan' or icon == 'steps' %}<path d="m3 6 2 2 4-4m-6 9 2 2 4-4M13 6h8m-8 7h8m-8 7h8M4 20h3"/>
+{% elif icon == 'donut' %}<path d="M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8Z"/>
+{% elif icon == 'bars' %}<path d="M3 3v18m4-15h13M7 12h8M7 18h11"/>
+{% elif icon == 'columns' or icon == 'metrics' %}<path d="M3 20h18M5 16V9m7 7V4m7 12v-5"/>
+{% elif icon == 'quotes' %}<path d="M9 5H3v8h5a5 5 0 0 1-5 5m18-13h-6v8h5a5 5 0 0 1-5 5"/>
+{% elif icon == 'callout' %}<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m14.5 9.5 6-6M21 3v4m0-4h-4"/>
+{% elif icon == 'table' %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 10v10"/>
+{% else %}<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8m-8 4h4"/>
+{% endif %}</svg>

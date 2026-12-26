@@ -1,0 +1,114 @@
+{% load language %}
+{% with report=run.research.visualReport %}
+{% if report.sections and not run.research.purged and not run.research.contentBlock %}
+<section class="vr-sheet" data-visual-report data-origin="{{ report.origin }}" aria-label="{% t '研究速览' 'Research overview' %}">
+  {% if not standalone %}<header class="vr-mast">
+    <h3>{% include 'research/report_icon.html' with icon='report' %}{% t '研究速览' 'Research overview' %}</h3>
+    <span>{% if report.origin == 'agent' %}{% t '由 Agent 编排' 'Agent layout' %}{% else %}{% t '自动编排' 'Adaptive layout' %}{% endif %} · {% t '版本' 'Revision' %} {{ report.revision }}</span>
+    {% if project_id and run_id %}<a href="{% url 'artifact-reader' project_id run_id 'report' %}?snapshot={{ run.research.snapshotId|urlencode }}">{% t '打开完整报告' 'Open full report' %} ↗</a>{% endif %}
+  </header>{% endif %}
+  <div class="vr-grid">
+    {% for panel in report.sections %}
+    <section class="vr-panel" {% if standalone %}id="report-{{ panel.dataset }}"{% endif %} data-chart="{{ panel.chart }}" data-dataset="{{ panel.dataset }}" data-width="{{ panel.width }}">
+      <header class="vr-head">
+        <h4>{% include 'research/report_icon.html' with icon=panel.chart %}{{ panel.title }}</h4>
+        {% if panel.note and panel.chart != 'callout' and panel.chart != 'metrics' %}<p>{{ panel.note }}</p>{% endif %}
+      </header>
+      {% if panel.chart == 'callout' %}
+        {% for row in panel.rows %}
+        <div class="vr-decision" data-tone="{{ row.tone }}">
+          <p class="vr-verdict">{% if row.action %}<strong>{{ row.action }}</strong><span>{{ row.value }}</span>{% else %}<strong>{{ row.value }}</strong>{% endif %}</p>
+          {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+          {% include 'research/visual_report_source.html' %}
+        </div>
+        {% endfor %}
+        {% if panel.note %}<p class="vr-fineprint">{{ panel.note }}</p>{% endif %}
+      {% elif panel.chart == 'metrics' %}
+        <dl class="vr-metrics">
+          {% for row in panel.rows %}
+          <div data-tone="{{ row.tone }}">
+            <dt>{{ row.label }}</dt>
+            <dd><strong>{{ row.value }}</strong>
+              {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+              {% include 'research/visual_report_source.html' %}
+            </dd>
+          </div>
+          {% endfor %}
+        </dl>
+        <p class="vr-fineprint">{{ panel.note }}</p>
+      {% elif panel.chart == 'bars' or panel.chart == 'columns' %}
+        <ul class="vr-series">
+          {% for row in panel.rows %}
+          <li data-tone="{{ row.tone }}">
+            <span class="vr-label">{{ row.label }}</span>
+            <strong class="vr-value">{{ row.value }}</strong>
+            <div class="vr-track" aria-hidden="true"><span style="--vr-size: {% widthratio row.percent 100 100 %}%"></span></div>
+            {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+            {% include 'research/visual_report_source.html' %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% elif panel.chart == 'donut' %}
+        <div class="vr-distribution">
+          <div class="vr-ring"{% if panel.total and panel.gradient %} style="background-image: {{ panel.gradient }}"{% endif %}>
+            <div><strong>{{ panel.total }}</strong><span>{% t '合计' 'Total' %}</span></div>
+          </div>
+          <ul class="vr-legend">
+            {% for row in panel.rows %}
+            <li data-tone="{{ row.tone }}">
+              <span class="vr-label">{{ row.label }}</span>
+              <strong class="vr-value">{{ row.value }}</strong>
+              <span class="vr-share">{{ row.percent }}%</span>
+              {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+              {% include 'research/visual_report_source.html' %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% elif panel.chart == 'table' %}
+        <table class="vr-table" aria-label="{{ panel.title }}">
+          <thead><tr><th scope="col">{% t '项目' 'Item' %}</th><th scope="col">{% t '结果' 'Result' %}</th></tr></thead>
+          <tbody>
+            {% for row in panel.rows %}
+            <tr data-tone="{{ row.tone }}">
+              <th scope="row">{{ row.label }}</th>
+              <td>
+                {% if row.value or row.value == 0 %}<strong class="vr-tag">{{ row.value }}</strong>{% endif %}
+                {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+                {% include 'research/visual_report_source.html' %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <ol class="vr-list">
+          {% for row in panel.rows %}
+          <li data-tone="{{ row.tone }}">
+            {% if panel.chart == 'steps' %}<span class="vr-index" aria-hidden="true">{{ forloop.counter }}</span>{% endif %}
+            <div>
+              <div class="vr-caption">
+                <strong>{{ row.label }}</strong>
+                {% if row.value or row.value == 0 %}
+                  <span{% if panel.chart == 'cards' %} class="vr-tag"{% endif %}>{{ row.value }}</span>
+                {% endif %}
+              </div>
+              {% if row.detail %}<p class="vr-detail">{{ row.detail }}</p>{% endif %}
+              {% include 'research/visual_report_source.html' %}
+            </div>
+          </li>
+          {% endfor %}
+        </ol>
+      {% endif %}
+      {% if standalone and panel.dataset == 'decision' and run.research.agent.reading %}
+        {% include 'research/reading.html' with reading=run.research.agent.reading %}
+      {% endif %}
+    </section>
+    {% endfor %}
+    {% if report.routes.rows %}
+      {% include 'research/material_routes.html' with routes=report.routes %}
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endwith %}

@@ -170,6 +170,7 @@ body:has(#research-workspace) > nav button {
 #idea-live-engine .ie-console h3 > span { color: #6f8b9c; letter-spacing: .5px; }
 #idea-live-engine .ie-console-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin: 0 5px 1px 0; background: #61d6b7; }
 #idea-live-engine .ie-events { display: flex; flex-direction: column; gap: 5px; min-height: 82px; }
+#idea-live-engine .ie-activity-group summary,.rw-drawer [data-activity-group] summary { color:#b2d2df; cursor:pointer; font-size:13px; padding:4px 0; }
 #idea-live-engine .ie-event { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: #a6bbc8; overflow-wrap: anywhere; }
 #idea-live-engine .ie-event:first-child { color: #d1eee9; }
 #idea-live-engine .ie-event time { font: 10px/1.5 Consolas, monospace; color: #638893; white-space: nowrap; }
@@ -177,6 +178,8 @@ body:has(#research-workspace) > nav button {
 #idea-live-engine .ie-inspector p { font-size: 12px; color: #a8bcc9; margin: 4px 0; overflow-wrap: anywhere; max-height: 180px; overflow-y: auto; white-space: pre-wrap; }
 #idea-live-engine .ie-inspector [data-inspect-title] { font-weight: 500; color: #e3edf1; }
 #idea-live-engine .ie-inspector a { display: inline-block; margin-top: 7px; font-size: 11px; }
+#idea-live-engine .ie-original { padding: 6px 10px; border-left: 2px solid #4d8b88; color: #c7dedc; background: #0c202b; }
+#idea-live-engine .ie-original button { color: #95ebd7; padding: 3px 6px; font-size: 12px; background: #17333a; border: 1px solid #335956; }
 #idea-live-engine .ie-result-summary { margin: 24px 20px 8px; }
 #idea-live-engine .ie-reporthead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
 #idea-live-engine .ie-reporthead h3 { color: #e5f2f4; font-size: 19px; font-weight: 500; }

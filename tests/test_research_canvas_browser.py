@@ -322,6 +322,92 @@ def test_progress_replacements_grow_graph_and_preserve_manual_view(canvas_browse
     page.close()
 
 
+def test_repeated_activity_folds_without_losing_originals_or_edges(canvas_browser):
+    from need2code.research.canvas import build_canvas_snapshot
+
+    original = "A delayed refund, then a delayed refund"
+    data = {
+        "revision": 1,
+        "plan": {"hypotheses": [{"id": "q", "question": "What happened?"}]},
+        "evidence": [{"id": "e1", "hypothesisIds": ["q"], "text": original}],
+        "canvasSteps": [
+            {
+                "id": str(index),
+                "sequence": index,
+                "phase": "analysis",
+                "hypothesisId": "q",
+                "evidenceIds": ["e1"],
+                "status": "completed",
+            }
+            for index in range(2)
+        ],
+        "evaluation": {
+            "scopes": [
+                {
+                    "reviewAccepted": True,
+                    "hypothesis": {"id": "q"},
+                    "observations": [
+                        {
+                            "statement": "One refund crossed shifts",
+                            "limitations": ["Small sample"],
+                            "citation": {
+                                "evidenceId": "e1",
+                                "quote": "delayed refund",
+                                "start": original.rindex("delayed refund"),
+                            },
+                        }
+                    ],
+                }
+            ]
+        },
+    }
+    run = {"id": "local-canvas-test", "status": "completed", "research": data}
+    page = canvas_browser.new_page()
+    state = mount(page, build_canvas_snapshot(run, "en"))
+    expect(page.locator(".ie-activity-group")).to_have_count(1)
+    expect(page.locator(".ie-activity-group .ie-event").first).to_be_hidden()
+    page.locator(".ie-activity-group summary").click()
+    expect(page.locator(".ie-activity-group .ie-event").first).to_be_visible()
+    page.locator('[data-id="step:1"]').evaluate("node => node.click()")
+    expect(page.locator("[data-inspect-finding]")).to_contain_text(
+        "One refund crossed shifts"
+    )
+    expect(page.locator("[data-inspect-limits]")).to_contain_text("Small sample")
+    expect(page.locator("[data-inspect-original]")).to_contain_text("A delayed refund")
+    expect(page.locator("[data-inspect-original] button")).to_have_attribute(
+        "data-workspace-url",
+        "/projects/project/research/local-canvas-test/content/evidence/e1",
+    )
+    page.locator("#research-progress").evaluate(
+        "node => Object.assign(node.dataset, {contentVersion:'v1', accessVersion:'a1'})"
+    )
+    page.route(
+        "**/content/evidence/e1",
+        lambda route: route.fulfill(
+            content_type="text/html",
+            body=f"<div data-research-content><pre>{original}</pre></div>",
+            headers={
+                "X-Research-Content-Version": "v1",
+                "X-Research-Access-Version": "a1",
+            },
+        ),
+    )
+    page.locator("[data-inspect-original] button").click()
+    mark = page.locator("[data-workspace-panel] mark")
+    expect(mark).to_have_text("delayed refund")
+    assert (
+        mark.evaluate("node => node.previousSibling.textContent")
+        == "A delayed refund, then a "
+    )
+    page.locator("[data-workspace-close]").click()
+    data["contentBlock"] = "MEMORY_ACCESS_REVOKED"
+    refresh(page, state, build_canvas_snapshot(run, "en"))
+    expect(page.locator(".ie-inspector")).not_to_contain_text("refund")
+    expect(page.locator("[data-inspect-original] button")).to_have_count(0)
+    expect(mark).to_have_count(0)
+    page.close()
+
+
 def test_removed_content_and_new_revisions_do_not_leave_stale_nodes(canvas_browser):
     page = canvas_browser.new_page(viewport={"width": 1280, "height": 1000})
     errors = []

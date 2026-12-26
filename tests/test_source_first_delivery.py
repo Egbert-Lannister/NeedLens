@@ -9,8 +9,46 @@ from test_delivery_scheduling import delivery_run
 from test_research_tool_loop import run_script
 
 from need2code.core.models import ResearchTask
-from need2code.research import controller, delivery_policy
+from need2code.research import agent_policy, controller, delivery_policy
 from need2code.research.identity import stringify
+from need2code.research.persistence import ResearchError
+
+
+def test_approved_dispatch_requires_agent_and_known_version():
+    with pytest.raises(ResearchError, match="INVALID_AGENT_DISPATCH"):
+        agent_policy.initial_state({"agent_dispatch": agent_policy.APPROVED_FIRST})
+    with pytest.raises(ResearchError, match="INVALID_AGENT_DISPATCH"):
+        agent_policy.initial_state(
+            {"agent_dispatch": "other", "orchestration_mode": "agent"}
+        )
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("with_delivery", [True, False])
+def test_approved_first_dispatch_preserves_source_authority_and_recovery(with_delivery):
+    from test_agent_actions import add_material, create_run
+
+    from need2code.research import collection
+
+    if with_delivery:
+        run, state, _ = delivery_run()
+    else:
+        run, state, _ = create_run()
+        state.update(agent_policy.initial_state({"orchestration_mode": "agent"}))
+    state["agentControl"]["dispatchPolicy"] = agent_policy.APPROVED_FIRST
+    add_material(run)
+    with transaction.atomic():
+        handler, action = controller.next_unit(run, state)
+        assert handler == collection
+        assert action["candidate"]["kind"] == "collect_page"
+        assert action["candidate"] in controller.candidates(run, state)
+        assert state["agentControl"]["decisionSequence"] == 0
+        assert controller.next_unit(run, state) == (handler, action)
+        ResearchTask.objects.filter(pk=action["candidate"]["ref"]).update(
+            status="completed"
+        )
+        with pytest.raises(ResearchError, match="AGENT_ACTION_STALE"):
+            controller.next_unit(run, state)
 
 
 @pytest.mark.django_db

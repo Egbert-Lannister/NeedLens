@@ -14,6 +14,7 @@ from .investigation_cycle import PROTOCOL as CYCLE_PROTOCOL
 from .persistence import ResearchError
 
 PROTOCOL = "research-agent-v1"
+APPROVED_FIRST = "approved-first-v1"
 INVESTIGATION_PROTOCOL = "research-investigation-v1"
 DEFAULT_LIMITS = {"actions": 100, "model_calls": 100, "source_pages": 100}
 MAX_LIMIT = 10000
@@ -48,6 +49,9 @@ def initial_state(body):
     mode = body.get("orchestration_mode", "workflow")
     if mode not in ("workflow", "agent"):
         raise ResearchError("INVALID_ORCHESTRATION_MODE", 400)
+    dispatch = body.get("agent_dispatch")
+    if dispatch is not None and (dispatch != APPROVED_FIRST or mode != "agent"):
+        raise ResearchError("INVALID_AGENT_DISPATCH", 400)
     parallelism = validate_parallelism(body.get("agent_parallelism", 1))
     runtime = body.get("agent_runtime", "bounded")
     if runtime not in ("bounded", "tools"):
@@ -63,9 +67,16 @@ def initial_state(body):
 
     delivery = body.get("agent_delivery_policy")
     if delivery is not None and (
-        delivery not in delivery_policy.CONFIGS or not research
+        not isinstance(delivery, str)
+        or delivery not in delivery_policy.CONFIGS
+        or not research
     ):
         raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+    reading = body.get("agent_reading")
+    if reading is not None:
+        if reading not in delivery_policy.READING_VERSIONS or delivery is None:
+            raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+        dispatch = APPROVED_FIRST
     context_bytes = body.get("agent_context_bytes", 196608)
     if type(context_bytes) is not int or not 65536 <= context_bytes <= 1048576:
         raise ResearchError("INVALID_AGENT_CONTEXT_BUDGET", 400)
@@ -98,10 +109,31 @@ def initial_state(body):
             raise ResearchError("INVALID_AGENT_POLICY_PROFILE", 400) from None
     return {
         "orchestrationProtocol": PROTOCOL,
-        **({"deliveryPolicy": delivery_policy.initial(delivery)} if delivery else {}),
+        **(
+            {
+                "deliveryPolicy": delivery_policy.initial(
+                    delivery,
+                    adaptive=reading is not None,
+                    reading_version=reading or delivery_policy.ADAPTIVE,
+                    # Only the Web profile opts into both scheduling features.
+                    # A reading-only opt-in keeps its original policy hash.
+                    replacements=body.get("agent_dispatch") == APPROVED_FIRST
+                    and reading is not None
+                    and delivery == delivery_policy.V6_PROTOCOL,
+                    gap_search=body.get("agent_dispatch") == APPROVED_FIRST
+                    and reading is not None
+                    and delivery == delivery_policy.V6_PROTOCOL
+                    and not body.get("project_materials_only")
+                    and "web" in (body.get("source_ids") or ["web"]),
+                )
+            }
+            if delivery
+            else {}
+        ),
         **({"inquiryProtocol": "research-inquiries-v1"} if research else {}),
         "agentControl": {
             "strategy": INVESTIGATION_PROTOCOL,
+            **({"dispatchPolicy": dispatch} if dispatch else {}),
             "cycle": CYCLE_PROTOCOL,
             **(
                 {
@@ -128,6 +160,13 @@ def initial_state(body):
     }
 
 
+def approved_first(state):
+    return (
+        state.get("orchestrationProtocol") == PROTOCOL
+        and (state.get("agentControl") or {}).get("dispatchPolicy") == APPROVED_FIRST
+    )
+
+
 def control(state):
     if state.get("orchestrationProtocol") is None:
         return None
@@ -135,6 +174,8 @@ def control(state):
         raise ResearchError("AGENT_PROTOCOL_CHANGED")
     result = state.get("agentControl")
     if not isinstance(result, dict):
+        raise ResearchError("INVALID_AGENT_STATE")
+    if result.get("dispatchPolicy") not in (None, APPROVED_FIRST):
         raise ResearchError("INVALID_AGENT_STATE")
     if result.get("runtime", "bounded") not in ("bounded", "tools"):
         raise ResearchError("INVALID_AGENT_STATE")

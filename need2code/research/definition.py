@@ -20,6 +20,28 @@ DEFINITION_PROTOCOL = "research-definition-v1"
 SKILLS = SkillRegistry(Path(__file__).with_name("skills"))
 
 
+def compact_schema(schema):
+    """Remove display titles from schema nodes, never from names or data.
+
+    In particular a property named 'title', enum values, defaults, descriptions,
+    required fields, references and conditional constraints must survive.
+    """
+    if not isinstance(schema, dict):
+        return schema
+    result = {}
+    for key, value in schema.items():
+        if key == "title" and isinstance(value, str):
+            continue
+        if key in {"properties", "$defs", "definitions", "patternProperties"}:
+            value = {name: compact_schema(node) for name, node in value.items()}
+        elif key in {"items", "additionalProperties", "if", "then", "else", "not"}:
+            value = compact_schema(value)
+        elif key in {"allOf", "anyOf", "oneOf", "prefixItems"}:
+            value = [compact_schema(node) for node in value]
+        result[key] = value
+    return result
+
+
 def prepare_model_work(
     *,
     purpose,
@@ -30,6 +52,8 @@ def prepare_model_work(
     contract,
     schema_prefix="\nSchema: ",
     context_only=False,
+    instructions="",
+    compact=False,
 ):
     """Load one explicit skill and capture the exact instructions and identity.
 
@@ -43,11 +67,16 @@ def prepare_model_work(
     # Tier routing picks the model name only; the endpoint and key are unchanged.
     target = for_purpose(target, purpose)
     try:
-        definition = AgentDefinition(AGENT_NAME, skills=(SKILLS.load(skill_name),))
+        definition = AgentDefinition(
+            AGENT_NAME, instructions=instructions, skills=(SKILLS.load(skill_name),)
+        )
         instructions = definition.system_prompt()
         manifest = definition.manifest()
     except HarnessError as error:
         raise ResearchError(error.code, 500) from None
+    schema = contract.model_json_schema()
+    if compact:
+        schema = compact_schema(schema)
     prepared = {
         "purpose": purpose,
         "context": context,
@@ -57,9 +86,7 @@ def prepare_model_work(
             "messages": [
                 {
                     "role": "system",
-                    "content": instructions
-                    + schema_prefix
-                    + stringify(contract.model_json_schema()),
+                    "content": instructions + schema_prefix + stringify(schema),
                 },
                 {"role": "user", "content": stringify(payload)},
             ],

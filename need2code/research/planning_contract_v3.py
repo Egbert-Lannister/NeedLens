@@ -22,9 +22,22 @@ from pydantic import (
 from need2code.sources.catalog import accepts_url, source_catalog
 from need2code.sources.transport import SourceError, parse_public_url, public_address
 
+from . import validation_proposal
+from .delivery_policy import CHAIN_VERSIONS, FOCUSED, GAP_SEARCH, SEARCH_VERSIONS
 from .identity import bound_hash, stringify, text_hash
 from .persistence import ResearchError
-from .plans import Contract, DecisionFrame, DecisionOption, Hypothesis, Plan, Task, Text
+from .plans import (
+    Contract,
+    DecisionFrame,
+    DecisionOption,
+    Hypothesis,
+    Plan,
+    ProposedPlan,
+    SearchPivot,
+    SearchTask,
+    Text,
+    ValidationProposal,
+)
 
 PROTOCOL = "planning-response-v3"
 REPAIR_PROTOCOL = "planning-response-v4"
@@ -147,7 +160,7 @@ class PlanningTask(Contract):
         value = self.model_dump(exclude_none=True)
         value.pop("marketId")
         try:
-            Task.model_validate({**value, "language": "en"})
+            SearchTask.model_validate({**value, "language": "en"})
         except SourceError as error:
             raise ValueError("Invalid task URL") from error
         catalog = {source["id"]: source for source in source_catalog()}
@@ -189,16 +202,185 @@ class PlanningResponse(RootModel[ClarificationResponse | RunnableResponse]):
     """The complete mutually exclusive wire envelope, including both branches."""
 
 
+class ProposalFrame(PlanningDecisionFrame):
+    validationProposal: ValidationProposal | None = None
+
+
+class ProposalDraft(PlanningDraft):
+    decisionFrame: ProposalFrame
+
+
+class ProposalRunnable(RunnableResponse):
+    plan: ProposalDraft
+
+
+class ProposalResponse(RootModel[ClarificationResponse | ProposalRunnable]):
+    """The proposed experiment cannot confer source or spending authority."""
+
+
+class PivotTask(PlanningTask):
+    searchPivot: SearchPivot | None = None
+
+    @model_validator(mode="after")
+    def discovery_only(self):
+        if self.searchPivot and self.kind != "discover":
+            raise ValueError("Only a web discovery can propose alternative terms")
+        return self
+
+
+class PivotDraft(ProposalDraft):
+    # Preserve the strict list accepted by earlier, already frozen contracts.
+    tasks: list[PivotTask] = Field(max_length=8)  # type: ignore[assignment]
+
+
+class PivotRunnable(ProposalRunnable):
+    plan: PivotDraft
+
+
+class PivotResponse(RootModel[ClarificationResponse | PivotRunnable]):
+    """First-round discovery can supply alternative public search terms."""
+
+
+def _proposal_enabled(context):
+    return (
+        context.get("responseProtocol") == REPAIR_PROTOCOL
+        and context.get("deliveryContract") == REPAIR_DELIVERY
+        and context.get("primaryResearch") == "primary-sources-v1"
+    )
+
+
+def gap_search_enabled(context):
+    return (
+        _proposal_enabled(context)
+        and context.get("gapSearch") in SEARCH_VERSIONS
+        and "web" in context["sourceIds"]
+        and not context.get("projectMaterialsOnly")
+    )
+
+
+def sampling_enabled(context):
+    return (
+        _proposal_enabled(context)
+        and context.get("validationSampling") in validation_proposal.PROTOCOLS
+    )
+
+
+def diverse_discovery(context):
+    """Only new, authorized web plans may ask for a wider first search."""
+    return (
+        context.get("analysisProfile") in CHAIN_VERSIONS
+        and context.get("validationSampling") == validation_proposal.V4_PROTOCOL
+        and gap_search_enabled(context)
+        and any(
+            row["sourceId"] == "web" and row["discovery"] not in UNAVAILABLE_STATES
+            for row in context["sourceStatuses"]
+        )
+    )
+
+
+def record_search(context):
+    return context.get("analysisProfile") == FOCUSED and diverse_discovery(context)
+
+
+def _contract(context):
+    if gap_search_enabled(context):
+        return PivotResponse
+    return ProposalResponse if _proposal_enabled(context) else PlanningResponse
+
+
 def response_contract(context):
     """Freeze the same structural schema plus this request's authorized IDs."""
-    schema = PlanningResponse.model_json_schema()
-    task = schema["$defs"]["PlanningTask"]["properties"]
-    task["sourceId"]["enum"] = list(context["sourceIds"])
+    proposal = _proposal_enabled(context)
+    schema = _contract(context).model_json_schema()
+    if sampling_enabled(context):
+        validation_proposal.describe(schema, context["validationSampling"])
+    draft = "ProposalDraft" if proposal else "PlanningDraft"
+    task_name = "PlanningTask"
+    if gap_search_enabled(context):
+        from .approval import GAP_KINDS
+
+        draft, task_name = "PivotDraft", "PivotTask"
+        pivot = schema["$defs"]["SearchPivot"]["properties"]
+        pivot["gapKind"]["enum"] = list(GAP_KINDS)
+        schema["$defs"][task_name]["allOf"].append(
+            {
+                "if": {"required": ["searchPivot"]},
+                "then": {
+                    "properties": {
+                        "sourceId": {"const": "web"},
+                        "kind": {"const": "discover"},
+                    }
+                },
+            }
+        )
+    task = schema["$defs"][task_name]["properties"]
+    if (
+        proposal
+        and "web" in context["sourceIds"]
+        and not context.get("projectMaterialsOnly")
+    ):
+        task["query"]["description"] = (
+            "Public search terms only. For targeted web queries name the specific organization, "
+            "platform or dataset that publishes the record, plus the operation or measure. "
+            "Use distinct owners and distinguish observed outcomes from advertised features."
+        )
+        if gap_search_enabled(context) and context.get("gapSearch") == GAP_SEARCH:
+            # Actual gap IDs depend on the approved hypotheses and markets.
+            # They do not exist while the model is writing the first plan.
+            task.pop("gapId", None)
+            task["query"]["description"] = (
+                "Use one publisher-neutral discovery in the local vocabulary of the original record. "
+                "For a workflow, use plain words for the actual state of an item at the transition. "
+                "Use specific named issuers for complementary searches. Never include private text."
+            )
+    if (
+        sampling_enabled(context)
+        and context["validationSampling"] == validation_proposal.V4_PROTOCOL
+    ):
+        schema["$defs"][draft]["properties"]["hypotheses"]["description"] = (
+            "One entry per independent decision or explicitly requested outcome. "
+            "A single effect question takes one entry, even with many evidence gaps. "
+            "Use tasks[].expectedInformation for mechanisms, prior solutions, limitations "
+            "and contrary observations under that same hypothesisId."
+        )
+        if gap_search_enabled(context):
+            schema["$defs"]["SearchPivot"]["properties"]["publisher"]["description"] = (
+                "Exact public proper name of the issuing institution or product in query. "
+                "Empty for neutral discovery. Never an industry, generic category or job role."
+            )
+            task["query"]["description"] = (
+                "Prioritize first-party records. Use the local issuer's proper name, "
+                "the exact document or help-section term and one concrete field, "
+                "status or operation. Use known public names as leads, never as facts. "
+                "Use neutral discovery only for an unknown owner or independent data. "
+                "No private text."
+            )
+            if record_search(context):
+                task["query"]["description"] = (
+                    "Short local terms for one original. Pair its issuer with a document, "
+                    "system action, field or measure. Never paste the question or a benefit claim."
+                )
+                task["expectedInformation"]["description"] = (
+                    "Which missing observation can this producer supply? State its limits."
+                )
+            elif diverse_discovery(context):
+                task["query"]["description"] = (
+                    "Short public terms in the market language. Target one original "
+                    "document via its issuer, exact action and state or field. Discover "
+                    "unknown owners by distinctive record terms. Never paste the question."
+                )
+                task["expectedInformation"]["description"] = (
+                    "Name the new observation and what it can and cannot establish."
+                )
+    if context.get("projectMaterialsOnly"):
+        schema["$defs"][draft]["properties"]["tasks"]["maxItems"] = 0
+    else:
+        task["sourceId"]["enum"] = list(context["sourceIds"])
     task["marketId"]["enum"] = [
         market["marketId"] for market in context["approvedMarkets"]
     ]
     if initial_task_required(context):
-        schema["$defs"]["PlanningDraft"]["properties"]["tasks"]["minItems"] = 1
+        schema["$defs"][draft]["properties"]["tasks"]["minItems"] = 1
 
     class FrozenResponseContract:
         @classmethod
@@ -361,12 +543,46 @@ def _reject_unapproved_targets(value, context):
                 raise ResearchError("PLAN_SCOPE_CHANGED", 422)
 
 
+def _omit_unused_pivots(draft, context, adaptations):
+    """Discard only well-formed web hints on an approved non-web discovery.
+
+    Neither forward the hint to the other source nor schedule a web query.
+    Scope and URL checks already ran on the raw envelope. The full task and
+    canonical plan validators still run on the adapted copy.
+    """
+    if not (
+        context["validationSampling"]
+        in (validation_proposal.V3_PROTOCOL, validation_proposal.V4_PROTOCOL)
+        and gap_search_enabled(context)
+        and isinstance(draft, dict)
+        and isinstance(draft.get("tasks"), list)
+        and len(draft["tasks"]) <= 8
+    ):
+        return
+    for index, task in enumerate(draft["tasks"]):
+        if (
+            isinstance(task, dict)
+            and task.get("kind") == "discover"
+            and task.get("sourceId") != "web"
+            and task.get("sourceId") in context["sourceIds"]
+            and isinstance(task.get("searchPivot"), dict)
+        ):
+            SearchPivot.model_validate(task["searchPivot"])
+            del task["searchPivot"]
+            adaptations.append(
+                {
+                    "operation": "omit_unused_web_pivot",
+                    "path": f"$.plan.tasks[{index}].searchPivot",
+                }
+            )
+
+
 def bind_response(value, context, *, raw):
     """Validate a v3 draft, then bind scope; retain exact adaptation receipts.
 
-    Only two deterministic representation changes are allowed: wrapping a bare
-    draft, and replacing questions:null with [] when a plan object is present.
-    Neither changes plan content, accepts legacy scope fields, or fixes strings.
+    Historical envelopes allow only wrapping a bare draft and normalizing null
+    questions. New measurement plans also record the optional design projection
+    before approval. Neither path can change an authorized task target.
     """
     if context.get("responseProtocol") != PROTOCOL and not (
         context.get("responseProtocol") == REPAIR_PROTOCOL
@@ -397,10 +613,21 @@ def bind_response(value, context, *, raw):
         adaptations.append(
             {"operation": "null_questions_to_empty_array", "path": "$.questions"}
         )
+    if sampling_enabled(context) and isinstance(adapted, dict):
+        try:
+            _omit_unused_pivots(adapted.get("plan"), context, adaptations)
+            projection = validation_proposal.bind(
+                adapted.get("plan"),
+                context["validationSampling"],
+                objective=context.get("objective", ""),
+            )
+        except ValueError:
+            raise ResearchError("INVALID_PLANNING_OUTPUT", 422) from None
+        if projection:
+            adaptations.append(projection)
     try:
-        parsed = PlanningResponse.model_validate(adapted).root.model_dump(
-            exclude_none=True
-        )
+        contract = _contract(context)
+        parsed = contract.model_validate(adapted).root.model_dump(exclude_none=True)
     except ValidationError:
         raise ResearchError("INVALID_PLANNING_OUTPUT", 422) from None
     audit = {
@@ -412,7 +639,16 @@ def bind_response(value, context, *, raw):
         "frozenScopeSha256": bound_hash(
             {
                 key: context[key]
-                for key in ("objective", "markets", "sourceIds", "autonomy")
+                for key in (
+                    "objective",
+                    "markets",
+                    "sourceIds",
+                    "autonomy",
+                    "projectMaterialsOnly",
+                    "gapSearch",
+                    "validationSampling",
+                    "analysisProfile",
+                )
                 if key in context
             }
         ),
@@ -429,6 +665,11 @@ def bind_response(value, context, *, raw):
             raise ResearchError("UNKNOWN_PLANNING_MARKET_ID", 422)
         if task["sourceId"] not in context["sourceIds"]:
             raise ResearchError("PLAN_SCOPE_CHANGED", 422)
+        if gap_search_enabled(context) and context.get("gapSearch") == GAP_SEARCH:
+            # A provider may still emit the old optional field. Discard the
+            # draft alias before approval. Raw response hashes stay intact.
+            # Never reinterpret an ID in an already approved or derived task.
+            task.pop("gapId", None)
         market = markets_by_id[market_id]
         audit["marketBindings"].append({"taskId": task["id"], "marketId": market_id})
         task["language"] = market["language"]
@@ -442,13 +683,15 @@ def bind_response(value, context, *, raw):
         "markets": deepcopy(context["markets"]),
         "sourceIds": list(context["sourceIds"]),
     }
+    if context.get("projectMaterialsOnly"):
+        plan["projectMaterialsOnly"] = True
     if context.get("inquiryProtocol") == "research-inquiries-v1":
         plan["autonomy"] = deepcopy(context["autonomy"])
     # All canonical content conditions are checked before legacy parsing wraps
     # them in INVALID_PLAN. Never catch that broad error: authorization failures
     # above retain their own non-repairable codes even when content is malformed.
     try:
-        Plan.model_validate(plan)
+        (ProposedPlan if _proposal_enabled(context) else Plan).model_validate(plan)
         if not plan["tasks"] and initial_task_required(context):
             raise ValueError(
                 "An initial task is required while a source capability is available"

@@ -55,6 +55,22 @@
       const content = parsed.querySelector('[data-research-content]');
       if (!content) throw new Error('Invalid panel');
       panel.replaceChildren(...[...content.childNodes].map(n => document.importNode(n, true)));
+      // Apply a locator only to the freshly authorized original. Browser
+      // offsets and persisted citation offsets both count UTF-16 units.
+      const quote = button.dataset.workspaceQuote?.replace(/\r\n?/g, '\n');
+      const original = quote && panel.querySelector('pre');
+      if (original && quote.trim()) {
+        const text = original.textContent;
+        let at = Number(button.dataset.workspaceQuoteStart);
+        if (!Number.isSafeInteger(at) || at < 0 || !text.startsWith(quote, at)) {
+          at = text.indexOf(quote);
+          if (at < 0 || at !== text.lastIndexOf(quote)) return;
+        }
+        const highlight = document.createElement('mark');
+        highlight.textContent = quote;
+        original.replaceChildren(text.slice(0, at), highlight, text.slice(at + quote.length));
+        highlight.scrollIntoView({block: 'center'});
+      }
     } catch (error) {
       if (error.name !== 'AbortError' && epoch === generation) panel.textContent = '读取失败。已保存记录未改变，请稍后重试。 / Read failed. Saved records are unchanged; retry later.';
     }

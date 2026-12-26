@@ -27,6 +27,30 @@ from need2code.research.persistence import ResearchError
 pytestmark = pytest.mark.django_db
 
 
+def test_new_analysis_selection_covers_originals_and_recognizes_han_tokens():
+    run, state, plan = admitted_run(closed=False)
+    for index, text in enumerate(["前台", "登记", "晚班", "申请", "门店退款遗漏"]):
+        material(run, text=text, marker=str(index))
+    originals = analysis.originals(run, state)
+    for hypothesis in plan["hypotheses"]:
+        hypothesis["question"] = "退款遗漏是否减少？"
+    legacy = analysis_budget.build(plan, originals)
+    assert "selection" not in legacy
+    analysis_budget.verify(legacy, plan, originals)
+    selected = analysis_budget.build(
+        plan, originals, selection=analysis_budget.COVERAGE_SELECTION
+    )
+    analysis_budget.verify(selected, plan, originals)
+    order = {unit["key"]: unit["evidenceId"] for unit in selected["units"]}
+    reads = [order[k] for k in selected["admittedKeys"]]
+    assert reads[0] == next(item["id"] for item in originals if "退款" in item["text"])
+    assert len(set(reads[:5])) == 5
+    assert len(reads) == len(legacy["admittedKeys"]) == analysis_budget.MAX_UNITS
+    selected.pop("selection")
+    with pytest.raises(ResearchError, match="ANALYSIS_ADMISSION_CHANGED"):
+        analysis_budget.verify(selected, plan, originals)
+
+
 def admitted_run(*, text=None, closed=True):
     run, state, plan = create_run("executing", tasks=False)
     state.update(agent_policy.initial_state({"orchestration_mode": "agent"}))

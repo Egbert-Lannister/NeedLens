@@ -24,7 +24,7 @@ from . import model_client
 from .access import authorize_evidence
 from .collection import plan_row
 from .definition import prepare_model_work
-from .delivery_policy import supports
+from .delivery_policy import CHAIN_VERSIONS, COMPACT_VERSIONS, FOCUSED, supports
 from .identity import bound_hash, stringify
 from .persistence import ResearchError
 from .reads import evidence_data
@@ -129,9 +129,13 @@ class QuoteRelativeFidelity(Fidelity):
 
 
 def fidelity_input(state, claim):
-    from .delivery_policy import V3_PROTOCOL
+    from .agent_policy import approved_first
+    from .delivery_policy import PROTOCOL, V2_PROTOCOL, V3_PROTOCOL
 
-    if (state.get("deliveryPolicy") or {}).get("protocol") != V3_PROTOCOL:
+    protocol = (state.get("deliveryPolicy") or {}).get("protocol")
+    if protocol != V3_PROTOCOL and not (
+        protocol in (PROTOCOL, V2_PROTOCOL) and approved_first(state)
+    ):
         return claim, Fidelity
     # Keep document offsets in the frozen claim and review hash. The reviewer
     # needs quote-local coordinates matching the validator's UTF-16 slices.
@@ -171,12 +175,12 @@ def region(value):
 
 
 def eligible(item, plan, hypothesis, market):
-    from .source_profile import profile
+    from .source_profile import discovery_only
 
     meta = item.get("metadata", {})
     return (
         item["kind"] != "search_snippet"
-        and not profile(item)["discoveryOnly"]
+        and not discovery_only(item)
         and bool(item["text"].strip())
         and hypothesis["id"] in item["hypothesisIds"]
         and (
@@ -281,6 +285,82 @@ def claim_rows(run, state):
     )
 
 
+def reference_requirements(context):
+    """Derive instructions from the same frozen evidence checked by validate()."""
+    if context["phase"] == "analysis":
+        return {
+            "requiredReviewedPassageRefs": [
+                p["ref"] for p in context["work"]["passages"]
+            ],
+            "instruction": (
+                "Return one object with claims and reviewedPassageRefs. Copy "
+                "requiredReviewedPassageRefs exactly in order. Each claim may "
+                "cite only a unique subset of these passage refs. Other evidence "
+                "IDs, tool results, memory and adjacent passages are not citable "
+                "in this unit. Do not relabel other evidence with an allowed ref. "
+                "Omit unsupported claims. An empty claims array is valid."
+            ),
+        }
+    from . import fidelity_choices
+
+    reviews = context["claim"]["semanticReview"]["citations"]
+    if _selection_review(context):
+        return {
+            "instruction": (
+                "Choose only an allowed decision for each citation. Preserve "
+                "uncertainty and use only the original witness IDs for that citation."
+            ),
+            "allowedDecisionsByCitationIndex": [
+                list(fidelity_choices.decisions(item)) for item in reviews
+            ],
+        }
+    return {
+        "instruction": (
+            "A directional effectiveRole requires verdict passed, exact quoteSpans, "
+            "hypothesisFit direct, audienceFit match or not_required, and the "
+            "identical supported semantic role. Otherwise use context or irrelevant. "
+            "Never upgrade the verdict, audience fit, or hypothesis fit to keep "
+            "a directional role. Preserve opposing evidence and uncertainty."
+        ),
+        "allowedRolesByCitationIndex": [
+            ["context", "irrelevant"]
+            + (
+                [item["role"]]
+                if item["role"] in ("support", "oppose")
+                and item["grounding"] != "unsupported"
+                else []
+            )
+            for item in reviews
+        ],
+    }
+
+
+def _review_payload(phase, payload):
+    """Project the request only. The sealed context retains all original offsets."""
+    if phase == "analysis":
+        passages = payload["passages"]
+        projected = {
+            **payload,
+            "passages": [{"ref": p["ref"], "quote": p["quote"]} for p in passages],
+        }
+        # The opening may contain essential provenance for a later passage.
+        # Omit it only when the same text is already the registered prefix.
+        if (
+            passages
+            and passages[0]["start"] == 0
+            and "".join(p["quote"] for p in passages).startswith(payload["opening"])
+        ):
+            projected.pop("opening")
+        return projected
+    if phase == "semantic":
+        private = {"storageKey", "analysisWorkKey", "analysisAdmission", "protocol"}
+        return {
+            **payload,
+            "claim": {k: v for k, v in payload["claim"].items() if k not in private},
+        }
+    return payload
+
+
 def prepare(run, state, target, *, selection=None):
     from . import analysis_budget, investigation_cycle
 
@@ -362,13 +442,6 @@ def prepare(run, state, target, *, selection=None):
                 "maxClaims": 1,
                 "instruction": "Return at most one most decision-relevant claim, or no claims. Preserve opposing evidence and qualifications in that claim and its limitations; never clip or silently drop a conflicting conclusion to fit this limit. Read every registered passage. Other windows remain unassessed.",
             }
-            if _selection_review(context):
-                payload["responseRequirements"] = {
-                    "instruction": "Return one JSON object containing both claims and reviewedPassageRefs. Select only those exact passages needed for the chosen atomic claim, including any necessary qualifications.",
-                    "requiredReviewedPassageRefs": [
-                        p["ref"] for p in pending["passages"]
-                    ],
-                }
         else:
             contract = Extraction
     else:
@@ -458,8 +531,42 @@ def prepare(run, state, target, *, selection=None):
                 "request": {"internal": "evaluation"},
             }
     phase = context["phase"]
+    if phase in {"analysis", "fidelity"}:
+        payload["responseRequirements"] = reference_requirements(context)
+    profile = context.get("analysisAdmission", {}).get("profile")
+    if profile == FOCUSED and phase == "analysis":
+        from .passage_focus import priority_refs
+
+        # Hints refer to the sealed window. Never reorder it, preselect the
+        # answer or reduce the required coverage/quotation checks.
+        if refs := priority_refs(plan, context["work"]):
+            payload["boundedSampling"]["instruction"] += (
+                " Check " + ", ".join(refs) + " for specific steps, records or "
+                "exceptions. These hints do not establish relevance or effect."
+            )
+    compact = profile in COMPACT_VERSIONS
+    if compact:
+        payload = _review_payload(phase, payload)
     prepared = prepare_model_work(
         purpose="research_" + phase,
+        compact=compact,
+        instructions=(
+            "Use only the shortest complete set of refs for one relevant finding. "
+            "Include all qualifications and contrary evidence. If only the topic "
+            "matches, with no applicable observation, return no claims. Distinguish "
+            "documented features, illustrations and measured outcomes."
+            if profile in CHAIN_VERSIONS and phase == "analysis"
+            else "Use concise explanations without repeating the task or quoting long passages. "
+            + (
+                "Prefer the smallest nonredundant set of passageRefs that fully "
+                "grounds one atomic finding. Keep all contrary and qualifying passages. "
+                "A hypothetical example is not a measured outcome."
+                if phase == "analysis"
+                else "Review every citation independently. Preserve all qualifications."
+            )
+            if compact
+            else ""
+        ),
         context=context,
         target=target,
         skill_name={
@@ -472,6 +579,12 @@ def prepare(run, state, target, *, selection=None):
         payload=payload,
         contract=contract,
     )
+    if phase in {"analysis", "fidelity"}:
+        from . import domain_response_repair
+
+        # This is a frozen execution policy, not part of the reviewed input.
+        # Keep the historical evaluation audit's domain hash unchanged.
+        prepared["agent"]["referenceRepair"] = domain_response_repair.REFERENCE_PROTOCOL
     if cycle:
         prepared["agentCycle"] = investigation_cycle.PROTOCOL
     return prepared
@@ -492,7 +605,9 @@ def authorize(run, state, work):
         ] != analysis_budget.binding(state.get("analysisAdmission")):
             raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
         plan = json.loads(plan_row(run, state).data)
-        analysis_budget.verify(state["analysisAdmission"], plan, originals(run, state))
+        analysis_budget.verify(
+            state["analysisAdmission"], plan, originals(run, state), state=state
+        )
     if run.currentStage == "executing" and context.get("phase") == "transition":
         raise ResearchError("AGENT_ACTION_UNAVAILABLE")
     if (
@@ -566,11 +681,11 @@ def isolate_failure(run, state, work, error):
         run.projectId.userId_id, run.pk, state["revision"], unresolved_only=True
     ):
         return False
-    scope = f"research-model:v1:{run.pk}:{state['revision']}:{work['logicalTaskKey']}:0"
+    scope = f"research-model:v1:{run.pk}:{state['revision']}:{work['logicalTaskKey']}"
     attempts = list(
         ResearchMemoryOperation.objects.filter(
-            userId=run.projectId.userId_id, scope=scope
-        )
+            userId=run.projectId.userId_id, scope__in=[scope + ":0", scope + ":1"]
+        ).order_by("scope", "key")
     )
     if not attempts or any(
         json.loads(row.result)["status"] in ("started", "response_discarded")

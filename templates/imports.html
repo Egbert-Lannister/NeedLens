@@ -1,5 +1,11 @@
 {% extends 'base.html' %}{% load language %}{% block content %}
 <p><a href="/projects/{{ project.id }}">{{ project.title }}</a></p><h1>{% t '导入问卷回复' 'Import survey responses' %}</h1>
+{% include 'research/material_inventory.html' %}
+<div class="n2-actions">
+  <a data-paste-material href="/projects/{{ project.id }}/public-signals#paste-material">{% t '粘贴项目材料' 'Paste project materials' %}</a>
+  <a href="/projects/{{ project.id }}/public-signals#import-reviews">{% t '导入评论文件（CSV / Excel）' 'Import reviews from CSV or Excel' %}</a>
+  <a href="/projects/{{ project.id }}/survey">{% t '创建或管理问卷' 'Create or manage surveys' %}</a>
+</div>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}
 <label>{% t '问卷' 'Survey' %}<select name="survey_id">{% for survey in surveys %}<option value="{{ survey.id }}">{{ survey.title }}</option>{% empty %}<option value="">{% t '请先创建问卷' 'Create a survey first' %}</option>{% endfor %}</select></label>

@@ -450,7 +450,9 @@ def build(run, state, *, full_corpus=False):
         admission_materials = (
             materials if full_corpus else corpus_materials(run, state, reasons)
         )
-        analysis_budget.verify(state["analysisAdmission"], plan, admission_materials)
+        analysis_budget.verify(
+            state["analysisAdmission"], plan, admission_materials, state=state
+        )
     by_id = {item["id"]: item for item in materials}
     work_limit = MAX_CORPUS_WORKS if full_corpus else MAX_WORKS
     units = [

@@ -104,7 +104,7 @@ export=reads.snapshot_export(user.pk,project.pk,run_id,snapshot.pk)
 assert 'UNVALIDATED EXPERIMENT' in export['artifacts']['prd']
 assert export['artifacts']['protocol']=='python-registered-experiment-handoff-v1'
 assert len(export['artifacts']['registeredCards'])==4
-assert export['artifactVerification']=={'decisionBrief':{'status':'verified'},'experimentHandoff':{'status':'verified'}}
+assert export['artifactVerification']=={'decisionBrief':{'status':'verified'},'experimentHandoff':{'status':'verified'},'reportLayout':{'status':'verified'}}
 from need2code.research import decision_brief
 brief=export['artifacts']['decisionBrief']
 corrupt=deepcopy(brief);corrupt['content']['recommendation']['headline']='Invented verified demand'
@@ -121,8 +121,8 @@ damaged=reads.snapshot_export(user.pk,project.pk,run_id,snapshot.pk)
 assert damaged['artifactVerification']['experimentHandoff']['status']=='unverified'
 assert damaged['artifacts']==export['artifacts'] # Raw historical data remains exportable.
 version.data=saved_card;version.save()
-assert len(ModelHandler.calls)==7, len(ModelHandler.calls)
-assert ResearchUsage.objects.count()==7
+assert len(ModelHandler.calls)==8, len(ModelHandler.calls)
+assert ResearchUsage.objects.count()==8
 assert not current().leaseToken
 original_snapshot = snapshot.report
 def insight(action, **extra):
@@ -164,10 +164,26 @@ excluded=[item for item in visible['research']['evidence'] if item.get('metadata
 assert len(excluded)==1 and excluded[0]['text']=='' and excluded[0]['url']==''
 assert ResearchEvidence.objects.get(pk=observed.pk).data==observed.data
 assert ResearchExperimentResultV3.objects.get(pk=submitted['resultId']).appliedRevision==2
+# Exercise the real request ledger and retry budget. The planner may not
+# substitute its own figures, even after the original report has been revised.
+import fixture_model
+original_answer=fixture_model.answer
+bad_layouts=[]
+def invalid_layout(request):
+    if 'availableDatasets' in json.loads(request['messages'][1]['content']):
+        bad_layouts.append(request)
+        return {'sections':[{'dataset':'gaps','chart':'bars','width':'full','value':999}]}
+    return original_answer(request)
+fixture_model.answer=invalid_layout
 for _ in range(30):
     if current().status!='running': break
     advance_revision()
 assert current().status=='awaiting_approval'
+assert len(bad_layouts)==3 and bad_layouts[0]==bad_layouts[1]==bad_layouts[2]
+degraded=ResearchSnapshot.objects.get(runId_id=run_id,revision=3)
+assert json.loads(degraded.artifacts)['reportLayout']['origin']=='adaptive'
+assert reads.run_detail(user.pk,project.pk,run_id,'en')['research']['visualReport']['origin']=='adaptive'
+fixture_model.answer=original_answer
 prior_state=current().researchState
 projection=insights.read(user.pk,project.pk,run_id)
 assert projection['conclusions'] and len(projection['comparison'])==2
