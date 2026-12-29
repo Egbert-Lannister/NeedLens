@@ -1,0 +1,30 @@
+{
+  "protocol": "public-claim-abc-v2",
+  "parent": "a67b8cec8d4d88b82fa05d85302a330b4d2e59e61a2e96b27eb020a5c6ae2031",
+  "exclude_manifest": "d8009b8ae964e73ed46a1997c3f697b5de626a1926b4b34183fb64c49d29de72",
+  "selection": "All 43 remaining eligible unique public propositions in the locked five-domain pool, excluding pilot and every v1 assignment regardless of outcome. No label quotas or case-by-case changes. Claim texts were seen only for initial eligibility. No pretraining independence claim.",
+  "freeze": "Before unsealing v1, without using a v1 question, label or answer to write any query or case rule. No further change after the first confirmation case. Development work uses only the four pilot cases and the separate application development study.",
+  "budget": {
+    "searches": 4,
+    "fetches": 8,
+    "windows": 4,
+    "model_calls": 22,
+    "actions": 34,
+    "context_bytes": 65536,
+    "window_chars": 5200,
+    "completion_tokens": 1600,
+    "embeddings": 0
+  },
+  "enforce": {
+    "required": ["primary", "challenge"],
+    "optional": ["alternative", "corroboration"],
+    "max_fetches_per_query": 2,
+    "query_language": "en",
+    "provider": "keenable",
+    "scrape_provider": "builtin",
+    "no_retries": true
+  },
+  "controls": "The full v1 scoring, inclusion, blinding, contamination, accounting, grounding and counterfactual rules remain. Same window implementation cap of 4000. Same operator target. Same approved source permissions. Report assigned, complete and clean complete results separately from v1. No pooling to claim improvement.",
+  "experiment": "All arms use the same generic public planning, source and evidence verification protocol. A executes the fixed order. B can only reorder unspent queries. C can additionally propose a rival account and a new query from a dual-reviewed public body phrase and chosen approved anchors. The host can exchange one unspent optional bundle only on strict forecast dominance. A and B must not receive artificial extra work. No cross-arm reuse past the common prefix.",
+  "primary_endpoint": "Paired C versus A and C versus B exact matches to the four independent labels, including abstention. Missing counts as failure, not a refusal. Descriptive domain intervals and exact two-sided sign tests. Separate wrong attribution and adverse evidence audit. Do not enable by default without quality, safety and actual full resource acceptance."
+}

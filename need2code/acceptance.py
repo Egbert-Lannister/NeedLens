@@ -73,6 +73,10 @@ def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
     (checkout / "scripts").mkdir()
     for script in (root / "scripts").glob("*.py"):
         shutil.copy2(script, checkout / "scripts" / script.name)
+    # test_public_inquiry reads the published V1 budget during collection.
+    protocol = Path("benchmarks/public-claim-abc-v1/protocol.json")
+    (checkout / protocol.parent).mkdir(parents=True)
+    shutil.copy2(root / protocol, checkout / protocol)
     for suite in ("research-pilot-v1", "research-pilot-model-reviewed-v1"):
         folder = Path("benchmarks") / suite
         manifest = folder / "suite-manifest.json"

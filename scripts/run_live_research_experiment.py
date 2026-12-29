@@ -387,9 +387,10 @@ def run_case(
     backend_factory=DjangoBackend,
     max_steps=MAX_STEPS,
     delivery_policy=None,
+    configuration=None,
 ):
     directory.mkdir(parents=True, exist_ok=False)
-    config = copy.deepcopy(CONFIG)
+    config = copy.deepcopy(CONFIG if configuration is None else configuration)
     if delivery_policy is not None:
         if delivery_policy not in {
             "research-delivery-v1",

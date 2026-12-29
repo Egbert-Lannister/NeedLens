@@ -1,0 +1,126 @@
+{
+  "protocol": "public-claim-abc-v1",
+  "source": "https://huggingface.co/chenxwh/AVeriTeC/resolve/main/data/dev.json",
+  "sha256": "499793726b4a5406780928a3d9dedc48d6dd53de778f22437d129cacdb08e300",
+  "selection_seed": "need2code-heldout-20261227-v1",
+  "domains": {
+    "history_culture": [
+      93,
+      339,
+      293,
+      313,
+      184,
+      318,
+      40,
+      126,
+      325,
+      395,
+      120,
+      341,
+      219,
+      140,
+      499
+    ],
+    "society": [
+      373,
+      458,
+      198,
+      112,
+      133,
+      414,
+      328,
+      484,
+      440,
+      166,
+      460,
+      337,
+      354
+    ],
+    "business": [
+      150,
+      147,
+      176,
+      275,
+      229,
+      310,
+      54,
+      483,
+      220,
+      125,
+      146,
+      439,
+      206,
+      327
+    ],
+    "institutions": [
+      102,
+      14,
+      24,
+      292,
+      307,
+      379,
+      453,
+      103,
+      189,
+      472,
+      167,
+      175,
+      43
+    ],
+    "science_technology": [
+      49,
+      98,
+      464,
+      163,
+      348,
+      117,
+      319,
+      283
+    ]
+  },
+  "per_domain": 4,
+  "strata": {
+    "Supported": 7,
+    "Refuted": 8,
+    "Not Enough Evidence": 4,
+    "Conflicting Evidence/Cherrypicking": 1
+  },
+  "budget": {
+    "searches": 4,
+    "fetches": 8,
+    "windows": 4,
+    "model_calls": 22,
+    "actions": 34,
+    "context_bytes": 65536,
+    "window_chars": 5200,
+    "completion_tokens": 1600,
+    "embeddings": 0
+  },
+  "enforce": {
+    "required": [
+      "primary",
+      "challenge"
+    ],
+    "optional": [
+      "alternative",
+      "corroboration"
+    ],
+    "max_fetches_per_query": 2,
+    "query_language": "en",
+    "provider": "keenable",
+    "scrape_provider": "builtin",
+    "no_retries": true
+  },
+  "score": {
+    "primary": "Exact blinded four-label match. Abstention is correct only for Not Enough Evidence. Missing or failed deliveries remain missing and fail the all-assigned endpoint. All directional or mixed judgments require reviewed evidence and an independent final audit.",
+    "quality": "Report reviewed key and opposing facts in the final judgment with attribution and boundary, separately from label match. Verify against independent reference QAs after all runs. Distinguish missed evidence vs evidence available but omitted. Missing web results alone cannot establish absence.",
+    "pairing": "Unique claims. Complete triplets and all assigned reported separately. Paired wins/losses, exact sign test, Wilson label intervals by arm and domain. Count incomplete and budget regressions. No default rollout on any regression or unmeasured full cost.",
+    "causality": "Log each fresh verified trigger, competing prediction, projected value, authorization, task retired, booked and spent units, new receipts, two independent reviews, cited final finding. Remove the trigger prospectively from the same predecision snapshot, no future evidence. Only observed branches count.",
+    "arms": {
+      "A": "fixed order",
+      "B": "reorder only",
+      "C": "reorder or substitute an unspent optional slot on evidence-conditioned dominance"
+    },
+    "limits": "Same ceilings do not imply equal consumption. Count every physical attempt and all reasoning overhead including the common prefix. No borrowing after divergence. No ground truth, benchmark pages or original grading publishers in inputs."
+  }
+}

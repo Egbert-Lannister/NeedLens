@@ -1,0 +1,38 @@
+{
+  "source": "d8009b8ae964e73ed46a1997c3f697b5de626a1926b4b34183fb64c49d29de72",
+  "purpose": "Development after unsealing. Per document only, no downstream reuse or credit as independent questions. Compare subject and condition co-location, or unambiguous duplicate resolution. Pre-existing claims, pre-policy source receipts and the original approved plan are the only inputs. Re-extract, independently verify, draft and review both arms. Record failures, avoid retries.",
+  "model_calls": 5,
+  "window_chars": 4000,
+  "cases": [
+    [
+      "1e14b5fffd7d",
+      20,
+      "window",
+      "462d1fae1c381491d460c3de9650a605807cdfd585a7395112d76610a8f69b0d"
+    ],
+    [
+      "c8740af8fca4",
+      6,
+      "window",
+      "177320284e17c64c025e6e08a9919ce1fee4d025bf3b2d1c4f69345b110365a2"
+    ],
+    [
+      "c8740af8fca4",
+      27,
+      "window",
+      "403eafb8781b687638782d521c4bb66fcd3b1d8066dcef20958f2f89a9fe5f79"
+    ],
+    [
+      "ff4822e2f93b",
+      15,
+      "locate",
+      "e85ee1a274ef59a7ca6ca586fcc364c8e0dcc6148e319ea3db8e81bbc6609fcf"
+    ],
+    [
+      "ff4822e2f93b",
+      24,
+      "locate",
+      "5296a39982058ad643a6f609f0b826c795ef03ad2df2112c568fa5ce11ce6b2a"
+    ]
+  ]
+}
