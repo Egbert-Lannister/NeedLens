@@ -548,15 +548,23 @@ def test_login_redirect_clears_content_and_draft_after_successful_status(
         state["body"] = progress("v2", advance=kind == "POST")
     tick(page)
     if kind == "POST":
+        # Chromium can stall a keepalive redirect under route interception.
+        # Let the loopback server handle the POST and the real login redirect.
+        expect(page.locator("#research-progress")).to_have_attribute(
+            "data-content-version", "v2"
+        )
+        page.unroute(base + "/**")
         tick(page, 800)
     expect(page.locator("#large-body")).to_have_count(0)
     expect(page.locator('[name="audience"]')).to_have_count(0)
     expect(page.locator("#research-canvas-data")).to_have_count(0)
     assert page.evaluate("window.clearedCanvas")
     assert login_requests or "login" in state["requests"]
-    count = len(state["requests"])
+    if kind == "POST":
+        assert login_requests == ["POST /research", "GET /login?next=/research"]
+    count = len(state["requests"]) + len(login_requests)
     tick(page, 3000)
-    assert len(state["requests"]) == count
+    assert len(state["requests"]) + len(login_requests) == count
 
 
 @pytest.fixture
@@ -564,8 +572,15 @@ def login_server():
     requests = []
 
     class LoginHandler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            requests.append(f"POST {self.path}")
+            self.rfile.read(int(self.headers["Content-Length"]))
+            self.send_response(302)
+            self.send_header("Location", "/login?next=/research")
+            self.end_headers()
+
         def do_GET(self):
-            requests.append(self.path)
+            requests.append(f"GET {self.path}")
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
             self.end_headers()

@@ -8,6 +8,14 @@
   let halted = null;
   let timer;
   const root = () => document.getElementById('research-progress');
+  // Let the submitted step save its response if the page closes. Polls can
+  // disconnect, and pagehide still prevents scheduling another step.
+  function progressRequest(form, signal) {
+    return fetch(window.location.pathname, {
+      method: form ? 'POST' : 'GET', credentials: 'same-origin', keepalive: Boolean(form),
+      headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined, signal
+    });
+  }
   function schedule() {
     clearTimeout(timer);
     if (halted || active || document.hidden) return;
@@ -25,10 +33,7 @@
     const notice = root()?.querySelector('[data-advance-notice]');
     if (notice) notice.hidden = false;
     try {
-      const response = await fetch(window.location.pathname, {
-        method: form ? 'POST' : 'GET', credentials: 'same-origin',
-        headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined
-      });
+      const response = await progressRequest(form);
       const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');
       const next = documentResult.getElementById('research-progress');
       if (!next) throw new Error('Unexpected response');
@@ -204,10 +209,7 @@
     }
     async function fetchBody(form, signal) {
       const epoch = visibilityEpoch;
-      const response = await fetch(window.location.pathname, {
-        method: form ? 'POST' : 'GET', credentials: 'same-origin',
-        headers: {'HX-Request': 'true'}, body: form ? new FormData(form) : undefined, signal
-      });
+      const response = await progressRequest(form, signal);
       if (signal?.aborted || (form && halted === 'access-error')) return false;
       if (denied(response)) { accessError(); return false; }
       const documentResult = new DOMParser().parseFromString(await response.text(), 'text/html');

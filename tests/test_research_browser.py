@@ -261,6 +261,10 @@ print(project.pk)
                     expect(page.locator('[data-kind="evidence"]')).to_have_count(1)
                     assert not release.is_set()
                 page.close()
+                if execution_mode == "foreground":
+                    # Keep the model response in flight past page teardown. An
+                    # aborted POST would leave an unknown call requiring approval.
+                    time.sleep(1)
                 release.set()
                 # Only explicitly queued jobs continue after closing the page.
                 expected_calls = 2 if execution_mode == "foreground" else 7
