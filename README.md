@@ -5,7 +5,7 @@
 **NeedLens is a research agent for product discovery.** Give it a product question and a set of sources. It checks claims against the original material, looks for counterexamples, and shows you which assumptions still need a test.
 
 <p align="center">
-  <a href="https://need2code.egbert-lannister.com/"><img src="docs/images/needlens/needlens-particles.gif" alt="NeedLens — open the live demo" width="760"></a>
+  <a href="https://need2code.egbert-lannister.com/"><img src="docs/images/needlens/needlens-particles-en.gif" alt="NeedLens — Validate demand before you build. Open the live demo." width="760"></a>
 </p>
 
 ## Would readers pay for a weekly digest?
@@ -21,12 +21,12 @@ The [read-later question](benchmarks/research-pilot-v1/questions.json#L82-L85) i
 | They open the list and struggle to pick one article. | Would a shortlist help them start reading sooner? |
 
 <p align="center">
-  <a href="https://egbert-lannister.com/techblog/projects/needlens-an-evidence-driven-autonomous-research-ag/"><img src="docs/images/needlens/research-canvas.gif" width="460" alt="Animated example of the research canvas following a counterexample, investigating existing reminders, then pausing to request reading records"></a>
+  <a href="https://egbert-lannister.com/techblog/projects/needlens-an-evidence-driven-autonomous-research-ag/"><img src="docs/images/needlens/research-canvas-en.gif" width="460" alt="The research canvas follows a counterexample, checks how readers use reminders, then pauses to ask for reading logs and responses to a price offer."></a>
 </p>
 
 **The next step is a small experiment.** Compare a reminder alone with the same reminder plus three picks. Track how long readers take to start and whether they come back over several weeks. Willingness to pay needs its own test with a real price.
 
-This is an illustrative case from [*NeedLens: An Evidence-Driven Autonomous Research Agent for Product Discovery*](https://egbert-lannister.com/techblog/projects/needlens-an-evidence-driven-autonomous-research-ag/). The animations and diagram on this page come from that article.
+This example and the English versions of the animations and diagram are adapted from [*NeedLens: An Evidence-Driven Autonomous Research Agent for Product Discovery*](https://egbert-lannister.com/techblog/projects/needlens-an-evidence-driven-autonomous-research-ag/).
 
 ## Run your first study
 
@@ -73,7 +73,7 @@ uv run --env-file .env.python python manage.py run_agent_worker
 Django serves the web interface through Uvicorn. The web process and the optional worker share a research engine and SQLite database. The canvas reads saved progress, so you can inspect a run after reopening the page.
 
 <p align="center">
-  <img src="docs/images/needlens/needlens-architecture.png" width="620" alt="The Django web app and the background worker use the same research engine. SQLite stores each step and supplies the research canvas.">
+  <img src="docs/images/needlens/needlens-architecture-en.png" width="620" alt="The Django web app and the background worker use the same research engine. SQLite stores each step and supplies the research canvas.">
 </p>
 
 - [Research engine](need2code/research/) chooses the next question, checks citations, and records counterevidence.
