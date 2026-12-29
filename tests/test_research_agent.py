@@ -226,7 +226,11 @@ def test_worker_uses_real_planning_ledger_and_commit_then_waits_for_approval(
     }
     wire_plan["tasks"] = [
         {
-            **{key: value for key, value in task.items() if key not in {"language", "region"}},
+            **{
+                key: value
+                for key, value in task.items()
+                if key not in {"language", "region"}
+            },
             "marketId": "market-1",
         }
         for task in plan["tasks"]
@@ -239,7 +243,9 @@ def test_worker_uses_real_planning_ledger_and_commit_then_waits_for_approval(
         response = {
             "choices": [
                 {
-                    "message": {"content": stringify({"questions": [], "plan": wire_plan})},
+                    "message": {
+                        "content": stringify({"questions": [], "plan": wire_plan})
+                    },
                     "finish_reason": "stop",
                 }
             ],

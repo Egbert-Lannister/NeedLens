@@ -343,18 +343,24 @@ def test_code_mutation_is_not_reported_as_complete_capture(tmp_path, monkeypatch
     assert (output / "incomplete.json").exists()
 
 
-def test_cli_keeps_v3_inputs_and_needs_no_model_credentials(tmp_path, monkeypatch, capsys):
+def test_cli_keeps_v3_inputs_and_needs_no_model_credentials(
+    tmp_path, monkeypatch, capsys
+):
     inputs, _, _ = fixture_inputs(tmp_path)
     output = tmp_path / "capture"
     urls = script.judge.gather_source_urls(
-        script.judge.load_inputs(script.judge.load_manifest(inputs[0]), inputs[1], inputs[2])
+        script.judge.load_inputs(
+            script.judge.load_manifest(inputs[0]), inputs[1], inputs[2]
+        )
     )
     write(
         inputs[3],
         {
             "protocol": script.capture.PROTOCOL,
             "sources": [
-                script.capture.result_row(url, "partial", text="Historical source", truncated=True)
+                script.capture.result_row(
+                    url, "partial", text="Historical source", truncated=True
+                )
                 for url in urls
             ],
         },
@@ -363,7 +369,13 @@ def test_cli_keeps_v3_inputs_and_needs_no_model_credentials(tmp_path, monkeypatc
         monkeypatch.delenv(name, raising=False)
     arguments = []
     for name, path in zip(
-        ("manifest", "need2code-root", "codex-results", "reuse-snapshots", "output-dir"),
+        (
+            "manifest",
+            "need2code-root",
+            "codex-results",
+            "reuse-snapshots",
+            "output-dir",
+        ),
         (*inputs, output),
         strict=True,
     ):

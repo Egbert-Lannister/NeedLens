@@ -53,3 +53,12 @@ need2code-node_modules-*.tgz
 
 # Benchmark pool build scratch database
 /benchmarks/*/.build/
+
+# Local editor diagnostics and private evaluation inputs.
+/.cursor/debug-*.log
+/benchmarks/public-claim-abc-v3/protocol.json
+/benchmarks/public-claim-abc-*/results/
+/benchmarks/public-claim-abc-v2/diagnostics/
+/benchmarks/public-claim-abc-v3/measured/
+/benchmarks/research-versions/*/source.zip
+/benchmarks/research-versions/*/versions.json

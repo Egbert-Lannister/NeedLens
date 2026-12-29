@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import sysconfig
 import time
 from pathlib import Path
 from typing import Any
@@ -68,6 +69,21 @@ def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
             checkout / name,
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
+    # Tests import these offline helpers. Keep private study stores and results out.
+    (checkout / "scripts").mkdir()
+    for script in (root / "scripts").glob("*.py"):
+        shutil.copy2(script, checkout / "scripts" / script.name)
+    for suite in ("research-pilot-v1", "research-pilot-model-reviewed-v1"):
+        folder = Path("benchmarks") / suite
+        manifest = folder / "suite-manifest.json"
+        (checkout / folder / "cases").mkdir(parents=True)
+        shutil.copy2(root / manifest, checkout / manifest)
+        for case in (root / folder / "cases").glob("*.json"):
+            shutil.copy2(case, checkout / folder / "cases" / case.name)
+            if suite == "research-pilot-v1":
+                original = Path("benchmarks/research-real-v1/cases") / case.name
+                (checkout / original.parent).mkdir(parents=True, exist_ok=True)
+                shutil.copy2(root / original, checkout / original)
     (checkout / "migration_baseline").mkdir()
     for pattern in ("*.json", "*.sql"):
         for path in (root / "migration_baseline").glob(pattern):
@@ -134,6 +150,20 @@ def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
         ):
             raise ValueError("Unexpected wheel acceptance source path")
         source.rename(retained)
+        # Audit scripts read dependency bytes by repository-relative filename.
+        # Mirror only those installed files, without a top-level __init__.py.
+        site = sysconfig.get_path(
+            "purelib", scheme="venv", vars={"base": str(checkout / ".venv")}
+        )
+        package = Path(site) / "need2code"
+        (source / "research").mkdir(parents=True)
+        for name in ("http_tls.py", "urls.py", "identity.py"):
+            shutil.copy2(package / "research" / name, source / "research" / name)
+        shutil.copytree(
+            package / "sources",
+            source / "sources",
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+        )
         invoke(
             "tests",
             [

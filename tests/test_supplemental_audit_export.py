@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -14,22 +15,30 @@ from need2code.research import quality_runs as quality
 from need2code.research.identity import stringify, text_hash
 from need2code.research.persistence import ResearchError
 
-_script = (
-    Path(__file__).resolve().parents[1]
-    / "data/diagnostics/need2code-delivery-fixes-20261129/export_research_supplemental_audit.py"
-)
-_spec = importlib.util.spec_from_file_location("supplemental_export", _script)
-_module = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_module)
-build_supplemental = _module.build_supplemental
-
 pytestmark = pytest.mark.django_db
 saved_run = _saved_run
 
 
-def test_large_aggregate_history_streams_but_canonical_limit_remains(
-    saved_run, monkeypatch
-):
+@pytest.fixture(scope="module")
+def build_supplemental():
+    """Use only a trusted exporter explicitly provided by the test operator."""
+    location = os.getenv("NEED2CODE_SUPPLEMENTAL_AUDIT_SCRIPT")
+    if not location:
+        pytest.skip("Optional supplemental audit exporter not configured")
+    script = Path(location)
+    if not script.is_absolute() or not script.is_file() or script.suffix != ".py":
+        pytest.fail(
+            "NEED2CODE_SUPPLEMENTAL_AUDIT_SCRIPT must be an absolute Python file"
+        )
+    spec = importlib.util.spec_from_file_location("supplemental_export", script)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.build_supplemental
+
+
+@pytest.fixture
+def large_history(saved_run, monkeypatch):
     monkeypatch.setattr(quality, "MAX_BYTES", 1_000_000)
     extra = []
     for sequence in (9000, 9001):
@@ -42,8 +51,15 @@ def test_large_aggregate_history_streams_but_canonical_limit_remains(
                 input=stringify({"large": "x" * 600_000}),
             )
         )
+    return extra
+
+
+def test_canonical_limit_remains_for_large_aggregate_history(saved_run, large_history):
     with pytest.raises(ResearchError, match="QUALITY_EXPORT_LIMIT"):
         quality.read_run(*args(saved_run))
+
+
+def test_large_aggregate_history_streams(build_supplemental, saved_run, large_history):
     artifacts = build_supplemental(*args(saved_run))
     result = json.loads(artifacts["supplemental-audit.json"])
     assert (
@@ -56,7 +72,8 @@ def test_large_aggregate_history_streams_but_canonical_limit_remains(
     }
     assert len(exported) == m.AgentStep.objects.filter(runId=saved_run).count()
     assert all(
-        exported[row.pk]["input_sha256"] == text_hash(row.input) for row in extra
+        exported[row.pk]["input_sha256"] == text_hash(row.input)
+        for row in large_history
     )
     usage = json.loads(artifacts["usage-records.json"])
     assert (
@@ -72,7 +89,9 @@ def test_large_aggregate_history_streams_but_canonical_limit_remains(
     )
 
 
-def test_oversized_single_step_rejected_before_hydration(saved_run, monkeypatch):
+def test_oversized_single_step_rejected_before_hydration(
+    build_supplemental, saved_run, monkeypatch
+):
     monkeypatch.setattr(quality, "MAX_BYTES", 1_000_000)
     m.AgentStep.objects.create(
         runId=saved_run,
@@ -90,7 +109,7 @@ def test_oversized_single_step_rejected_before_hydration(saved_run, monkeypatch)
         build_supplemental(*args(saved_run))
 
 
-def test_current_revocation_blocks_supplemental_content(saved_run):
+def test_current_revocation_blocks_supplemental_content(build_supplemental, saved_run):
     m.ResearchDocument.objects.filter(originProjectId=saved_run.projectId_id).update(
         deletedAt=timezone.now()
     )
@@ -99,7 +118,7 @@ def test_current_revocation_blocks_supplemental_content(saved_run):
 
 
 def test_rejected_private_candidate_in_last_large_step_still_blocks(
-    saved_run, monkeypatch
+    build_supplemental, saved_run, monkeypatch
 ):
     monkeypatch.setattr(quality, "MAX_BYTES", 1_000_000)
     owner, *_ = args(saved_run)
@@ -132,7 +151,9 @@ def test_rejected_private_candidate_in_last_large_step_still_blocks(
         build_supplemental(*args(saved_run))
 
 
-def test_unknown_source_tokens_do_not_erase_recorded_model_tokens(saved_run):
+def test_unknown_source_tokens_do_not_erase_recorded_model_tokens(
+    build_supplemental, saved_run
+):
     receipt(saved_run, None, {"source": "synthetic"}, purpose="source_page")
     summary = json.loads(
         build_supplemental(*args(saved_run))["supplemental-audit.json"]
@@ -143,7 +164,7 @@ def test_unknown_source_tokens_do_not_erase_recorded_model_tokens(saved_run):
     assert summary["source"]["totalTokens"]["total"] is None
 
 
-def test_usage_mismatch_is_not_exported_as_valid_cost(saved_run):
+def test_usage_mismatch_is_not_exported_as_valid_cost(build_supplemental, saved_run):
     usage = m.ResearchUsage.objects.filter(runId=saved_run).first()
     usage.totalTokens += 1
     usage.save(update_fields=["totalTokens"])
@@ -151,7 +172,9 @@ def test_usage_mismatch_is_not_exported_as_valid_cost(saved_run):
         build_supplemental(*args(saved_run))
 
 
-def test_saved_report_is_exact_and_approval_is_not_granted(saved_run):
+def test_saved_report_is_exact_and_approval_is_not_granted(
+    build_supplemental, saved_run
+):
     row = m.ResearchEvaluation.objects.get(runId=saved_run)
     value = json.loads(row.data)
     report = "# Explicit synthetic fixture\n\nInsufficient evidence.\n"

@@ -1,2 +1,6 @@
 # Research instructions are hashed and frozen verbatim on every platform.
 need2code/research/skills/**/SKILL.md text eol=lf
+# Experimental approvals and parent references use the exact file bytes.
+benchmarks/public-claim-abc-*/protocol.json text eol=lf
+benchmarks/public-claim-abc-v3/windows.json text eol=lf
+benchmarks/research-versions/*-sources.json text eol=lf
