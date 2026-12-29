@@ -3,7 +3,7 @@
 import json
 import os
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -14,6 +14,7 @@ import need2code
 
 pytestmark = pytest.mark.browser
 STATIC = Path(need2code.__file__).resolve().parent / "core" / "static"
+CLOCK_START = datetime(2026, 11, 6, 12, tzinfo=UTC)
 
 
 def progress(version="v1", access="a1", *, forms=True, advance=False, wake=""):
@@ -77,7 +78,7 @@ def browser_page():
               if (!document.getElementById('research-canvas-data')) window.clearedCanvas = true;
             });
         """)
-        page.clock.install(time=datetime(2026, 11, 6, 12, tzinfo=UTC))
+        page.clock.install(time=CLOCK_START)
         try:
             yield page
         finally:
@@ -536,10 +537,10 @@ def test_login_redirect_clears_content_and_draft_after_successful_status(
     browser_page, login_server, kind
 ):
     page = browser_page
-    base, login_requests = login_server
-    state = mount(page, base=base)
+    base, state, login_requests, post_seen = login_server
     dirty(page)
-    tick(page)
+    tick(page, 100)
+    expect(page.locator("[data-run-status-title]")).to_have_text("Worker running")
     state["redirect_request"] = kind
     if kind == "lazy":
         page.locator("#lazy-report summary").click()
@@ -555,6 +556,10 @@ def test_login_redirect_clears_content_and_draft_after_successful_status(
         )
         page.unroute(base + "/**")
         tick(page, 800)
+        # Exercise the 1.2 s status check while the POST is still in flight.
+        assert post_seen.wait(timeout=5)
+        before = state["requests"].count("status")
+        tick(page, 1500)
     expect(page.locator("#large-body")).to_have_count(0)
     expect(page.locator('[name="audience"]')).to_have_count(0)
     expect(page.locator("#research-canvas-data")).to_have_count(0)
@@ -562,19 +567,29 @@ def test_login_redirect_clears_content_and_draft_after_successful_status(
     assert login_requests or "login" in state["requests"]
     if kind == "POST":
         assert login_requests == ["POST /research", "GET /login?next=/research"]
+        assert state["requests"].count("status") == before + 1
     count = len(state["requests"]) + len(login_requests)
     tick(page, 3000)
     assert len(state["requests"]) + len(login_requests) == count
 
 
 @pytest.fixture
-def login_server():
+def login_server(browser_page, kind):
+    if kind == "POST":
+        # Keep real scheduling delays from advancing the next virtual timer.
+        browser_page.clock.pause_at(CLOCK_START + timedelta(minutes=1))
     requests = []
+    post_seen = threading.Event()
+    status_sent = threading.Event()
 
     class LoginHandler(BaseHTTPRequestHandler):
         def do_POST(self):
             requests.append(f"POST {self.path}")
             self.rfile.read(int(self.headers["Content-Length"]))
+            post_seen.set()
+            if not status_sent.wait(timeout=10):
+                self.send_error(504, "Expected a status check during the POST")
+                return
             self.send_response(302)
             self.send_header("Location", "/login?next=/research")
             self.end_headers()
@@ -584,6 +599,15 @@ def login_server():
             if self.path == "/favicon.ico":
                 self.send_response(204)
                 self.end_headers()
+                return
+            if self.path == "/status":
+                state["requests"].append("status")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps(state["payload"]).encode())
+                if post_seen.is_set():
+                    status_sent.set()
                 return
             requests.append(f"GET {self.path}")
             self.send_response(200)
@@ -598,8 +622,11 @@ def login_server():
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield f"http://127.0.0.1:{server.server_port}", requests
+        base = f"http://127.0.0.1:{server.server_port}"
+        state = mount(browser_page, base=base)
+        yield base, state, requests, post_seen
     finally:
+        status_sent.set()
         server.shutdown()
         server.server_close()
         thread.join()
