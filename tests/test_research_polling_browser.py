@@ -580,6 +580,11 @@ def login_server():
             self.end_headers()
 
         def do_GET(self):
+            # Edge can request the page icon after Playwright releases the route.
+            if self.path == "/favicon.ico":
+                self.send_response(204)
+                self.end_headers()
+                return
             requests.append(f"GET {self.path}")
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
