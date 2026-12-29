@@ -2,10 +2,36 @@
 <article data-research-plan>
   <h2>{% t '研究计划' 'Research plan' %} · {{ run.research.planVersion }}</h2>
   <p>{{ plan.objective }}</p>
+  {% if run.research.agent.delivery_policy.propositionReview %}
+    <p data-proposition-review>{% t '命题答案和尽调判断分开复核。通过复核的局部事实会附带适用范围和引文，不单独授权后续行动。' 'The proposition and due diligence decisions receive separate votes. Accepted findings include their scope and citations. They cannot authorize actions on their own.' %}</p>
+  {% endif %}
+  {% if run.research.agent.delivery_policy.config.reviewSchedule == 'early-review-v4' %}
+    <p data-revisit>{% t '核验后可以重新考虑同次获批搜索中因相关性较弱而暂缓的网页。只能使用未承诺的取文和双审额度。' 'After verification the agent may reconsider lower-ranked pages deferred from the same approved search, using only uncommitted capacity for reading and both checks.' %}</p>
+  {% endif %}
+  {% if run.research.agent.delivery_policy.config.reviewSchedule %}
+    <p data-review-schedule>{% t '提前核验已启用。仅按网页取回时已绑定的问题进行首批审核。后续新增的关联不会改变当时可见的证据。预算允许时，独立的必要检索可以并行，保留后续核验和交付。' 'Early review is enabled. The first review uses only the questions attached when pages were collected. Later links cannot alter prior evidence. Independent required searches can run together if follow-up and delivery still fit.' %}</p>
+  {% endif %}
+  {% if run.research.agent.delivery_policy.config.reviewLoop == 'reviewed-probes-v3' %}
+    <p data-review-loop>{% t '实验性跨来源比较。仅在原网页权限和预算内，允许将一个未启动的可选背景取文名额转给新查询。新查询只能使用获批词和一项经双审与隐私核对的公开短语。允许根据本题已核验证据和已取回的公开预览，在已有阅读位内比较并改选材料。必答、反证和独立复核保留。预期判断不作为证据。' 'Experimental comparison across sources. Within approved Web permissions and budgets one unstarted optional background page can fund a query using approved terms and one vetted public phrase. Verified evidence and collected public previews can guide existing reading slots on the same question. Required checks, counterevidence and independent review remain protected. Forecasts carry no evidentiary weight.' %}</p>
+  {% elif run.research.agent.delivery_policy.config.reviewLoop == 'reviewed-probes-v2' %}
+    <p data-review-loop>{% t '扩展分批研究（实验）。在同题、同市场、原网页权限内，允许用已批准的锚词和一项经双审及隐私核对的公开正文或标题短语追查。其他词只供本机分析或保留提案。可终止未开始、预期判别价值较低的派生背景取文，转移一个名额。用户指定项、必答、反证与独立审核不参与转移。' 'Extended batches (experimental). Same-question Web searches in the approved market may combine an approved anchor with one reviewed public phrase after privacy checks. Other phrases remain local. One unstarted optional background read may yield its slot to a more discriminating test. Explicit tasks, required questions, counterevidence and independent reviews remain protected.' %}</p>
+  {% elif run.research.agent.delivery_policy.config.reviewLoop %}
+    <p data-review-loop>{% t '实验性分批研究。批准后，Agent 可在原限额内终止未启动且与已审原文重复的可选背景取文，将一个名额转给新查询。同题网页查询可重组已批准的公开词，并带一个经双审引文和公开来源核验、符合检索规则的标题短语。其他新词仅留作提案。' 'Experimental batches. Approval permits replacing one unstarted optional duplicate background fetch with a new query under the same limits. Same-question Web queries may combine approved public words and one eligible public heading verified against a reviewed citation and its source. Other new terms remain proposals.' %}</p>
+  {% endif %}
   <p><strong>{% t '目标用户' 'Target users' %}</strong> · {{ plan.targetUsers }}</p>
   <h3>{% t '要回答的问题' 'Questions to answer' %}</h3>
   {% for hypothesis in plan.hypotheses %}
     <p>{{ hypothesis.id }} · {% research_label hypothesis.importance %}{% if hypothesis.requiresDirectFeedback %} · {% t '需要一手反馈' 'Direct feedback required' %}{% endif %} · {{ hypothesis.question }}</p>
+    {% if hypothesis.evidenceProfile %}
+      <p>{% research_label hypothesis.evidenceProfile %} · {% for kind in hypothesis.evidenceProfile|evidence_checks %}{% research_label kind %}{% if not forloop.last %} / {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if hypothesis.evidenceTest %}
+      <div data-evidence-test>
+        <p>{% t '竞争解释' 'Rival explanation' %} · {{ hypothesis.evidenceTest.rival }}</p>
+        <p>{% t '原命题预期' 'Prediction under the claim' %} · {{ hypothesis.evidenceTest.expected }}</p>
+        <p>{% t '竞争解释预期' 'Prediction under the rival' %} · {{ hypothesis.evidenceTest.contrary }}</p>
+      </div>
+    {% endif %}
   {% endfor %}
   {% if plan.decisionFrame.validationProposal %}
     {% with proposal=plan.decisionFrame.validationProposal %}
@@ -43,6 +69,7 @@
                 {% with pivot=task.searchPivot version=run.research.agent.delivery_policy.config.gapSearch %}
                   {% if version == 'gap-search-v1' or version == 'gap-search-v2' %}
                     <div data-search-pivot>
+                      {% if pivot.target %}<div>{% t '取证目标' 'Evidence target' %} · {% research_label pivot.target %}</div>{% endif %}
                       <strong>{% t '备选追查方向' 'Possible follow-up' %}</strong>{% if pivot.gapKind %} · {% research_label pivot.gapKind %}{% endif %}
                       {% if pivot.focus %}<div>{% t '事件或记录名称' 'Event or record name' %} · {{ pivot.focus }}</div>{% endif %}
                       {% if pivot.publisher %}<div>{% t '发布方' 'Publisher' %} · {{ pivot.publisher }}</div>{% endif %}

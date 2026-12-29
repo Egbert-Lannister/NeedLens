@@ -78,6 +78,14 @@ def maybe_prepare(run, state, target, action):
     ):
         return None
     seed = action["candidate"]
+    review_pages = seed["kind"] == "collect_page" and (
+        state.get("deliveryPolicy") or {}
+    ).get("config", {}).get("reviewLoop")
+    if review_pages:
+        from . import review_schedule
+
+        if not review_schedule.enabled(state):
+            return None
     choices = controller.candidates(run, state)
     if seed not in choices:
         raise ResearchError("AGENT_ACTION_STALE")
@@ -125,6 +133,13 @@ def maybe_prepare(run, state, target, action):
         for item in choices
         if item["kind"] == seed["kind"] and item["id"] != seed["id"]
     ]
+    if review_pages:
+        from . import path_planning
+
+        eligible = set(path_planning.hard_eligible(choices))
+        siblings = review_schedule.batch(
+            run, state, [seed, *(s for s in siblings[1:] if s["id"] in eligible)], width
+        )
     selected, refs = [], set()
     for item in siblings:
         if item["ref"] not in refs:

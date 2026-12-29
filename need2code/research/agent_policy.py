@@ -73,6 +73,38 @@ def initial_state(body):
     ):
         raise ResearchError("INVALID_DELIVERY_POLICY", 400)
     reading = body.get("agent_reading")
+    if "agent_review_schedule" in body and (
+        body["agent_review_schedule"] not in delivery_policy.EARLY_SCHEDULES
+        or body.get("agent_review_loop") != delivery_policy.TEST_LOOP
+    ):
+        raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+    if "agent_review_loop" in body and (
+        body["agent_review_loop"] not in delivery_policy.REVIEW_VERSIONS
+        or "agent_evidence_planning" not in body
+    ):
+        raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+    if "agent_proposition_review" in body:
+        from . import prediction_assessment
+
+        if (
+            body["agent_proposition_review"] not in prediction_assessment.VERSIONS
+            or (
+                body["agent_proposition_review"] == prediction_assessment.RELATIVE
+                and reading not in delivery_policy.SCENE_PRIORITY_VERSIONS
+            )
+            or "agent_evidence_planning" not in body
+        ):
+            raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+    if "agent_evidence_planning" in body:
+        from .query_planning import VERSION
+
+        if (
+            body["agent_evidence_planning"] != VERSION
+            or delivery != delivery_policy.V6_PROTOCOL
+            or dispatch != APPROVED_FIRST
+            or reading not in delivery_policy.PROCESS_VERSIONS
+        ):
+            raise ResearchError("INVALID_DELIVERY_POLICY", 400)
     if reading is not None:
         if reading not in delivery_policy.READING_VERSIONS or delivery is None:
             raise ResearchError("INVALID_DELIVERY_POLICY", 400)
@@ -110,11 +142,23 @@ def initial_state(body):
     return {
         "orchestrationProtocol": PROTOCOL,
         **(
+            {"evidencePlanning": body["agent_evidence_planning"]}
+            if "agent_evidence_planning" in body
+            else {}
+        ),
+        **(
+            {"propositionReview": body["agent_proposition_review"]}
+            if "agent_proposition_review" in body
+            else {}
+        ),
+        **(
             {
                 "deliveryPolicy": delivery_policy.initial(
                     delivery,
                     adaptive=reading is not None,
                     reading_version=reading or delivery_policy.ADAPTIVE,
+                    review_loop=body.get("agent_review_loop"),
+                    review_schedule=body.get("agent_review_schedule"),
                     # Only the Web profile opts into both scheduling features.
                     # A reading-only opt-in keeps its original policy hash.
                     replacements=body.get("agent_dispatch") == APPROVED_FIRST
@@ -364,9 +408,10 @@ def reserve_action(run, state, *, count=1):
         raise ResearchError("INVALID_AGENT_PARALLELISM", 400)
     if current is None or state.get("foregroundWork"):
         return
-    # Action, model-call and source-page quotas no longer stop a run.
-    # if current["actionsUsed"] + count > current["limits"]["actions"]:
-    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    if (state.get("deliveryPolicy") or {}).get("config", {}).get(
+        "reviewLoop"
+    ) and current["actionsUsed"] + count > current["limits"]["actions"]:
+        raise ResearchError("AGENT_BUDGET_EXHAUSTED")
     current["actionsUsed"] += count
 
 
@@ -376,10 +421,14 @@ def check_call_budget(run, state, purpose):
     current = control(state)
     if current is None:
         return
-    # key = "source_pages" if purpose == "source_page" else "model_calls"
-    # counts = usage(run, state)
-    # if counts[key] >= current["limits"][key]:
-    #     raise ResearchError("AGENT_BUDGET_EXHAUSTED")
+    if (state.get("deliveryPolicy") or {}).get("config", {}).get("reviewLoop"):
+        key = "source_pages" if purpose == "source_page" else "model_calls"
+        counts = usage(run, state)
+        limit = current["limits"][key]
+        if key == "source_pages":
+            limit = min(limit, state["deliveryPolicy"]["config"]["maxSourceCalls"])
+        if counts[key] >= limit:
+            raise ResearchError("AGENT_BUDGET_EXHAUSTED")
     if purpose in {"embedding_document", "embedding_query"}:
         counts = usage(run, state)
         if not state.get("inquiryProtocol"):

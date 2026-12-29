@@ -120,6 +120,18 @@ def test_markets_and_scopes_remain_distinct_without_exposing_other_materials():
         "adaptive-evidence-v9",
         "adaptive-evidence-v10",
         "adaptive-evidence-v11",
+        "adaptive-evidence-v12",
+        "adaptive-evidence-v13",
+        "adaptive-evidence-v14",
+        "adaptive-evidence-v15",
+        "adaptive-evidence-v16",
+        "adaptive-evidence-v17",
+        "adaptive-evidence-v18",
+        "adaptive-evidence-v19",
+        "adaptive-evidence-v20",
+        "adaptive-evidence-v21",
+        "adaptive-evidence-v22",
+        "adaptive-evidence-v23",
     ],
 )
 def test_draft_and_review_replay_bind_routes_without_granting_new_evidence(profile):
@@ -128,10 +140,12 @@ def test_draft_and_review_replay_bind_routes_without_granting_new_evidence(profi
     analysis.authorize(run, state, first)
     assert first["context"]["analysisAdmission"]["profile"] == profile
     system = first["request"]["messages"][0]["content"]
-    assert ("the shortest complete set of refs" in system) == (
-        profile
-        in {"adaptive-evidence-v9", "adaptive-evidence-v10", "adaptive-evidence-v11"}
+    requirement = (
+        "the shortest complete set of unique refs"
+        if profile in delivery_policy.FLOW_VERSIONS
+        else "the shortest complete set of refs"
     )
+    assert (requirement in system) == (profile in delivery_policy.CHAIN_VERSIONS)
     process(run, state, review_now=False)
     for row in analysis.claim_rows(run, state):
         _review(run, state, row)
@@ -145,6 +159,18 @@ def test_draft_and_review_replay_bind_routes_without_granting_new_evidence(profi
         "adaptive-evidence-v9",
         "adaptive-evidence-v10",
         "adaptive-evidence-v11",
+        "adaptive-evidence-v12",
+        "adaptive-evidence-v13",
+        "adaptive-evidence-v14",
+        "adaptive-evidence-v15",
+        "adaptive-evidence-v16",
+        "adaptive-evidence-v17",
+        "adaptive-evidence-v18",
+        "adaptive-evidence-v19",
+        "adaptive-evidence-v20",
+        "adaptive-evidence-v21",
+        "adaptive-evidence-v22",
+        "adaptive-evidence-v23",
     }
     while True:
         work = evaluation.prepare(run, state, TARGET)

@@ -15,6 +15,7 @@ import httpx
 from .transport import PublicHttp, SourceError, public_address
 
 _PLACEHOLDERS = ipaddress.IPv4Network("198.18.0.0/15")
+_BENCHMARK_V6 = ipaddress.IPv6Network("2001:2::/48")
 _BOOTSTRAP = "8.8.8.8"
 _LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 _PRIVATE_SUFFIXES = {
@@ -127,12 +128,21 @@ def enabled():
     return os.environ.get("NEED2CODE_SOURCE_DNS") == "google-https-on-fake-ip"
 
 
+def _benchmark_answers(addresses):
+    # Some proxies synthesize both IANA benchmarking families. Require the
+    # original IPv4 signal too. Never discard a mixed or scoped answer.
+    found_v4 = False
+    for address in addresses:
+        ip = ipaddress.ip_address(address)
+        if ip in _PLACEHOLDERS:
+            found_v4 = True
+        elif ip not in _BENCHMARK_V6 or "%" in address:
+            return False
+    return found_v4
+
+
 def resolve_placeholders(host, addresses, deadline):
-    if (
-        not enabled()
-        or not addresses
-        or not all(ipaddress.ip_address(addr) in _PLACEHOLDERS for addr in addresses)
-    ):
+    if not enabled() or not addresses or not _benchmark_answers(addresses):
         return addresses
     name = _hostname(host)
     if not name:

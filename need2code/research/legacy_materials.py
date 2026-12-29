@@ -192,7 +192,9 @@ def enqueue(run, state, plan, tasks):
                 )
 
 
-def retire_changed(run, revision, source_id, materials, changes):
+def retire_changed(
+    run, revision, source_id, materials, changes, *, preserve_processed_keys=()
+):
     retired, affected = [], set()
     for row in ResearchEvidence.objects.filter(
         runId=run, revision=revision, sourceId=source_id
@@ -262,7 +264,21 @@ def retire_changed(run, revision, source_id, materials, changes):
         data.pop("limitation", None)
         gap.status, gap.data = "open", stringify(data)
         gap.save(update_fields=["status", "data"])
+    # Only a verified pre-collection review can supply stable work keys.
+    # Historical callers continue to invalidate every processed marker.
+    preserved = {
+        key
+        for key in preserve_processed_keys
+        if re.fullmatch(r"python-analysis:[0-9a-f]{64}", key)
+    }
     for claim in ResearchClaimV3.objects.filter(runId=run.pk, revision=revision):
-        if set(json.loads(claim.data)["evidenceIds"]) & set(retired):
+        data = json.loads(claim.data)
+        if set(data["evidenceIds"]) & set(retired):
+            preserved.discard(data.get("analysisWorkKey"))
             claim.delete()
-    ResearchProcessedEvidenceV3.objects.filter(runId=run.pk, revision=revision).delete()
+    processed = ResearchProcessedEvidenceV3.objects.filter(
+        runId=run.pk, revision=revision
+    )
+    if preserved:
+        processed = processed.exclude(evidenceId__in=preserved)
+    processed.delete()

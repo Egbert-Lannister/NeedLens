@@ -391,6 +391,30 @@ def authorize_task(run, state, task, *, depth=0):
         gap_search.authorize(run, state, task, saved.get("decision_ref"))
 
 
+def _approved_seed(run, state, parent):
+    """Recover separated task terms for local ordering of a derived search."""
+    from .collection import plan_row
+
+    trail = state["deliveryPolicy"].get("searchTrail", [])
+    entry = next((e for e in trail if e["taskId"] == parent.pk), None)
+    if entry is None:
+        return None
+    # The derived query and its supporting receipts must still be bound.
+    authorize_task(run, state, parent)
+    root = ResearchTask.objects.filter(
+        pk=entry["root"], runId=run, revision=state["revision"]
+    ).first()
+    if root is None:
+        return None
+    seed = json.loads(root.spec)
+    if (
+        seed.get("sourceId") == "web"
+        and seed in json.loads(plan_row(run, state).data)["tasks"]
+    ):
+        return seed
+    return None
+
+
 def enqueue_followups(run, state, parent, specs, result):
     """Keep source-discovered URLs tied to one authorized discovery response."""
     from . import delivery_policy
@@ -398,32 +422,84 @@ def enqueue_followups(run, state, parent, specs, result):
     authority = approved_scope(run, state)
     parent_spec = json.loads(parent.spec)
     complementary = None
+    contrast = None
+    low_signal = None
+    if (
+        specs
+        and parent_spec["sourceId"] != "web"
+        and authority.get("deliveryPolicy", {}).get("config", {}).get("analysisProfile")
+        in delivery_policy.DISCUSSION_VERSIONS
+    ):
+        from . import discussion_leads
+        from .collection import plan_row
+
+        if parent_spec["sourceId"] in discussion_leads.THREAD_SOURCES | {"github"}:
+            specs, low_signal = discussion_leads.prioritize(
+                json.loads(plan_row(run, state).data), parent_spec, specs, result
+            )
     if parent_spec["sourceId"] == "web" and authority.get("deliveryPolicy", {}).get(
         "config", {}
     ).get("gapSearch"):
         from .replacement_reads import blocked_hosts, restricted
 
-        blocked = blocked_hosts(
-            ResearchTask.objects.filter(runId=run, revision=state["revision"])
-        )
+        tasks = ResearchTask.objects.filter(runId=run, revision=state["revision"])
+        blocked = blocked_hosts(tasks)
         specs = [spec for spec in specs if not restricted(spec["url"], blocked)]
         if (
             authority["deliveryPolicy"]["config"]["analysisProfile"]
             in delivery_policy.CHAIN_VERSIONS
         ):
             from . import primary_leads
+            from .collection import plan_row
 
-            if (
-                authority["deliveryPolicy"]["config"]["analysisProfile"]
-                == delivery_policy.FOCUSED
-            ):
-                specs, complementary = primary_leads.by_record(
-                    parent_spec, specs, result
+            profile = authority["deliveryPolicy"]["config"]["analysisProfile"]
+            if profile in delivery_policy.SCENE_PRIORITY_VERSIONS:
+                # Compare only originals that could actually claim a slot.
+                # Never mutate an existing URL's owner, scope or retry state.
+                existing = {t.taskKey for t in tasks}
+                specs = [s for s in specs if task_key(s) not in existing]
+            if profile in delivery_policy.PASSAGE_VERSIONS:
+                scene_records = profile in delivery_policy.SCENE_VERSIONS
+                seed = (
+                    _approved_seed(run, state, parent)
+                    if scene_records and len(specs) > 1
+                    else None
                 )
+                specs, complementary = primary_leads.by_record(
+                    parent_spec,
+                    specs,
+                    result,
+                    scene_records=scene_records,
+                    process_context=profile in delivery_policy.RECORD_VERSIONS,
+                    diversify=profile in delivery_policy.FLOW_VERSIONS,
+                    match_stage=profile == delivery_policy.FOCUSED,
+                    prior=tuple(
+                        json.loads(t.spec)
+                        for t in tasks
+                        if t.status == "completed"
+                        and json.loads(t.result or "{}").get("evidence")
+                        and json.loads(t.spec)["kind"] == "extract"
+                    )
+                    if profile in delivery_policy.FLOW_VERSIONS
+                    else (),
+                    seed=seed,
+                    scene_plan=json.loads(plan_row(run, state).data)
+                    if profile in delivery_policy.SCENE_PRIORITY_VERSIONS
+                    and len(specs) > 1
+                    else None,
+                )
+                root = seed or parent_spec
+                if (root.get("searchPivot") or {}).get("target"):
+                    contrast = (root, result["candidates"])
             else:
                 specs = primary_leads.prioritize(parent_spec, specs, result)
     specs = delivery_policy.admit_followups(
-        run, state, specs, complementary=complementary
+        run,
+        state,
+        specs,
+        complementary=complementary,
+        contrast=contrast,
+        low_signal=low_signal,
     )
     question = next(
         (

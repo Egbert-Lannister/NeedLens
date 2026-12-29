@@ -121,15 +121,21 @@ def _novel_terms(query, candidates, k):
     return selected
 
 
-def _case(case, k):
+def _page(case):
     query = case.question.objective
     candidates = benchmark.FrozenCorpus(case).discover(
         "hackernews", {"query": query, "language": "en"}, None
     )["candidates"]
-    if len(candidates) < k:
-        raise ValueError("Frozen first page shorter than document budget")
     by_url = {d.url: d for d in case.documents}
-    page = [_originals(by_url[row["url"]]) for row in candidates]
+    return [by_url[row["url"]] for row in candidates]
+
+
+def _case(case, documents, k):
+    query = case.question.objective
+    candidates = [doc.candidate for doc in documents]
+    if len(documents) < k:
+        raise ValueError("Frozen first page shorter than document budget")
+    page = [_originals(doc) for doc in documents]
     facts = [fact for fact in case.labels.facts if fact.critical]
     counter = {fact.id for fact in facts if fact.role == "oppose"}
 
@@ -176,8 +182,8 @@ def _case(case, k):
     }
 
 
-def _frozen(cases, k):
-    per_case = {case.id: _case(case, k) for case in cases}
+def _frozen(cases, pages, k):
+    per_case = {case.id: _case(case, pages[case.id], k) for case in cases}
     totals = {}
     for name in next(iter(per_case.values())):
         rows = [item[name] for item in per_case.values()]
@@ -205,6 +211,12 @@ def evaluate(ranking_directory=None, *, suite_directory=DEFAULT_SUITE):
     ):
         raise ValueError("Expected the six English model-labelled development cases")
     critical = [f for case in cases for f in case.labels.facts if f.critical]
+    from . import runtime_baseline
+
+    runtime_baseline._setup()
+    from . import window_baseline
+
+    pages = {case.id: _page(case) for case in cases}
     return {
         "protocol": "offline-retrieval-baseline-v1",
         "owner_domain": _ranking(ranking_directory)
@@ -216,7 +228,8 @@ def evaluate(ranking_directory=None, *, suite_directory=DEFAULT_SUITE):
             "metric": "original_evidence_opportunities",
             "critical": len(critical),
             "counter": sum(f.role == "oppose" for f in critical),
-            "k2": _frozen(cases, 2),
-            "k3": _frozen(cases, 3),
+            "k2": _frozen(cases, pages, 2),
+            "k3": _frozen(cases, pages, 3),
+            "window_trace": window_baseline.evaluate(cases, pages),
         },
     }

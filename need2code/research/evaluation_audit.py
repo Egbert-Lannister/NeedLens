@@ -39,6 +39,25 @@ def scope_coverage(saved_scopes, expected):
     )
 
 
+def review_context(source, phase, claim_id, before, original):
+    """Reconstruct one input in protocol order. Key order is part of the seal."""
+    manifest = source.get("analysisAdmission")
+    context = {
+        "protocol": analysis.PROTOCOL,
+        "plan": source["plan"],
+        "corrections": source["corrections"],
+        "phase": phase,
+    }
+    if manifest is not None:
+        context["analysisAdmission"] = analysis_budget.binding(
+            manifest, before["analysisWorkKey"]
+        )
+        context["domainResponseRepair"] = "research-domain-response-repair-v1"
+    context.update(claimId=claim_id, claim=before, materials=[original])
+    context.update(analysis.review_direction(context, source))
+    return context
+
+
 def verify_claims(source, *, admission_materials=None):
     from .evaluation import observations
 
@@ -63,7 +82,9 @@ def verify_claims(source, *, admission_materials=None):
             raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
     work = {
         item["key"]: item
-        for item in analysis.all_works(source["plan"], source["evidence"])
+        for item in analysis_budget.replay_works(
+            source["plan"], source["evidence"], (manifest or {}).get("checkpoints")
+        )
         if manifest is None or item["key"] in manifest["admittedKeys"]
     }
     if not set(work) <= set(source["processedKeys"]):
@@ -95,7 +116,9 @@ def verify_claims(source, *, admission_materials=None):
         unit = work.get(claim["analysisWorkKey"])
         if not unit:
             raise ResearchError("CLAIM_ORIGINAL_UNAVAILABLE")
-        original = materials[unit["evidenceId"]]
+        original = analysis_budget.review_original(
+            manifest, materials[unit["evidenceId"]], unit["hypothesis"]["id"]
+        )
         assert_equal(claim["evidenceIds"], [original["id"]], "CLAIM_ORIGINAL_CHANGED")
         assert_equal(
             claim["independentKeys"],
@@ -113,7 +136,7 @@ def verify_claims(source, *, admission_materials=None):
         )
         passage_bindings = [
             {key: value for key, value in item.items() if key != "ref"}
-            for item in unit["passages"]
+            for item in analysis.citable_passages(unit, (manifest or {}).get("profile"))
         ]
         if (
             not claim["citations"]
@@ -146,18 +169,7 @@ def verify_claims(source, *, admission_materials=None):
                     else ("quoteFidelity",)
                 )
             }
-            context = {
-                "protocol": analysis.PROTOCOL,
-                "plan": source["plan"],
-                "corrections": source["corrections"],
-                "phase": phase,
-            }
-            if manifest is not None:
-                context["analysisAdmission"] = analysis_budget.binding(
-                    manifest, claim["analysisWorkKey"]
-                )
-                context["domainResponseRepair"] = "research-domain-response-repair-v1"
-            context.update(claimId=row["id"], claim=before, materials=[original])
+            context = review_context(source, phase, row["id"], before, original)
             if review.get("protocol") != analysis.PROTOCOL or review.get(
                 "inputHash"
             ) != bound_hash(context):
@@ -200,6 +212,7 @@ def verify_claims(source, *, admission_materials=None):
 
 
 def derive(source, saved):
+    from . import decision_basis, prediction_assessment
     from .evaluation import validate_canonical
 
     reading = source.get("analysisAdmission") or {}
@@ -308,10 +321,18 @@ def derive(source, saved):
         results.append(
             {
                 **scope,
+                **prediction_assessment.result(draft, review),
                 "judgments": judgments,
                 "observations": selected,
                 "sufficiency": "sufficient" if sufficient else "insufficient",
-                "opportunity": draft["opportunity"] if valid else "unknown",
+                "opportunity": decision_basis.opportunity(
+                    scope["hypothesis"],
+                    draft["opportunity"],
+                    selected,
+                    reading=source.get("analysisAdmission"),
+                )
+                if valid
+                else "unknown",
                 "optionId": draft["optionId"] if valid else None,
                 "needsPublicEvidence": draft["needsPublicEvidence"] if valid else False,
                 "needsUserEvidence": draft["needsUserEvidence"] or not sufficient,
@@ -343,6 +364,9 @@ def derive(source, saved):
         "sourceStatuses": source["sourceStatuses"],
         "technicalReviewFailures": source["technicalReviewFailures"],
     }
+    result["opportunity"] = decision_basis.aggregate(
+        results, result["opportunity"], reading=source.get("analysisAdmission")
+    )
     if material_routes.enabled(source):
         result["materialRoutesHash"] = bound_hash(material_routes.rows(source, saved))
     if "analysisAdmission" in source:

@@ -9,6 +9,7 @@ from itertools import chain
 
 from . import decision_brief
 from .evidence_coverage import evidence_coverage
+from .evidence_needs import NEEDS, profiled
 from .report_v4 import GAPS, ROLES, STATUS, proposed_check
 
 PALETTE = ("teal", "blue", "violet", "amber", "rose", "slate")
@@ -22,6 +23,7 @@ OPPORTUNITY = {
 MAX_QUOTES = 8
 MAX_SCOPES = 12
 CHECK_ACTIONS = {
+    **{kind: need.check for kind, need in NEEDS.items()},
     "audience": (
         "Check who experienced the problem firsthand.",
         "核实原始记录中的当事人和使用场景。",
@@ -157,6 +159,9 @@ def datasets(plan, result, *, english=False, question=False) -> dict[str, dict]:
             o["action"] for o in brief["frame"]["options"] if o["id"] == chosen
         )
         detail = decision_brief._reviewed_headline(result, action, zh)
+        rationale = brief["content"]["recommendation"]["rationale"]
+        if profiled(plan) and "[evidence:" in rationale:
+            detail += " " + rationale
         headline = {
             "hold": t("Defer investment", "暂缓投入"),
             "public_research": t("Gather more public evidence", "继续收集公开证据"),

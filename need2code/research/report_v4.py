@@ -4,8 +4,10 @@ from collections import Counter, defaultdict
 
 from . import adaptive_reading, decision_brief
 from .delivery_policy import supports
+from .evidence_needs import NEEDS, profiled
 
 GAPS = {
+    **{kind: need.label for kind, need in NEEDS.items()},
     "audience": ("target users", "目标用户"),
     "pain_intensity": ("frequency and cost of the problem", "问题频率与成本"),
     "counterevidence": ("contrary cases", "反例"),
@@ -52,6 +54,42 @@ def _observation(item, materials, zh, *, label=None):
     for limit in item["limitations"]:
         lines.append(("限制：" if zh else "Limitation: ") + limit)
     return lines
+
+
+def _proposition(scope, observations, materials, zh, selected):
+    """Preserve the accepted answer and its witnesses, outside opportunity scoring."""
+    from html import escape
+
+    claim = scope.get("proposition")
+    if not claim:
+        return []
+    direction = {
+        "support": ("Support for the scoped claim", "支持该命题"),
+        "oppose": ("Contrary evidence", "有反证"),
+        "conflict": ("Conflicting observations", "观察冲突"),
+        "unresolved": ("Question still open", "命题未决"),
+    }[claim["direction"]][zh]
+
+    def plain(text):
+        line = escape(" ".join(text.split()), quote=False)
+        for char in ("\\", "[", "]", "*", "_", "`"):
+            line = line.replace(char, "\\" + char)
+        return line
+
+    result = [
+        "",
+        f"**{direction}** · {plain(claim['answer'])}",
+        "",
+        ("适用边界 · " if zh else "Scope limit · ") + plain(claim["limit"]),
+    ]
+    for ref in claim["refs"]:
+        item = observations[ref]
+        if ref in selected:
+            result.append(f"[evidence:{item['citation']['evidenceId']}]")
+            continue
+        result.extend(_observation(item, materials, zh))
+        selected.add(ref)
+    return result
 
 
 def _reviewed_background(scope, reviewed_gaps, gap_by_id, materials, zh, selected):
@@ -189,6 +227,13 @@ def validation_plan(plan, result, *, standalone=False):
             "核实参与者的实际市场与工作语言。有可比较的用户组时分市场报告结果，其他市场保留为待验证。",
         ),
     ]
+    if profiled(plan):
+        typed = {h["id"] for h in plan["hypotheses"] if "evidenceProfile" in h}
+        for kind in dict.fromkeys(
+            g["kind"] for g in unresolved if g["hypothesisId"] in typed
+        ):
+            lines.extend(("", "- " + NEEDS[kind].check[zh]))
+        open_kinds = {g["kind"] for g in unresolved if g["hypothesisId"] not in typed}
     for kinds, en, cn in steps:
         if kinds & open_kinds:
             lines.extend(("", "- " + (cn if zh else en)))
@@ -223,6 +268,8 @@ def render(plan, result):
     if brief:
         recommendation = brief["content"]["recommendation"]
         lines.extend((recommendation["headline"], ""))
+        if profiled(plan) and "[evidence:" in recommendation["rationale"]:
+            lines.extend((recommendation["rationale"], ""))
     lines.append(
         f"证据充分性：{status}。机会判断：{opportunity}。"
         if zh
@@ -268,7 +315,7 @@ def render(plan, result):
                 if zh
                 else f"Evidence in this scope: {sufficiency}. Opportunity: {assessment}."
             )
-            if not scope["observations"]:
+            if not scope["observations"] and not scope.get("proposition"):
                 lines.append(
                     "该范围的判断未采纳可引用的观察。"
                     if zh
@@ -278,17 +325,29 @@ def render(plan, result):
                 selected.add(item["ref"])
                 lines.extend(_observation(item, materials, zh))
         else:
-            lines.append(
-                "复核未通过，该问题仍未解决。"
-                if zh
-                else "The independent review left this question unresolved."
-            )
+            if scope.get("proposition"):
+                lines.append(
+                    "本范围的综合决策未通过复核。"
+                    if zh
+                    else "The overall decision for this scope did not pass review."
+                )
+            else:
+                lines.append(
+                    "复核未通过，该问题仍未解决。"
+                    if zh
+                    else "The independent review left this question unresolved."
+                )
             if adjudicated:
                 lines.extend(
                     _reviewed_background(
                         scope, reviewed_gaps, gap_by_id, materials, zh, selected
                     )
                 )
+        if scope.get("proposition"):
+            observations = {
+                o["ref"]: o for o in result["inputSnapshot"]["observations"]
+            }
+            lines.extend(_proposition(scope, observations, materials, zh, selected))
         if adjudicated:
             for judgment in scope["judgments"]:
                 reason = judgment["admissionReason"]

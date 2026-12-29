@@ -189,6 +189,10 @@ def next_unit(run, state):
     control = state["agentControl"]
     delivery_policy.advance(run, state)
     pending = control.get("pendingAction")
+    if (state.get("deliveryPolicy") or {}).get("activeReview", {}).get("decide"):
+        if pending:
+            raise ResearchError("AGENT_DECISION_STALE")
+        return __import__(__name__, fromlist=["prepare"]), None
     if pending:
         legal(run, state, pending["candidate"])
         return action_handler(pending["candidate"], run.currentStage, state), pending
@@ -286,6 +290,10 @@ def prepare_action(run, state, target, action):
 
 
 def prepare(run, state, target):
+    if (state.get("deliveryPolicy") or {}).get("activeReview", {}).get("decide"):
+        from . import research_loop
+
+        return research_loop.prepare(run, state, target)
     from . import (
         agent_observation,
         agent_policy,
@@ -401,6 +409,10 @@ def authorize(run, state, work):
     if not enabled(state):
         raise ResearchError("AGENT_PROTOCOL_CHANGED")
     context = work["context"]
+    if "reviewDecision" in context:
+        from . import research_loop
+
+        return research_loop.authorize(run, state, context)
     if context["protocol"] == HANDOFF:
         if state["agentControl"].get("pendingAction") != context["action"]:
             raise ResearchError("AGENT_ACTION_STALE")
@@ -480,6 +492,10 @@ def authorize(run, state, work):
 
 
 def validate(raw, context):
+    if "reviewDecision" in context:
+        from . import research_loop
+
+        return research_loop.validate(raw, context)
     path_version = context["observation"].get("observation_version") == 4
     if len(raw.encode("utf-8")) > (65536 if path_version else 16384):
         raise ResearchError("MODEL_RESPONSE_LIMIT", 413)
@@ -570,6 +586,11 @@ def commit(run, state, value):
     work = json.loads(AgentStep.objects.get(pk=state["foregroundWork"]["stepId"]).input)
     context = work["context"]
     control = state["agentControl"]
+    if "reviewDecision" in context:
+        from . import research_loop
+
+        research_loop.commit(run, state, context, value)
+        return
     if context["protocol"] == HANDOFF:
         action = context["action"]
         run.status = "paused"

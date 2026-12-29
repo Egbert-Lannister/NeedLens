@@ -20,6 +20,7 @@ from . import (
     delivery_policy,
     planning_contract_v2,
     planning_contract_v3,
+    query_planning,
     validation_proposal,
 )
 from .definition import prepare_model_work
@@ -201,6 +202,16 @@ def _decision_guide(context):
         if row["sourceId"] in context["sourceIds"]
         and row["discovery"] not in planning_contract_v3.UNAVAILABLE_STATES
     }
+    if context.get("evidencePlanning") == query_planning.VERSION:
+        guide["decision"] = query_planning.DECISION + validation_proposal.INSTRUCTIONS
+        guide["predictions"] = query_planning.GUIDE
+        if planning_contract_v3.gap_search_enabled(context) and "web" in available:
+            guide["gapSearch"] = (
+                "Only web discover gets searchPivot. Use spaced public terms, "
+                "issuer and a distinct alternative for the same test. Empty if unknown. "
+                "No URLs, operators, guesses or private text."
+            )
+        return guide
     if context.get("projectMaterialsOnly") or not available:
         return guide
     guide["discovery"] = (
@@ -211,7 +222,62 @@ def _decision_guide(context):
         "Choose channels for the primary records they hold, not for coverage. "
         "Never use private identifiers, project quotes or invented domains."
     )
-    if planning_contract_v3.record_search(context):
+    if context.get("analysisProfile") in delivery_policy.FLOW_VERSIONS:
+        guide["discovery"] = (
+            "Identify the original record for each gap. Seek comparisons and contrary outcomes independently."
+        )
+        if "web" in available:
+            guide["web"] = (
+                "For workflows use context, searchPivot.gapKind=alternatives. "
+                "Follow the same item across systems. Search distinct issuers' own manuals for "
+                "different operations, using real product names in query and publisher where known."
+            )
+    elif context.get("analysisProfile") in delivery_policy.SCENE_PRIORITY_VERSIONS:
+        guide["discovery"] = (
+            "Seek the original issuer for each gap. Test effects with comparisons "
+            "and contrary results. Avoid redundant channels."
+        )
+        if "web" in available:
+            guide["web"] = (
+                "For workflows use context, searchPivot.gapKind=alternatives. "
+                "Name real local products in query AND publisher for distinct steps. "
+                "Unknown owner? Search by setting and native record name."
+            )
+    elif context.get("analysisProfile") in delivery_policy.DISCUSSION_VERSIONS:
+        guide["discovery"] = (
+            "Seek original records for each gap. Test effects and challenges with "
+            "comparisons. Use threads for firsthand observations or specifications."
+        )
+        guide["web"] = (
+            "For workflows give distinct issuers separate context tasks with "
+            "searchPivot.gapKind=alternatives. Query product, event and manual. "
+            "Omit impact terms. Never guess names."
+        )
+    elif planning_contract_v3.scene_records(context):
+        guide["discovery"] = (
+            "Trace who creates, acts on and closes the item. Seek different local "
+            "producers' records, measured effects and an independent challenge."
+        )
+        guide["web"] = (
+            "For workflows use separate context tasks with searchPivot.gapKind=alternatives. "
+            "Name the upstream and downstream products in query and publisher if known. "
+            "Seek each one's manual for a distinct state or failure. Manuals cannot prove impact."
+        )
+    elif planning_contract_v3.workflow_search(context):
+        guide["discovery"] = (
+            "For each gap seek the original dataset, study, issuer or firsthand account. "
+            "For workflows trace an item from creation through the change to failure or "
+            "completion. Identify who acts and who records each transition. Keep an "
+            "independent challenge. Effects need comparisons. Manuals show capability only."
+        )
+        guide["web"] = (
+            "For missing workflow records start separate web discover tasks with "
+            "intent=context and searchPivot.gapKind=alternatives. Use different local "
+            "publishers' own manuals at complementary steps. Name issuers in queries "
+            "when known, else seek a specific field. Drop brand swaps and channel "
+            "duplicates. Let gaps set the count."
+        )
+    elif planning_contract_v3.record_search(context):
         guide["discovery"] = (
             "For each decisive gap identify the record and who creates it. For workflows "
             "trace one item through origin, intervention and failure or completion. "
@@ -254,7 +320,20 @@ def _decision_guide(context):
             "unbranded record name. Include an independent challenge or measured effect "
             "when relevant. Manuals establish capabilities only. Leave room for follow-ups."
         )
-    if planning_contract_v3.gap_search_enabled(context) and "web" in available:
+    if planning_contract_v3.scene_records(context):
+        guide["gapSearch"] = (
+            "Only web discover gets searchPivot. Give a different step or issuer "
+            "as alternative. Empty strings if unknown. No URLs, operators, private text or quotes."
+        )
+    elif planning_contract_v3.workflow_search(context):
+        guide["gapSearch"] = (
+            "Only web discover tasks get searchPivot. Use SPACE-SEPARATED public "
+            "terms in focus (event first, item, action or state, no brand). Give "
+            "publisher and an alternative query for the same item at a different "
+            "step or issuer. Use empty strings if unknown. No URLs, operators, "
+            "private data or project quotes."
+        )
+    elif planning_contract_v3.gap_search_enabled(context) and "web" in available:
         guide["gapSearch"] = (
             "Include searchPivot only on web discover tasks. Omit searchPivot on all "
             "other tasks. Use two to four SPACE-SEPARATED public terms for focus "
@@ -273,6 +352,8 @@ def _planner_payload(context):
     payload = dict(context)
     # Keep the exact reading policy in frozen work, never the wire format.
     payload.pop("analysisProfile", None)
+    payload.pop("evidencePlanning", None)
+    payload.pop("sharedPredictionBudget", None)
     statuses: dict[str, dict] = {}
     for row in context["sourceStatuses"]:
         values = {k: v for k, v in row.items() if k != "sourceId"}
@@ -310,7 +391,71 @@ def _planner_payload(context):
         else "Measure the requested outcome directly, without requiring downstream harm unless requested. "
         "Use applicable deadlines for time-bound events, not the observation endpoint.",
     ]
-    if planning_contract_v3.record_search(context):
+    if context.get("evidencePlanning") == query_planning.VERSION:
+        # The skill already specifies the query and URL constraints. Keep
+        # every authorized task form and its required fields.
+        payload["taskTargetGuide"].pop("instruction", None)
+    elif context.get("analysisProfile") == delivery_policy.FOCUSED:
+        checks.append(
+            "流程题先想现场用什么系统，谁留下何种记录，谁接手。关键环节分别查不同发布方，context 短查「行业系统类别 菜单动作 帮助中心」或「产品名 状态 操作手册」。focus 用原词空格分开。效果和设想功能单独查，不带入手册。"
+            if zh
+            else "Identify the actual system, record owner and next actor. For different stages use distinct issuers. "
+            "Use short context queries: industry software + action + help center, or product + status + manual. "
+            "Keep focus terms separate. Search proposed features and outcomes separately."
+        )
+    elif context.get("analysisProfile") in delivery_policy.RECOVERY_VERSIONS:
+        checks.append(
+            "流程题按业务对象的状态变化拆开查。先用不带品牌的短查询发现参与方，再为缺少原始记录的不同环节分别检索不同系统的帮助中心。每条 context 只查一个菜单动作或状态，focus 留操作及单据，空格分词。别把不同环节的词拼在一起。只在效果检索中用设想的功能和结果。"
+            if zh
+            else "For workflows, discover vendors by a short unbranded query. Trace different state changes "
+            "in separate issuers' own help centers. One menu action per context search, action and item in focus. "
+            "Keep proposed interventions and results in outcome searches."
+        )
+    elif context.get("analysisProfile") in delivery_policy.FLOW_VERSIONS:
+        checks.append(
+            "流程题沿同一对象追踪谁创建、谁接手、异常由谁处理。按缺失记录分查不同发布方，关键环节各建 context 任务，别只列备选词。query 用产品专名、现场操作或状态、帮助中心，空格分词。未知发布方用行业和单据名发现。不把设想功能和效果混进手册检索。"
+            if zh
+            else "Trace creation, transfer and exception handling. Give missing steps their own context tasks "
+            "with different issuers. Search by product, action or status and help center. "
+            "Discover unknown owners by industry and record. Keep proposed solutions out of manual searches."
+        )
+    elif context.get("analysisProfile") in delivery_policy.MANUAL_VERSIONS:
+        checks.append(
+            "流程题先找行业现场的原始记录。用一条不带品牌的短 query（场景词 操作名 帮助中心）发现发布方，再查不同产品的具体菜单、单据或限制，publisher 填专名。用空格分词。不要把设想的方案塞进每条检索，效果另找实测与反例。"
+            if zh
+            else "Discover workflow issuers with one short unbranded query (setting, operation, help center). "
+            "Then seek distinct product menus or records by name. Separate actual outcomes from proposed features."
+        )
+    elif context.get("analysisProfile") in delivery_policy.SCENE_PRIORITY_VERSIONS:
+        checks.append(
+            "先想谁在现场操作、在哪个系统留痕。流程题首搜不同产品的官方手册，query 用真实产品专名、菜单动作和对象，publisher 填专名。可用常识提线索，未知则用行业场景和单据名。focus 只填动作与对象，空格分词。效果另查，避免同义重复。"
+            if zh
+            else "Who records each step? Put known local products in query and publisher. "
+            "Seek their own manuals by menu action. Space action and item in focus. No invented names."
+        )
+    elif context.get("analysisProfile") in delivery_policy.DISCUSSION_VERSIONS:
+        checks.append(
+            "流程题用 context 分查上下游产品的操作手册。query 和 focus 用空格分隔具体事件与对象，不混入效果词。反证另找实际相反结果。"
+            if zh
+            else "Trace upstream and downstream manuals separately. Space event and item terms. Seek observed contrary results."
+        )
+    elif planning_contract_v3.scene_records(context):
+        checks.append(
+            "流程题从上下游系统找原件。不同环节的 query 分别写真实产品专名、手册、具体状态。"
+            "未知发布方用字段名，不猜。focus 从 query 取事件、对象、动作，用空格分词。效果与反证另查。"
+            if zh
+            else "Seek original manuals from different systems. Use a field for unknown owners. "
+            "Separate focus terms with spaces. Test effects independently."
+        )
+    elif planning_contract_v3.workflow_search(context):
+        checks.append(
+            "流程题按环节分开首搜不同发布方的操作手册，gapKind 用 alternatives。"
+            "检索词写具体动作和对象，效果与反证另查。"
+            if zh
+            else "For workflows, use alternatives for separate first searches by "
+            "stage and issuer. Seek effects and failures independently."
+        )
+    elif planning_contract_v3.record_search(context):
         checks.append(
             "关键记录由谁生成？有互补原件就分开首搜，别只写在备选词里。已知发布方用专名。"
             "流程题用不同环节的具体操作、状态或字段。去掉品牌后仍应检索不同证据，保留反证。"
@@ -490,6 +635,11 @@ def prepare(run, state, target, *, context_only=False):
                 context["analysisProfile"] = config["analysisProfile"]
             if config.get("gapSearch") in planning_contract_v3.SEARCH_VERSIONS:
                 context["gapSearch"] = config["gapSearch"]
+    if "evidencePlanning" in state:
+        context["evidencePlanning"] = state["evidencePlanning"]
+        if _shares_predictions(state):
+            context["sharedPredictionBudget"] = True
+        _check_evidence_planning(state, context)
     latest_schema = response_protocol in (
         planning_contract_v3.PROTOCOL,
         planning_contract_v3.REPAIR_PROTOCOL,
@@ -533,8 +683,33 @@ def prepare(run, state, target, *, context_only=False):
     )
 
 
+def _shares_predictions(state):
+    from .delivery_policy import SHARED_SCHEDULES
+
+    return (state.get("deliveryPolicy") or {}).get("config", {}).get(
+        "reviewSchedule"
+    ) in SHARED_SCHEDULES
+
+
+def _check_evidence_planning(state, context):
+    if ("sharedPredictionBudget" in context) != _shares_predictions(state) or (
+        "sharedPredictionBudget" in context
+        and context["sharedPredictionBudget"] is not True
+    ):
+        raise ResearchError("FROZEN_PLANNING_CONTEXT_CHANGED")
+    if "evidencePlanning" not in state and "evidencePlanning" not in context:
+        return
+    if state.get(
+        "evidencePlanning"
+    ) != query_planning.VERSION or not planning_contract_v3.predictions_enabled(
+        context
+    ):
+        raise ResearchError("FROZEN_PLANNING_CONTEXT_CHANGED")
+
+
 def authorize(run, state, work):
     context = work["context"]
+    _check_evidence_planning(state, context)
     if state.get("primaryResearch") != context.get("primaryResearch") or context.get(
         "primaryResearch"
     ) not in (None, PRIMARY_RESEARCH):
@@ -684,6 +859,25 @@ def _validate_v1(raw, context):
     elif proposed.get("autonomy") is not None:
         raise ResearchError("PLAN_AUTONOMY_NOT_ENABLED", 422)
     plan = parse_plan(proposed)
+    if planning_contract_v3.predictions_enabled(context) and len(plan["tasks"]) != len(
+        proposed["tasks"]
+    ):
+        # Do not silently merge a challenge into a different evidence request.
+        raise ResearchError("DUPLICATE_PLANNED_SEARCH", 422)
+    # Only separately versioned proposals can request a profile. Reading
+    # strategies and pivot targets remain outside the model's authority.
+    if any(
+        "readingStrategy" in h
+        or (
+            ("evidenceProfile" in h or "evidenceTest" in h)
+            and not (
+                planning_contract_v3.predictions_enabled(context)
+                and h.get("evidenceTest")
+            )
+        )
+        for h in plan["hypotheses"]
+    ):
+        raise ResearchError("INVALID_PLANNING_OUTPUT", 422)
     if (
         "validationProposal" in (plan.get("decisionFrame") or {})
         and context.get("primaryResearch") != PRIMARY_RESEARCH
@@ -754,6 +948,11 @@ def _validate_v1(raw, context):
         plan["targetUsers"],
         *plan["assumptions"],
         *[h["question"] for h in plan["hypotheses"]],
+        *(
+            text
+            for h in plan["hypotheses"]
+            for text in h.get("evidenceTest", {}).values()
+        ),
     ]
     for task in plan["tasks"]:
         narratives.extend(

@@ -29,6 +29,7 @@ from . import (
     collection,
     evaluation,
     evaluation_audit,
+    prediction_assessment,
 )
 from .access import authorize_evidence
 from .agent_contracts import CorpusResearchFeedback, ResearchFeedback
@@ -100,6 +101,8 @@ def _reviewed(rows, material, plan, state, processed, admission_materials=None):
         "technicalReviewFailures": failures,
         "corrections": state.get("corrections", []),
     }
+    if state.get("propositionReview") == prediction_assessment.RELATIVE:
+        source["propositionReview"] = state["propositionReview"]
     if analysis_budget.enabled(state):
         source["analysisAdmission"] = state.get("analysisAdmission")
         if (

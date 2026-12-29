@@ -56,6 +56,27 @@ def _dispatch_authority(state):
     return authority
 
 
+def _page_guard(state, task_id, spec):
+    from . import delivery_policy
+
+    if (
+        (state.get("deliveryPolicy") or {}).get("config", {}).get("reviewSchedule")
+        != delivery_policy.REVISIT_REVIEW
+        or spec.get("sourceId") != "web"
+        or spec.get("kind") != "extract"
+        or spec.get("urls")
+    ):
+        return None
+    # This small host-owned field never enters the task sent to the source.
+    return {
+        "taskId": task_id,
+        "priorBlock": any(
+            s.get("sourceId") == "web" and s.get("status") == "blocked"
+            for s in state.get("sourceStatuses", [])
+        ),
+    }
+
+
 def prepare(run, state, target, *, selection=None):
     from . import delivery_policy
 
@@ -127,6 +148,9 @@ def prepare(run, state, target, *, selection=None):
             saved=json.loads(cp.state) if cp else None,
             sourceId=spec["sourceId"],
         )
+        guard = _page_guard(state, task.pk, spec)
+        if guard:
+            request["pageGuard"] = guard
         if cp and (
             cp.sourceId != spec["sourceId"]
             or cp.request != stringify(spec)
@@ -184,6 +208,19 @@ def authorize(run, state, work):
         ).first()
         if not task or text_hash(task.spec) != context["specHash"]:
             raise ResearchError("COLLECTION_TASK_CHANGED")
+        # Historical requests have no policy marker and retain the original
+        # conservative response handling, including when replayed mid-flight.
+        request = work["request"]
+        if "pageGuard" in request:
+            spec = json.loads(task.spec)
+            expected = _page_guard(state, task.pk, spec)
+            if (
+                not expected
+                or request["pageGuard"] != expected
+                or request.get("task") != spec
+                or request.get("sourceId") != "web"
+            ):
+                raise ResearchError("COLLECTION_TASK_CHANGED")
         from . import inquiries
 
         inquiries.authorize_task(run, state, task)
@@ -223,6 +260,11 @@ def execute(call, request, *, target, authorize, validate, cancelled):
             source_id=request["sourceId"],
             kind=request["task"]["kind"],
         )
+        if "pageGuard" in request:
+            from . import replacement_reads
+
+            if request["pageGuard"]["priorBlock"]:
+                replacement_reads.guard_collector(collector, call)
         value = deep.collect_page(
             request["sourceId"],
             call.owner_id,
@@ -230,6 +272,10 @@ def execute(call, request, *, target, authorize, validate, cancelled):
             request["saved"],
             collector=collector,
         )
+        if "pageGuard" in request:
+            replacement_reads.attest_size(
+                call, request, value, getattr(collector, "size_failure", None)
+            )
         result = {"content": stringify(value), "finishReason": "stop", "usage": None}
         ledger.finish(
             ticket,
@@ -307,10 +353,23 @@ def commit(run, state, result, *, work=None):
     previous = (
         analysis.originals(run, state) if investigation_cycle.active(run, state) else []
     )
+    preserve = ()
+    batches = (state.get("deliveryPolicy") or {}).get("reviewBatches")
+    if batches and (
+        result.get("changes") or any(m.get("externalId") for m in materials)
+    ):
+        from . import research_loop
+
+        preserve = research_loop.processed_prefix(run, state)
     legacy_materials.retire_changed(
-        run, state["revision"], spec["sourceId"], materials, result.get("changes", [])
+        run,
+        state["revision"],
+        spec["sourceId"],
+        materials,
+        result.get("changes", []),
+        preserve_processed_keys=preserve,
     )
-    evidence.store(run, state["revision"], materials, spec["hypothesisIds"])
+    saved = evidence.store(run, state["revision"], materials, spec["hypothesisIds"])
     investigation_cycle.retire_changed_analysis(run, state, plan, previous)
     followups = []
     for index, candidate in enumerate(result.get("candidates", [])[:6]):
@@ -362,6 +421,16 @@ def commit(run, state, result, *, work=None):
     continue_now = (
         continuation is not None and pages < 20 and spec["kind"] != "discover"
     )
+    warnings = result.get("warnings", [])
+    if continue_now:
+        from . import discussion_budget
+
+        reason = discussion_budget.pause_reason(
+            state, plan, spec, result, previous, reply=cp is not None
+        )
+        if reason:
+            continue_now = False
+            warnings = [*warnings, reason]
     task.status = (
         "pending"
         if continue_now
@@ -406,10 +475,14 @@ def commit(run, state, result, *, work=None):
             "taskKey": task.taskKey,
             "status": "partial" if continuation else result["status"],
             "coverage": result["coverage"],
-            "warnings": result.get("warnings", []),
+            "warnings": warnings,
             "pagesRead": pages,
             "continuationAvailable": bool(continuation),
             "error": result.get("error"),
         }
     )
     state["sourceStatuses"] = statuses
+    if batches:
+        from . import probe_trace
+
+        probe_trace.record_page(run, state, task, previous, saved)

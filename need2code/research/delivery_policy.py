@@ -26,8 +26,20 @@ SCHEDULING_PROTOCOL = "research-delivery-scheduling-v1"
 DIRECT_SOURCE = "research-direct-source-v1"
 ADAPTIVE = "adaptive-evidence-v1"
 PRIOR_FOCUSED = "adaptive-evidence-v6"
-FOCUSED = "adaptive-evidence-v11"
-OPERATION_VERSIONS = ("adaptive-evidence-v10", FOCUSED)
+FOCUSED = "adaptive-evidence-v23"
+RECOVERY_VERSIONS = ("adaptive-evidence-v22", FOCUSED)
+FLOW_VERSIONS = ("adaptive-evidence-v21", *RECOVERY_VERSIONS)
+MANUAL_VERSIONS = ("adaptive-evidence-v20", *FLOW_VERSIONS)
+SCENE_PRIORITY_VERSIONS = ("adaptive-evidence-v19", *MANUAL_VERSIONS)
+DISCUSSION_VERSIONS = ("adaptive-evidence-v18", *SCENE_PRIORITY_VERSIONS)
+RECORD_VERSIONS = ("adaptive-evidence-v17", *DISCUSSION_VERSIONS)
+PROCESS_VERSIONS = ("adaptive-evidence-v16", *RECORD_VERSIONS)
+GAP_VERSIONS = ("adaptive-evidence-v15", *PROCESS_VERSIONS)
+BACKGROUND_VERSIONS = ("adaptive-evidence-v14", *GAP_VERSIONS)
+SCENE_VERSIONS = ("adaptive-evidence-v13", *BACKGROUND_VERSIONS)
+WORKFLOW_VERSIONS = ("adaptive-evidence-v12", *SCENE_VERSIONS)
+PASSAGE_VERSIONS = ("adaptive-evidence-v11", *WORKFLOW_VERSIONS)
+OPERATION_VERSIONS = ("adaptive-evidence-v10", *PASSAGE_VERSIONS)
 CHAIN_VERSIONS = ("adaptive-evidence-v9", *OPERATION_VERSIONS)
 TASK_VERSIONS = ("adaptive-evidence-v8", *CHAIN_VERSIONS)
 COMPACT_VERSIONS = ("adaptive-evidence-v7", *TASK_VERSIONS)
@@ -42,6 +54,18 @@ FOCUSED_VERSIONS = (
 READING_VERSIONS = (ADAPTIVE, *FOCUSED_VERSIONS)
 LEGACY_GAP_SEARCH = "gap-search-v1"
 GAP_SEARCH = "gap-search-v2"
+REVIEW_LOOP = "reviewed-probes-v1"
+BODY_LOOP = "reviewed-probes-v2"
+TEST_LOOP = "reviewed-probes-v3"
+EARLY_REVIEW = "early-review-v1"
+SHARED_REVIEW = "early-review-v2"
+GUIDED_REVIEW = "early-review-v3"
+REVISIT_REVIEW = "early-review-v4"
+GUIDED_SCHEDULES = (GUIDED_REVIEW, REVISIT_REVIEW)
+SHARED_SCHEDULES = (SHARED_REVIEW, *GUIDED_SCHEDULES)
+EARLY_SCHEDULES = (EARLY_REVIEW, *SHARED_SCHEDULES)
+VALUE_VERSIONS = (BODY_LOOP, TEST_LOOP)
+REVIEW_VERSIONS = (REVIEW_LOOP, *VALUE_VERSIONS)
 SEARCH_VERSIONS = (LEGACY_GAP_SEARCH, GAP_SEARCH)
 
 
@@ -54,6 +78,8 @@ class DeliveryLimits(TypedDict):
     maxExtractsPerDiscovery: int
     maxReplacementReads: NotRequired[int]
     gapSearch: NotRequired[str]
+    reviewLoop: NotRequired[str]
+    reviewSchedule: NotRequired[str]
     maxSourcesWithoutOriginal: int
     maxActionsWithoutOriginal: int
     completionMargin: int
@@ -114,7 +140,13 @@ def supports(protocol, feature):
 
 
 def _configuration(
-    protocol, adaptive, replacements=False, gap_search=None, reading_version=ADAPTIVE
+    protocol,
+    adaptive,
+    replacements=False,
+    gap_search=None,
+    reading_version=ADAPTIVE,
+    review_loop=None,
+    review_schedule=None,
 ):
     # Registered protocol dictionaries also describe old, already sealed runs.
     config = dict(CONFIGS[protocol])
@@ -127,6 +159,18 @@ def _configuration(
         config["maxReplacementReads"] = 2
         if gap_search in SEARCH_VERSIONS:
             config["gapSearch"] = gap_search
+    if review_loop is not None:
+        if (
+            review_loop not in REVIEW_VERSIONS
+            or config.get("gapSearch") != GAP_SEARCH
+            or reading_version not in PROCESS_VERSIONS
+        ):
+            raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+        config["reviewLoop"] = review_loop
+    if review_schedule is not None:
+        if review_schedule not in EARLY_SCHEDULES or review_loop != TEST_LOOP:
+            raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+        config["reviewSchedule"] = review_schedule
     return config
 
 
@@ -138,6 +182,8 @@ def initial(
     gap_search=False,
     search_version=GAP_SEARCH,
     reading_version=ADAPTIVE,
+    review_loop=None,
+    review_schedule=None,
 ):
     if (
         not isinstance(protocol, str)
@@ -162,6 +208,8 @@ def initial(
         replacements,
         search_version if gap_search else None,
         reading_version,
+        review_loop,
+        review_schedule,
     )
     return {
         "protocol": protocol,
@@ -202,6 +250,8 @@ def enabled(state):
         "maxReplacementReads" in config,
         config.get("gapSearch"),
         profile,
+        config.get("reviewLoop"),
+        config.get("reviewSchedule"),
     )
     if (
         config != expected
@@ -240,6 +290,51 @@ def source_first(state):
     )
 
 
+def _discussion_pages(run, state, choices):
+    """Yield to other ready work only for discovered, resumable comment pages."""
+    from need2code.core.inquiry_models import ResearchDerivedTask
+    from need2code.core.models import CollectionCheckpointV3
+
+    if (
+        len(choices) < 2
+        or state.get("deliveryPolicy", {}).get("config", {}).get("analysisProfile")
+        not in DISCUSSION_VERSIONS
+    ):
+        return set()
+    pending = ResearchDerivedTask.objects.filter(
+        task_id__in=[item["ref"] for item in choices],
+        kind="source_followup",
+        task__runId=run,
+        task__revision=state["revision"],
+        task__attempts__gt=0,
+        task__error__isnull=True,
+        task__nextAttemptAt__isnull=True,
+    )
+    keys = dict(pending.values_list("task__taskKey", "task_id"))
+    return {
+        keys[key]
+        for key, raw in CollectionCheckpointV3.objects.filter(
+            runId=run.pk,
+            revision=state["revision"],
+            taskKey__in=keys,
+            status="available",
+        ).values_list("taskKey", "state")
+        if json.loads(raw).get("phase") in ("threads", "replies")
+    }
+
+
+def _record_lookup(spec):
+    """Recognize a specific record lookup, never a new source permission."""
+    if spec.get("sourceId") != "web" or spec.get("kind") != "discover":
+        return False
+    from .planning_records import _manual
+
+    pivot = spec.get("searchPivot") or {}
+    return bool(
+        pivot.get("publisher") or spec.get("intent") == "context" and _manual(spec)
+    )
+
+
 def preferred_source(run, state, eligible):
     """Rank only ready, authorized candidates from this execution boundary."""
     if not source_first(state) or run.currentStage != "executing":
@@ -259,16 +354,29 @@ def preferred_source(run, state, eligible):
         for hypothesis in spec["hypothesisIds"]:
             hypothesis_attempts[hypothesis] += attempts
 
+    pages = _discussion_pages(run, state, choices)
+    prioritize_records = (
+        state.get("deliveryPolicy", {}).get("config", {}).get("analysisProfile")
+        in SCENE_PRIORITY_VERSIONS
+    )
+
     def priority(item):
         spec = specs[item["ref"]]
         return (
+            item["ref"] in pages,
             spec["kind"] != "extract",
+            prioritize_records and not _record_lookup(spec),
             source_attempts[spec["sourceId"]],
             min((hypothesis_attempts[h] for h in spec["hypothesisIds"]), default=0),
         )
 
     # candidates() orders the queue by creation time and primary key on ties.
-    return min(choices, key=priority)
+    default = min(choices, key=priority)
+    if (state.get("deliveryPolicy") or {}).get("reviewBatches"):
+        from . import research_loop
+
+        return research_loop.choose(run, state, choices, default)
+    return default
 
 
 def optional_failure_report(run, state):
@@ -280,10 +388,17 @@ def optional_failure_report(run, state):
 def authority(state):
     if not enabled(state):
         return None
+    from .prediction_assessment import SHARED_VERSIONS
+
     return {
         "protocol": state["deliveryPolicy"]["protocol"],
         "config": dict(state["deliveryPolicy"]["config"]),
         "configHash": state["deliveryPolicy"]["configHash"],
+        **(
+            {"propositionReview": state["propositionReview"]}
+            if state.get("propositionReview") in SHARED_VERSIONS
+            else {}
+        ),
     }
 
 
@@ -350,6 +465,32 @@ def public(state):
         "deferredMissionCount": len(policy.get("deferredMissions", [])),
         **(
             {
+                "reviewBatches": [
+                    {
+                        "decision": b["choice"]["decision"],
+                        "status": b["status"],
+                        "releasedPages": (b.get("transfer") or {})
+                        .get("released", {})
+                        .get("source_pages", 0),
+                        "spentPages": (
+                            (b.get("transfer") or {}).get("spent") or {}
+                        ).get("source_pages"),
+                        "dispatched": bool(b.get("dispatch")),
+                        "pages": len(b.get("returns", [])),
+                        "originals": sum(
+                            len(page["new"]) for page in b.get("returns", [])
+                        ),
+                    }
+                    for b in policy["reviewBatches"]
+                ]
+            }
+            if policy.get("reviewBatches")
+            and not state.get("purged")
+            and not state.get("contentBlock")
+            else {}
+        ),
+        **(
+            {
                 "searchTrail": [
                     {
                         key: item[key]
@@ -393,7 +534,9 @@ def _defer_proposal(state, spec, reason):
         values.append(item)
 
 
-def admit_followups(run, state, specs, *, complementary=None):
+def admit_followups(
+    run, state, specs, *, complementary=None, contrast=None, low_signal=None
+):
     """Bound pending work, preserving every rejected proposal and its reason."""
     if not enabled(state):
         return specs
@@ -405,6 +548,25 @@ def admit_followups(run, state, specs, *, complementary=None):
         )
     )
     available = max(0, CONFIG["maxPendingTasks"] - _pending(run, state).count())
+    if (
+        contrast
+        and min(available, CONFIG["maxExtractsPerDiscovery"]) >= 2
+        and not closure_requested(state)
+    ):
+        from .contrast_search import complement
+
+        # parse_plan has deduplicated this response. Preserve all deferred
+        # entries and the first unclaimed URL, including weak first picks.
+        choices: list[dict] = []
+        for spec in specs:
+            if task_key(spec) in existing:
+                continue
+            if not choices or complementary is None or spec["url"] in complementary:
+                choices.append(spec)
+        picked = complement(contrast[0], choices, contrast[1])
+        if picked is not choices:
+            specs = list(specs)
+            specs.insert(specs.index(choices[1]), specs.pop(specs.index(picked[1])))
     admitted: list[dict] = []
     for spec in specs:
         key = task_key(spec)
@@ -413,6 +575,8 @@ def admit_followups(run, state, specs, *, complementary=None):
         reason = (
             "exploration_closed"
             if closure_requested(state)
+            else "low_relevance_discussion"
+            if low_signal and spec["url"] in low_signal
             else "per_discovery_limit"
             if len(admitted) >= CONFIG["maxExtractsPerDiscovery"]
             else "pending_task_limit"
@@ -499,15 +663,27 @@ def advance(run, state):
         for row in agent_actions._ready_tasks(run, pending)
         if not row.nextAttemptAt or row.nextAttemptAt <= timezone.now()
     ]
+    if policy["config"].get("reviewLoop"):
+        from . import research_loop
+
+        if research_loop.advance(run, state, ready, used):
+            return
+        from . import agent_policy
+
+        lifetime = agent_policy.usage(run, state)
+        remaining = min(remaining, limits["model_calls"] - lifetime["model_calls"])
+    else:
+        lifetime = used
     reason = (
         "optional_technical_failure"
         if policy.get("optionalFailureClosure") is not None
         else "completion_model_reserve"
         if remaining <= required + CONFIG["explorationTurnAllowance"]
         else "completion_action_reserve"
-        if limits["actions"] - used["actions"] <= required
+        if limits["actions"] - lifetime["actions"] <= required
         else "source_call_limit"
-        if used["source_pages"] >= min(CONFIG["maxSourceCalls"], limits["source_pages"])
+        if lifetime["source_pages"]
+        >= min(CONFIG["maxSourceCalls"], limits["source_pages"])
         else "source_no_original_progress"
         if used["source_pages"] - progress["sourceCallsAtGain"]
         >= CONFIG["maxSourcesWithoutOriginal"]
@@ -533,6 +709,9 @@ def advance(run, state):
     }
     if (
         reason == "no_ready_source_work"
+        and not any(
+            b["choice"]["decision"] == "stop" for b in policy.get("reviewBatches", [])
+        )
         and len(inactive) == len(pending)
         and policy["config"].get("maxReplacementReads")
         and not state.get("foregroundWork")
@@ -541,9 +720,10 @@ def advance(run, state):
         from .replacement_reads import replenish
 
         remaining_pages = (
-            min(CONFIG["maxSourceCalls"], limits["source_pages"]) - used["source_pages"]
+            min(CONFIG["maxSourceCalls"], limits["source_pages"])
+            - lifetime["source_pages"]
         )
-        room = min(remaining_pages, limits["actions"] - used["actions"] - required)
+        room = min(remaining_pages, limits["actions"] - lifetime["actions"] - required)
         if policy["config"].get("gapSearch") in SEARCH_VERSIONS:
             from .gap_search import pursue
 
@@ -554,6 +734,10 @@ def advance(run, state):
                 CONFIG["maxActionsWithoutOriginal"]
                 - (used["actions"] - progress["actionsAtGain"]),
             )
+            if policy["config"].get("analysisProfile") in GAP_VERSIONS and replenish(
+                run, state, originals, available, primary_only=True
+            ):
+                return
             if pursue(run, state, originals, available, inactive=inactive):
                 return
         if replenish(run, state, originals, room):
@@ -593,4 +777,8 @@ def advance(run, state):
             {"candidateId": selected["candidate"]["id"], "reason": reason}
         )
         state["agentControl"]["pendingAction"] = None
+    if policy.get("reviewBatches"):
+        from . import research_loop
+
+        research_loop.resume(run, state)
     analysis_budget.freeze(run, state)

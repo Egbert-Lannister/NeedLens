@@ -24,6 +24,36 @@ class SourceError(Exception):
         self.status = status
 
 
+class PageSizeExceeded(SourceError):
+    """A direct, unauthenticated GET returned 200 but hit our local read cap.
+
+    The ordinary failure status is intentionally unchanged. Only the caller
+    that owns this exact request may narrow its own subsequent exclusion.
+    """
+
+    def __init__(self, url):
+        super().__init__("blocked", "Source response exceeds the byte limit")
+        self._page = url
+
+    def matches(self, url):
+        try:
+            return self._page == parse_public_url(url)
+        except SourceError:
+            return False
+
+
+def _size_error(method, page, hop, status, content, supplied):
+    if (
+        method == "GET"
+        and hop == 0
+        and status == 200
+        and content is None
+        and not supplied
+    ):
+        return PageSizeExceeded(page)
+    return SourceError("blocked", "Source response exceeds the byte limit")
+
+
 # These IPv6 ranges still report is_global in Python 3.12, but they are not
 # public destinations: NAT64 and the deprecated compatible/translated forms
 # embed an IPv4 address, and fec0::/10 is deprecated site-local space.
@@ -340,8 +370,13 @@ class PublicHttp:
                                 raise SourceError("failed", "Source request timed out")
                             wire_size += len(chunk)
                             if wire_size > self.max_bytes:
-                                raise SourceError(
-                                    "blocked", "Source response exceeds the byte limit"
+                                raise _size_error(
+                                    method,
+                                    current,
+                                    hop,
+                                    response.status_code,
+                                    content,
+                                    supplied,
                                 )
                             if decoder:
                                 chunk = decoder.decompress(
@@ -349,8 +384,13 @@ class PublicHttp:
                                 )
                             size += len(chunk)
                             if size > self.max_bytes:
-                                raise SourceError(
-                                    "blocked", "Source response exceeds the byte limit"
+                                raise _size_error(
+                                    method,
+                                    current,
+                                    hop,
+                                    response.status_code,
+                                    content,
+                                    supplied,
                                 )
                             parts.append(chunk)
                         if decoder and (not decoder.eof or decoder.unused_data):

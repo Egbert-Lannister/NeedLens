@@ -8,13 +8,13 @@ from test_reading_priority import original, plan
 from need2code.research import adaptive_reading, analysis, delivery_policy
 
 
-def replay(p, docs, roles=None, room=40):
+def replay(p, docs, roles=None, room=40, *, profile=delivery_policy.FOCUSED):
     units = list(analysis.all_works(p, docs))
     ids = {v["key"]: v["evidenceId"] for v in units}
     checks = [{"capacity": room, "outcomes": []}]
     while True:
         keys, reasons, report = adaptive_reading.select(
-            p, docs, units, checks, None, None, selection=delivery_policy.FOCUSED
+            p, docs, units, checks, None, None, selection=profile
         )
         if report["stopReason"]:
             return (
@@ -35,6 +35,50 @@ def replay(p, docs, roles=None, room=40):
                 ],
             }
         )
+
+
+def test_long_background_requires_local_novelty_after_verified_context():
+    p = plan("Do library renewal notices reduce overdue loans for students?")
+    p["targetUsers"] = "library students"
+    p["tasks"] = [
+        {
+            "hypothesisIds": ["h0"],
+            "query": "library renewal notices",
+            "searchPivot": {"focus": "renewal notices"},
+        }
+    ]
+    first = original(
+        "settings",
+        "Library renewal notices. Select renewal under settings before the deadline.",
+        url="https://docs.lending.org/manual/renewal",
+        title="Library renewal notices manual",
+    )
+    local = original("local", "Library renewal notices.", project=True)
+    text = (
+        "Library students choose renewal for overdue loans. Notices are a topic. "
+        + "General introduction. " * 48
+    )
+    broad = original(
+        "broad",
+        text,
+        url="https://blog.lending.org/articles/1",
+        title="Library renewal",
+    )
+    docs = [first, local, broad]
+    assert "broad" in replay(p, docs, profile="adaptive-evidence-v11")[0]
+    selected, reasons, _ = replay(p, docs)
+    assert set(selected) == {"local", "settings"}
+    assert reasons["broad"] == "low_information_gain"
+    assert "broad" in replay(p, [broad])[0]
+    assert "broad" in replay(p, docs, roles={"settings": []})[0]
+    for detail in (
+        "Library students choose renewal notices for overdue loans.",
+        "The baseline for the control group was 12%.",
+        "We encountered overdue loans.",
+        "Library notices did not reduce overdue loans.",
+    ):
+        changed = {**broad, "text": text + detail}
+        assert "broad" in replay(p, [first, local, changed])[0]
 
 
 def test_scoped_manual_without_audience_needs_two_distinct_local_facets():

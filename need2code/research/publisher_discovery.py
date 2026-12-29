@@ -13,6 +13,7 @@ from need2code.sources.search_priority import (
 
 from . import search_quality, search_terms
 from .plans import public_search_phrase
+from .replacement_reads import restricted
 
 _INDEPENDENT = re.compile(
     r"实证|评估|对照|第三方|独立研究|论文|调查问卷|测评|投诉|"
@@ -35,6 +36,10 @@ _OPERATION = re.compile(
     r"(?:^| )(?:自动|定时|批量|手动)[\u3400-\u9fff]{2,8}(?: |$)|"
     r"\b(?:automatic(?:ally)?|scheduled|bulk|manually) [a-z]{3,}\b"
 )
+_FORM = re.compile(
+    r"登记表|记录表|回执|签收单|申请表|审批单|核对表|复核单|"
+    r"\b(?:logbook|register|receipts?|checklists?|forms?|sign-off)\b"
+)
 _BROAD = re.compile(
     r"(?:要求|步骤|方案|原因|案例|概述|支持|规范|指南|流程|说明|手册|帮助|标准)$|"
     r"^(?:系统|平台|工具|软件|功能|应用|业务|数据|查询|管理|方法|原理|统计|操作)$|"
@@ -55,7 +60,7 @@ def _independent(topic):
     )
 
 
-def _record(spec, pivot, anchors, titles):
+def _record(spec, pivot, anchors, titles, *, scene_records=False):
     zh = spec["language"] == "zh"
     topic = _normal(" ".join([spec["query"], pivot.get("focus", "")]))
     if _independent(topic):
@@ -68,6 +73,8 @@ def _record(spec, pivot, anchors, titles):
         return "统计公报" if zh else "official statistics"
     operations = topic + " " + _normal(pivot.get("alternative", ""))
     if _WORKFLOW.search(operations) or _GUIDE.search(operations):
+        return "操作手册" if zh else "user manual"
+    if scene_records and len(anchors) >= 2 and _FORM.search(operations):
         return "操作手册" if zh else "user manual"
     # An approved operation may omit the name of its system. Require a
     # matching public heading about this event before looking for a manual.
@@ -122,6 +129,197 @@ def _contains(line, word):
     return word in line
 
 
+def _operation_seed(seed):
+    pivot = seed.get("searchPivot") or {}
+    return (
+        seed.get("intent") != "challenge"
+        and pivot.get("gapKind", "alternatives") == "alternatives"
+        and not _independent(_normal(seed["query"] + " " + pivot.get("focus", "")))
+    )
+
+
+def _owner(host):
+    # Conservative deduplication only, never a target for a site: query.
+    labels = host.split(".")
+    n = 3 if len(labels[-1]) == 2 and len(labels) > 2 and len(labels[-2]) <= 3 else 2
+    return ".".join(labels[-n:])
+
+
+def tried_owners(used, blocked):
+    """A failed site and its sibling hosts do not identify a new publisher."""
+    owners = {_owner(host) for host in blocked if host}
+    owners.update(_owner(w[5:]) for q in used for w in _key(q) if w.startswith("site:"))
+    return owners
+
+
+def replacement_covers(spec, articles, blocked):
+    """An alternate manual must cover the operation, including its stage."""
+    pivot = spec.get("searchPivot") or {}
+    anchors = _words(pivot.get("focus", ""))
+    if len(anchors) < 2:
+        return False
+    probe = {**spec, "searchPivot": {**pivot, "publisher": ""}}
+    for row in articles:
+        host, reference = search_quality._location(row)
+        title = _normal(row.get("title", "")[:512])
+        if (
+            row.get("sourceId") != "web"
+            or not host
+            or not reference
+            or restricted(row["url"], blocked)
+            or not search_quality.issuer_page(row, title)
+        ):
+            continue
+        body = _normal(
+            re.sub(
+                r"\[[^\]\n]{0,160}\]\([^()\n]*\)|https?://\S+", " ", row["text"][:32000]
+            )
+        )
+        if not any(
+            all(_contains(body[i : i + 320], w) for w in anchors)
+            for i in range(0, len(body), 160)
+        ):
+            continue
+        if not search_quality.assess(
+            probe, [row], [], blocked, require_scene=True, require_issuer=True
+        )["gap"]:
+            return True
+    return False
+
+
+def _recovery_sites(candidates, blocked, anchors, setting, avoid):
+    """A manual can name the event in its title and the object in its steps.
+
+    Join only windows from the same safe search result. Neither a fragment
+    from a second result nor an untrusted link can establish that relation.
+    """
+    event, subject = anchors[:2]
+    if _BROAD.search(event) or _BROAD.search(subject):
+        return
+    body = " ".join([*setting, event, subject])
+    for row in candidates:
+        windows = search_terms._windows([row], [], blocked, require_issuer=True)
+        first = next(windows, None)
+        if not first:
+            continue
+        host, primary, title, _ = first
+        if not primary or host in avoid or not _contains(title, event):
+            continue
+        if any(
+            not heading
+            and _contains(line, subject)
+            and (search_quality._ACTION.search(line) or _GUIDE.search(title))
+            for _, _, line, heading in windows
+        ):
+            avoid.add(host)
+            yield f"site:{host} {body}", "publisher"
+
+
+def adjacent(spec, candidates, articles, blocked, *, peers, used, scene_records=False):
+    """Trace another step on the same object, even if step one has a manual.
+
+    The next publisher may not use the first publisher's name for the event.
+    Only propose a step if an approved search and a public window both link
+    it to the same object. No raw heading, body or link becomes query text.
+    """
+    pivot = spec.get("searchPivot") or {}
+    if (
+        spec.get("language") not in ("zh", "en")
+        or spec.get("sourceId", "web") != "web"
+        or not _operation_seed(spec)
+    ):
+        return
+    seeds = [
+        spec,
+        *(
+            p
+            for p in peers
+            if p != spec and _compatible(spec, p) and _operation_seed(p)
+        ),
+    ]
+    brands = {
+        _normal((s.get("searchPivot") or {}).get("publisher", "")) for s in seeds
+    } - {""}
+
+    def terms(phrase):
+        return [
+            word
+            for word in _words(phrase)
+            if not any(word in b or b in word for b in brands)
+            and not _BROAD.search(word)
+        ]
+
+    anchors = list(dict.fromkeys(terms(pivot.get("focus", ""))))
+    if len(anchors) < 2:
+        return
+    event, subject = anchors[:2]
+    stages: list[str] = []
+    for seed in seeds:
+        other = seed.get("searchPivot") or {}
+        for phrase in (other.get("focus", ""), other.get("alternative", "")):
+            words = terms(phrase)
+            if subject in words and not _independent(_normal(phrase)):
+                # A preceding word in a long alternative is often a sector
+                # or product. Prefer a concrete action adjacent to the item.
+                index = words.index(subject)
+                stages.extend(
+                    w
+                    for w in [*words[index + 1 :], *reversed(words[:index])]
+                    if w not in (event, subject)
+                    and _terms(w).isdisjoint(_terms(subject))
+                )
+    if not stages:
+        return
+    candidates = [c for c in candidates if c.get("sourceId") == "web"]
+    articles = [a for a in articles if a.get("sourceId") == "web"]
+    windows = list(
+        search_terms._windows(candidates, articles, blocked, require_issuer=True)
+    )
+    titles = [
+        line for _, _, line, heading in windows if heading and _contains(line, event)
+    ]
+    record = _record(spec, pivot, anchors, titles, scene_records=scene_records)
+    if record not in ("操作手册", "user manual", "接口文档", "API reference"):
+        return
+    used_owners = {_owner(search_quality._location(a)[0]) for a in articles}
+    used_owners.update(
+        _owner(w[5:]) for q in used for w in _key(q) if w.startswith("site:")
+    )
+    for row in candidates:
+        host, _ = search_quality._location(row)
+        title = _normal(row.get("title", "")[:512])
+        if any(search_quality._publisher_match(b, host, title) for b in brands):
+            used_owners.add(_owner(host))
+    stages = list(dict.fromkeys(stages))
+    _, sites = search_terms._discover(
+        [subject, *stages],
+        "",
+        candidates,
+        articles,
+        blocked,
+        require_issuer=True,
+        require_site_scene=True,
+    )
+    for stage in stages:
+        body = f"{subject} {stage}"
+        matches = [
+            host
+            for host, primary, line, _ in windows
+            if primary and _contains(line, subject) and _contains(line, stage)
+        ]
+        if not matches:
+            continue
+        probe = {**spec, "searchPivot": {"focus": body, "gapKind": "alternatives"}}
+        if not search_quality.assess(
+            probe, articles, [], blocked, require_scene=True, require_issuer=True
+        )["gap"]:
+            continue
+        for host in sites:
+            if host in matches and _owner(host) not in used_owners:
+                used_owners.add(_owner(host))
+                yield "publisher", f"site:{host} {body}", ""
+
+
 def _specific_chain(
     anchors,
     original,
@@ -135,6 +333,8 @@ def _specific_chain(
     record,
     seen,
     avoid,
+    *,
+    recover=False,
 ):
     """Preserve the event and its object when a new operation or field is found."""
     event = anchors[0]
@@ -178,10 +378,18 @@ def _specific_chain(
     ]
     if not objects and not action:
         return
+    # An outcome can appear between an event and its object. Prefer a
+    # co-occurring object shared across approved paths when seeking a manual.
+    shared = Counter(
+        word
+        for seed in (seeds[1:] if recover else ())
+        for word in set(_words(seed["query"]))
+    )
     subject = max(
         objects,
         key=lambda w: (
             w in original and w in anchors,
+            shared[w],
             _contains(context, w),
             support[w],
             w in original,
@@ -227,7 +435,12 @@ def _specific_chain(
     labels = [
         f for f in fields if useful(f) and any(_contains(f, word) for word in core)
     ]
-    for extra in dict.fromkeys([*stages, *labels, ""]):
+    # A replacement issuer may use a different term for the failed stage.
+    # Start with the shared operation in its approved setting.
+    extras = [*stages, *labels, ""]
+    if recover and setting and shared[subject]:
+        extras.insert(0, "")
+    for extra in dict.fromkeys(extras):
         body_words = list(
             dict.fromkeys(extra if extra and _contains(extra, w) else w for w in core)
         )
@@ -269,6 +482,8 @@ def directions(
     peers=(),
     operation_context=True,
     chain_followup=False,
+    scene_records=False,
+    recover=False,
     history_candidates=(),
     history_articles=(),
 ):
@@ -288,23 +503,7 @@ def directions(
         return
     seeds = [spec, *(p for p in peers if p != spec and _compatible(spec, p))]
     if chain_followup:
-        seeds = [
-            seed
-            for seed in seeds
-            if seed.get("intent") != "challenge"
-            and (seed.get("searchPivot") or {}).get("gapKind", "alternatives")
-            == "alternatives"
-            and not _independent(
-                _normal(
-                    " ".join(
-                        [
-                            seed["query"],
-                            (seed.get("searchPivot") or {}).get("focus", ""),
-                        ]
-                    )
-                )
-            )
-        ]
+        seeds = [seed for seed in seeds if _operation_seed(seed)]
         candidates = [
             c
             for c in [*candidates, *history_candidates]
@@ -336,7 +535,14 @@ def directions(
         for _, _, line, heading in windows
         if operation_context and heading and _terms(event) <= _terms(line)
     ]
-    record = _record(spec, pivot, anchors, titles)
+    record = _record(spec, pivot, anchors, titles, scene_records=scene_records)
+    if (
+        not record
+        and recover
+        and _operation_seed(spec)
+        and search_terms._MANUAL.search(_normal(spec["query"]))
+    ):
+        record = "帮助中心" if spec["language"] == "zh" else "user manual"
     if not record:
         return
     original = _words(spec["query"])
@@ -376,6 +582,17 @@ def directions(
             and any(_terms(words[-1]) <= _terms(title) for title in titles)
         ):
             settings.append(words[-1])
+        elif (
+            recover
+            and seed is not spec
+            and anchors[1] in words[1:]
+            and words[0] not in anchors
+            and not branded(words[0])
+            and _contains(_normal(question), words[0])
+        ):
+            # A peer may use a different name for the event. Keep its
+            # approved setting only when the affected object is identical.
+            settings.append(words[0])
     setting = settings[:1]
 
     seen = {_key(q) for q in [*(s["query"] for s in seeds), *used]}
@@ -404,7 +621,18 @@ def directions(
             record,
             seen,
             avoid,
+            recover=recover,
         )
+        if recover:
+            yield from _recovery_sites(candidates, blocked, anchors, setting, avoid)
+            # If a peer already looked for the same operation, distinguish
+            # this missing step without dropping the approved setting.
+            for step in anchors[2:]:
+                if not setting or _BROAD.search(step):
+                    continue
+                query = " ".join([*setting, *anchors[:2], step, record])
+                if _key(query) not in seen:
+                    yield query, "explore"
         return
 
     # Prefer operations attested beside the event. Otherwise try a specific

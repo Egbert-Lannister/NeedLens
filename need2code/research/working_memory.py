@@ -8,7 +8,7 @@ changing or revoking one of its dependencies makes it unusable.
 
 import json
 from collections import defaultdict
-from itertools import islice
+from itertools import batched, islice
 from typing import Any
 
 from django.db.models import BinaryField, Count, Q, Sum
@@ -500,6 +500,45 @@ def _step(
         return None
 
 
+def _original_work(run, state, plan, originals):
+    """Project only this read's hydrated originals, preserving per-item limits."""
+    from . import analysis_budget
+
+    if not originals:
+        return
+    manifest = (
+        state.get("analysisAdmission") if analysis_budget.enabled(state) else None
+    )
+    sealed_hash = manifest.get("materialsHash") if isinstance(manifest, dict) else None
+    batch_size = evidence_corpus.BATCH_SIZE if sealed_hash else 1
+    for chunk in batched(originals.values(), batch_size):
+        batch = list(chunk)
+        # Keep lazy legacy enumeration and large bodies on the single-item path.
+        # A matching materialsHash triggers a complete policy replay in works().
+        # Never turn that replay into a subset projection or vice versa.
+        if (
+            len(batch) == 1
+            or sum(len(item["text"]) for item in batch)
+            > evidence_corpus.MAX_RECORD_CHARS
+            or bound_hash(batch) == sealed_hash
+            or any(bound_hash([item]) == sealed_hash for item in batch)
+        ):
+            for item in batch:
+                units = analysis.works(run, state, plan, [item])
+                yield item["id"], list(islice(units, MAX_WORKS_PER_ORIGINAL + 1))
+            continue
+
+        # works() validates the sealed plan, manifest and every material hash
+        # once per batch. Its admission order can interleave multiple originals.
+        grouped: dict[str, list[dict]] = defaultdict(list)
+        for unit in analysis.works(run, state, plan, batch):
+            group = grouped[unit["evidenceId"]]
+            if len(group) <= MAX_WORKS_PER_ORIGINAL:
+                group.append(unit)
+        for item in batch:
+            yield item["id"], grouped[item["id"]]
+
+
 def _entries(run, state, snapshot, plan, originals, tables):
     from .agent_observation import _reviewed
 
@@ -518,12 +557,7 @@ def _entries(run, state, snapshot, plan, originals, tables):
     work_keys = {}
     limited_originals = set()
     total_works = 0
-    for evidence_id, original in originals.items():
-        units = list(
-            islice(
-                analysis.works(run, state, plan, [original]), MAX_WORKS_PER_ORIGINAL + 1
-            )
-        )
+    for evidence_id, units in _original_work(run, state, plan, originals):
         if len(units) > MAX_WORKS_PER_ORIGINAL:
             reasons.add("analysis_work_limit")
             limited_originals.add(evidence_id)

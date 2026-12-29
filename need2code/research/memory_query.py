@@ -1,12 +1,13 @@
 """Question-specific applicability of currently authorized immutable originals."""
 
 import json
+import re
 
 from django.db import connection
 from django.utils import timezone
 from pydantic import Field, ValidationError
 
-from need2code.compat import iso_milliseconds, utf16_slice
+from need2code.compat import iso_milliseconds, utf16_length, utf16_slice
 from need2code.core.models import (
     AgentStep,
     ResearchDocumentVersion,
@@ -14,7 +15,7 @@ from need2code.core.models import (
     ResearchMemoryUsage,
 )
 
-from . import evidence
+from . import delivery_policy, evidence
 from .access import accessible_documents, authorize_version
 from .analysis import Strict, Text
 from .collection import plan_row
@@ -23,10 +24,17 @@ from .identity import bound_hash, text_hash
 from .memory import memory_tokens
 from .model_client import strict_json
 from .persistence import ResearchError
+from .reading_priority import _CONTRAST, _normalize, _terms
 from .source_profile import profile
 
 PROTOCOL = "memory-originals-v2"
+EXCERPT_PROTOCOL = "memory-originals-v3"
 MAX_CANDIDATES = 30
+_BOUNDARY = re.compile(r"[。！？\n]|[.!?](?=\s)")
+_LIMIT = re.compile(
+    r"但|例外|仅限|不适用|未能|无效|不支持|限制|模拟|虚构|"
+    r"\b(?:only|except|unless|but|however|limited|limitations?|simulated)\b"
+)
 
 
 class Assessment(Strict):
@@ -114,26 +122,91 @@ def new_reference(run, created_at):
     if not selected:
         return None
     return {
-        "protocol": PROTOCOL,
+        "protocol": EXCERPT_PROTOCOL
+        if _excerpt_policy(json.loads(run.researchState))
+        else PROTOCOL,
         "asOf": iso_milliseconds(created_at),
         "candidates": selected,
     }
 
 
-def _instructions(reference):
+def _excerpt_policy(state):
+    return (
+        delivery_policy.adaptive(state)
+        and state["deliveryPolicy"]["config"]["analysisProfile"]
+        in delivery_policy.BACKGROUND_VERSIONS
+    )
+
+
+def _instructions(reference, state):
     # Older approvals keep their exact prompt, even before the first attempt.
     if "protocol" not in reference:
         return ""
+    if reference["protocol"] == EXCERPT_PROTOCOL and _excerpt_policy(state):
+        return (
+            "Return one JSON object. Assess applicability only. Excerpts are exact "
+            "UTF-16 [start,end) ranges. Never join gaps or infer absence. Note "
+            "missing context and qualifications. Full originals still require review."
+        )
     if reference["protocol"] != PROTOCOL:
         raise ResearchError("MEMORY_QUERY_CHANGED")
     return "Return a single JSON object matching the supplied schema."
+
+
+def _excerpts(text, plan):
+    """Show provenance, topical detail and caveats, never a synthetic quotation."""
+    questions = " ".join(h["question"] for h in plan["hypotheses"])
+    topic = _terms(_normalize(questions or plan["objective"]))
+    scope = _terms(_normalize(" ".join(t.get("query") or "" for t in plan["tasks"])))
+    # Partition by code point so astral characters cannot be split. Persist
+    # only offsets in the original, never in the normalized matching string.
+    blocks = []
+    start = offset = 0
+    while start < len(text):
+        end = min(len(text), start + 200)
+        if end < len(text):
+            boundaries = _BOUNDARY.finditer(text, start + 100, end)
+            end = max((b.end() for b in boundaries), default=end)
+        part = text[start:end]
+        normalized = _normalize(part)
+        terms = _terms(normalized)
+        score = 3 * len(topic & terms) + len(scope & terms)
+        limit = bool(_CONTRAST.search(normalized) or _LIMIT.search(normalized))
+        blocks.append((score, limit, offset, part))
+        offset += utf16_length(part)
+        start = end
+    best = max(range(len(blocks)), key=lambda i: blocks[i][:2])
+    selected = {0, best}
+    # Include a related qualification, even after a page of unrelated text.
+    # Otherwise retain context following the strongest passage.
+    related = [
+        i
+        for i, (score, limit, _, _) in enumerate(blocks)
+        if i not in selected and limit and (score or abs(i - best) == 1)
+    ]
+    if related:
+        selected.add(max(related, key=lambda i: (abs(i - best) == 1, blocks[i][0])))
+    elif best + 1 < len(blocks):
+        selected.add(best + 1)
+    if len(blocks) <= 3:
+        selected = set(range(len(blocks)))
+    ranges: list[dict] = []
+    for i in sorted(selected):
+        _, _, pos, part = blocks[i]
+        end = pos + utf16_length(part)
+        if ranges and ranges[-1]["end"] == pos:
+            ranges[-1]["text"] += part
+            ranges[-1]["end"] = end
+        else:
+            ranges.append({"start": pos, "end": end, "text": part})
+    return {"excerpts": ranges, "lengthUtf16": offset}, len(selected) < len(blocks)
 
 
 def prepare(run, state, target, *, context_only=False):
     reference = state.get("memoryQuery")
     if not reference:
         raise ResearchError("MEMORY_QUERY_NOT_REGISTERED")
-    instructions = _instructions(reference)
+    instructions = _instructions(reference, state)
     plan = json.loads(plan_row(run, state).data)
     context = {"reference": reference, "plan": plan}
     payload = {
@@ -153,20 +226,23 @@ def prepare(run, state, target, *, context_only=False):
         ):
             raise ResearchError("MEMORY_VERSION_CHANGED")
         original = json.loads(version.data)
+        text = original["text"]
+        if reference.get("protocol") == EXCERPT_PROTOCOL:
+            preview, partial = _excerpts(text, plan)
+        else:
+            preview = {"text": utf16_slice(text, 0, 5000)}
+            partial = utf16_length(text) > 5000
         payload["candidates"].append(
             {
                 "versionId": version.pk,
                 "source": original["url"],
                 "kind": original["kind"],
-                "text": utf16_slice(original["text"], 0, 5000),
+                **preview,
                 "language": original["language"],
                 "market": original.get("market"),
                 "publishedAt": original.get("publishedAt"),
                 "collectedAt": original.get("retrievedAt"),
-                "excerptIsPartial": len(
-                    original["text"].encode("utf-16-le", "surrogatepass")
-                )
-                > 10000,
+                "excerptIsPartial": partial,
             }
         )
     return prepare_model_work(
@@ -183,6 +259,7 @@ def prepare(run, state, target, *, context_only=False):
 
 def authorize(run, state, work):
     context = work["context"]
+    _instructions(context["reference"], state)
     if state.get("memoryQuery") != context["reference"] or bound_hash(
         json.loads(plan_row(run, state).data)
     ) != bound_hash(context["plan"]):

@@ -157,7 +157,7 @@ def _ledger(run, owner, records, receipts):
 
 
 def _reading(data, run, revision, round_number):
-    from . import evaluation
+    from . import evaluation, evidence_trace
 
     snapshot = data["inputSnapshot"]
     if (snapshot["runId"], snapshot["revision"], snapshot["round"]) != (
@@ -203,6 +203,7 @@ def _reading(data, run, revision, round_number):
         "shared_unread": shared,
         "core_roles": dict(roles),
         "all_roles": dict(Counter(o["role"] for o in snapshot["observations"])),
+        "evidence_trace": evidence_trace.trace(data),
     }
 
 
@@ -291,6 +292,7 @@ def _audit(conn):
             "All agent attempts include prior revisions. Embeddings count within model calls.",
             "Durations sum receipt times and may overlap. Distinct objectives use exact text only.",
             "A verified reading replay checks saved selection and feedback, not the truth of a decision.",
+            "The offline candidate withholds conclusions with no reviewed core direction. This structural check cannot establish that a refusal was correct.",
             "Limits are configuration, not spend. Missing usage and source transport costs remain unknown.",
         ],
     }

@@ -113,6 +113,11 @@ def _normalize(value):
     return unicodedata.normalize("NFKC", value).casefold()
 
 
+def passage_digest(unit):
+    text = _normalize("".join(p["quote"] for p in unit["passages"]))
+    return text_hash(" ".join(_URL.sub(" ", text).split()))
+
+
 @dataclass(frozen=True, slots=True)
 class _Candidate:
     key: str
@@ -234,6 +239,27 @@ def _compute_features(plan, materials, units):
 
 
 features = _compute_features
+
+
+def include_read_reply(features, unit, scope, doc):
+    """Include the actual read in next-round novelty and source accounting."""
+    if any(feature.key == unit["key"] for feature in features):
+        return features
+    return (
+        *features,
+        _Candidate(
+            key=unit["key"],
+            scope=scope,
+            evidence=unit["evidenceId"],
+            independent=doc["independentKey"],
+            digest=passage_digest(unit),
+            project=False,
+            core=unit["hypothesis"]["importance"] == "core",
+            counter=False,
+            direct=False,
+            score=0,
+        ),
+    )
 
 
 def rank(

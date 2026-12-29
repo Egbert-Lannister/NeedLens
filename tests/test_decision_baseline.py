@@ -65,8 +65,35 @@ def test_fixed_denominator_includes_missing_from_both_and_failed_scored_runs():
     assert result["per_case"][2]["candidate"]["run_status"] == "failed"
     assert result["per_case"][3]["base"]["wrong_refusal"] is None
     assert result["per_case"][1]["lost_delivery"]
+    assert group["candidate"]["verdict_outcomes"] == {
+        "correct_answer": 1,
+        "unscored": 3,
+    }
     assert group["cases_with_unknown_resources"] == 4
     json.dumps(result, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    ("accepted", "verdict", "outcome"),
+    [
+        (["mixed"], "mixed", "correct_answer"),
+        (["mixed"], "promising", "wrong_answer"),
+        (["insufficient"], "unknown", "justified_refusal"),
+        (["mixed"], "unknown", "wrong_refusal"),
+        (["mixed", "insufficient"], "unknown", "ambiguous_refusal"),
+        (["mixed", "insufficient"], "mixed", "ambiguous_answer"),
+        (["mixed", "insufficient"], "unpromising", "wrong_answer"),
+    ],
+)
+def test_verdict_outcomes_are_distinct_from_evidence_recall(accepted, verdict, outcome):
+    data = case("a").model_dump()
+    data["labels"]["accepted_verdicts"] = accepted
+    a = b.BenchmarkCase.model_validate(data)
+    result = baseline.compare([a], report(a, verdict=verdict, counter=False))
+    group = result["groups"]["reviewed:holdout"]
+    assert group["base"]["verdict_outcomes"] == {outcome: 1}
+    assert group["base"]["critical_counterevidence_recall"] == 0
+    assert group["candidate"]["verdict_outcomes"] == {"unscored": 1}
 
 
 def test_opposite_changes_at_equal_recall_still_expose_per_case_losses():

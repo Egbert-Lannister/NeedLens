@@ -45,6 +45,7 @@ def _build(owner, project_id, run):
         .first()
     )
     report = None
+    traces = {}
     assessment = {"status": "not_assessed", "sufficiency": None, "opportunity": None}
     snapshot_ref = None
     if snapshot is not None:
@@ -59,6 +60,12 @@ def _build(owner, project_id, run):
             raw, plan, saved, expected_admission=state.get("analysisAdmission")
         )
         expected = reporting.report_text(plan, value)
+        if state["deliveryPolicy"].get("reviewBatches"):
+            from . import probe_trace
+
+            traces["reviewed_probes"] = probe_trace.project(
+                state["deliveryPolicy"]["reviewBatches"], value
+            )
         if snapshot.report != expected:
             raise ResearchError("DELIVERY_REPORT_CHANGED", 409)
         report = snapshot.report
@@ -120,6 +127,7 @@ def _build(owner, project_id, run):
         "full_report_available": report is not None,
         "snapshot": snapshot_ref,
         "research_assessment": assessment,
+        **traces,
         "execution_status": run.status,
         "blocker": run.error if report is None else None,
         "stage_summary": summary,

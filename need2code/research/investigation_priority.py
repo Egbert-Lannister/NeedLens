@@ -12,6 +12,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .agent_contracts import ActionCandidate
+from .evidence_needs import GapKind
 from .identity import bound_hash
 from .investigation_calibration import Weights, normalize_profile, selected_profile
 
@@ -28,15 +29,7 @@ class Contract(BaseModel):
 
 class Gap(Contract):
     id: str = Field(min_length=1)
-    kind: Literal[
-        "audience",
-        "pain_intensity",
-        "counterevidence",
-        "alternatives",
-        "switching_cost",
-        "market_difference",
-        "payment_behavior",
-    ]
+    kind: GapKind
 
 
 class Scope(Contract):
@@ -185,7 +178,8 @@ def rank(
         counter = any(
             group["evidence_balance"] == "support_observed"
             and any(
-                gap["kind"] == "counterevidence" and gap["id"] in unresolved
+                gap["kind"] in ("counterevidence", "challenge_test")
+                and gap["id"] in unresolved
                 for gap in group["open_gaps"]
             )
             for group in matched

@@ -4,7 +4,7 @@ No extra model judgment or historical seal is manufactured. Every field is
 reproducible from the approved decision frame and the saved reviewed result.
 """
 
-from . import evaluation
+from . import decision_basis, evaluation, evidence_needs
 from .delivery_policy import supports
 from .identity import bound_hash
 from .persistence import ResearchError
@@ -50,16 +50,8 @@ def _reviewed_headline(result, action, zh):
     return ("" if zh else " ").join((assessment[zh], step[zh]))
 
 
-def build(plan, result):
-    frame = plan.get("decisionFrame")
-    if not frame:
-        return None
-    options = {item["id"]: item for item in frame["options"]}
-    hold = next((item for item in options.values() if item["action"] == "hold"), None)
-    if hold is None:
-        # Historical manually edited plans may omit a defer option. Rendering
-        # must not invent an unapproved decision or make their report fail.
-        return None
+def select_option(options, hold, result):
+    """Choose only an approved action, separately from report wording."""
     proposed = {scope["optionId"] for scope in result["scopes"]}
     chosen = options.get(next(iter(proposed))) if len(proposed) == 1 else None
     if (
@@ -70,7 +62,21 @@ def build(plan, result):
             or result["opportunity"] != "promising"
         )
     ):
-        chosen = hold
+        return hold
+    return chosen
+
+
+def build(plan, result):
+    frame = plan.get("decisionFrame")
+    if not frame:
+        return None
+    options = {item["id"]: item for item in frame["options"]}
+    hold = next((item for item in options.values() if item["action"] == "hold"), None)
+    if hold is None:
+        # Historical manually edited plans may omit a defer option. Rendering
+        # must not invent an unapproved decision or make their report fail.
+        return None
+    chosen = select_option(options, hold, result)
     observations = result["inputSnapshot"]["observations"]
     selected = list(
         dict.fromkeys(
@@ -108,6 +114,11 @@ def build(plan, result):
         "statementIds": selected,
     }
     coverage = result.get("analysisCoverage") or {}
+    if evidence_needs.profiled(plan):
+        zh = any(m["language"] == "zh" for m in plan["markets"])
+        recommendation["rationale"] = decision_basis.explain(
+            result, zh, recommendation["rationale"]
+        )
     if supports(coverage.get("deliveryContract"), "conservativeDecisionTitle"):
         zh = any(market["language"] == "zh" for market in plan["markets"])
         recommendation.update(

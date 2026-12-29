@@ -216,6 +216,16 @@ def _route_table(plan, result, *, english):
         "rejected": ("复核未通过", "Review failed"),
         "retained": ("复核保留", "Retained"),
     }
+
+    def label(cell):
+        status = labels[cell["status"]][int(english)]
+        if "propositionStatus" not in cell:
+            return status
+        local = labels[cell["propositionStatus"]][int(english)]
+        if english:
+            return f"Gaps {status} · Proposition {local}"
+        return f"尽调项{status} · 命题{local}"
+
     rows = []
     for doc, route in zip(material_routes.originals(source), routes, strict=True):
         # Never use raw feedback, an unreviewed quote or a URL as a label.
@@ -230,7 +240,7 @@ def _route_table(plan, result, *, english):
                 "cells": [
                     {
                         "status": cell["status"],
-                        "label": labels[cell["status"]][int(english)],
+                        "label": label(cell),
                         "retained": cell["retained"],
                         "omitted": cell["omitted"],
                     }

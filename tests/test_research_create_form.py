@@ -62,6 +62,80 @@ def body(**changes):
     }
 
 
+@pytest.mark.parametrize(
+    "schedule", ["early-review-v1", "early-review-v3", "early-review-v4"]
+)
+def test_early_review_is_opt_in_and_survives_form_errors(client, project, schedule):
+    page = client.get(url(project)).content.decode()
+    option = f'value="{schedule}"'
+    assert option in page and f"{option} selected" not in page
+    assert 'value="early-review-v2"' not in page
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy="research-delivery-v6",
+        agent_reading="adaptive-evidence-v23",
+        agent_evidence_planning="competing-predictions-v1",
+        agent_review_loop="reviewed-probes-v1",
+        agent_body_loop="reviewed-probes-v2",
+        agent_review_schedule=schedule,
+        source_ids=["web"],
+    )
+    # Early scheduling always requires cross-source comparison.
+    error = client.post(url(project), submitted)
+    assert error.status_code == 400
+    select = (
+        error.content.decode()
+        .split('name="agent_review_schedule">')[1]
+        .split("</select>")[0]
+    )
+    assert select.count(" selected") == 1 and f"{option} selected" in select
+    assert not ValidationRun.objects.filter(projectId=project).exists()
+    submitted["agent_body_loop"] = "reviewed-probes-v3"
+    assert client.post(url(project), submitted).status_code == 302
+    state = json.loads(ValidationRun.objects.get(projectId=project).researchState)
+    assert state["deliveryPolicy"]["config"]["reviewSchedule"] == schedule
+
+
+def test_revisit_and_local_review_are_explicit_and_visible_at_approval(client, project):
+    from need2code.research import delivery_policy
+    from need2code.research.prediction_assessment import SHARED
+
+    page = client.get(url(project)).content
+    assert (
+        b'value="early-review-v4"' in page
+        and b'value="early-review-v4" selected' not in page
+    )
+    assert (
+        b'value="prediction-assessment-v3"' in page
+        and b'value="prediction-assessment-v3" checked' not in page
+    )
+    submitted = body(
+        agent_runtime="tools",
+        agent_research="true",
+        agent_delivery_policy="research-delivery-v6",
+        agent_reading="adaptive-evidence-v20",
+        agent_review_loop="reviewed-probes-v1",
+        agent_body_loop="reviewed-probes-v3",
+        agent_review_schedule="early-review-v4",
+        agent_evidence_planning="competing-predictions-v1",
+        agent_proposition_review=SHARED,
+        source_ids=["web"],
+    )
+    assert client.post(url(project), submitted).status_code == 302
+    state = json.loads(ValidationRun.objects.get(projectId=project).researchState)
+    projection = delivery_policy.public(state)
+    assert delivery_policy.authority(state)["propositionReview"] == SHARED
+    assert projection["config"]["reviewSchedule"] == "early-review-v4"
+    html = render_to_string(
+        "research/plan_summary.html",
+        {"run": {"research": {"agent": {"delivery_policy": projection}}}, "plan": {}},
+    )
+    assert "data-proposition-review" in html and "data-revisit" in html
+    state.pop("propositionReview")
+    assert "propositionReview" not in delivery_policy.authority(state)
+
+
 @pytest.mark.parametrize("bad", ["", "0", "-1", "10001", "1.5", "1e2", "text"])
 def test_server_ignores_posted_limits(client, project, bad):
     submitted = body(**{f"agent_budget_{field}": bad for field in FIELDS})
@@ -114,6 +188,20 @@ def test_web_delivery_selects_adaptive_reading(client, project, protocol):
         ("research-delivery-v6", "adaptive-evidence-v9", "adaptive-evidence-v9"),
         ("research-delivery-v6", "adaptive-evidence-v10", "adaptive-evidence-v10"),
         ("research-delivery-v6", "adaptive-evidence-v11", "adaptive-evidence-v11"),
+        ("research-delivery-v6", "adaptive-evidence-v12", "adaptive-evidence-v12"),
+        ("research-delivery-v6", "adaptive-evidence-v13", "adaptive-evidence-v13"),
+        ("research-delivery-v6", "adaptive-evidence-v14", "adaptive-evidence-v14"),
+        ("research-delivery-v6", "adaptive-evidence-v15", "adaptive-evidence-v15"),
+        ("research-delivery-v6", "adaptive-evidence-v16", "adaptive-evidence-v16"),
+        ("research-delivery-v6", "adaptive-evidence-v17", "adaptive-evidence-v17"),
+        ("research-delivery-v6", "adaptive-evidence-v18", "adaptive-evidence-v18"),
+        ("research-delivery-v6", "adaptive-evidence-v19", "adaptive-evidence-v19"),
+        ("research-delivery-v6", "adaptive-evidence-v20", "adaptive-evidence-v20"),
+        ("research-delivery-v6", "adaptive-evidence-v21", "adaptive-evidence-v21"),
+        ("research-delivery-v6", "adaptive-evidence-v22", "adaptive-evidence-v22"),
+        ("research-delivery-v6", "adaptive-evidence-v23", "adaptive-evidence-v23"),
+        ("research-delivery-v5", "adaptive-evidence-v22", "adaptive-evidence-v1"),
+        ("research-delivery-v5", "adaptive-evidence-v23", "adaptive-evidence-v1"),
         ("research-delivery-v5", "adaptive-evidence-v11", "adaptive-evidence-v1"),
         ("research-delivery-v5", "adaptive-evidence-v10", "adaptive-evidence-v1"),
         ("research-delivery-v5", "adaptive-evidence-v9", "adaptive-evidence-v1"),
@@ -126,7 +214,7 @@ def test_new_form_activates_focused_reading_only_for_v6(
     client, project, protocol, requested, profile
 ):
     page = client.get(url(project)).content
-    assert b'name="agent_reading" value="adaptive-evidence-v11"' in page
+    assert b'name="agent_reading" value="adaptive-evidence-v23"' in page
     submitted = body(
         agent_runtime="tools",
         agent_research="true",
@@ -320,7 +408,7 @@ def submit(page, posts):
     "provider,protocol,profile",
     [
         ("custom", "research-delivery-v1", "adaptive-evidence-v1"),
-        ("deepseek", "research-delivery-v6", "adaptive-evidence-v11"),
+        ("deepseek", "research-delivery-v6", "adaptive-evidence-v23"),
     ],
 )
 def test_browser_submits_agent_settings_without_budget_fields(
@@ -361,7 +449,7 @@ def test_browser_submits_agent_settings_without_budget_fields(
         assert submitted["agent_runtime"] == ["tools"]
         assert submitted["agent_research"] == ["true"]
         assert submitted["agent_delivery_policy"] == [protocol]
-        assert submitted["agent_reading"] == ["adaptive-evidence-v11"]
+        assert submitted["agent_reading"] == ["adaptive-evidence-v23"]
         assert "project_materials_only" not in submitted
         assert not any(key.startswith("agent_budget_") for key in submitted)
     assert client.post(url(project), submitted).status_code == 302

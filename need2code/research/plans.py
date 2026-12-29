@@ -20,6 +20,7 @@ from need2code.compat import JS_SPACE_PATTERN, js_trim, utf16_length
 from need2code.sources.catalog import accepts_url, source_catalog
 from need2code.sources.transport import SourceError, parse_public_url, public_address
 
+from .evidence_needs import SCOPED_PIVOTS, Profile, kinds
 from .identity import stringify
 from .persistence import ResearchError
 from .urls import canonical_url
@@ -307,6 +308,96 @@ class ProposedPlan(Plan):
         return self
 
 
+class EvidenceTest(Contract):
+    """Competing predictions proposed for approval. Neither is an observation."""
+
+    rival: Text = Field(max_length=96)
+    expected: Text = Field(max_length=96)
+    contrary: Text = Field(max_length=96)
+
+    @model_validator(mode="after")
+    def distinct(self):
+        values = [
+            normalized(v).casefold() for v in (self.rival, self.expected, self.contrary)
+        ]
+        if len(set(values)) != 3:
+            raise ValueError("A rival and two distinct predictions are required")
+        return self
+
+
+class SharedPrediction(EvidenceTest):
+    """Keep an intact triple inside the original aggregate text allowance."""
+
+    v: Literal["2"]
+    rival: Text
+    expected: Text
+    contrary: Text
+
+    @model_validator(mode="after")
+    def fits(self):
+        lengths = [len(self.rival), len(self.expected), len(self.contrary)]
+        # Include the serialized version marker in the original 3 x 96 envelope.
+        if max(lengths) <= 96 or sum(lengths) + len(',"v":"2"') > 3 * 96:
+            raise ValueError("Invalid shared prediction budget")
+        return self
+
+
+class ScopedHypothesis(Hypothesis):
+    evidenceProfile: Profile | None = None
+    evidenceTest: EvidenceTest | SharedPrediction | None = None
+    readingStrategy: Literal["thread-contrast-v1"] | None = None
+
+    @model_validator(mode="after")
+    def compatible_test(self):
+        if self.evidenceTest and self.readingStrategy:
+            raise ValueError("Choose one reading strategy")
+        return self
+
+
+class ScopedPivot(SearchPivot):
+    """Only approved manual plans can name a profile-specific record."""
+
+    target: str | None = None
+
+    @field_validator("target")
+    @classmethod
+    def supported_target(cls, value):
+        if value not in SCOPED_PIVOTS:
+            raise ValueError("Unknown evidence target")
+        return value
+
+
+class ScopedTask(SearchTask):
+    searchPivot: ScopedPivot | None = None
+
+
+class ScopedPlan(ProposedPlan):
+    """Opt-in only. Existing planner schemas keep their original hypotheses."""
+
+    hypotheses: list[ScopedHypothesis] = Field(min_length=1, max_length=12)  # type: ignore[assignment]
+    tasks: list[ScopedTask] = Field(max_length=48)  # type: ignore[assignment]
+
+    @model_validator(mode="after")
+    def check_pivots(self):
+        for task in self.tasks:
+            if not task.searchPivot or not task.searchPivot.target:
+                continue
+            target = task.searchPivot.target
+            challenge = (
+                task.intent == "challenge"
+                or task.searchPivot.gapKind == "counterevidence"
+            )
+            if challenge != (target == "challenge_test"):
+                raise ValueError("Evidence target conflicts with search intent")
+            if task.gapId or not any(
+                h.id in task.hypothesisIds
+                and target in kinds(h.model_dump(exclude_none=True))
+                for h in self.hypotheses
+            ):
+                raise ValueError("No approved hypothesis requires this record")
+        return self
+
+
 def normalized(value):
     return JS_SPACE_PATTERN.sub(" ", js_trim(value)).lower()
 
@@ -342,7 +433,7 @@ def task_key(task):
 
 def parse_plan(raw):
     try:
-        plan = ProposedPlan.model_validate(raw).model_dump(exclude_none=True)
+        plan = ScopedPlan.model_validate(raw).model_dump(exclude_none=True)
         catalog = {source["id"]: source for source in source_catalog()}
         if any(source_id not in catalog for source_id in plan["sourceIds"]):
             raise ValueError("Unknown source in plan")
@@ -371,6 +462,11 @@ def parse_plan(raw):
                 raise ValueError("Extraction URL does not belong to source")
             key = task_key(task)
             if key in tasks:
+                target = task.get("searchPivot", {}).get("target")
+                if target != tasks[key].get("searchPivot", {}).get("target"):
+                    raise ValueError(
+                        "Duplicate tasks have conflicting evidence targets"
+                    )
                 tasks[key]["hypothesisIds"] = list(
                     dict.fromkeys(tasks[key]["hypothesisIds"] + task["hypothesisIds"])
                 )

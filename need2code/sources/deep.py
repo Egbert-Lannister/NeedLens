@@ -4,6 +4,7 @@ import copy
 import os
 import re
 import time
+from collections.abc import Callable
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
@@ -13,7 +14,7 @@ from need2code.parsers.document import extract_document
 from need2code.research.identity import bound_hash, stringify
 
 from .catalog import accepts_url, source_catalog
-from .transport import PublicHttp, SourceError
+from .transport import PageSizeExceeded, PublicHttp, SourceError
 
 
 def checkpoint(source_id, owner, request, saved=None):
@@ -154,6 +155,9 @@ class NativeCollector:
         youtube_key=None,
     ):
         self.http = http or PublicHttp(timeout=min(timeout, 30))
+        # Local-only policy and receipt. Neither field comes from a source.
+        self.page_guard: Callable[[str], bool] | None = None
+        self.size_failure: PageSizeExceeded | None = None
         self.cancelled = cancelled
         self.deadline = time.monotonic() + timeout
         self.v2ex_token = v2ex_token
@@ -175,6 +179,15 @@ class NativeCollector:
             raise SourceError("failed", "Collection batch deadline exceeded")
         expected = urlsplit(url)
         send = self.http.get if content is None else self.http.post
+        if self.page_guard is not None:
+            guard, scope = self.page_guard, accepts
+            if content is not None or scope is None:
+                raise SourceError("blocked", "Page policy requires direct public GET")
+
+            def permitted(target):
+                return scope(target) and guard(target)
+
+            accepts = permitted
         response = send(
             url,
             **({"content": content} if content is not None else {}),
@@ -899,6 +912,8 @@ class NativeCollector:
 def collect_page(source_id, owner, request, saved=None, *, collector=None):
     from . import forums, github, specialists, stores, web, youtube
 
+    if type(collector) is NativeCollector:
+        collector.size_failure = None
     try:
         if not owner:
             raise SourceError("access_denied", "Project owner context is required")
@@ -953,6 +968,21 @@ def collect_page(source_id, owner, request, saved=None, *, collector=None):
         cp = checkpoint(source_id, owner, request, saved)
         collector = collector or NativeCollector()
         collector.owner_id = owner
+        if type(collector) is NativeCollector and collector.page_guard is not None:
+            # A remote scraper cannot enforce this run's per-hop restrictions.
+            # A configuration switch must never turn them off.
+            provider = os.environ.get("WEB_SCRAPE_PROVIDER", "auto").strip().lower()
+            if (
+                source_id != "web"
+                or request["kind"] != "extract"
+                or not collector.page_guard(request["url"])
+                or not (
+                    provider in ("builtin", "native", "python")
+                    or provider in ("auto", "")
+                    and not os.environ.get("CRAWL4AI_URL")
+                )
+            ):
+                raise SourceError("blocked", "Cannot authorize the requested page")
         if (
             request["kind"] == "discover"
             and source_id == "zhihu"
@@ -1030,6 +1060,16 @@ def collect_page(source_id, owner, request, saved=None, *, collector=None):
             },
         }
     except SourceError as error:
+        if (
+            type(error) is PageSizeExceeded
+            and source_id == "web"
+            and request.get("kind") == "extract"
+            and not request.get("urls")
+            and type(collector) is NativeCollector
+            and type(collector.http) is PublicHttp
+            and error.matches(request.get("url"))
+        ):
+            collector.size_failure = error
         return {
             "status": error.status,
             "error": str(error),

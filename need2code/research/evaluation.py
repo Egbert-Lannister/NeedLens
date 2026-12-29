@@ -22,9 +22,11 @@ from need2code.core.models import (
 from . import (
     analysis,
     analysis_budget,
+    decision_basis,
     evaluation_choices,
     investigation_calibration,
     material_routes,
+    prediction_assessment,
 )
 from .analysis import Strict, Text
 from .approval import enqueue, gaps
@@ -126,6 +128,15 @@ class Review(Strict):
     omissionsAccepted: bool
     decisionAccepted: bool
     reason: Text
+
+
+class ScopedDraft(ClosedAssessedDraft):
+    judgments: list[AssessedJudgment] = Field(min_length=1, max_length=7)
+
+
+class ScopedReview(Review):
+    judgments: list[JudgmentReview] = Field(min_length=1, max_length=7)
+    challengeBasis: Literal["opposition", "direct_test", "unresolved"]
 
 
 def observations(claims):
@@ -232,6 +243,19 @@ def inputs(run, state, *, reading=False):
             raise ResearchError("ANALYSIS_INCOMPLETE")
     from . import delivery_policy
 
+    if "propositionReview" in state and (
+        not reading or state["propositionReview"] == prediction_assessment.RELATIVE
+    ):
+        from . import query_planning
+
+        if (
+            state["propositionReview"] not in prediction_assessment.VERSIONS
+            or state.get("evidencePlanning") != query_planning.VERSION
+            or not admission
+            or admission.get("deliveryContract") != V6_PROTOCOL
+        ):
+            raise ResearchError("EVALUATION_INPUT_CHANGED")
+        result["propositionReview"] = state["propositionReview"]
     failure_report = delivery_policy.optional_failure_report(run, state)
     if (
         result.get("analysisAdmission", {}).get("optionalFailureReport")
@@ -253,6 +277,33 @@ def _draft_protocol(state, context):
             raise ResearchError("EVALUATION_INPUT_CHANGED")
         return protocol
     return None
+
+
+def prepare_review_work(context, target):
+    """Build a signed scope request without reading another scope response."""
+    previous = context["phase"] == "review"
+    skill_name = "gap-evidence-review" if previous else "gap-evidence-draft"
+    if evaluation_choices.adjudicates(context):
+        skill_name += "-proposals"
+    if evaluation_choices.profile(context):
+        skill_name = "scope-review" if previous else "scope-draft"
+    view = evaluation_choices.payload(context)
+    contract, instructions = prediction_assessment.extend(
+        context,
+        view,
+        evaluation_choices.contract(context),
+        evaluation_choices.instructions(context, view),
+    )
+    return prepare_model_work(
+        purpose="research_evaluation_" + context["phase"],
+        context=context,
+        target=target,
+        skill_name=skill_name,
+        instructions=instructions,
+        compact=evaluation_choices.compact(context),
+        payload=view,
+        contract=contract,
+    )
 
 
 def prepare(run, state, target, *, selection=None):
@@ -343,22 +394,7 @@ def prepare(run, state, target, *, selection=None):
                 )
             if protocol := _draft_protocol(state, context):
                 context["evaluationDraftProtocol"] = protocol
-            skill_name = "gap-evidence-review" if previous else "gap-evidence-draft"
-            if evaluation_choices.adjudicates(context):
-                skill_name += "-proposals"
-            view = evaluation_choices.payload(context)
-            return prepare_model_work(
-                purpose="research_evaluation_" + context["phase"],
-                context=context,
-                target=target,
-                skill_name=skill_name,
-                instructions=evaluation_choices.instructions(context, view),
-                compact=evaluation_choices.compact(context),
-                payload=view,
-                contract=evaluation_choices.Review
-                if previous
-                else evaluation_choices.Draft,
-            )
+            return prepare_review_work(context, target)
         payload = {
             "objective": source["plan"]["objective"],
             "targetUsers": source["plan"]["targetUsers"],
@@ -549,9 +585,12 @@ def validate(raw, context):
         context.get("analysisAdmission", {}).get("deliveryContract"), "evidenceReview"
     ):
         draft = context["phase"] == "draft"
-        contract = evaluation_choices.Draft if draft else evaluation_choices.Review
+        contract = evaluation_choices.contract(context)
         try:
-            choice = contract.model_validate(strict_json(raw))
+            data, extra = prediction_assessment.detach(
+                strict_json(raw), context, wire=True
+            )
+            choice = contract.model_validate(data)
         except (ValueError, ValidationError):
             raise ResearchError("INVALID_EVALUATION_OUTPUT", 422) from None
         canonical = (
@@ -559,11 +598,12 @@ def validate(raw, context):
             if draft
             else evaluation_choices.canonical_review(choice, context)
         )
-        return validate_canonical(canonical, context)
+        return validate_canonical({**canonical, **extra}, context)
     return validate_canonical(strict_json(raw), context)
 
 
 def validate_canonical(value, context):
+    value, extra = prediction_assessment.detach(value, context, wire=False)
     contract: type[Strict] = Review
     assessed = evaluation_choices.adjudicates(context)
     if context["phase"] == "draft":
@@ -572,6 +612,11 @@ def validate_canonical(value, context):
             contract = ClosedAssessedDraft if closed else AssessedDraft
         else:
             contract = ClosedDraft if closed else Draft
+    profile = evaluation_choices.profile(context)
+    if profile:
+        if not assessed:
+            raise ResearchError("EVIDENCE_PROFILE_NOT_SUPPORTED", 422)
+        contract = ScopedDraft if context["phase"] == "draft" else ScopedReview
     try:
         result = contract.model_validate(value).model_dump()
     except (ValueError, ValidationError):
@@ -580,6 +625,8 @@ def validate_canonical(value, context):
     if [gap["gapId"] for gap in result["judgments"]] != expected:
         raise ResearchError("EVALUATION_SCOPE_COVERAGE", 422)
     available = {item["ref"]: item for item in context["available"]}
+    if profile:
+        _check_challenge(result, context, available)
     if context["phase"] == "draft":
         if result["consideredRefs"] != list(available):
             raise ResearchError("EVALUATION_OMISSION_COVERAGE", 422)
@@ -590,6 +637,11 @@ def validate_canonical(value, context):
             refs = judgment["observationRefs"]
             if len(refs) != len(set(refs)) or any(ref not in available for ref in refs):
                 raise ResearchError("EVALUATION_REFERENCE_CHANGED", 422)
+            if evaluation_choices.separates_opposition(context) and any(
+                not evaluation_choices.eligible_for(requirement["kind"], available[ref])
+                for ref in refs
+            ):
+                raise ResearchError("EVALUATION_ADJUDICATION_CHANGED", 422)
             used.update(refs)
             if assessed:
                 expected_status, reason = evaluation_choices.assess_proposal(
@@ -615,6 +667,10 @@ def validate_canonical(value, context):
                 and not any(item["role"] == "oppose" for item in relevant)
             ):
                 raise ResearchError("COUNTEREVIDENCE_NOT_COLLECTED", 422)
+        if result["opportunity"] != evaluation_choices.admitted_opportunity(
+            context, result["opportunity"], (available[ref] for ref in used)
+        ):
+            raise ResearchError("EVALUATION_ADJUDICATION_CHANGED", 422)
         omitted = [item["ref"] for item in result["omitted"]]
         if len(set(omitted)) != len(omitted) or set(omitted) != set(available) - used:
             raise ResearchError("EVALUATION_OMISSION_COVERAGE", 422)
@@ -641,6 +697,9 @@ def validate_canonical(value, context):
         for item, draft in zip(
             result["judgments"], context["draft"]["judgments"], strict=True
         ):
+            if evaluation_choices.separates_opposition(context):
+                _check_registered_witnesses(item, draft, available)
+                continue
             witnessed = set()
             kept = []
             for witness in item["witnesses"]:
@@ -661,11 +720,58 @@ def validate_canonical(value, context):
             item["witnesses"] = kept
             if (
                 item["verdict"] == "passed"
-                and draft["status"] == "answered"
+                and (profile or draft["status"] == "answered")
                 and witnessed != set(draft["observationRefs"])
             ):
                 raise ResearchError("UNWITNESSED_GAP_ANSWER", 422)
-    return result
+    return {**result, **extra}
+
+
+def _check_registered_witnesses(item, draft, available):
+    # The registered review never chooses substrings, reorders references or
+    # skips evidence on an open gap. Replay exactly what its verdict binds.
+    if item["gapId"] != draft["gapId"]:
+        raise ResearchError("EVALUATION_SCOPE_COVERAGE", 422)
+    refs = draft["observationRefs"]
+    if any(ref not in available for ref in refs):
+        raise ResearchError("EVALUATION_REFERENCE_CHANGED", 422)
+    expected = evaluation_choices.review_witnesses(item["verdict"], refs, available)
+    if item["witnesses"] == expected:
+        return
+    actual = [w["ref"] for w in item["witnesses"]]
+    if not expected or any(ref not in refs for ref in actual):
+        raise ResearchError("UNREGISTERED_REVIEW_WITNESS", 422)
+    if actual != refs:
+        raise ResearchError("UNWITNESSED_GAP_ANSWER", 422)
+    raise ResearchError("QUOTE_LOCATOR_MISMATCH", 422)
+
+
+def _check_challenge(result, context, available):
+    """A missing objection is never a passed challenge test."""
+    index = next(
+        i for i, gap in enumerate(context["gaps"]) if gap["kind"] == "challenge_test"
+    )
+    reviewing = context["phase"] == "review"
+    draft = context["draft"] if reviewing else result
+    check = draft["judgments"][index]
+    refs = set(check["observationRefs"])
+    opposed = {ref for ref, item in available.items() if item["role"] == "oppose"}
+    if not reviewing:
+        # The wire allows 24 citations per question. Overflow must remain
+        # unresolved, with the remaining objections retained in the omission
+        # audit and the full decision brief.
+        if len(opposed & refs) < min(len(opposed), 24) or (
+            check["status"] == "answered" and not opposed <= refs
+        ):
+            raise ResearchError("COUNTEREVIDENCE_NOT_COLLECTED", 422)
+        return
+    passed = result["judgments"][index]["verdict"] == "passed"
+    if not passed or check["status"] != "answered":
+        expected = "unresolved"
+    else:
+        expected = "opposition" if opposed & refs else "direct_test"
+    if result["challengeBasis"] != expected:
+        raise ResearchError("EVALUATION_CHALLENGE_CHANGED", 422)
 
 
 def commit(run, state, value):
@@ -758,10 +864,18 @@ def compile_result(run, state, source, saved, *, investigation=None):
         results.append(
             {
                 **scope["scope"],
+                **prediction_assessment.result(draft, review),
                 "judgments": judgments,
                 "observations": selected,
                 "sufficiency": "sufficient" if sufficient else "insufficient",
-                "opportunity": draft["opportunity"] if valid else "unknown",
+                "opportunity": decision_basis.opportunity(
+                    scope["scope"]["hypothesis"],
+                    draft["opportunity"],
+                    selected,
+                    reading=source.get("analysisAdmission"),
+                )
+                if valid
+                else "unknown",
                 "optionId": draft["optionId"] if valid else None,
                 "needsPublicEvidence": draft["needsPublicEvidence"] if valid else False,
                 "needsUserEvidence": draft["needsUserEvidence"] or not sufficient,
@@ -792,7 +906,9 @@ def compile_result(run, state, source, saved, *, investigation=None):
     evaluation = {
         "protocol": PROTOCOL,
         "sufficiency": "sufficient" if sufficient else "insufficient",
-        "opportunity": opportunity,
+        "opportunity": decision_basis.aggregate(
+            results, opportunity, reading=source.get("analysisAdmission")
+        ),
         "scopes": results,
         "gaps": required_gaps,
         "needsPublicEvidence": any(item["needsPublicEvidence"] for item in results),

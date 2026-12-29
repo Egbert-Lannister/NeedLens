@@ -123,6 +123,7 @@ def replan(owner, project_id, run_id, body, *, legacy=False):
                 else delivery_policy.ADAPTIVE,
                 replacements="maxReplacementReads" in state["deliveryPolicy"]["config"],
                 gap_search="gapSearch" in state["deliveryPolicy"]["config"],
+                review_loop=state["deliveryPolicy"]["config"].get("reviewLoop"),
                 search_version=state["deliveryPolicy"]["config"].get(
                     "gapSearch", delivery_policy.GAP_SEARCH
                 ),

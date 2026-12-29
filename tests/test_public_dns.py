@@ -110,6 +110,11 @@ def test_public_system_answer_needs_no_other_resolver(network):
         ["::ffff:198.18.1.2"],
         [FAKE, V4],
         [FAKE, "::1"],
+        ["2001:2::1"],
+        [FAKE, "2001:2::1%8"],
+        [FAKE, "2001:2:1::1"],
+        [FAKE, "2001:2::1", "fd00::1"],
+        [FAKE, "2001:2::1", V6],
         [V4, "169.254.169.254"],
         ["198.20.0.0", FAKE],
     ],
@@ -119,6 +124,23 @@ def test_only_exclusively_fake_ipv4_answers_qualify(network, addresses):
     with pytest.raises(SourceError, match="non-public"):
         resolve_public(HOST, 443, 10)
     assert not network.queries and not network.requests
+
+
+def test_dual_stack_benchmarks_trigger_fresh_validation_and_pin_only_public(network):
+    network.addresses = ["2001:2::19", FAKE]
+    assert not transport.public_address(network.addresses[0])
+    PublicHttp().get(f"https://{HOST}/article")
+    assert network.queries == [(HOST, 1), (HOST, 28)]
+    assert [str(r.url) for r in network.requests] == [f"https://{V4}/article"]
+
+
+@pytest.mark.parametrize("bad", ["2001:2::19", "fd00::1", "::1"])
+def test_dual_stack_benchmarks_never_trust_a_nonpublic_doh_answer(network, bad):
+    network.addresses = [FAKE, "2001:2::19"]
+    network.dns = lambda host, kind: answer(host, kind, V4 if kind == 1 else bad)
+    with pytest.raises(SourceError, match="non-public"):
+        PublicHttp().get(f"https://{HOST}/article")
+    assert not network.requests
 
 
 @pytest.mark.parametrize(

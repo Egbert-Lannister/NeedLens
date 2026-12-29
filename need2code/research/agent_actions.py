@@ -128,7 +128,11 @@ def _ready_tasks(run, tasks):
 def _analysis_candidates(run, state, registered_gaps):
     from . import analysis_budget, delivery_policy
 
-    if analysis_budget.enabled(state) and not delivery_policy.closure_requested(state):
+    if (
+        analysis_budget.enabled(state)
+        and not delivery_policy.closure_requested(state)
+        and not state["deliveryPolicy"].get("activeReview")
+    ):
         return []
     plan = json.loads(collection.plan_row(run, state).data)
     materials = analysis.originals(run, state)
@@ -230,6 +234,8 @@ def candidates(run, state):
         from . import delivery_policy
 
         exploring = delivery_policy.can_explore(state)
+        if exploring and (state.get("deliveryPolicy") or {}).get("activeReview"):
+            return _analysis_candidates(run, state, registered_gaps)
         pending = _collection_tasks(run, state)
         now = timezone.now()
         choices = []

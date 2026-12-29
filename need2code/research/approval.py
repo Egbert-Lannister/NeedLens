@@ -12,30 +12,26 @@ from need2code.core.models import (
     ResearchTask,
 )
 
-from . import evidence, graph
+from . import evidence, evidence_needs, graph
 from .foreground import _locked_run
 from .identity import bound_hash, stringify
 from .persistence import ResearchError, next_timestamp
 from .plans import parse_plan, task_key
 
-GAP_KINDS = (
-    "audience",
-    "pain_intensity",
-    "counterevidence",
-    "alternatives",
-    "switching_cost",
-    "market_difference",
-    "payment_behavior",
-)
+GAP_KINDS = evidence_needs.BUSINESS
 
 
 def gaps(plan):
     for hypothesis in plan["hypotheses"]:
         for market in plan["markets"]:
-            for kind in GAP_KINDS:
+            profile = hypothesis.get("evidenceProfile")
+            test = hypothesis.get("evidenceTest")
+            for kind in evidence_needs.kinds(hypothesis):
                 yield {
                     "id": bound_hash(
                         [
+                            *([profile] if profile else []),
+                            *([test] if test else []),
                             hypothesis["id"],
                             kind,
                             market["language"],
@@ -47,9 +43,58 @@ def gaps(plan):
                     "language": market["language"],
                     **({"region": market["region"]} if market.get("region") else {}),
                     "question": hypothesis["question"],
-                    "expectedInformation": f"{kind}: {hypothesis['question']}",
+                    "expectedInformation": (
+                        evidence_needs.NEEDS[kind].check[
+                            int(market["language"] == "zh")
+                        ]
+                        if profile
+                        else f"{kind}: {hypothesis['question']}"
+                    ),
                     "status": "open",
                 }
+
+
+def check_need_contract(plan, state):
+    thread_reading = any("readingStrategy" in h for h in plan["hypotheses"])
+    tested = any(h.get("evidenceTest") for h in plan["hypotheses"])
+    if not thread_reading and not tested and not evidence_needs.profiled(plan):
+        return
+    from . import delivery_policy
+
+    policy = delivery_policy.authority(state)
+    if any(
+        (h.get("evidenceTest") or {}).get("v") == "2" for h in plan["hypotheses"]
+    ) and (
+        not policy
+        or policy["config"].get("reviewSchedule")
+        not in delivery_policy.SHARED_SCHEDULES
+    ):
+        raise ResearchError("EVIDENCE_PROFILE_NOT_SUPPORTED", 422)
+    if tested and (
+        not policy
+        or policy["protocol"] != delivery_policy.V6_PROTOCOL
+        or policy["config"].get("analysisProfile")
+        not in delivery_policy.PROCESS_VERSIONS
+    ):
+        raise ResearchError("EVIDENCE_PROFILE_NOT_SUPPORTED", 422)
+    if any(t.get("searchPivot", {}).get("target") for t in plan["tasks"]) and (
+        not policy
+        or policy["config"].get("gapSearch") != delivery_policy.GAP_SEARCH
+        or policy["config"].get("analysisProfile")
+        not in delivery_policy.PASSAGE_VERSIONS
+    ):
+        raise ResearchError("INVALID_PLAN", 400)
+    if thread_reading and (
+        not policy
+        or policy["config"].get("analysisProfile")
+        not in delivery_policy.WORKFLOW_VERSIONS
+        or "hackernews" not in plan["sourceIds"]
+    ):
+        raise ResearchError("INVALID_PLAN", 400)
+    if not policy or not delivery_policy.supports(
+        policy["protocol"], "unsupportedDraftDecision"
+    ):
+        raise ResearchError("EVIDENCE_PROFILE_NOT_SUPPORTED", 422)
 
 
 def enqueue(run, state, tasks):
@@ -98,6 +143,7 @@ def approve_plan(owner, project_id, run_id, body):
             ):
                 raise ResearchError("STALE_PLAN")
             plan = parse_plan(json.loads(row.data))
+            check_need_contract(plan, state)
             if state.get("projectMaterialsOnly") != plan.get("projectMaterialsOnly"):
                 raise ResearchError("PLAN_SCOPE_CHANGED", 422)
             enqueue(run, state, plan["tasks"])

@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .evidence_needs import GapKind
+
 
 class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -74,15 +76,7 @@ class FeedbackFinding(Contract):
 
 class FeedbackGap(Contract):
     id: FeedbackId
-    kind: Literal[
-        "audience",
-        "pain_intensity",
-        "counterevidence",
-        "alternatives",
-        "switching_cost",
-        "market_difference",
-        "payment_behavior",
-    ]
+    kind: GapKind
     # Answered/user_required is not inferred from an unaudited database label.
     status: Literal["open", "unknown"]
 

@@ -67,7 +67,7 @@ def _within_site(host, site):
     return host == site or host.endswith("." + site)
 
 
-def search(client, source_id, request, cp):
+def search(client, source_id, request, cp, *, include_lead=None):
     if cp.get("page", 1) != 1 or cp.get("next"):
         raise SourceError(
             "unsupported", "This search provider exposes one bounded result window"
@@ -195,6 +195,10 @@ def search(client, source_id, request, cp):
         if len(candidates) == 20:
             break
     if source_id == "web":
+        # Operator filters can only remove validated results from this receipt.
+        # Filtering before truncation keeps the same provider and output budgets.
+        if include_lead is not None:
+            candidates = [c for c in candidates if include_lead(c)]
         candidates = ranked_leads(request, candidates)
         if provider == "keenable":
             candidates = candidates[:5]

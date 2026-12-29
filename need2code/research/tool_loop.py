@@ -331,6 +331,9 @@ def prepare(run, state, prepared, target):
         prepared["request"].get("task")
     )
     context = prepared["context"]
+    if prepared["purpose"] == "agent_decision" and "reviewDecision" in context:
+        # No tool sessions or access to unreviewed records between batches.
+        return prepared
     eligible = (
         source
         or prepared["purpose"] == "research_mission"

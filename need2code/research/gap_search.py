@@ -8,6 +8,7 @@ import json
 import re
 import unicodedata
 from collections import defaultdict
+from itertools import chain
 
 from need2code.core.inquiry_models import ResearchDerivedTask
 from need2code.core.models import ResearchGapV3, ResearchTask
@@ -63,6 +64,10 @@ def authorize(run, state, task, reference):
             and entry["query"] == json.loads(task.spec)["query"]
             and entry["receipt"] == _receipt(inputs)
         ):
+            if entry["approach"] == "probe":
+                from . import research_loop
+
+                research_loop.verify_probe(run, state, task, entry)
             return
     raise ResearchError("DERIVED_QUERY_PROOF_CHANGED", 409)
 
@@ -135,6 +140,8 @@ def _directions(
     chain_context=False,
     operation_context=False,
     chain_followup=False,
+    scene_records=False,
+    recover=False,
     history_candidates=(),
     history_articles=(),
     peers=(),
@@ -165,6 +172,8 @@ def _directions(
                     peers=peers,
                     operation_context=operation_context,
                     chain_followup=chain_followup,
+                    scene_records=scene_records,
+                    recover=recover,
                     history_candidates=history_candidates,
                     history_articles=history_articles,
                 )
@@ -273,11 +282,10 @@ def _articles(row, edges, originals, plan, hypothesis_id=None):
 
 
 def _gap(spec, questions, gaps, plan):
-    kind = spec.get("searchPivot", {}).get("gapKind")
-    if not kind:
-        kind = (
-            "counterevidence" if spec.get("intent") == "challenge" else "alternatives"
-        )
+    from .evidence_needs import search_kind
+
+    search = spec.get("searchPivot", {})
+    pivot = search.get("target") or search.get("gapKind")
     # Multiple questions can share a first search. Prefer the question that
     # actually calls for the targeted record; core importance breaks ties.
     goal = _terms(
@@ -299,6 +307,7 @@ def _gap(spec, questions, gaps, plan):
     for hyp in sorted(plan["hypotheses"], key=priority):
         if hyp["id"] not in spec["hypothesisIds"]:
             continue
+        kind = search_kind(hyp, pivot, spec.get("intent") == "challenge")
         for gap in gaps:
             if (
                 gap.hypothesisId == hyp["id"]
@@ -313,6 +322,14 @@ def _gap(spec, questions, gaps, plan):
             ):
                 return gap, questions[gap.gapKey], hyp
     return None
+
+
+def _intent(spec, gap):
+    # A scoped challenge is still a search for a rival observation, even
+    # when an inherited business pivot was attached to a support query.
+    return (
+        "challenge" if gap.kind == "challenge_test" else spec.get("intent", "context")
+    )
 
 
 def _leads(search):
@@ -379,6 +396,9 @@ def pursue(run, state, originals, room, *, inactive=()):
         t.pk: t
         for t in ResearchTask.objects.filter(**scope).order_by("createdAt", "id")
     }
+    from . import page_transfer
+
+    tasks = {k: t for k, t in tasks.items() if not page_transfer.retired(state, t)}
     if any(
         t.status not in {"completed", "failed"}
         and not (
@@ -433,7 +453,7 @@ def pursue(run, state, originals, room, *, inactive=()):
     trace_documents = require_issuer and profile in delivery_policy.COMPACT_VERSIONS
     require_site_scene = require_issuer and profile in delivery_policy.TASK_VERSIONS
     chain_context = require_issuer and profile in delivery_policy.CHAIN_VERSIONS
-    chain_followup = chain_context and profile == delivery_policy.FOCUSED
+    chain_followup = chain_context and profile in delivery_policy.PASSAGE_VERSIONS
     used_terms = {
         entry["term"] for entry in policy.get("searchTrail", []) if entry.get("term")
     }
@@ -486,12 +506,19 @@ def pursue(run, state, originals, room, *, inactive=()):
             require_scene=version == delivery_policy.GAP_SEARCH,
             require_issuer=require_issuer,
         )
-        if not result["gap"]:
+        trace_stages = (
+            chain_followup
+            and profile in delivery_policy.WORKFLOW_VERSIONS
+            and gap.kind in ("alternatives", "comparison", "record")
+            and publisher_discovery._operation_seed(spec)
+        )
+        if not result["gap"] and not trace_stages:
             continue
         previous = json.loads(searches[-1].spec)["query"]
         peers = []
         used = []
         history = []
+        partners = []
         if chain_context:
             # Public vocabulary comes from approved seeds, never from an
             # arbitrary earlier derived query or another question/market.
@@ -505,13 +532,18 @@ def pursue(run, state, originals, room, *, inactive=()):
                 ):
                     peers.append(seed)
                     used.append(seed["query"])
-                    if chain_followup and gap.kind == "alternatives":
+                    if chain_followup and gap.kind in (
+                        "alternatives",
+                        "comparison",
+                        "record",
+                    ):
                         other_target = _gap(seed, questions, gaps, plan)
                         if (
                             other_target
                             and other_target[0].gapKey == gap.gapKey
                             and seed.get("intent") != "challenge"
                         ):
+                            partners.append(seed)
                             history.append(other)
                             history.extend(
                                 tasks[entry["taskId"]]
@@ -529,7 +561,34 @@ def pursue(run, state, originals, room, *, inactive=()):
         older_candidates, older_articles = _history(
             history, searches[-1], inputs, edges, documents, plan, hyp["id"]
         )
-        for approach, query, term in _directions(
+        # Only react to a missing original after the fetch/retry loop has
+        # settled. A failed site lookup may still have returned other leads.
+        recover = (
+            trace_stages
+            and profile in delivery_policy.GAP_VERSIONS
+            and bool(result["gap"])
+            and (
+                (
+                    not articles
+                    and (previous.startswith("site:") or bool(edges[searches[-1].pk]))
+                )
+                or any(
+                    child.status == "failed"
+                    or json.loads(child.result or "{}").get("status") in RESTRICTED
+                    for child in edges[searches[-1].pk]
+                )
+            )
+        )
+        tried = publisher_discovery.tried_owners(used, blocked) if recover else set()
+        if (
+            tried
+            and result["host"]
+            and publisher_discovery._owner(result["host"]) in tried
+        ):
+            # An unusable sibling must not suppress independent alternatives
+            # by winning the named-site preference inside _directions.
+            result = {**result, "host": None}
+        choices = _directions(
             version,
             spec,
             result,
@@ -545,11 +604,126 @@ def pursue(run, state, originals, room, *, inactive=()):
             chain_context=chain_context,
             operation_context=profile in delivery_policy.OPERATION_VERSIONS,
             chain_followup=chain_followup,
+            scene_records=profile in delivery_policy.SCENE_VERSIONS,
+            recover=recover,
             history_candidates=older_candidates,
             history_articles=older_articles,
             used=used,
             peers=peers,
-        ):
+        )
+        operator_queries: set[str] = set()
+        if trace_stages:
+            # Completing one step is not evidence that another publisher's
+            # record exists. Require a witnessed, still-missing step to go
+            # further. A miss on that step must not restart a covered root.
+            if (
+                not result["gap"]
+                or (
+                    prior
+                    and older_articles
+                    and not search_quality.assess(
+                        spec,
+                        older_articles,
+                        [],
+                        blocked,
+                        require_scene=True,
+                        require_issuer=True,
+                    )["gap"]
+                )
+                or (
+                    recover
+                    and publisher_discovery.replacement_covers(
+                        spec, [*articles, *older_articles], blocked
+                    )
+                )
+            ):
+                choices = ()
+            elif (
+                profile in delivery_policy.SCENE_PRIORITY_VERSIONS
+                and not recover
+                and not hyp.get("evidenceTest")
+            ):
+                from .workflow_publishers import directions
+
+                # All candidate publishers and same-gap peers are already
+                # covered by the history receipt. Never widen the scope.
+                operators = list(
+                    directions(
+                        spec,
+                        partners,
+                        hyp["question"],
+                        plan["targetUsers"],
+                        [*candidates, *older_candidates],
+                        [*articles, *older_articles],
+                        blocked,
+                        used,
+                    )
+                )
+                operator_queries.update(query for _, query, _ in operators)
+                choices = chain(operators, choices)
+            if (
+                profile in delivery_policy.FLOW_VERSIONS
+                and not hyp.get("evidenceTest")
+                and (result["gap"] or prior)
+                and not (
+                    not prior
+                    and result["host"]
+                    and (spec.get("searchPivot") or {}).get("publisher")
+                )
+            ):
+                from . import record_handoff
+
+                routes = record_handoff.directions(
+                    spec,
+                    [*candidates, *older_candidates],
+                    [*articles, *older_articles],
+                    blocked,
+                    used,
+                )
+                choices = chain(routes, choices)
+                if profile in delivery_policy.RECOVERY_VERSIONS and result["gap"]:
+                    # After a settled miss on a named site, a different
+                    # approved manual can be better than a generic rewrite.
+                    if recover and previous.startswith("site:"):
+                        other = record_handoff.alternative(spec, used)
+                        if other:
+                            operator_queries.add(other)
+                            choices = chain([("alternative", other, "")], choices)
+                    elif not recover and not spec.get("searchPivot", {}).get(
+                        "publisher"
+                    ):
+                        short = record_handoff.narrow_stage(spec, partners, used)
+                        if short:
+                            operator_queries.add(short)
+                            choices = chain([("explore", short, "")], choices)
+            choices = chain(
+                publisher_discovery.adjacent(
+                    spec,
+                    [*candidates, *older_candidates],
+                    [*articles, *older_articles],
+                    blocked,
+                    peers=partners,
+                    used=used,
+                    scene_records=profile in delivery_policy.SCENE_VERSIONS,
+                ),
+                choices,
+            )
+        pivot = spec.get("searchPivot") or {}
+        if pivot and hyp.get("evidenceTest") and not prior and not pivot.get("target"):
+            from .query_planning import prefer_probe
+
+            choices = prefer_probe(spec, hyp["evidenceTest"], iter(choices))
+        if pivot.get("target") == gap.kind and hyp.get("evidenceProfile") and not prior:
+            from .contrast_search import prefer_alternative
+
+            choices = prefer_alternative(pivot, iter(choices))
+        for approach, query, term in choices:
+            if (
+                tried
+                and query.startswith("site:")
+                and publisher_discovery._owner(query.split()[0][5:]) in tried
+            ):
+                continue
             novel = chain_followup and _new_record(approach, query, previous, used)
             if len(prior) >= 2 and not (novel and approach == "publisher"):
                 continue
@@ -574,7 +748,18 @@ def pursue(run, state, originals, room, *, inactive=()):
                 continue
             if len(query) > _DERIVED_TEXT_LIMIT or _key(spec, query) in seen:
                 continue
+            # An exhausted issuer can otherwise lose the last read slots to
+            # successive generic refinements of unrelated search paths.
+            recovery = recover and (
+                approach in ("publisher", "explore") or query in operator_queries
+            )
             priority = (
+                not recovery,
+                not (
+                    profile in delivery_policy.SCENE_PRIORITY_VERSIONS
+                    and hyp["importance"] == "core"
+                    and (approach in ("publisher", "site") or query in operator_queries)
+                ),
                 len(prior),
                 hyp["importance"] != "core",
                 approach not in ("term", "site", "publisher", "explore"),
@@ -584,7 +769,7 @@ def pursue(run, state, originals, room, *, inactive=()):
                 "root": root.pk,
                 "inputs": sorted(inputs),
                 "receipt": _receipt(inputs.values()),
-                "reason": result["gap"],
+                "reason": result["gap"] or "indirect",
                 "query": query,
                 "previous": previous,
                 "approach": approach,
@@ -602,7 +787,7 @@ def pursue(run, state, originals, room, *, inactive=()):
                 "question_id": question_id,
                 "source_id": "web",
                 "query": query,
-                "intent": spec.get("intent", "context"),
+                "intent": _intent(spec, gap),
                 "gap_id": gap.gapKey,
                 "expected_information": expected[:_DERIVED_TEXT_LIMIT],
                 "rationale": rationale,

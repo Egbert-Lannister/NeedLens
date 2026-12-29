@@ -22,8 +22,22 @@ from pydantic import (
 from need2code.sources.catalog import accepts_url, source_catalog
 from need2code.sources.transport import SourceError, parse_public_url, public_address
 
-from . import validation_proposal
-from .delivery_policy import CHAIN_VERSIONS, FOCUSED, GAP_SEARCH, SEARCH_VERSIONS
+from . import query_planning, validation_proposal
+from .delivery_policy import (
+    BACKGROUND_VERSIONS,
+    CHAIN_VERSIONS,
+    DISCUSSION_VERSIONS,
+    FLOW_VERSIONS,
+    FOCUSED,
+    GAP_SEARCH,
+    MANUAL_VERSIONS,
+    PASSAGE_VERSIONS,
+    PROCESS_VERSIONS,
+    SCENE_PRIORITY_VERSIONS,
+    SCENE_VERSIONS,
+    SEARCH_VERSIONS,
+    WORKFLOW_VERSIONS,
+)
 from .identity import bound_hash, stringify, text_hash
 from .persistence import ResearchError
 from .plans import (
@@ -279,7 +293,30 @@ def diverse_discovery(context):
 
 
 def record_search(context):
-    return context.get("analysisProfile") == FOCUSED and diverse_discovery(context)
+    return context.get("analysisProfile") in PASSAGE_VERSIONS and diverse_discovery(
+        context
+    )
+
+
+def workflow_search(context):
+    return (
+        context.get("analysisProfile") in WORKFLOW_VERSIONS
+        and context.get("gapSearch") == GAP_SEARCH
+        and diverse_discovery(context)
+    )
+
+
+def scene_records(context):
+    return context.get("analysisProfile") in SCENE_VERSIONS and workflow_search(context)
+
+
+def predictions_enabled(context):
+    return (
+        context.get("evidencePlanning") == query_planning.VERSION
+        and context.get("analysisProfile") in PROCESS_VERSIONS
+        and context.get("validationSampling") == validation_proposal.V4_PROTOCOL
+        and sampling_enabled(context)
+    )
 
 
 def _contract(context):
@@ -292,6 +329,8 @@ def response_contract(context):
     """Freeze the same structural schema plus this request's authorized IDs."""
     proposal = _proposal_enabled(context)
     schema = _contract(context).model_json_schema()
+    if predictions_enabled(context):
+        query_planning.describe(schema)
     if sampling_enabled(context):
         validation_proposal.describe(schema, context["validationSampling"])
     draft = "ProposalDraft" if proposal else "PlanningDraft"
@@ -355,7 +394,16 @@ def response_contract(context):
                 "Use neutral discovery only for an unknown owner or independent data. "
                 "No private text."
             )
-            if record_search(context):
+            if scene_records(context):
+                schema["$defs"]["SearchPivot"]["properties"]["focus"]["description"] = (
+                    "Copy 2-4 separate terms from query. Event, item, action. "
+                    "Separate even Chinese terms with spaces. Omit brands."
+                )
+                task["query"]["description"] = (
+                    "For workflows pair a local product's proper name and manual "
+                    "with a specific state or action. Seek other evidence separately."
+                )
+            elif record_search(context):
                 task["query"]["description"] = (
                     "Short local terms for one original. Pair its issuer with a document, "
                     "system action, field or measure. Never paste the question or a benefit claim."
@@ -372,6 +420,13 @@ def response_contract(context):
                 task["expectedInformation"]["description"] = (
                     "Name the new observation and what it can and cannot establish."
                 )
+    if predictions_enabled(context):
+        schema["$defs"][draft]["properties"]["hypotheses"]["description"] = (
+            "Distinct observable predictions, never facts. Omit both optional fields if unclear."
+        )
+        task["query"]["description"] = (
+            "Public local terms for the discriminating record, event and known issuer. No private data."
+        )
     if context.get("projectMaterialsOnly"):
         schema["$defs"][draft]["properties"]["tasks"]["maxItems"] = 0
     else:
@@ -582,7 +637,8 @@ def bind_response(value, context, *, raw):
 
     Historical envelopes allow only wrapping a bare draft and normalizing null
     questions. New measurement plans also record the optional design projection
-    before approval. Neither path can change an authorized task target.
+    before approval. Workflow plans may propose a missing record lookup for
+    approval. No adaptation operates on an already approved plan.
     """
     if context.get("responseProtocol") != PROTOCOL and not (
         context.get("responseProtocol") == REPAIR_PROTOCOL
@@ -613,6 +669,13 @@ def bind_response(value, context, *, raw):
         adaptations.append(
             {"operation": "null_questions_to_empty_array", "path": "$.questions"}
         )
+    tests = {}
+    if predictions_enabled(context) and isinstance(adapted, dict):
+        tests = query_planning.detach(
+            adapted.get("plan"),
+            adaptations,
+            shared=context.get("sharedPredictionBudget") is True,
+        )
     if sampling_enabled(context) and isinstance(adapted, dict):
         try:
             _omit_unused_pivots(adapted.get("plan"), context, adaptations)
@@ -628,8 +691,34 @@ def bind_response(value, context, *, raw):
     try:
         contract = _contract(context)
         parsed = contract.model_validate(adapted).root.model_dump(exclude_none=True)
+        if workflow_search(context) and parsed.get("plan"):
+            from .planning_records import propose_records
+
+            if propose_records(
+                parsed["plan"],
+                expected_markets,
+                adaptations,
+                scene_records=scene_records(context),
+                workflow_gaps=context.get("analysisProfile") in BACKGROUND_VERSIONS,
+                separate_records=context.get("analysisProfile") in DISCUSSION_VERSIONS,
+                retain_setting=context.get("analysisProfile")
+                in SCENE_PRIORITY_VERSIONS,
+                independent_manual=context.get("analysisProfile") in MANUAL_VERSIONS,
+                peer_scene=context.get("analysisProfile") == FOCUSED
+                and not predictions_enabled(context),
+                adjacent_records=context.get("analysisProfile") in FLOW_VERSIONS
+                and not predictions_enabled(context),
+            ):
+                # Only the task changes are part of the adaptation. Keep the raw
+                # response receipt and recheck all task and envelope constraints.
+                adapted["plan"]["tasks"] = parsed["plan"]["tasks"]
+                parsed = contract.model_validate(adapted).root.model_dump(
+                    exclude_none=True
+                )
     except ValidationError:
         raise ResearchError("INVALID_PLANNING_OUTPUT", 422) from None
+    for i, fields in tests.items():
+        adapted["plan"]["hypotheses"][i].update(fields)
     audit = {
         "protocol": ADAPTER_PROTOCOL,
         "responseProtocol": context["responseProtocol"],
@@ -648,6 +737,8 @@ def bind_response(value, context, *, raw):
                     "gapSearch",
                     "validationSampling",
                     "analysisProfile",
+                    "evidencePlanning",
+                    "sharedPredictionBudget",
                 )
                 if key in context
             }
@@ -705,4 +796,6 @@ def bind_response(value, context, *, raw):
             raise ValueError("Task references an undefined draft hypothesis")
     except (ValidationError, ValueError):
         raise ResearchError("INVALID_PLANNING_OUTPUT", 422) from None
+    for i, fields in tests.items():
+        plan["hypotheses"][i].update(fields)
     return {"questions": [], "plan": plan}, audit

@@ -119,7 +119,10 @@ def prepare(run, state):
     plan = json.loads(row.data)
     # Validate against the manually editable v3 contract but preserve the exact
     # stored plan string in the frozen identity and commit.
-    if parse_plan(plan) != plan:
+    if parse_plan(plan) != plan or any(
+        {"evidenceProfile", "evidenceTest", "readingStrategy"}.intersection(h)
+        for h in plan["hypotheses"]
+    ):
         raise ResearchError("LEGACY_PLAN_NORMALIZATION_CHANGED")
     versions = candidates(run)
     as_of = iso_milliseconds(row.createdAt)

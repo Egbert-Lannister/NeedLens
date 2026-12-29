@@ -1,6 +1,7 @@
 """Offline decision diagnostics for a fixed suite and two benchmark.report results."""
 
 import math
+from collections import Counter
 
 from . import benchmark as b
 from . import quality_eval as q
@@ -156,6 +157,17 @@ def _resources(left, right):
     }
 
 
+def verdict_outcome(verdict, accepted):
+    """Grade the conclusion separately from the evidence used to reach it."""
+    if verdict is None or not accepted:
+        return "unscored"
+    if verdict not in accepted:
+        return "wrong_refusal" if verdict == "insufficient" else "wrong_answer"
+    if "insufficient" in accepted and len(accepted) > 1:
+        return "ambiguous_refusal" if verdict == "insufficient" else "ambiguous_answer"
+    return "justified_refusal" if verdict == "insufficient" else "correct_answer"
+
+
 def _decision(row, critical, counter, accepted):
     # A failed run can contain a scored intermediate evaluation. It did not
     # deliver a decision, so it earns no recall or verdict credit.
@@ -175,6 +187,7 @@ def _decision(row, critical, counter, accepted):
         "status": row["status"],
         "delivered_and_scored": delivered,
         "normalized_verdict": verdict,
+        "verdict_outcome": verdict_outcome(verdict, accepted),
         "accepted": verdict in accepted if score else None,
         "wrong_refusal": verdict == "insufficient" and verdict not in accepted
         if score
@@ -206,6 +219,7 @@ def _summary(pairs, arm, rows):
 
     return {
         "coverage": coverage,
+        "verdict_outcomes": dict(Counter(o["verdict_outcome"] for o in outcomes)),
         "delivered_and_scored": len(measured),
         "critical_fact_recall": recall("critical_hits", "critical_facts"),
         "critical_counterevidence_recall": recall(
@@ -335,6 +349,7 @@ def compare(cases, base=None, candidate=None):
             "Only reviewed holdout labels can support a quality comparison. Direct feedback is unmeasured.",
             "Recall pools required facts across all expected cases. Missing deliveries earn no credit. Without scored deliveries rates are unknown.",
             "The benchmark maps unknown to insufficient. Wrong refusals use this normalized verdict.",
+            "An accepted response is ambiguous when the label permits both answering and abstaining. Outcomes grade verdicts only. Check exact critical evidence, counterevidence and unsupported findings separately.",
             "Unsupported findings include unmapped claims. They require review and do not establish fabrication.",
             "Usage totals include embeddings in model calls. Duration sums call times. Even complete totals cannot establish identical models, approved limits, infrastructure or end-to-end quality.",
         ],

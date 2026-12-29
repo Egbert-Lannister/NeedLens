@@ -4,12 +4,18 @@ from django import template
 
 from need2code.research import delivery_policy
 from need2code.research.adaptive_reading import STOP_REASONS
+from need2code.research.evidence_needs import NEEDS, PROFILES
 from need2code.sources.catalog import source_catalog
 
 register = template.Library()
 SOURCES = {item["id"]: item["name"] for item in source_catalog()}
 
 LABELS = {
+    "effect-v1": ("效果比较", "Comparative effect"),
+    "practice-v1": ("现行做法", "Documented practice"),
+    "mechanism-v1": ("作用机制", "Mechanism"),
+    "experience-v1": ("用户体验", "User experience"),
+    **{kind: (need.label[1], need.label[0]) for kind, need in NEEDS.items()},
     "core": ("核心问题", "Core question"),
     "supporting": ("辅助问题", "Supporting question"),
     "zh": ("中文", "Chinese"),
@@ -59,6 +65,14 @@ LABELS = {
     "project_material": ("项目提供的材料", "Project material"),
     "additional_passage": ("补读其他片段", "Additional passage"),
     "scope_coverage": ("覆盖待研究问题", "Question coverage"),
+    "thread_contrast": (
+        "同一讨论中的不同亲历线索",
+        "Contrasting accounts in one discussion",
+    ),
+    "thread_deferred": (
+        "优先核查同一讨论的亲历回复",
+        "Deferred for a firsthand reply in this discussion",
+    ),
     "independent_source": ("补充独立来源", "Independent source"),
     "sufficient": ("证据覆盖充分", "Sufficient evidence coverage"),
     "insufficient": ("证据仍需补充", "More evidence needed"),
@@ -100,6 +114,20 @@ LABELS = {
 @register.simple_tag
 def current_reading_profile():
     return delivery_policy.FOCUSED
+
+
+@register.simple_tag
+def evidence_profiles(protocol):
+    return (
+        PROFILES
+        if delivery_policy.supports(protocol, "unsupportedDraftDecision")
+        else {}
+    )
+
+
+@register.filter
+def evidence_checks(profile):
+    return PROFILES.get(profile, ())
 
 
 @register.filter

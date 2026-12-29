@@ -75,6 +75,47 @@ def build(
     return manifest
 
 
+def review_original(manifest, item, hypothesis_id):
+    """Project the original question links for the already bound review.
+
+    The full corpus and append-only attribution are verified by the caller.
+    Never replace the body, issuer, method, author, URL or receipt.
+    """
+    for step in (manifest or {}).get("checkpoints") or ():
+        if not isinstance(step, dict):
+            continue
+        initial = step.get("frontier", {}).get("initialScopes", {}).get(item["id"])
+        if initial and hypothesis_id in initial:
+            if item["hypothesisIds"][: len(initial)] != initial:
+                raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+            if initial != item["hypothesisIds"]:
+                return dict(item, hypothesisIds=initial)
+            break
+    return item
+
+
+def replay_works(plan, materials, checkpoints):
+    """Keep each original work key tied to exactly the bindings visible at admission."""
+    from . import analysis
+
+    initial = {}
+    for step in checkpoints or []:
+        marker = step.get("frontier") if isinstance(step, dict) else None
+        if not isinstance(marker, dict) or "initialScopes" not in marker:
+            continue
+        bindings = marker["initialScopes"]
+        if not isinstance(bindings, dict) or any(
+            key in initial or not isinstance(ids, list) or not ids
+            for key, ids in bindings.items()
+        ):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+        initial.update(bindings)
+    if initial:
+        yield from analysis.all_works(plan, materials, initial_scopes=initial)
+    else:
+        yield from analysis.all_works(plan, materials)
+
+
 def _replay(
     plan,
     materials,
@@ -85,12 +126,10 @@ def _replay(
     checkpoints,
 ):
     """Keep the enumerated units available for this replay only."""
-    from . import analysis
-
     if selection not in (None, COVERAGE_SELECTION, *READING_VERSIONS):
         raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
     coverage = selection == COVERAGE_SELECTION
-    units = list(analysis.all_works(plan, materials))
+    units = list(replay_works(plan, materials, checkpoints))
     scopes = [
         (hypothesis, market)
         for hypothesis in sorted(
@@ -300,6 +339,55 @@ def check_profile(state, manifest):
     actual = (manifest or {}).get("selection") if isinstance(manifest, dict) else None
     if (actual if actual in READING_VERSIONS else None) != expected:
         raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+    if actual in READING_VERSIONS:
+        from .adaptive_reading import has_scoped_frontier
+        from .prediction_review import check_steps
+
+        check_steps(state, manifest)
+        checkpoints = manifest.get("checkpoints") or []
+        guided = (
+            state["deliveryPolicy"]["config"].get("reviewSchedule")
+            in delivery_policy.GUIDED_SCHEDULES
+        )
+        if any(
+            isinstance(step, dict)
+            and (
+                ("publicPhraseCheck" in step) != (guided and "frontier" in step)
+                or "publicPhraseCheck" in step
+                and step["publicPhraseCheck"] is not True
+            )
+            for step in checkpoints
+        ):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+        if any(
+            isinstance(c, dict) and "frontier" in c for c in checkpoints
+        ) and has_scoped_frontier(checkpoints) != (
+            state["deliveryPolicy"]["config"].get("reviewSchedule")
+            in delivery_policy.EARLY_SCHEDULES
+        ):
+            raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+    if (
+        actual in READING_VERSIONS
+        and state["deliveryPolicy"]["config"].get("reviewLoop")
+        != delivery_policy.BODY_LOOP
+        and any(
+            isinstance(o, dict) and "localSearch" in o
+            for step in manifest.get("checkpoints") or []
+            if isinstance(step, dict)
+            for o in step.get("outcomes") or []
+        )
+    ):
+        raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
+    if (
+        actual in READING_VERSIONS
+        and any(
+            isinstance(step, dict) and "frontier" in step
+            for step in manifest.get("checkpoints") or []
+        )
+        and state["deliveryPolicy"]["config"].get("reviewLoop")
+        not in delivery_policy.REVIEW_VERSIONS
+    ):
+        raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
 
 
 def verify(manifest, plan, materials, *, state=None):
@@ -333,6 +421,7 @@ def binding(manifest, work_key=None):
     ):
         raise ResearchError("ANALYSIS_ADMISSION_REQUIRED")
     identity = manifest["manifestHash"]
+    checked = False
     if manifest["profile"] in READING_VERSIONS:
         if work_key is not None:
             identity = next(
@@ -343,10 +432,16 @@ def binding(manifest, work_key=None):
                 raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
         elif not manifest["stopReason"]:
             identity = manifest["rounds"][-1]["bindingHash"]
+        checked = any(
+            step.get("publicPhraseCheck") is True and batch["bindingHash"] == identity
+            for batch, step in zip(manifest["rounds"], manifest.get("checkpoints", []))
+            if isinstance(step, dict)
+        )
     return {
         "protocol": PROTOCOL,
         "profile": manifest["profile"],
         "manifestHash": identity,
+        **({"publicPhraseCheck": True} if checked else {}),
         **(
             {"deliveryContract": manifest["deliveryContract"]}
             if "deliveryContract" in manifest
@@ -412,8 +507,6 @@ def advance(run, state):
 
 
 def admitted(state, plan, materials):
-    from . import analysis
-
     if "analysisAdmission" not in state:
         return []
     manifest = state["analysisAdmission"]
@@ -435,7 +528,7 @@ def admitted(state, plan, materials):
             )
         ):
             raise ResearchError("ANALYSIS_ADMISSION_CHANGED")
-        units = analysis.all_works(plan, materials)
+        units = replay_works(plan, materials, manifest.get("checkpoints"))
     by_key = {unit["key"]: unit for unit in units}
     return [by_key[key] for key in manifest["admittedKeys"] if key in by_key]
 

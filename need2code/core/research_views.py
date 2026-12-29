@@ -63,12 +63,25 @@ def structured_plan(post, plan, *, validate=True):
     value["objective"] = post.get("plan_objective", value.get("objective", ""))
     value["targetUsers"] = post.get("plan_target_users", value.get("targetUsers", ""))
     for index, hypothesis in enumerate(value.get("hypotheses", [])):
+        before = hypothesis.copy()
         hypothesis["question"] = post.get(
             f"plan_question_{index}", hypothesis["question"]
         )
         hypothesis["importance"] = post.get(
             f"plan_importance_{index}", hypothesis["importance"]
         )
+        field = f"plan_evidence_profile_{index}"
+        if field in post:
+            if post[field]:
+                hypothesis["evidenceProfile"] = post[field]
+            else:
+                hypothesis.pop("evidenceProfile", None)
+        if before.get("evidenceTest") and (
+            before.get("evidenceProfile") != hypothesis.get("evidenceProfile")
+            or before["question"] != hypothesis["question"]
+            or value["objective"] != plan["objective"]
+        ):
+            hypothesis.pop("evidenceTest")
     if value.get("autonomy"):
         for field in ("maxDerivedQueries", "maxMissionSegments", "maxEmbeddingCalls"):
             raw = post.get("plan_" + field, value["autonomy"].get(field))
@@ -180,6 +193,32 @@ def new_page(request, project_id):
                             == "research-delivery-v1"
                             else request.POST["agent_delivery_policy"]
                         )
+            if request.POST.get("agent_evidence_planning"):
+                strategy["agent_evidence_planning"] = request.POST[
+                    "agent_evidence_planning"
+                ]
+            if request.POST.get("agent_review_loop"):
+                if request.POST["agent_review_loop"] != delivery_policy.REVIEW_LOOP:
+                    raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+                strategy["agent_review_loop"] = request.POST["agent_review_loop"]
+            if request.POST.get("agent_body_loop"):
+                if (
+                    request.POST["agent_body_loop"]
+                    not in delivery_policy.VALUE_VERSIONS
+                    or strategy.get("agent_review_loop") != delivery_policy.REVIEW_LOOP
+                ):
+                    raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+                strategy["agent_review_loop"] = request.POST["agent_body_loop"]
+            if request.POST.get("agent_review_schedule"):
+                strategy["agent_review_schedule"] = request.POST[
+                    "agent_review_schedule"
+                ]
+            if request.POST.get("agent_proposition_review"):
+                from need2code.research.prediction_assessment import SHARED
+
+                if request.POST["agent_proposition_review"] != SHARED:
+                    raise ResearchError("INVALID_DELIVERY_POLICY", 400)
+                strategy["agent_proposition_review"] = SHARED
             if request.FILES.get("agent_policy_profile"):
                 strategy["agent_policy_profile"] = agent_profile_upload(
                     request.FILES["agent_policy_profile"]

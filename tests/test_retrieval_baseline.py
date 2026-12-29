@@ -47,7 +47,38 @@ def test_frozen_pilot_load_and_counterevidence():
     assert totals["oracle_page"]["lost_counter"] == 1
     assert totals["oracle_page_preserving_facts"]["counter"] == 5
     assert totals["oracle_page_preserving_facts"]["facts"] == 16
+    trace = frozen["window_trace"]
+    for name, expected in [
+        ("top_two", [(13, 4), (13, 4), (12, 4), (11, 4), (11, 4)]),
+        ("top_three", [(17, 6), (17, 6), (14, 6), (13, 6), (12, 5)]),
+        ("entire_pool", [(34, 12), (33, 12), (28, 10), (27, 10), (17, 6)]),
+    ]:
+        stages = trace[name]["totals"]
+        assert [(v["critical"], v["counter"]) for v in stages.values()] == expected
+    assert trace["entire_pool"]["totals"]["first_four"]["with_critical"] == 14
+    finance = trace["entire_pool"]["cases"]["personal-finance-csv"]
+    assert "price_rejection_for_storage" in finance["lost_critical"]["lexical"]
     assert "https://" not in json.dumps(result)
+
+
+def test_only_an_exact_span_in_its_own_original_counts():
+    from need2code.research import window_baseline
+
+    fact = SimpleNamespace(id="one", role="oppose", support_quotes={"a": "did not pay"})
+    groups = {
+        "all": [("a", "I did not pay"), ("a", "did not pay")],
+        "chosen": [("b", "did not pay"), ("a", "pay")],
+    }
+    result = window_baseline._score([fact], groups)
+    assert result["counts"]["all"] == {
+        "critical": 1,
+        "counter": 1,
+        "items": 2,
+        "with_critical": 2,
+    }
+    assert result["lost_critical"]["chosen"] == ["one"]
+    with pytest.raises(ValueError, match="outside"):
+        window_baseline._score([fact], dict(reversed(groups.items())))
 
 
 def test_unverified_body_counts_towards_all_load_dimensions():

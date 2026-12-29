@@ -36,7 +36,7 @@ def _scope(hypothesis_id, market):
     return (hypothesis_id, bound_hash(market))
 
 
-def _disposition(entry):
+def _disposition(entry, routed=False):
     draft = entry.get("draft") or {}
     used = {
         ref
@@ -50,16 +50,29 @@ def _disposition(entry):
         and review["decisionAccepted"]
         and all(j["verdict"] == "passed" for j in review["judgments"])
     )
-    return used, omitted, accepted, review is not None
+    local_refs, outcome = set(), None
+    if routed and draft.get("proposition"):
+        from .prediction_assessment import result
+
+        # Keep question use orthogonal to the judgments. This status does
+        # not clear a gap or alter its assigned/omitted/retained counts.
+        outcome = (
+            "assigned"
+            if review is None
+            else ("retained" if result(draft, review) else "rejected")
+        )
+        local_refs = set(draft["proposition"]["refs"])
+    return used, omitted, accepted, review is not None, local_refs, outcome
 
 
 def _cell(scope, units, processed, claims, observations, decision):
-    used, omitted, accepted, reviewed = decision
+    used, omitted, accepted, reviewed, local_refs, outcome = decision
     selected = [u for u in units if u["admitted"]]
     read = [u for u in selected if u["key"] in processed]
     extracted = [claims[u["key"]] for u in read if u["key"] in claims]
     refs = {ref for key in extracted for ref in observations.get(key, ())}
     assigned = len(refs & used)
+    local = refs.intersection(local_refs)
     if assigned:
         status = "retained" if accepted else "rejected" if reviewed else "assigned"
     elif refs:
@@ -76,6 +89,14 @@ def _cell(scope, units, processed, claims, observations, decision):
         "hypothesisId": scope["hypothesisId"],
         "market": scope["market"],
         "status": status,
+        **(
+            {
+                "propositionStatus": outcome,
+                "propositionUsed": len(local),
+            }
+            if local
+            else {}
+        ),
         "read": len(read),
         "available": len(refs),
         "used": assigned,
@@ -91,6 +112,9 @@ def rows(source, reviews=None):
     Use with verified inputs only. An original may supply several windows
     and observations, including both used and omitted observations.
     """
+    from .prediction_assessment import ROUTING
+
+    routed = source.get("propositionReview") in ROUTING
     admission = source.get("analysisAdmission") or {}
     grouped = defaultdict(list)
     for unit in admission.get("units", []):
@@ -102,7 +126,9 @@ def rows(source, reviews=None):
     for item in source.get("observations", []):
         observations[item["claimId"]].append(item["ref"])
     decisions = {
-        _scope(e["scope"]["hypothesis"]["id"], e["scope"]["market"]): _disposition(e)
+        _scope(e["scope"]["hypothesis"]["id"], e["scope"]["market"]): _disposition(
+            e, routed
+        )
         for e in (reviews or {}).get("scopes", [])
     }
     scopes = [
@@ -152,7 +178,16 @@ def summary(source, reviews, scope):
     grouped = defaultdict(list)
     for i, row in enumerate(rows(source, reviews), 1):
         kind = "project" if row["project"] else "external"
-        grouped[kind, tuple(s["status"] for s in row["scopes"])].append(i)
+        statuses = tuple(
+            s["status"]
+            + (
+                "+proposition_" + s["propositionStatus"]
+                if "propositionStatus" in s
+                else ""
+            )
+            for s in row["scopes"]
+        )
+        grouped[kind, statuses].append(i)
     return {
         "scopeOrder": columns,
         "currentColumn": 1

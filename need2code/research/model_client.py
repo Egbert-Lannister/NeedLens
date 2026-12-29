@@ -195,6 +195,23 @@ def configured_provider(user):
     return _provider_choice(user.llmProvider, user.llmApiKey)
 
 
+def operator_target():
+    """CLI-only public investigations use the server model, never an account."""
+    provider = _provider_choice(None, None)
+    prefix, base, default = _PROVIDERS[provider]
+    endpoint = (os.environ.get(prefix + "_BASE_URL") or "").strip() or base
+    model = (os.environ.get(prefix + "_MODEL") or "").strip() or default
+    key = os.environ.get(prefix + "_API_KEY")
+    if (
+        not endpoint
+        or not model
+        or not key
+        or _endpoint_identity(endpoint)[0] != "https"
+    ):
+        raise ResearchError("MODEL_NOT_CONFIGURED", 503)
+    return ModelTarget(endpoint, model, provider + "/" + model, key)
+
+
 def configured_target(owner_id, purpose=None):
     user = User.objects.get(pk=owner_id)
     try:
