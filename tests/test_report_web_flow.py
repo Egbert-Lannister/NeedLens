@@ -239,6 +239,7 @@ def test_report_web_flow(report_site):
             headless=not show, channel=browser_channel(), slow_mo=250 if show else 0
         )
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
+        context.grant_permissions(["clipboard-write"], origin=base)
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))

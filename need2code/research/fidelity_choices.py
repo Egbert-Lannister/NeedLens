@@ -1,6 +1,7 @@
 """A reviewer selects the use and the actual pieces of each frozen quotation."""
 
 import re
+from typing import TypedDict
 
 from pydantic import Field
 
@@ -21,7 +22,13 @@ class FidelityChoices(Strict):
     citations: list[CitationChoice] = Field(min_length=1, max_length=8)
 
 
-def witnesses(index, quote):
+class _Witness(TypedDict):
+    start: int
+    end: int
+    text: str
+
+
+def witnesses(index: int, quote: str) -> dict[str, _Witness]:
     # Keep at most twelve choices and the entire string. The span points at
     # verbatim text, including any trailing whitespace in a selected sentence.
     ends = []
@@ -33,7 +40,7 @@ def witnesses(index, quote):
             previous = end
         if len(ends) == 11:
             break
-    segments = {}
+    segments: dict[str, _Witness] = {}
     start = offset = 0
     for end in [*ends, len(quote)]:
         text = quote[start:end]

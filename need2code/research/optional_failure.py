@@ -109,7 +109,8 @@ def report(run, state):
         row = ResearchMemoryOperation.objects.filter(
             userId=run.projectId.userId_id, scope=ref["scope"], key=ref["key"]
         ).first()
-        _require(row is not None)
+        if row is None:
+            raise ResearchError("OPTIONAL_FAILURE_RECEIPT_CHANGED", 409)
         receipt = _verify_receipt(json.loads(row.result))
         _require(row.requestHash == ref["receiptHash"] == receipt["receiptHash"])
         _require(

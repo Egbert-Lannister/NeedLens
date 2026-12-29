@@ -8,7 +8,9 @@ import subprocess
 import sys
 import sysconfig
 import time
+from contextlib import ExitStack
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 
@@ -50,6 +52,24 @@ def test_environment():
         "XDG_RUNTIME_DIR",
     }
     return {k: v for k, v in os.environ.items() if k.upper() in allowed}
+
+
+def _run_check(name, command, *, cwd, env, output):
+    with ExitStack() as stack:
+        if name == "tests":
+            # Snapshot tests must stay outside data/ and all source trees.
+            # A short temp root also leaves space for nested Windows fixtures.
+            scratch = stack.enter_context(TemporaryDirectory(prefix="n2c-"))
+            command = [*command, "--basetemp", str(Path(scratch) / "t")]
+        log = stack.enter_context((output / (name + ".log")).open("wb"))
+        return subprocess.run(
+            command,
+            cwd=cwd,
+            env=env,
+            stdout=log,
+            stderr=subprocess.STDOUT,
+            check=False,
+        )
 
 
 def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
@@ -121,15 +141,7 @@ def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
 
     def invoke(name, command):
         started = time.monotonic()
-        with (output / (name + ".log")).open("wb") as log:
-            result = subprocess.run(
-                command,
-                cwd=checkout,
-                env=env,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                check=False,
-            )
+        result = _run_check(name, command, cwd=checkout, env=env, output=output)
         report["checks"].append(
             {
                 "name": name,
@@ -168,17 +180,7 @@ def run_wheel(root: Path, output: Path, *, uv="uv", browser=False):
             source / "sources",
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
-        invoke(
-            "tests",
-            [
-                str(interpreter),
-                "-m",
-                "pytest",
-                "-q",
-                "--basetemp",
-                str(output / "test-data"),
-            ],
-        )
+        invoke("tests", [str(interpreter), "-m", "pytest", "-q"])
         if browser:
             invoke(
                 "browser",
@@ -219,7 +221,7 @@ def run_local(root: Path, output: Path, *, browser=False):
         ("migrate", ["django", "migrate", "--noinput"]),
         ("check", ["django", "check"]),
         ("migration-drift", ["django", "makemigrations", "--check", "--dry-run"]),
-        ("tests", ["pytest", "-q", "--basetemp", str(output / "test-data")]),
+        ("tests", ["pytest", "-q"]),
     ]
     if browser:
         commands.append(
@@ -243,15 +245,9 @@ def run_local(root: Path, output: Path, *, browser=False):
     }
     for name, args in commands:
         started = time.monotonic()
-        with (output / (name + ".log")).open("wb") as log:
-            result = subprocess.run(
-                [sys.executable, "-m", *args],
-                cwd=root,
-                env=env,
-                stdout=log,
-                stderr=subprocess.STDOUT,
-                check=False,
-            )
+        result = _run_check(
+            name, [sys.executable, "-m", *args], cwd=root, env=env, output=output
+        )
         report["checks"].append(
             {
                 "name": name,

@@ -1,5 +1,6 @@
 import json
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +21,7 @@ def test_local_failure_is_reported_without_touching_configured_database(
     monkeypatch.setenv("OPENAI_API_KEY", "synthetic-should-not-reach-acceptance")
     monkeypatch.setenv("CREDENTIALS_ENCRYPTION_KEY", "synthetic-runtime-key")
     invoked = []
+    scratch = []
 
     def run(args, **kwargs):
         invoked.append(args)
@@ -30,11 +32,21 @@ def test_local_failure_is_reported_without_touching_configured_database(
             and "CREDENTIALS_ENCRYPTION_KEY" not in kwargs["env"]
         )
         assert "verify-model" not in args and "verify-source" not in args
+        if "pytest" in args:
+            base = Path(args[args.index("--basetemp") + 1])
+            if "browser" in args:
+                assert base == output / "browser-data"
+            else:
+                assert not base.is_relative_to(root)
+                assert base.parent.is_dir()
+                base.mkdir()
+                scratch.append(base)
         return subprocess.CompletedProcess(args, 1 if "mypy" in args else 0)
 
     monkeypatch.setattr(acceptance.subprocess, "run", run)
-    output = tmp_path / "report"
+    output = root / "data" / "ci-acceptance"
     assert acceptance.run_local(root, output, browser=True) == 1
+    assert len(scratch) == 1 and not scratch[0].parent.exists()
     report = json.loads((output / "report.json").read_text("utf-8"))
     assert report["status"] == "failed"
     assert any(c["name"] == "browser" and c["exitCode"] == 0 for c in report["checks"])

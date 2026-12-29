@@ -76,19 +76,16 @@ def extend_schema(schema, scope):
     ]
     rules = definition.setdefault("allOf", [])
     ids = [m["mission_id"] for m in scope["mission_bindings"]]
+    mission_id_schema: dict[str, object] = (
+        {"type": "string", "enum": ids} if ids else {"not": {}}
+    )
     rules.append(
         {
             "if": {
                 "properties": {"operation": {"enum": ["followup", "stop"]}},
                 "required": ["operation"],
             },
-            "then": {
-                "properties": {
-                    "mission_id": {"type": "string", "enum": ids}
-                    if ids
-                    else {"not": {}}
-                }
-            },
+            "then": {"properties": {"mission_id": mission_id_schema}},
         }
     )
     for mission in scope["mission_bindings"]:

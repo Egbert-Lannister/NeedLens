@@ -121,6 +121,18 @@ def test_optional_failure_is_disclosed_only_after_all_real_analysis_and_reviews(
         evaluation.verify(erased, plan, source["evidence"])
 
 
+def test_missing_receipt_is_reported_as_a_conflict():
+    run, state, _ = with_failure()
+    m.ResearchMemoryOperation.objects.filter(
+        scope=optional_failure.scope(run.pk, 1)
+    ).delete()
+    with pytest.raises(
+        ResearchError, match="OPTIONAL_FAILURE_RECEIPT_CHANGED"
+    ) as error:
+        optional_failure.report(run, state)
+    assert error.value.status == 409
+
+
 def test_changed_optional_failure_receipt_cannot_enter_evaluation():
     run, state, plan = with_failure()
     extract_all(run, state, plan)

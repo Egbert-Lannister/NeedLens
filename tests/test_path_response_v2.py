@@ -12,6 +12,7 @@ from need2code.core.models import ResearchUsage
 from need2code.research import (
     agent_observation,
     controller,
+    path_mission_bindings,
     path_planning,
     path_response_v2,
 )
@@ -31,6 +32,29 @@ def prepare(*, material=False):
 
 def schema_for(work):
     return json.loads(work["request"]["messages"][0]["content"].split("\nSchema: ")[1])
+
+
+@pytest.mark.parametrize("mission_ids", [[], ["m1", "m2"]])
+def test_followup_and_stop_only_accept_frozen_mission_ids(mission_ids):
+    schema = {"$defs": {"MissionUpdate": {"properties": {"question_id": {}}}}}
+    scope = {
+        "questions": [{"id": "q1"}],
+        "mission_bindings": [
+            {
+                "mission_id": mid,
+                "question_id": "q1",
+                "role": "support",
+                "allowed_operations": ["followup", "stop"],
+            }
+            for mid in mission_ids
+        ],
+    }
+    extended = path_mission_bindings.extend_schema(schema, scope)
+    rule = extended["$defs"]["MissionUpdate"]["allOf"][0]
+    assert rule["if"]["properties"]["operation"]["enum"] == ["followup", "stop"]
+    expected = {"type": "string", "enum": mission_ids} if mission_ids else {"not": {}}
+    assert rule["then"]["properties"]["mission_id"] == expected
+    assert "allOf" not in schema["$defs"]["MissionUpdate"]
 
 
 def test_new_wire_exposes_exact_evidence_whitelist_and_frozen_question_mapping():
