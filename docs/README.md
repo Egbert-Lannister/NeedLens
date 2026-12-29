@@ -1,8 +1,8 @@
 # 文档导航
 
-当前应用使用 Python、Django 和 HTMX。安装、运行、迁移和验证命令统一见[项目说明](../README.md)。
+当前应用使用 Python、Django 和 HTMX。请从[中文首页](../README_zh.md)或[英文首页](../README.md)开始。安装、运行、迁移和验证命令见[使用与维护指南](Guide_zh.md)。
 
-执行层按 `harness`（通用内核）、`agent_runs`（Django 任务、调度与状态读取）和 `research`（研究能力与 Agent 决策）划分。研究策略 `workflow`／`agent` 与执行方式 `foreground`／`worker` 是两个独立选项；Agent 还可选择逐次行动或多轮工具会话，并设置批准范围内的并行上限。研究画布展示已保存的任务、证据与执行关系。职责划分、配置和画布说明见[架构与模块](../README.md#架构与模块)，数据库升级与 worker 启动见[后台研究](../README.md#后台研究)。
+执行层按 `harness`（通用内核）、`agent_runs`（Django 任务、调度与状态读取）和 `research`（研究能力与 Agent 决策）划分。研究策略 `workflow`／`agent` 与执行方式 `foreground`／`worker` 是两个独立选项。Agent 还可选择逐次行动或多轮工具会话，并设置批准范围内的并行上限。研究画布展示已保存的任务、证据与执行关系。职责划分、配置和画布说明见[架构与模块](Guide_zh.md#架构与模块)，数据库升级与 worker 启动见[后台研究](Guide_zh.md#后台研究)。
 
 | 内容 | 入口 |
 | --- | --- |
